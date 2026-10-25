@@ -14,6 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+<<<<<<< HEAD
 Many thanks to the following contributors to this release:
 
 - [marc-romu](https://github.com/marc-romu)
@@ -95,6 +96,13 @@ Many thanks to the following contributors to this release:
 - Added `SettingDescriptor.IsHidden` for settings that remain stored and encrypted according to `IsSecret` but are never shown in provider settings UI and are preserved when visible settings are saved.
 - Added `IAIProvider.AuthenticationErrorMessage` and the default `AIProvider.AuthenticationErrorMessage` property, plus `ClassifyHttpError(..., IAIProvider)`. A trimmed plain-text message of 1-300 characters with no control or Unicode format characters, URL markers, email addresses, or domain names replaces the server body on HTTP 401; providers implementing `IAIProvider` directly must add the property.
 
+||||||| parent of 30903587 (feat(openai): Continue with ChatGPT sign-in alongside API key)
+=======
+### Added
+
+- **Continue with ChatGPT** sign-in for the OpenAI provider through OpenAI's open-source token-sharing flow: provider settings expose a Connect button that runs a browser PKCE flow through a local loopback listener, validates OpenAI ID tokens, and stores the grant encrypted in the provider settings store. Either credential alone configures the provider; when both exist the ChatGPT token is used first on eligible `/responses` and `/models` calls with a single API-key fallback on HTTP 401/403. Backed by request-scoped credential selection in the Provider SDK and new status/link settings controls.
+
+>>>>>>> 30903587 (feat(openai): Continue with ChatGPT sign-in alongside API key)
 ### Changed
 
 - Provider-model generation now prioritizes machine-readable provider-catalog metadata for capabilities, context limits, creation dates and Gemini streaming support, while OpenRouter remains the fallback/enrichment source for missing facts such as pricing. Sorting hints no longer overwrite seeded release dates, unknown streaming support is no longer guessed as `true`, and generator validation treats missing context/release/token-pricing metadata as blocking for newly seeded chat models while reporting pre-existing gaps as validation warnings. The PR model check now diffs each provider file against the base branch (`-BaseFile`) so models added by a PR are held to the same strict bar as freshly generated seeds.

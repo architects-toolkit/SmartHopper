@@ -909,6 +909,7 @@ namespace SmartHopper.Providers.OpenAI
                 ["input"] = input,
             };
 
+
             if (useChatGptCredential)
             {
                 // The ChatGPT sign-in route requires responses to be non-persisted;
@@ -938,6 +939,7 @@ namespace SmartHopper.Providers.OpenAI
             // Apply optional parameters from extras. The reasoning family rejects the
             // sampling parameters (temperature/top_p/penalties) with HTTP 400, so caller
             // extras are dropped for those models just like the main path omits them.
+
             // (Skipped entirely on the ChatGPT sign-in route, which rejects these fields.)
             if (p?.Extras != null && !useChatGptCredential)
             {
