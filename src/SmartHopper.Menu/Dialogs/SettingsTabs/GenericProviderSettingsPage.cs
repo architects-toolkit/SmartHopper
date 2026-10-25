@@ -87,6 +87,7 @@ namespace SmartHopper.Menu.Dialogs.SettingsTabs
             };
 
             this.CreateLayout();
+
             this._refreshTimer = new UITimer { Interval = 2 };
             this._refreshTimer.Elapsed += (sender, e) => this.SafeReloadProviderSettings();
 
@@ -398,6 +399,7 @@ namespace SmartHopper.Menu.Dialogs.SettingsTabs
         }
 
         /// <summary>
+
         /// Creates a read-only status label whose colour follows a sibling level
         /// setting ("ok", "busy", "error", anything else = neutral).
         /// </summary>
@@ -802,6 +804,7 @@ namespace SmartHopper.Menu.Dialogs.SettingsTabs
                     continue;
                 }
 
+
                 var descriptor = element.Descriptor;
                 if (!control.Enabled)
                 {
@@ -870,6 +873,7 @@ namespace SmartHopper.Menu.Dialogs.SettingsTabs
         }
 
         /// <summary>
+
         /// Timer entry point that keeps the periodic refresh alive even when a single
         /// reload fails; failures are logged instead of surfacing on the UI thread.
         /// </summary>
@@ -899,6 +903,7 @@ namespace SmartHopper.Menu.Dialogs.SettingsTabs
                 var descriptor = element.Descriptor;
                 if (this._controls.TryGetValue(name, out var control))
                 {
+
                     control.Enabled = SafeEvaluateValue(element.Enabled) ?? descriptor.Enabled;
 
                     switch (control)
@@ -961,6 +966,7 @@ namespace SmartHopper.Menu.Dialogs.SettingsTabs
                 }
             }
         }
+
 
         private static string ButtonText(SettingDescriptor descriptor)
         {
