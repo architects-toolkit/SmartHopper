@@ -557,11 +557,13 @@ namespace SmartHopper.Menu.Dialogs.SettingsTabs
         /// <returns>Created control</returns>
         private Control CreateStringControl(SettingDescriptor descriptor)
         {
+
             // If descriptor has allowed values, render a dropdown (possibly empty;
             // items are repopulated on refresh when the list changes).
             if (descriptor.AllowedValues != null || this.HasLiveAllowedValues(descriptor))
             {
                 var dropdown = new DropDown();
+
                 SyncDropDownItems(this.AllowedValuesFor(descriptor), dropdown);
                 return dropdown;
             }
@@ -723,6 +725,7 @@ namespace SmartHopper.Menu.Dialogs.SettingsTabs
                     break;
 
                 case DropDown dropDown:
+
                     SyncDropDownItems(this.AllowedValuesFor(descriptor), dropDown);
                     dropDown.SelectedIndex = IndexOfDropDownKey(dropDown, stringValue);
                     if (dropDown.SelectedIndex < 0)
@@ -904,10 +907,12 @@ namespace SmartHopper.Menu.Dialogs.SettingsTabs
                 if (this._controls.TryGetValue(name, out var control))
                 {
 
+
                     control.Enabled = SafeEvaluateValue(element.Enabled) ?? descriptor.Enabled;
 
                     switch (control)
                     {
+
                         case Button button:
                             button.Text = ButtonText(descriptor);
                             break;
@@ -966,6 +971,7 @@ namespace SmartHopper.Menu.Dialogs.SettingsTabs
                 }
             }
         }
+
 
 
         private static string ButtonText(SettingDescriptor descriptor)
