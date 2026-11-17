@@ -99,6 +99,23 @@ namespace SmartHopper.Menu.Dialogs.SettingsTabs
             this.UnLoad += (sender, e) => this._refreshTimer?.Stop();
         }
 
+        /// <inheritdoc/>
+        protected override void OnLoad(EventArgs e)
+        {
+            base.OnLoad(e);
+            this._refreshTimer?.Start();
+        }
+
+        /// <inheritdoc/>
+        protected override void OnUnLoad(EventArgs e)
+        {
+            // Stop the periodic refresh once the page leaves the visual tree so the
+            // timer does not keep firing (and keep the page alive) after the dialog
+            // closes; OnLoad restarts it if the page is re-attached.
+            this._refreshTimer?.Stop();
+            base.OnUnLoad(e);
+        }
+
         /// <summary>
         /// Creates the layout and controls for this provider's settings
         /// </summary>
@@ -884,10 +901,11 @@ namespace SmartHopper.Menu.Dialogs.SettingsTabs
         {
             try
             {
-                this.ReloadProviderSettings();
+                this.RefreshDynamicControls();
             }
             catch (Exception ex)
             {
+
                 Logger.For<GenericProviderSettingsPage>().Exception(ex, $"[SettingsPage] Periodic settings reload failed for {this._provider?.Name}");
             }
         }
