@@ -511,23 +511,7 @@ namespace SmartHopper.ProviderSdk.AIProviders
                 return endpointError;
             }
 
-<<<<<<< HEAD
-            // Execute CallApi
-            var response = await this.CallApi(outbound, cancellationToken).ConfigureAwait(false);
-            IAIReturn response;
-            var streamingAdapter = outbound.WantsStreaming ? this.GetStreamingAdapter() : null;
-            if (streamingAdapter != null)
-            {
-                response = await this.CallApiStreaming(outbound, streamingAdapter, cancellationToken).ConfigureAwait(false);
-            }
-            else
-            {
-                response = await this.CallApi(outbound, cancellationToken).ConfigureAwait(false);
-            }
-||||||| parent of 30903587 (feat(openai): Continue with ChatGPT sign-in alongside API key)
-            // Execute CallApi
-            var response = await this.CallApi(outbound, cancellationToken).ConfigureAwait(false);
-=======
+
             // Execute CallApi — through the streaming adapter when the request declares
             // streaming intent (set by the caller or by the provider in PreCallAsync).
             IAIReturn response;
@@ -540,7 +524,6 @@ namespace SmartHopper.ProviderSdk.AIProviders
             {
                 response = await this.CallApi(outbound, cancellationToken).ConfigureAwait(false);
             }
->>>>>>> 30903587 (feat(openai): Continue with ChatGPT sign-in alongside API key)
 
             // For backoffice/admin-style calls, return raw without chat decoding or timestamping
             if (outbound.RequestKind == AIRequestKind.Backoffice)
