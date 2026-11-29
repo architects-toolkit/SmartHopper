@@ -299,48 +299,12 @@ namespace SmartHopper.Providers.Anthropic
                 new AIModelCapabilities
                 {
                     Provider = providerName,
-                    Model = "claude-opus-4-8",
-                    Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
-                    SupportsStreaming = true,
-                    SupportsBatch = true,
-                    Verified = false,
-                    Rank = 9965,
-                    ContextLimit = 1000000,
-                    Created = new DateTime(2026, 5, 27),
-                    Pricing = new AIModelPricing
-                    {
-                        Entries =
-                        {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.000005m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.000025m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.0000005m),
-                            new AIPriceEntry("cache_write", AIPriceUnit.Token, 0.00000625m),
-                            new AIPriceEntry("tool:web_search", AIPriceUnit.Invocation, 0.01m),
-                        },
-                    },
-                    BatchPricing = new AIModelPricing
-                    {
-                        Entries =
-                        {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.0000025m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.0000125m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.00000025m),
-                            new AIPriceEntry("cache_write", AIPriceUnit.Token, 0.000003125m),
-                            new AIPriceEntry("tool:web_search", AIPriceUnit.Invocation, 0.01m),
-                        },
-                    },
-                    Aliases = new List<string> { "claude-opus-4.8", "claude-opus-4.8-latest", "claude-opus-4-8-latest", "claude-opus-4-8:batch" },
-                },
-
-                new AIModelCapabilities
-                {
-                    Provider = providerName,
                     Model = "claude-fable-5",
                     Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
                     SupportsStreaming = true,
                     SupportsBatch = true,
                     Verified = false,
-                    Rank = 9960,
+                    Rank = 9965,
                     ContextLimit = 1000000,
                     Created = new DateTime(2026, 6, 9),
                     Pricing = new AIModelPricing
@@ -371,6 +335,42 @@ namespace SmartHopper.Providers.Anthropic
 
 
                 // Released between February 2026 and May 2026
+
+                new AIModelCapabilities
+                {
+                    Provider = providerName,
+                    Model = "claude-opus-4-8",
+                    Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
+                    SupportsStreaming = true,
+                    SupportsBatch = true,
+                    Verified = false,
+                    Rank = 9960,
+                    ContextLimit = 1000000,
+                    Created = new DateTime(2026, 5, 27),
+                    Pricing = new AIModelPricing
+                    {
+                        Entries =
+                        {
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.000005m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.000025m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.0000005m),
+                            new AIPriceEntry("cache_write", AIPriceUnit.Token, 0.00000625m),
+                            new AIPriceEntry("tool:web_search", AIPriceUnit.Invocation, 0.01m),
+                        },
+                    },
+                    BatchPricing = new AIModelPricing
+                    {
+                        Entries =
+                        {
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.0000025m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.0000125m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.00000025m),
+                            new AIPriceEntry("cache_write", AIPriceUnit.Token, 0.000003125m),
+                            new AIPriceEntry("tool:web_search", AIPriceUnit.Invocation, 0.01m),
+                        },
+                    },
+                    Aliases = new List<string> { "claude-opus-4.8", "claude-opus-4.8-latest", "claude-opus-4-8-latest", "claude-opus-4-8:batch" },
+                },
 
                 new AIModelCapabilities
                 {
@@ -484,42 +484,6 @@ namespace SmartHopper.Providers.Anthropic
                     Aliases = new List<string> { "claude-opus-4.6", "claude-opus-4.6-latest", "claude-opus-4-6-latest", "claude-opus-4-6:batch" },
                 },
 
-                new AIModelCapabilities
-                {
-                    Provider = providerName,
-                    Model = "claude-opus-4-5-20251101",
-                    Capabilities = AICapability.TextInput | AICapability.TextOutput | AICapability.JsonOutput | AICapability.FunctionCalling | AICapability.ImageInput | AICapability.Reasoning,
-                    SupportsStreaming = true,
-                    SupportsBatch = true,
-                    Verified = false,
-                    Rank = 9940,
-                    ContextLimit = 200000,
-                    Created = new DateTime(2025, 11, 24),
-                    Pricing = new AIModelPricing
-                    {
-                        Entries =
-                        {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.000005m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.000025m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.0000005m),
-                            new AIPriceEntry("cache_write", AIPriceUnit.Token, 0.00000625m),
-                            new AIPriceEntry("tool:web_search", AIPriceUnit.Invocation, 0.01m),
-                        },
-                    },
-                    BatchPricing = new AIModelPricing
-                    {
-                        Entries =
-                        {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.0000025m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.0000125m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.00000025m),
-                            new AIPriceEntry("cache_write", AIPriceUnit.Token, 0.000003125m),
-                            new AIPriceEntry("tool:web_search", AIPriceUnit.Invocation, 0.01m),
-                        },
-                    },
-                    Aliases = new List<string> { "claude-opus-4-5", "claude-opus-4-5-latest", "claude-opus-4.5", "claude-opus-4.5-latest", "claude-opus-4-5-20251101:batch" },
-                },
-
 
 
                 // Released between August 2025 and November 2025
@@ -532,7 +496,7 @@ namespace SmartHopper.Providers.Anthropic
                     SupportsStreaming = true,
                     SupportsBatch = true,
                     Verified = false,
-                    Rank = 9935,
+                    Rank = 9940,
                     ContextLimit = 200000,
                     Created = new DateTime(2025, 10, 15),
                     Pricing = new AIModelPricing
@@ -569,7 +533,7 @@ namespace SmartHopper.Providers.Anthropic
                     SupportsStreaming = true,
                     SupportsBatch = true,
                     Verified = false,
-                    Rank = 9930,
+                    Rank = 9935,
                     ContextLimit = 200000,
                     Created = new DateTime(2025, 9, 29),
                     Pricing = new AIModelPricing
@@ -595,6 +559,42 @@ namespace SmartHopper.Providers.Anthropic
                         },
                     },
                     Aliases = new List<string> { "claude-sonnet-4-5", "claude-sonnet-4-5-latest", "claude-sonnet-4.5", "claude-sonnet-4.5-latest", "claude-sonnet-4-5-20250929:batch" },
+                },
+
+                new AIModelCapabilities
+                {
+                    Provider = providerName,
+                    Model = "claude-opus-4-5-20251101",
+                    Capabilities = AICapability.TextInput | AICapability.TextOutput | AICapability.JsonOutput | AICapability.FunctionCalling | AICapability.ImageInput | AICapability.Reasoning,
+                    SupportsStreaming = true,
+                    SupportsBatch = true,
+                    Verified = false,
+                    Rank = 9930,
+                    ContextLimit = 200000,
+                    Created = new DateTime(2025, 11, 24),
+                    Pricing = new AIModelPricing
+                    {
+                        Entries =
+                        {
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.000005m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.000025m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.0000005m),
+                            new AIPriceEntry("cache_write", AIPriceUnit.Token, 0.00000625m),
+                            new AIPriceEntry("tool:web_search", AIPriceUnit.Invocation, 0.01m),
+                        },
+                    },
+                    BatchPricing = new AIModelPricing
+                    {
+                        Entries =
+                        {
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.0000025m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.0000125m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.00000025m),
+                            new AIPriceEntry("cache_write", AIPriceUnit.Token, 0.000003125m),
+                            new AIPriceEntry("tool:web_search", AIPriceUnit.Invocation, 0.01m),
+                        },
+                    },
+                    Aliases = new List<string> { "claude-opus-4-5", "claude-opus-4-5-latest", "claude-opus-4.5", "claude-opus-4.5-latest", "claude-opus-4-5-20251101:batch" },
                 },
 
 
