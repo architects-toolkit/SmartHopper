@@ -379,7 +379,7 @@ namespace SmartHopper.Providers.MistralAI
                     SupportsStreaming = false,
                     SupportsBatch = true,
                     Verified = false,
-                    Rank = 9945,
+                    Rank = 9950,
                     Pricing = new AIModelPricing
                     {
                         Entries =
@@ -406,7 +406,7 @@ namespace SmartHopper.Providers.MistralAI
                     Capabilities = AICapability.SpeechInput | AICapability.AudioInput | AICapability.TextOutput,
                     SupportsStreaming = false,
                     Verified = false,
-                    Rank = 9940,
+                    Rank = 9945,
                     ContextLimit = 32000,
                     Aliases = new List<string> { "voxtral-mini-transcribe-3", "Voxtral Mini Transcribe 3.0" },
                 },
@@ -418,7 +418,7 @@ namespace SmartHopper.Providers.MistralAI
                     Capabilities = AICapability.TextInput | AICapability.AudioInput | AICapability.SpeechOutput,
                     SupportsStreaming = false,
                     Verified = false,
-                    Rank = 9935,
+                    Rank = 9940,
                     Aliases = new List<string> { "voxtral-mini-tts-3", "Voxtral Mini TTS 3.0" },
                 },
 
@@ -429,7 +429,7 @@ namespace SmartHopper.Providers.MistralAI
                     Capabilities = AICapability.SpeechInput | AICapability.AudioInput | AICapability.TextOutput,
                     SupportsStreaming = false,
                     Verified = false,
-                    Rank = 9930,
+                    Rank = 9935,
                     ContextLimit = 32000,
                     Aliases = new List<string> { "voxtral-small-transcribe-3", "Voxtral Small Transcribe 3.0" },
                 },
@@ -442,7 +442,7 @@ namespace SmartHopper.Providers.MistralAI
                     SupportsStreaming = true,
                     SupportsBatch = true,
                     Verified = false,
-                    Rank = 9925,
+                    Rank = 9930,
                     Aliases = new List<string> { "glm-5-2", "zai-glm-5-2:batch" },
                 },
 
@@ -454,7 +454,7 @@ namespace SmartHopper.Providers.MistralAI
                     SupportsStreaming = true,
                     SupportsBatch = true,
                     Verified = false,
-                    Rank = 9920,
+                    Rank = 9925,
                     Pricing = new AIModelPricing
                     {
                         Entries =
@@ -473,7 +473,7 @@ namespace SmartHopper.Providers.MistralAI
                             new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.00000007m),
                         },
                     },
-                    Aliases = new List<string> { "zai-glm-5", "zai-glm-latest", "zai-glm-5-3:batch" },
+                    Aliases = new List<string> { "zai-glm-5", "zai-glm-latest", "zai-glm-5-3:batch", "glm-5-latest" },
                 },
 
                 new AIModelCapabilities
@@ -484,7 +484,7 @@ namespace SmartHopper.Providers.MistralAI
                     SupportsStreaming = true,
                     SupportsBatch = true,
                     Verified = false,
-                    Rank = 9915,
+                    Rank = 9920,
                     Pricing = new AIModelPricing
                     {
                         Entries =
