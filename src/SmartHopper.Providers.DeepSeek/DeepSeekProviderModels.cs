@@ -87,9 +87,9 @@ namespace SmartHopper.Providers.DeepSeek
                     {
                         Entries =
                         {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.0000009m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.0000015m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.00000025m),
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.00000089m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.0000015069m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.0000002m),
                         },
                     },
                 },
@@ -104,12 +104,22 @@ namespace SmartHopper.Providers.DeepSeek
                     Model = "deepseek-v4.1-flash-1017",
                     Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
                     SupportsStreaming = true,
+                    SupportsBatch = true,
                     Verified = false,
                     Deprecated = true,
                     Rank = 0,
                     ContextLimit = 1048576,
                     Created = new DateTime(2026, 10, 17),
-                    Aliases = new List<string> { "deepseek-flash-latest", "deepseek-v4-1-flash-1017" },
+                    BatchPricing = new AIModelPricing
+                    {
+                        Entries =
+                        {
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.000000035m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.000000149m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.0000000029m),
+                        },
+                    },
+                    Aliases = new List<string> { "deepseek-flash-latest", "deepseek-v4-1-flash-1017", "deepseek-v4.1-flash-1017:batch" },
                 },
 
                 new AIModelCapabilities
@@ -118,12 +128,22 @@ namespace SmartHopper.Providers.DeepSeek
                     Model = "deepseek-v4.1-flash",
                     Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
                     SupportsStreaming = true,
+                    SupportsBatch = true,
                     Verified = false,
                     Deprecated = true,
                     Rank = -5,
                     ContextLimit = 1048576,
                     Created = new DateTime(2026, 9, 10),
-                    Aliases = new List<string> { "deepseek-v4-1-flash" },
+                    BatchPricing = new AIModelPricing
+                    {
+                        Entries =
+                        {
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.00000005m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.00000015m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.000000004m),
+                        },
+                    },
+                    Aliases = new List<string> { "deepseek-v4-1-flash", "deepseek-v4.1-flash:batch" },
                 },
 
                 new AIModelCapabilities
