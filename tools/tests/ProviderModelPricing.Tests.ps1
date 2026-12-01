@@ -485,7 +485,7 @@ Test-Case 'openrouter: invalid discount skipped, numeric rates accepted' {
 # ---------------------------------------------------------------------------
 # End-to-end: Update-ProviderModels.ps1 with mocked Invoke-RestMethod.
 # ---------------------------------------------------------------------------
-Test-Case 'e2e: Update-ProviderModels merges OpenRouter pricing into temp file' {
+Test-Case 'e2e: direct-provider seed preserves curated pricing instead of importing OpenRouter rates' {
     $tempDir = Join-Path ([System.IO.Path]::GetTempPath()) ("pmpricing-" + [guid]::NewGuid().ToString('N'))
     New-Item -ItemType Directory -Path $tempDir | Out-Null
     $target = Join-Path $tempDir 'DeepSeekProviderModels.cs'
@@ -547,18 +547,104 @@ internal static class DeepSeekProviderModels
         Assert-True ($report.fileUpdated -eq $true) 'file should be rewritten'
 
         $written = Get-Content $target -Raw
-        Assert-True ($written -match 'new AIPriceEntry\("text_input", AIPriceUnit\.Token, 0\.0000005m\)') 'prompt -> text_input/Token'
-        Assert-True ($written -match 'new AIPriceEntry\("text_output", AIPriceUnit\.Token, 0\.000001m\)') 'completion -> text_output/Token'
-        Assert-True ($written -match 'new AIPriceEntry\("image_input", AIPriceUnit\.Token, 0m\)') 'zero image_token kept'
-        Assert-True ($written -match 'new AIPriceEntry\("tool:web_search", AIPriceUnit\.Invocation, 0\.01m\)') 'web_search -> tool kind'
         Assert-True ($written -match 'new AIPriceEntry\("custom_fee", AIPriceUnit\.Item, 0\.25m\)') 'curated entry preserved'
+        Assert-True ($written -notmatch 'new AIPriceEntry\("text_input", AIPriceUnit\.Token, 0\.0000005m\)') 'OpenRouter prompt rate not imported'
+        Assert-True ($written -notmatch 'new AIPriceEntry\("text_output", AIPriceUnit\.Token, 0\.000001m\)') 'OpenRouter completion rate not imported'
+        Assert-True ($written -notmatch 'new AIPriceEntry\("image_input", AIPriceUnit\.Token, 0m\)') 'OpenRouter image rate not imported'
+        Assert-True ($written -notmatch 'new AIPriceEntry\("tool:web_search", AIPriceUnit\.Invocation, 0\.01m\)') 'OpenRouter tool rate not imported'
         Assert-True ($written -notmatch 'audio_input') 'negative audio rate skipped'
 
         # The rewritten file must re-parse cleanly (round-trip stability).
         $blockRx = [regex]::new('new\s+AIModelCapabilities\s*\{(?:[^{}]|\{(?:[^{}]|\{[^{}]*\})*\})*\},?', [System.Text.RegularExpressions.RegexOptions]::Singleline)
         $bm = $blockRx.Matches($written) | Select-Object -First 1
         $reparsed = Read-ModelPricingBlock -BlockText $bm.Value -PropertyName 'Pricing'
-        Assert-Equal 5 @($reparsed.Entries).Count 'reparsed entry count'
+        Assert-Equal 1 @($reparsed.Entries).Count 'only curated pricing remains'
+    }
+    finally {
+        Remove-Item -Path 'function:Invoke-RestMethod' -Force -ErrorAction SilentlyContinue
+        Remove-Item -Path $tempDir -Recurse -Force -ErrorAction SilentlyContinue
+    }
+}
+
+Test-Case 'e2e: OpenRouter provider imports catalog pricing and batch metadata' {
+    $tempDir = Join-Path ([System.IO.Path]::GetTempPath()) ("pmpricing-" + [guid]::NewGuid().ToString('N'))
+    New-Item -ItemType Directory -Path $tempDir | Out-Null
+    $target = Join-Path $tempDir 'OpenRouterProviderModels.cs'
+    @'
+internal static class OpenRouterProviderModels
+{
+    private static List<AIModelCapabilities> RetrieveModels()
+    {
+        var provider = this.ProviderName.Name.ToLowerInvariant();
+        var models = new List<AIModelCapabilities>
+        {
+            new AIModelCapabilities
+            {
+                Provider = provider,
+                Model = "deepseek/mock-model",
+                Capabilities = AICapability.TextInput | AICapability.TextOutput,
+                Verified = false,
+                Rank = 50,
+                Pricing = new AIModelPricing
+                {
+                    Entries =
+                    {
+                        new AIPriceEntry("custom_fee", AIPriceUnit.Item, 0.25m),
+                    },
+                },
+            },
+        };
+        return models;
+    }
+}
+'@ | Set-Content -Path $target -Encoding utf8NoBOM
+
+    function Invoke-RestMethod {
+        param($Uri, $Headers, $Method, $TimeoutSec)
+        return [pscustomobject]@{
+            data = @(
+                [pscustomobject]@{
+                    id             = 'deepseek/mock-model'
+                    context_length = 64000
+                    created        = 1700000000
+                    architecture   = [pscustomobject]@{ input_modalities = @('text'); output_modalities = @('text') }
+                    supported_parameters = @('tools')
+                    pricing        = [pscustomobject]@{
+                        prompt      = '0.0000005'
+                        completion  = '0.000001'
+                        image_token = '0'
+                        web_search  = '0.01'
+                    }
+                },
+                [pscustomobject]@{
+                    id             = 'deepseek/mock-model:batch'
+                    context_length = 64000
+                    created        = 1700000000
+                    architecture   = [pscustomobject]@{ input_modalities = @('text'); output_modalities = @('text') }
+                    supported_parameters = @('tools')
+                    pricing        = [pscustomobject]@{
+                        prompt     = '0.00000025'
+                        completion = '0.0000005'
+                    }
+                }
+            )
+        }
+    }
+
+    try {
+        $scriptPath = Join-Path $PSScriptRoot '..' 'Update-ProviderModels.ps1'
+        $reportJson = & $scriptPath -Provider OpenRouter -TargetFile $target -UpdateFile | Out-String
+        $report = $reportJson.Trim() | ConvertFrom-Json
+        Assert-True ($report.fileUpdated -eq $true) 'file should be rewritten'
+
+        $written = Get-Content $target -Raw
+        Assert-True ($written -match 'SupportsBatch\s*=\s*true') 'batch variant marks batch support'
+        Assert-True ($written -match 'new AIPriceEntry\("text_input", AIPriceUnit\.Token, 0\.0000005m\)') 'standard prompt rate imported'
+        Assert-True ($written -match 'new AIPriceEntry\("text_output", AIPriceUnit\.Token, 0\.000001m\)') 'standard completion rate imported'
+        Assert-True ($written -match 'BatchPricing\s*=\s*new AIModelPricing') 'batch pricing block emitted'
+        Assert-True ($written -match 'new AIPriceEntry\("text_input", AIPriceUnit\.Token, 0\.00000025m\)') 'batch prompt rate imported'
+        Assert-True ($written -match 'deepseek/mock-model:batch') 'batch alias retained'
+        Assert-True ($written -match 'new AIPriceEntry\("custom_fee", AIPriceUnit\.Item, 0\.25m\)') 'curated entry preserved'
     }
     finally {
         Remove-Item -Path 'function:Invoke-RestMethod' -Force -ErrorAction SilentlyContinue
