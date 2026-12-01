@@ -73,7 +73,7 @@ namespace SmartHopper.Providers.OpenAI
         internal bool IsChatGptActionRunning => Volatile.Read(ref this.actionInFlight) != 0;
 
         /// <summary>Gets or sets the OAuth sign-in implementation used by this provider.</summary>
-        internal Func<string, string?, string?, string?, CancellationToken, Task<ChatGptGrant>> OAuthLoginAsync { get; set; } = ChatGptOAuth.SignInAsync;
+        internal Func<string, string?, string?, string?, Action<string>?, CancellationToken, Task<ChatGptGrant>> OAuthLoginAsync { get; set; } = ChatGptOAuth.SignInAsync;
 
         /// <summary>Gets or sets the OAuth token refresh implementation used by this provider.</summary>
         internal Func<string, string, CancellationToken, Task<ChatGptGrant>> OAuthRefreshAsync { get; set; } = ChatGptOAuth.RefreshAsync;
@@ -321,6 +321,23 @@ namespace SmartHopper.Providers.OpenAI
         }
 
         /// <summary>
+        /// Persists an issued client registration before its one-time code exchange completes.
+        /// This keeps a rejected or expired code recoverable without registering a duplicate app.
+        /// </summary>
+        private void StorePendingClientRegistration(string clientId)
+        {
+            if (string.IsNullOrWhiteSpace(clientId)
+                || string.Equals(this.GetSetting<string>("ChatGptClientId"), clientId, StringComparison.Ordinal))
+            {
+                return;
+            }
+
+            this.SetSetting("ChatGptClientId", clientId);
+            this.SaveSettings();
+            Debug.WriteLine("[OpenAI] ChatGPT client registration stored pending token exchange.");
+        }
+
+        /// <summary>
         /// Clears the token set but keeps the client registration, host ID and account
         /// email so a later sign-in can reuse them as hints.
         /// </summary>
@@ -458,15 +475,40 @@ namespace SmartHopper.Providers.OpenAI
                 using var loginCancellation = CancellationTokenSource.CreateLinkedTokenSource(connectionCancellation.Token);
                 loginCancellation.CancelAfter(this.LoginTimeout);
 
-                ChatGptGrant grant;
+                ChatGptGrant? grant = null;
+                var clientId = this.GetSetting<string>("ChatGptClientId");
                 try
                 {
-                    grant = await this.OAuthLoginAsync(
-                        this.EnsureHostId(),
-                        this.GetSetting<string>("ChatGptClientId"),
-                        this.GetSetting<string>("ChatGptIdToken"),
-                        this.GetSetting<string>("ChatGptEmail"),
-                        loginCancellation.Token).ConfigureAwait(false);
+                    for (var attempt = 0; attempt < 2; attempt++)
+                    {
+                        string? registeredClientId = null;
+                        try
+                        {
+                            grant = await this.OAuthLoginAsync(
+                                this.EnsureHostId(),
+                                clientId,
+                                this.GetSetting<string>("ChatGptIdToken"),
+                                this.GetSetting<string>("ChatGptEmail"),
+                                issuedClientId =>
+                                {
+                                    registeredClientId = issuedClientId;
+                                    this.StorePendingClientRegistration(issuedClientId);
+                                },
+                                loginCancellation.Token).ConfigureAwait(false);
+                            break;
+                        }
+                        catch (ChatGptOAuthInvalidGrantException) when (attempt == 0)
+                        {
+                            var retryClientId = registeredClientId ?? clientId;
+                            if (string.IsNullOrWhiteSpace(retryClientId))
+                            {
+                                throw;
+                            }
+
+                            clientId = retryClientId;
+                            Debug.WriteLine("[OpenAI] ChatGPT authorization code was rejected; retrying once with the issued client registration.");
+                        }
+                    }
                 }
                 catch (OperationCanceledException) when (connectionCancellation.IsCancellationRequested)
                 {

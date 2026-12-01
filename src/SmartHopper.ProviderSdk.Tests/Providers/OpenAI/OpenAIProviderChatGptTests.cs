@@ -473,6 +473,97 @@ namespace SmartHopper.ProviderSdk.Tests.Providers.OpenAI
             }
         }
 
+        /// <summary>
+        /// A rejected one-time authorization code is recoverable: the issued client
+        /// registration is retained and the provider starts one fresh authorization with it.
+        /// </summary>
+        [Fact]
+        public async Task StartChatGptSignIn_InvalidGrant_RetriesWithIssuedClient()
+        {
+            var previousLogin = this.provider.OAuthLoginAsync;
+            var attemptedClientIds = new List<string?>();
+            try
+            {
+                this.provider.OAuthLoginAsync = (
+                    hostId,
+                    existingClientId,
+                    idTokenHint,
+                    loginHint,
+                    onRegistration,
+                    cancellationToken) =>
+                {
+                    attemptedClientIds.Add(existingClientId);
+                    if (attemptedClientIds.Count == 1)
+                    {
+                        onRegistration?.Invoke("oaiapp_issued");
+                        return Task.FromException<ChatGptGrant>(
+                            new ChatGptOAuthInvalidGrantException("OAuth grant rejected: 400 Bad Request invalid_grant"));
+                    }
+
+                    return Task.FromResult(new ChatGptGrant
+                    {
+                        AccessToken = "at_new",
+                        RefreshToken = "rt_new",
+                        IdToken = "id_new",
+                        ClientId = "oaiapp_issued",
+                        ExpiresIn = 3600,
+                        Scopes = ScopesWithPlanUsage,
+                        Email = "user@example.com",
+                    });
+                };
+
+                await this.provider.StartChatGptSignIn(CancellationToken.None).ConfigureAwait(false);
+
+                Assert.Equal(2, attemptedClientIds.Count);
+                Assert.True(string.IsNullOrWhiteSpace(attemptedClientIds[0]));
+                Assert.Equal("oaiapp_issued", attemptedClientIds[1]);
+                Assert.Equal("oaiapp_issued", this.store.Get<string>("ChatGptClientId"));
+                Assert.Equal("at_new", this.store.Get<string>("ChatGptAccessToken"));
+                Assert.Equal("rt_new", this.store.Get<string>("ChatGptRefreshToken"));
+            }
+            finally
+            {
+                this.provider.OAuthLoginAsync = previousLogin;
+            }
+        }
+
+        /// <summary>
+        /// The issued client registration must survive even when neither authorization
+        /// code exchange completes, so later sign-ins do not register duplicate apps.
+        /// </summary>
+        [Fact]
+        public async Task StartChatGptSignIn_InvalidGrant_PersistsPendingClientRegistration()
+        {
+            var previousLogin = this.provider.OAuthLoginAsync;
+            var attempts = 0;
+            try
+            {
+                this.provider.OAuthLoginAsync = (
+                    hostId,
+                    existingClientId,
+                    idTokenHint,
+                    loginHint,
+                    onRegistration,
+                    cancellationToken) =>
+                {
+                    attempts++;
+                    onRegistration?.Invoke("oaiapp_pending");
+                    return Task.FromException<ChatGptGrant>(
+                        new ChatGptOAuthInvalidGrantException("OAuth grant rejected: 400 Bad Request invalid_grant"));
+                };
+
+                await this.provider.StartChatGptSignIn(CancellationToken.None).ConfigureAwait(false);
+
+                Assert.Equal(2, attempts);
+                Assert.Equal("oaiapp_pending", this.store.Get<string>("ChatGptClientId"));
+                Assert.False(this.provider.IsChatGptConnected);
+            }
+            finally
+            {
+                this.provider.OAuthLoginAsync = previousLogin;
+            }
+        }
+
         /// <summary>Disconnecting clears the stored tokens and reports not connected.</summary>
         [Fact]
         public void DisconnectChatGpt_ClearsGrantAndStatus()
