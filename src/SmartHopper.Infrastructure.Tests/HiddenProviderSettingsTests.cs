@@ -100,6 +100,32 @@ namespace SmartHopper.Infrastructure.Tests
         }
 
 #if NET7_WINDOWS
+        [Fact(DisplayName = "HiddenSettings_OAuthTokenKeysEncryptWithoutDescriptor [Windows]")]
+#else
+        [Fact(DisplayName = "HiddenSettings_OAuthTokenKeysEncryptWithoutDescriptor [Core]")]
+#endif
+        public void OAuthTokenKeysEncryptWithoutDescriptor()
+        {
+            var fixed32ByteKey = Enumerable.Range(0, 32).Select(value => (byte)value).ToArray();
+            var settings = new SmartHopperSettings
+            {
+                DescriptorSource = _ => Enumerable.Empty<SettingDescriptor>(),
+                EncryptionKeySource = () => fixed32ByteKey,
+            };
+
+            foreach (var key in new[] { "ChatGptAccessToken", "ChatGptRefreshToken", "ChatGptIdToken" })
+            {
+                settings.SetSetting("Provider", key, $"plain-{key}");
+
+                var storedValue = settings.ProviderSettings["Provider"][key].ToString();
+                var expectedPrefix = System.Security.Cryptography.AesGcm.IsSupported ? "SH04:" : "SH03:";
+                Assert.StartsWith(expectedPrefix, storedValue, System.StringComparison.Ordinal);
+                Assert.DoesNotContain($"plain-{key}", storedValue, System.StringComparison.Ordinal);
+                Assert.Equal($"plain-{key}", settings.GetSetting("Provider", key));
+            }
+        }
+
+#if NET7_WINDOWS
         [Fact(DisplayName = "HiddenSettings_UsesHiddenDefaultWhenNothingIsStored [Windows]")]
 #else
         [Fact(DisplayName = "HiddenSettings_UsesHiddenDefaultWhenNothingIsStored [Core]")]

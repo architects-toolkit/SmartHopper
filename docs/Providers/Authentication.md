@@ -50,6 +50,8 @@ Benefits:
 
 Validation: when `Authentication == "bearer"` or `Authentication == "x-api-key"`, the provider's internal API key is applied.
 
+Providers with more than one credential type may set the non-secret `AIRequestCall.ResolvedCredentialTag` during preparation. The credential value itself must never be stored on the request; the provider resolves it just-in-time by overriding `AIProvider.GetRequestCredential(request)` (and applies the same lookup in streaming adapters). Execution copies preserve the tag so encoding, authentication, and fallback retries make the same credential choice.
+
 For HTTP 401 responses, a provider may expose a plain-text `AuthenticationErrorMessage`; `AIProvider.ClassifyHttpError(..., IAIProvider)` uses it instead of generic text and the server body only when it passes the length, control- and Unicode-format-character, URL-marker, email-address, and domain-name checks. Unsafe or missing messages use the existing provider-name classification. HTTP 403 responses always use the existing provider-name classification.
 
 ### Migration Guide

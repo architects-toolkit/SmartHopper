@@ -41,6 +41,12 @@ namespace SmartHopper.Providers.OpenAI
         /// </summary>
         internal const string ChatGptCredentialTag = "chatgpt";
 
+        /// <summary>
+        /// Value written to <see cref="AIRequestCall.ResolvedCredentialTag"/> by callers that
+        /// must force the direct API-key request shape (for example batch submissions).
+        /// </summary>
+        internal const string ApiKeyCredentialTag = "api-key";
+
         /// <summary>Refresh skew: access tokens are rotated once inside this window of expiry.</summary>
         private static readonly TimeSpan TokenRefreshSkew = TimeSpan.FromSeconds(60);
 
@@ -86,6 +92,21 @@ namespace SmartHopper.Providers.OpenAI
                 .Split(' ', StringSplitOptions.RemoveEmptyEntries)
                 .Contains(ChatGptOAuth.PlanUsageScope, StringComparer.Ordinal);
 
+        /// <inheritdoc/>
+        protected override string GetRequestCredential(AIRequestCall request)
+        {
+            if (string.Equals(request?.ResolvedCredentialTag, ChatGptCredentialTag, StringComparison.Ordinal))
+            {
+                var accessToken = this.GetSetting<string>("ChatGptAccessToken");
+                if (!string.IsNullOrWhiteSpace(accessToken))
+                {
+                    return accessToken;
+                }
+            }
+
+            return base.GetRequestCredential(request);
+        }
+
         /// <summary>
         /// Falls back to the direct API key when the OAuth access token was the primary
         /// credential and got rejected (401/403). Returns null when the API key itself
@@ -106,17 +127,29 @@ namespace SmartHopper.Providers.OpenAI
         public override string? AuthenticationErrorMessage =>
             "OpenAI rejected the credentials. Reconnect via 'Continue with ChatGPT' in SmartHopper settings, or check the API key.";
 
+        /// <inheritdoc/>
+        protected override AIRequestCall CreateAuthFallbackRequest(AIRequestCall request)
+        {
+            var fallbackRequest = request.CreateExecutionCopy();
+            fallbackRequest.ResolvedCredentialTag = null;
+            return fallbackRequest;
+        }
+
         /// <summary>
         /// Prepares ChatGPT sign-in authentication for the request. When the stored grant
         /// is the active credential this ensures a fresh access token (refreshing when
         /// close to expiry), declares the streaming transport the plan-usage route
-        /// requires, and flags the request so <see cref="GetApiKey"/> returns the token.
+        /// requires, and flags the request so <see cref="GetRequestCredential"/> returns the token.
         /// Requests that carry audio keep the direct API key path, because the
         /// sign-in route does not accept audio input.
         /// </summary>
         internal async Task<AIRequestCall> PrepareChatGptAuthAsync(AIRequestCall request, CancellationToken cancellationToken)
         {
-            request.ResolvedCredential = null;
+            if (string.Equals(request.ResolvedCredentialTag, ApiKeyCredentialTag, StringComparison.Ordinal))
+            {
+                return request;
+            }
+
             request.ResolvedCredentialTag = null;
             if (!this.IsChatGptConnected)
             {
@@ -141,9 +174,8 @@ namespace SmartHopper.Providers.OpenAI
                 return request;
             }
 
-            // The request carries the resolved credential so every downstream stage
-            // (authentication, body encoding, fallback retry) can see it.
-            request.ResolvedCredential = accessToken;
+            // The request carries only a non-secret credential tag. Authentication,
+            // body encoding and fallback retry use it to resolve the token just-in-time.
             request.ResolvedCredentialTag = ChatGptCredentialTag;
 
             // ChatGPT plan usage is only served through the streaming Responses endpoint.

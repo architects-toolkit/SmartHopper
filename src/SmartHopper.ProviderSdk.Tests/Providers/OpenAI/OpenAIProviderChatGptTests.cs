@@ -98,6 +98,43 @@ namespace SmartHopper.ProviderSdk.Tests.Providers.OpenAI
             ProviderSdkHost.SettingsStoreFactory = this.previousStoreFactory!;
         }
 
+        /// <summary>Managed grant tokens and sensitive account metadata stay hidden and encrypted.</summary>
+        [Fact]
+        public void ChatGptCredentialDescriptors_AreHiddenSecrets()
+        {
+            var settings = new OpenAIProviderSettings(this.provider);
+            var descriptors = settings.GetSettingDescriptors().ToDictionary(d => d.Name, StringComparer.Ordinal);
+
+            foreach (var key in new[]
+            {
+                "ChatGptAccessToken",
+                "ChatGptRefreshToken",
+                "ChatGptIdToken",
+                "ChatGptAccessTokenExpiresAt",
+                "ChatGptEmail",
+            })
+            {
+                Assert.True(descriptors[key].IsSecret, $"{key} must be marked secret");
+                Assert.True(descriptors[key].IsHidden, $"{key} must be hidden");
+            }
+        }
+
+        /// <summary>The one-shot sign-in action is removed even when the unchecked form value is false.</summary>
+        [Fact]
+        public void ValidateSettings_RemovesConnectActionWhenFalse()
+        {
+            var settings = new OpenAIProviderSettings(this.provider);
+            var values = new Dictionary<string, object>
+            {
+                ["ChatGptConnect"] = false,
+                ["ChatGptAccessToken"] = "must-not-round-trip",
+            };
+
+            Assert.True(settings.ValidateSettings(values));
+            Assert.False(values.ContainsKey("ChatGptConnect"));
+            Assert.False(values.ContainsKey("ChatGptAccessToken"));
+        }
+
         /// <summary>An API key alone configures the provider.</summary>
         [Fact]
         public void IsConfigured_TrueWithApiKeyOnly()
@@ -234,15 +271,19 @@ namespace SmartHopper.ProviderSdk.Tests.Providers.OpenAI
             this.Seed(settings);
 
             var authorizations = new List<string?>();
+            var bodies = new List<string?>();
             ProviderSdkHost.HttpClientFactory = TestProviderHttpClientFactory.WithResponse(
-                (request, _) =>
+                async (request, _) =>
                 {
                     authorizations.Add(request.Headers.Authorization?.Parameter);
+                    bodies.Add(request.Content == null
+                        ? null
+                        : await request.Content.ReadAsStringAsync().ConfigureAwait(false));
                     var status = authorizations.Count == 1 ? HttpStatusCode.Unauthorized : HttpStatusCode.OK;
-                    return Task.FromResult(new HttpResponseMessage(status)
+                    return new HttpResponseMessage(status)
                     {
                         Content = new StringContent(authorizations.Count == 1 ? "{\"error\":{\"message\":\"bad token\"}}" : SseBody),
-                    });
+                    };
                 });
 
             var result = (AIReturn)await this.provider.Call(CreateRequest()).ConfigureAwait(false);
@@ -253,6 +294,12 @@ namespace SmartHopper.ProviderSdk.Tests.Providers.OpenAI
                 string.Join(" | ", result.Messages?.Select(m => m?.Message ?? string.Empty) ?? Enumerable.Empty<string>()));
             Assert.Equal(AccessToken, authorizations[0]);
             Assert.Equal(ApiKey, authorizations[1]);
+
+            Assert.Equal(2, bodies.Count);
+            var primaryBody = JObject.Parse(bodies[0]!);
+            var fallbackBody = JObject.Parse(bodies[1]!);
+            Assert.Null(primaryBody["max_output_tokens"]);
+            Assert.NotNull(fallbackBody["max_output_tokens"]);
         }
 
         /// <summary>
@@ -294,21 +341,51 @@ namespace SmartHopper.ProviderSdk.Tests.Providers.OpenAI
             var responses = CreateRequest("/responses");
             await this.provider.PrepareChatGptAuthAsync(responses, CancellationToken.None).ConfigureAwait(false);
             Assert.True(this.provider.IsChatGptConnected);
-            Assert.Equal(AccessToken, responses.ResolvedCredential);
             Assert.Equal("chatgpt", responses.ResolvedCredentialTag);
             Assert.True(responses.WantsStreaming);
 
             var models = CreateRequest("/models");
             await this.provider.PrepareChatGptAuthAsync(models, CancellationToken.None).ConfigureAwait(false);
-            Assert.Equal(AccessToken, models.ResolvedCredential);
             Assert.Equal("chatgpt", models.ResolvedCredentialTag);
             Assert.False(models.WantsStreaming);
 
             var audio = CreateRequest("/audio/speech");
             await this.provider.PrepareChatGptAuthAsync(audio, CancellationToken.None).ConfigureAwait(false);
-            Assert.Null(audio.ResolvedCredential);
             Assert.Null(audio.ResolvedCredentialTag);
             Assert.False(audio.WantsStreaming);
+        }
+
+        /// <summary>A forced API-key credential slot bypasses OAuth selection and refresh.</summary>
+        [Fact]
+        public async Task PrepareChatGptAuthAsync_ForcedApiKey_SkipsOAuthRefresh()
+        {
+            var settings = GrantSettings();
+            settings["ChatGptAccessTokenExpiresAt"] = DateTimeOffset.UtcNow.AddMinutes(-5).ToString("O");
+            settings["ChatGptRefreshToken"] = "rt_old";
+            this.Seed(settings);
+
+            var refreshCalls = 0;
+            var previousRefresh = this.provider.OAuthRefreshAsync;
+            this.provider.OAuthRefreshAsync = (_, _, _) =>
+            {
+                refreshCalls++;
+                throw new InvalidOperationException("refresh must not run");
+            };
+
+            try
+            {
+                var request = CreateRequest("/responses");
+                request.ResolvedCredentialTag = OpenAIProvider.ApiKeyCredentialTag;
+                await this.provider.PrepareChatGptAuthAsync(request, CancellationToken.None).ConfigureAwait(false);
+
+                Assert.Equal(OpenAIProvider.ApiKeyCredentialTag, request.ResolvedCredentialTag);
+                Assert.False(request.WantsStreaming);
+                Assert.Equal(0, refreshCalls);
+            }
+            finally
+            {
+                this.provider.OAuthRefreshAsync = previousRefresh;
+            }
         }
 
         /// <summary>
@@ -323,7 +400,6 @@ namespace SmartHopper.ProviderSdk.Tests.Providers.OpenAI
             var request = CreateRequest("/responses");
             await this.provider.PrepareChatGptAuthAsync(request, CancellationToken.None).ConfigureAwait(false);
 
-            Assert.Null(request.ResolvedCredential);
             Assert.Null(request.ResolvedCredentialTag);
             Assert.False(request.WantsStreaming);
         }

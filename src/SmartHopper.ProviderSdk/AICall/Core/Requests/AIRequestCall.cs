@@ -88,17 +88,9 @@ namespace SmartHopper.ProviderSdk.AICall.Core.Requests
         public AIRequestCall? Source { get; internal set; }
 
         /// <summary>
-        /// Gets or sets the credential the provider resolved for this request during
-        /// <c>PreCallAsync</c>. When set, it overrides the provider's default credential
-        /// lookup for this request (for example a signed-in OAuth token instead of the
-        /// configured API key).
-        /// </summary>
-        public string? ResolvedCredential { get; set; }
-
-        /// <summary>
-        /// Gets or sets an opaque tag identifying which credential slot
-        /// <see cref="ResolvedCredential"/> was selected from. Providers can use it to
-        /// pick a different credential when retrying after an authentication failure.
+        /// Gets or sets an opaque tag identifying which credential slot the provider
+        /// selected for this request. The credential itself is intentionally not carried
+        /// on the request object; providers resolve it just-in-time during execution.
         /// </summary>
         public string? ResolvedCredentialTag { get; set; }
 
@@ -300,6 +292,7 @@ namespace SmartHopper.ProviderSdk.AICall.Core.Requests
                 HttpMethod = this.HttpMethod,
                 Authentication = this.Authentication,
                 ContentType = this.ContentType,
+                ResolvedCredentialTag = this.ResolvedCredentialTag,
                 Headers = new Dictionary<string, string>(this.Headers ?? new Dictionary<string, string>(), StringComparer.OrdinalIgnoreCase),
                 Body = this.Body,
                 Parameters = this.Parameters,
