@@ -120,7 +120,7 @@ namespace SmartHopper.Components.AI
             pManager.AddBooleanParameter("Batch", "B", "When true, queues all AI calls from a single component run into one asynchronous batch request (lower cost on providers that support batching).", GH_ParamAccess.item, false);
             pManager.AddIntegerParameter("Timeout", "Tout", "Request timeout in seconds. Leave disconnected to use the global timeout from SmartHopper settings.", GH_ParamAccess.item);
             pManager.AddTextParameter("Extras", "X", "Provider-specific options as a JSON object. Connect the output of an Extra Settings component.", GH_ParamAccess.item, string.Empty);
-            pManager.AddBooleanParameter("Reuse results", "R", "When true (default), identical requests in the same run are sent to the AI provider only once and the result is reused for every occurrence. When false, every call is sent to the AI provider independently. Reusing results saves tokens (and money!).", GH_ParamAccess.item, true);
+            pManager.AddBooleanParameter("Reuse results", "Ru", "When true (default), identical requests in the same run are sent to the AI provider only once and the result is reused for every occurrence. When false, every call is sent to the AI provider independently. Reusing results saves tokens (and money!).", GH_ParamAccess.item, true);
 
             // All inputs are optional - use safe index access with bounds checking
             try
