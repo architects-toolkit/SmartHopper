@@ -14,6 +14,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+Many thanks to the following contributors to this release:
+
+- [marc-romu](https://github.com/marc-romu)
+
+----
+
 ### Fixed
 
 - GitHub Pages deployment now survives workflow retries: the Pages artifact name includes the run attempt so immutable artifacts from earlier attempts cannot duplicate, and the workflow waits for artifact metadata propagation before `deploy-pages` queries it.
