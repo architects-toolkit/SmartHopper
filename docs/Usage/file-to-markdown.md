@@ -294,6 +294,7 @@ DOCX, XLSX, and PPTX share the same OpenXML foundation, but each format applies 
 
 - DOCX ordered and unordered lists are supported.
 - Indentation and numbering are preserved by translating each list level to the corresponding Markdown indentation/numbering.
+- Ordered lists honor the numbering's declared start (`w:start`/`w:startOverride`) and continue per numbering instance — a Word list beginning at `3.` is emitted as `3.`, not renumbered from `1.`; items of the same instance keep incrementing across interleaved lists or unnumbered paragraphs.
 
 #### XLSX Cell Formatting
 
@@ -390,9 +391,9 @@ No Python or external runtime dependencies required.
 #### MarkdownListRenumberer (post-processing)
 
 - Static utility applied by `FileConverterRegistry.ConvertAsync` to every successful conversion result, regardless of format
-- Rewrites consecutive ordered-list items (`1.`, `2.`, ...) to increasing integers, tracked per indentation level
-- Needed because converters normalize non-CommonMark list markers (lettered `a)`, Roman `i.`) to a repeated `1.` per item; this pass restores visually correct sequential numbering
-- A list at a given indentation ends on non-blank, non-list content, or is reset by a shallower-indented list item (which also clears deeper nested counters)
+- Rewrites consecutive ordered-list items (`1.`, `2.`, ...) to increasing integers, tracked per indentation level — but only when a run has more than one item and its numbers are not already consecutive
+- Needed because converters normalize non-CommonMark list markers (lettered `a)`, Roman `i.`) to a repeated `1.` per item; this pass restores visually correct sequential numbering while preserving declared start numbers — a list that legitimately starts at `2.` or `3.` keeps it, and a single-item list is never renumbered
+- A run at a given indentation ends on non-blank, non-list content, or is reset by a shallower-indented list item (which also ends deeper nested runs)
 
 #### MarkdownStyleCleanup (post-processing)
 

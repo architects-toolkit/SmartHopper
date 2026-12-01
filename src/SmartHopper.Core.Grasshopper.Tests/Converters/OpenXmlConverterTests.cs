@@ -235,6 +235,129 @@ namespace SmartHopper.Core.Grasshopper.Tests.Converters
             Assert.Contains("2. Second", result.MarkdownContent);
         }
 
+        [Fact(DisplayName = "DocxConverter_OrderedListHonorsDeclaredStart")]
+        public async Task DocxConverter_OrderedListHonorsDeclaredStart()
+        {
+            var filePath = Path.Combine(this._tempDir, "ordered-start.docx");
+            using (var doc = WordprocessingDocument.Create(filePath, WordprocessingDocumentType.Document))
+            {
+                var mainPart = doc.AddMainDocumentPart();
+                var numberingPart = mainPart.AddNewPart<NumberingDefinitionsPart>();
+                numberingPart.Numbering = new W.Numbering(
+                    new W.AbstractNum(
+                        new W.Level(
+                            new W.StartNumberingValue { Val = 3 },
+                            new W.NumberingFormat { Val = W.NumberFormatValues.Decimal },
+                            new W.LevelText { Val = "%1." })
+                        { LevelIndex = 0 })
+                    { AbstractNumberId = 1 },
+                    new W.NumberingInstance(new W.AbstractNumId { Val = 1 }) { NumberID = 1 });
+
+                mainPart.Document = new W.Document(new W.Body(
+                    new W.Paragraph(
+                        new W.ParagraphProperties(new W.NumberingProperties(
+                            new W.NumberingId { Val = 1 },
+                            new W.NumberingLevelReference { Val = 0 })),
+                        new W.Run(new W.Text("Results"))),
+                    new W.Paragraph(
+                        new W.ParagraphProperties(new W.NumberingProperties(
+                            new W.NumberingId { Val = 1 },
+                            new W.NumberingLevelReference { Val = 0 })),
+                        new W.Run(new W.Text("Discussion")))));
+            }
+
+            var result = await new DocxConverter().ConvertAsync(filePath, new FileConversionOptions());
+            Assert.True(result.IsSuccess);
+            Assert.Contains("3. Results", result.MarkdownContent);
+            Assert.Contains("4. Discussion", result.MarkdownContent);
+            Assert.DoesNotContain("1. Results", result.MarkdownContent);
+        }
+
+        [Fact(DisplayName = "DocxConverter_OrderedListStartOverride")]
+        public async Task DocxConverter_OrderedListStartOverride()
+        {
+            var filePath = Path.Combine(this._tempDir, "ordered-start-override.docx");
+            using (var doc = WordprocessingDocument.Create(filePath, WordprocessingDocumentType.Document))
+            {
+                var mainPart = doc.AddMainDocumentPart();
+                var numberingPart = mainPart.AddNewPart<NumberingDefinitionsPart>();
+                numberingPart.Numbering = new W.Numbering(
+                    new W.AbstractNum(
+                        new W.Level(
+                            new W.NumberingFormat { Val = W.NumberFormatValues.Decimal },
+                            new W.LevelText { Val = "%1." })
+                        { LevelIndex = 0 })
+                    { AbstractNumberId = 1 },
+                    new W.NumberingInstance(
+                        new W.AbstractNumId { Val = 1 },
+                        new W.LevelOverride(
+                            new W.StartOverrideNumberingValue { Val = 5 })
+                        { LevelIndex = 0 })
+                    { NumberID = 1 });
+
+                mainPart.Document = new W.Document(new W.Body(
+                    new W.Paragraph(
+                        new W.ParagraphProperties(new W.NumberingProperties(
+                            new W.NumberingId { Val = 1 },
+                            new W.NumberingLevelReference { Val = 0 })),
+                        new W.Run(new W.Text("First"))),
+                    new W.Paragraph(
+                        new W.ParagraphProperties(new W.NumberingProperties(
+                            new W.NumberingId { Val = 1 },
+                            new W.NumberingLevelReference { Val = 0 })),
+                        new W.Run(new W.Text("Second")))));
+            }
+
+            var result = await new DocxConverter().ConvertAsync(filePath, new FileConversionOptions());
+            Assert.True(result.IsSuccess);
+            Assert.Contains("5. First", result.MarkdownContent);
+            Assert.Contains("6. Second", result.MarkdownContent);
+        }
+
+        [Fact(DisplayName = "DocxConverter_OrderedListContinuesAfterInterleavedList")]
+        public async Task DocxConverter_OrderedListContinuesAfterInterleavedList()
+        {
+            var filePath = Path.Combine(this._tempDir, "ordered-continue.docx");
+            using (var doc = WordprocessingDocument.Create(filePath, WordprocessingDocumentType.Document))
+            {
+                var mainPart = doc.AddMainDocumentPart();
+                var numberingPart = mainPart.AddNewPart<NumberingDefinitionsPart>();
+                numberingPart.Numbering = new W.Numbering(
+                    new W.AbstractNum(
+                        new W.Level(
+                            new W.NumberingFormat { Val = W.NumberFormatValues.Decimal },
+                            new W.LevelText { Val = "%1." })
+                        { LevelIndex = 0 })
+                    { AbstractNumberId = 1 },
+                    new W.AbstractNum(
+                        new W.Level(
+                            new W.NumberingFormat { Val = W.NumberFormatValues.Bullet },
+                            new W.LevelText { Val = "•" })
+                        { LevelIndex = 0 })
+                    { AbstractNumberId = 2 },
+                    new W.NumberingInstance(new W.AbstractNumId { Val = 1 }) { NumberID = 1 },
+                    new W.NumberingInstance(new W.AbstractNumId { Val = 2 }) { NumberID = 2 });
+
+                W.Paragraph NumberedItem(int numId, string text) => new W.Paragraph(
+                    new W.ParagraphProperties(new W.NumberingProperties(
+                        new W.NumberingId { Val = numId },
+                        new W.NumberingLevelReference { Val = 0 })),
+                    new W.Run(new W.Text(text)));
+
+                mainPart.Document = new W.Document(new W.Body(
+                    NumberedItem(1, "First"),
+                    NumberedItem(1, "Second"),
+                    NumberedItem(2, "Bullet"),
+                    NumberedItem(1, "Third")));
+            }
+
+            var result = await new DocxConverter().ConvertAsync(filePath, new FileConversionOptions());
+            Assert.True(result.IsSuccess);
+            Assert.Contains("1. First", result.MarkdownContent);
+            Assert.Contains("2. Second", result.MarkdownContent);
+            Assert.Contains("3. Third", result.MarkdownContent);
+        }
+
         [Fact(DisplayName = "DocxConverter_TableCellFormatting")]
         public async Task DocxConverter_TableCellFormatting()
         {
