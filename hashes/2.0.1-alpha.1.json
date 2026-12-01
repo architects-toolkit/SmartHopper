@@ -1,0 +1,32 @@
+{
+  "algorithm": "SHA-256",
+  "metadata": {
+    "commitSha": "c8ac07882b9d787124db13e9fcdd6cc6591fe6ab",
+    "buildNumber": "3",
+    "platforms": [
+      "net7.0-windows",
+      "net7.0"
+    ],
+    "repository": "architects-toolkit/SmartHopper"
+  },
+  "providers": {
+    "SmartHopper.Providers.MistralAI.dll-net7.0-windows": "d28d83c889f40dad3a29f57a5dbc6a7b9e2a0a91c2a57b3710643d49d5a5ca48",
+    "SmartHopper.Providers.OpenRouter.dll-net7.0": "6240b918671a8032b72c68a20b3f9eb290f7d44bdfe8adee1ad46d2cba41af15",
+    "SmartHopper.Providers.LocalAI.dll-net7.0-windows": "a058ac4979dadf4526243bc510cd938653c276ac4b7244790453021a16ef9688",
+    "SmartHopper.Providers.Anthropic.dll-net7.0": "3499307f6285a0cc392ae4cc4c13b98dc0e28c688d92048ccc95682992d25c4c",
+    "SmartHopper.Providers.OpenAI.dll-net7.0": "7c862523248610739ccb51451e7629d4bf14087f1a17516280b818081debcf3f",
+    "SmartHopper.Providers.LocalAI.dll-net7.0": "3b07254a2e2350510f38b90dfd0a3a0887b79801b84331ecde6fb4c927e9e99e",
+    "SmartHopper.Providers.Ollama.dll-net7.0": "3f9a31d22e13fcad58bd087c49550fe2a028f305d00c46ee4cdffede0971f934",
+    "SmartHopper.Providers.MistralAI.dll-net7.0": "6d7ccf1cc893d1dbfa7ae3ce3d25642f383cc54f72ccfcad97d7fd6673c1ff31",
+    "SmartHopper.Providers.Ollama.dll-net7.0-windows": "dc1918575dbbca6c6ac0ef1a098923d3c860b68f2ef9283c9a28e1272f32a8f5",
+    "SmartHopper.Providers.Anthropic.dll-net7.0-windows": "57172ae270207742bc7d04e621c5378448b3e0670c996de85f4975a73f75b694",
+    "SmartHopper.Providers.DeepSeek.dll-net7.0": "ff69312b52e005e6433413ee78fb9d58eb6e66e8401d44b00b6062c31fd76384",
+    "SmartHopper.Providers.DeepSeek.dll-net7.0-windows": "4815bcf4f91a30ec9d201a3cdd666c91c95135024bf141caa29d60ba13e6064a",
+    "SmartHopper.Providers.Gemini.dll-net7.0-windows": "6f6c9a1c30b4b93ea0dd6506c20e0e976642b4d61a38519421e958a2a869ea5a",
+    "SmartHopper.Providers.OpenAI.dll-net7.0-windows": "af7c7b7e6f5f6b9cd4fe4bdd42101e78597188b3f7646c6f1c90903e221ff16c",
+    "SmartHopper.Providers.OpenRouter.dll-net7.0-windows": "522064e2f6cf2a17d360aa3d0f025495a43c16e5136b6e2d290291cf5b685127",
+    "SmartHopper.Providers.Gemini.dll-net7.0": "cacccbdbaa7c9cc4e8f4baf1a923701b3b0600aa506aa2b073300de88ab3ee60"
+  },
+  "version": "2.0.1-alpha.1",
+  "generated": "2026-12-01T20:38:23Z"
+}
