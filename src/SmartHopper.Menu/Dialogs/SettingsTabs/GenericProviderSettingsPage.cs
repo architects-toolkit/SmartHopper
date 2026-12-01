@@ -901,7 +901,7 @@ namespace SmartHopper.Menu.Dialogs.SettingsTabs
         {
             try
             {
-                this.RefreshDynamicControls();
+                this.ReloadProviderSettings();
             }
             catch (Exception ex)
             {
