@@ -2,7 +2,38 @@
 
 Adapter components in `src/SmartHopper.Components/Input/` that package Grasshopper data, media, files, web pages, forum posts, and system/context instructions into `AIInputPayload` (`Input >`) for any [Output component](../Output/index.md).
 
-## Component catalog (`SmartHopper → B. Input`)
+---
+
+## Metadata
+
+| Property | Value |
+| --- | --- |
+| **Source Code** | `src/SmartHopper.Components/Input/` |
+| **Since Version** | 0.1.0 |
+| **Last Updated** | 2026-12-01 |
+| **Documentation Maintainer** | SmartHopper Community |
+
+---
+
+## Why Read This?
+
+Input components convert ordinary Grasshopper values and external content into the normalized payloads consumed by AI output components. Read this page when choosing the right adapter, wiring multimodal content into a prompt, or adding a new input adapter.
+
+**You should read this if you:**
+
+- Need to package text, numbers, images, audio, files, web pages, or canvas data for an AI request
+- Want to understand what each input adapter emits beyond `Input >`
+- Are implementing or reviewing a component under `src/SmartHopper.Components/Input/`
+
+---
+
+## End-User Guide
+
+### Overview
+
+Drop the adapter for the source type onto the canvas, provide its source data, and wire its `Input >` output into a compatible Output component. File and web adapters perform local packaging first; visual-evidence compatibility is resolved later by the consuming output component's request preparation.
+
+### Component catalog (`SmartHopper → B. Input`)
 
 | Component | Display Name | Nickname | What it packages |
 | --- | --- | --- | --- |
@@ -29,12 +60,30 @@ Adapter components in `src/SmartHopper.Components/Input/` that package Grasshopp
 | `McNeelPost2AIComponent` | McNeel Post to AI | `McNeelPost2AI` | McNeel Discourse forum post by `Post ID` |
 | `McNeelTopic2AIComponent` | McNeel Topic to AI | `McNeelTopic2AI` | McNeel Discourse forum topic by `Topic ID` and `Max Posts` |
 
-## Base classes
+---
+
+## Developer Reference
+
+### Base classes
 
 - Synchronous adapters derive from [`AIInputAdapterBase`](../ComponentBase/AIInputAdapterBase.md), which seals `RegisterOutputParams` to expose `Input >` (`>`) at index 0 and provides `CreateTextPayload`, `CreateImagePayload`, `CreateAudioPayload`, `CreateContextPayload`, and `WrapPayload`.
 - Asynchronous adapters that fetch or convert external resources (`File2AIComponent`, `Web2AIComponent`, and the forum/canvas adapters) derive from [`StatefulComponentBase`](../ComponentBase/StatefulComponentBase.md) or [`AIStatefulAsyncComponentBase`](../ComponentBase/AIStatefulAsyncComponentBase.md). File/Web-to-AI packaging makes no provider call — visual-evidence compatibility is resolved later by the consuming output component's request preparation.
 
-## Related documentation
+### Extension points
+
+Add a new adapter in `src/SmartHopper.Components/Input/`, choose the synchronous or stateful base according to whether external work is required, and keep `Input >` as the first output through the base-class contract.
+
+---
+
+## Architecture & Design
+
+### Data flow
+
+```text
+Grasshopper values or external content → Input adapter → AIInputPayload (Input >) → Output component/provider request
+```
+
+### Related documentation
 
 - [AIInputPayload](../../Architecture/AIInputPayload.md)
 - [Output Components](../Output/index.md)
