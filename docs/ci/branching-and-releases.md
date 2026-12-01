@@ -265,7 +265,7 @@ from it, revert the offending change there, and ship a new patch release.
 | `release-1-prepare.yml` | manual | Creates a release-preparation pull request. |
 | `release-2-tag-on-merge.yml` | merged release-prep pull requests | Creates release tags and draft releases. |
 | `release-3-build.yml` | published releases | Builds release artifacts. |
-| `release-4-deploy-pages.yml` | published releases | Deploys release documentation and hashes to Pages. |
+| `release-4-deploy-pages.yml` | pushes to `main` that change `hashes/**`, manual | Deploys release documentation and hashes to Pages. The artifact name is attempt-scoped and metadata visibility is polled before deployment so retries do not fail on duplicate or not-yet-indexed artifacts. |
 | `release-5-upload-yak.yml` | published releases / manual | Uploads the tagged package to Yak. |
 | `stabilization-1-start.yml` | manual | Creates a `release/X.Y` stabilization line. |
 | `stabilization-2-promote.yml` | daily schedule / manual | Promotes eligible stabilization stages. |

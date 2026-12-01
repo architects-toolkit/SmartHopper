@@ -5,11 +5,21 @@ inputs:
     description: 'Directory containing the GitHub Pages content to deploy'
     required: false
     default: '.github/pages'
+  artifact-name:
+    description: 'Name of the GitHub Pages artifact to upload'
+    required: false
+    default: 'github-pages'
+outputs:
+  artifact-id:
+    description: 'ID of the uploaded GitHub Pages artifact'
+    value: ${{ steps.upload-pages-artifact.outputs.artifact_id }}
 
 runs:
   using: 'composite'
   steps:
     - name: Upload GitHub Pages Artifact
+      id: upload-pages-artifact
       uses: actions/upload-pages-artifact@v5
       with:
+        name: ${{ inputs.artifact-name }}
         path: ${{ inputs.pages-directory }}
