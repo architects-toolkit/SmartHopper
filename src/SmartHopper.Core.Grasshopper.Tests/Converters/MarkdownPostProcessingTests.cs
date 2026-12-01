@@ -94,6 +94,64 @@ namespace SmartHopper.Core.Grasshopper.Tests.Converters
         }
 
         [Fact]
+        public void Renumberer_PreservesSingleItemNumber()
+        {
+            const string input = "3. Results";
+
+            string actual = MarkdownListRenumberer.Renumber(input);
+            Assert.Equal("3. Results", actual);
+        }
+
+        [Fact]
+        public void Renumberer_PreservesListStartingAboveOne()
+        {
+            const string input =
+                "2. A\n" +
+                "3. B\n" +
+                "4. C";
+
+            string actual = MarkdownListRenumberer.Renumber(input);
+            Assert.Equal(input, actual);
+        }
+
+        [Fact]
+        public void Renumberer_RenumbersNonSequentialKeepingStart()
+        {
+            const string input =
+                "2. A\n" +
+                "5. B\n" +
+                "9. C";
+
+            string actual = MarkdownListRenumberer.Renumber(input);
+            Assert.Equal("2. A\n3. B\n4. C", actual);
+        }
+
+        [Fact]
+        public void Renumberer_NewRunAfterContentKeepsOwnStart()
+        {
+            const string input =
+                "1. A\n" +
+                "Some paragraph.\n" +
+                "5. B";
+
+            string actual = MarkdownListRenumberer.Renumber(input);
+            Assert.Equal(input, actual);
+        }
+
+        [Fact]
+        public void Renumberer_PreservesNestedSequentialRun()
+        {
+            const string input =
+                "1. A\n" +
+                "   7. x\n" +
+                "   8. y\n" +
+                "2. B";
+
+            string actual = MarkdownListRenumberer.Renumber(input);
+            Assert.Equal(input, actual);
+        }
+
+        [Fact]
         public void Placeholders_AppendsMarkerForEmbeddedImageWithoutOne()
         {
             var images = new List<VersatileImage> { EmbeddedImage() };

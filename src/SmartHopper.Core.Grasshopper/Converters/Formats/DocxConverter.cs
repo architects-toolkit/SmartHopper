@@ -386,7 +386,7 @@ namespace SmartHopper.Core.Grasshopper.Converters.Formats
             var ilvl = (int)(numPr.NumberingLevelReference?.Val?.Value ?? 0);
             var numId = (int)(numPr.NumberingId?.Val?.Value ?? 0);
             var indent = new string(' ', ilvl * 2);
-            var marker = context.NumberingState.GetMarker(numId, ilvl, context.NumberingDefinitions);
+            var marker = context.NumberingState.GetMarker(numId, ilvl, context.NumberingDefinitions, context.NumberingStartValues);
 
             markdown.Append(indent).Append(marker).Append(' ').AppendLine(text);
         }
@@ -789,11 +789,15 @@ namespace SmartHopper.Core.Grasshopper.Converters.Formats
             return sb.ToString().TrimEnd();
         }
 
-        private static IReadOnlyDictionary<int, IReadOnlyDictionary<int, Level>> LoadNumbering(MainDocumentPart? mainPart)
+        private static (IReadOnlyDictionary<int, IReadOnlyDictionary<int, Level>> Levels,
+            IReadOnlyDictionary<(int NumId, int Ilvl), int> Starts) LoadNumbering(MainDocumentPart? mainPart)
         {
+            var levels = new Dictionary<int, IReadOnlyDictionary<int, Level>>();
+            var starts = new Dictionary<(int NumId, int Ilvl), int>();
+
             if (mainPart?.NumberingDefinitionsPart?.Numbering == null)
             {
-                return new Dictionary<int, IReadOnlyDictionary<int, Level>>();
+                return (levels, starts);
             }
 
             var numbering = mainPart.NumberingDefinitionsPart.Numbering;
@@ -801,18 +805,37 @@ namespace SmartHopper.Core.Grasshopper.Converters.Formats
                 a => (int)(a.AbstractNumberId?.Value ?? 0),
                 a => (IReadOnlyDictionary<int, Level>)a.Elements<Level>().ToDictionary(l => (int)(l.LevelIndex?.Value ?? 0)));
 
-            var result = new Dictionary<int, IReadOnlyDictionary<int, Level>>();
             foreach (var num in numbering.Elements<DocumentFormat.OpenXml.Wordprocessing.NumberingInstance>())
             {
                 var numId = (int)(num.NumberID?.Value ?? 0);
                 var abstractNumId = (int)(num.AbstractNumId?.Val?.Value ?? 0);
-                if (abstractNums.TryGetValue(abstractNumId, out var levels))
+                if (!abstractNums.TryGetValue(abstractNumId, out var numLevels))
                 {
-                    result[numId] = levels;
+                    continue;
+                }
+
+                levels[numId] = numLevels;
+                foreach (var level in numLevels)
+                {
+                    int declaredStart = level.Value.GetFirstChild<StartNumberingValue>()?.Val?.Value ?? 1;
+                    if (declaredStart != 1)
+                    {
+                        starts[(numId, level.Key)] = declaredStart;
+                    }
+                }
+
+                foreach (var levelOverride in num.Elements<LevelOverride>())
+                {
+                    var ilvl = levelOverride.LevelIndex?.Value;
+                    var startOverride = levelOverride.GetFirstChild<StartOverrideNumberingValue>()?.Val?.Value;
+                    if (ilvl.HasValue && startOverride.HasValue)
+                    {
+                        starts[(numId, ilvl.Value)] = startOverride.Value;
+                    }
                 }
             }
 
-            return result;
+            return (levels, starts);
         }
 
         private static string ResolveColorOpen(RunProperties? rPr)
@@ -915,7 +938,7 @@ namespace SmartHopper.Core.Grasshopper.Converters.Formats
                 this.Comments = LoadComments(mainPart, options.PreserveComments);
                 this.Footnotes = options.PreserveFootnotes ? LoadFootnotes(mainPart) : new Dictionary<int, string>();
                 this.Endnotes = options.PreserveEndnotes ? LoadEndnotes(mainPart) : new Dictionary<int, string>();
-                this.NumberingDefinitions = LoadNumbering(mainPart);
+                (this.NumberingDefinitions, this.NumberingStartValues) = LoadNumbering(mainPart);
                 this.Styles = mainPart?.StyleDefinitionsPart?.Styles;
                 this.NumberingState = new ListNumberingState();
             }
@@ -934,6 +957,8 @@ namespace SmartHopper.Core.Grasshopper.Converters.Formats
 
             public IReadOnlyDictionary<int, IReadOnlyDictionary<int, Level>> NumberingDefinitions { get; }
 
+            public IReadOnlyDictionary<(int NumId, int Ilvl), int> NumberingStartValues { get; }
+
             public Styles? Styles { get; }
 
             public ListNumberingState NumberingState { get; }
@@ -943,54 +968,53 @@ namespace SmartHopper.Core.Grasshopper.Converters.Formats
 
         /// <summary>
         /// Tracks numbering state for DOCX lists so ordered lists can emit incrementing numbers.
+        /// Counters live per (numbering instance, level) for the whole document — the same
+        /// instance continues numbering across interleaved lists and unnumbered paragraphs,
+        /// starts at the level's declared <c>w:start</c>/<c>w:startOverride</c> value instead
+        /// of always 1, and resets deeper levels when a shallower item of the same instance
+        /// appears (matching how Word restarts nested levels).
         /// </summary>
         private sealed class ListNumberingState
         {
             private readonly Dictionary<(int numId, int ilvl), int> counters = new();
-            private (int numId, int ilvl)? last;
 
             public string GetMarker(
                 int numId,
                 int ilvl,
-                IReadOnlyDictionary<int, IReadOnlyDictionary<int, Level>> numberingDefinitions)
+                IReadOnlyDictionary<int, IReadOnlyDictionary<int, Level>> numberingDefinitions,
+                IReadOnlyDictionary<(int NumId, int Ilvl), int> startValues)
             {
                 var key = (numId, ilvl);
                 bool isOrdered = IsOrdered(numId, ilvl, numberingDefinitions);
 
-                if (last.HasValue)
+                int value;
+                if (this.counters.TryGetValue(key, out var existing))
                 {
-                    var lastKey = last.Value;
-                    if (lastKey.numId == numId && lastKey.ilvl == ilvl)
-                    {
-                        counters[key]++;
-                    }
-                    else if (lastKey.numId != numId)
-                    {
-                        counters.Clear();
-                        counters[key] = 1;
-                    }
-                    else if (lastKey.ilvl < ilvl)
-                    {
-                        counters[key] = 1;
-                    }
-                    else
-                    {
-                        counters[key] = counters.TryGetValue(key, out var existing) ? existing + 1 : 1;
-                    }
+                    value = existing + 1;
                 }
                 else
                 {
-                    counters[key] = 1;
+                    value = startValues.TryGetValue(key, out var declaredStart) ? declaredStart : 1;
                 }
 
-                last = key;
+                this.counters[key] = value;
+                this.ResetDeeperLevels(numId, ilvl);
 
                 if (isOrdered)
                 {
-                    return counters[key].ToString(CultureInfo.InvariantCulture) + ".";
+                    return value.ToString(CultureInfo.InvariantCulture) + ".";
                 }
 
                 return "-";
+            }
+
+            private void ResetDeeperLevels(int numId, int ilvl)
+            {
+                var deeperKeys = this.counters.Keys.Where(k => k.numId == numId && k.ilvl > ilvl).ToList();
+                foreach (var deeperKey in deeperKeys)
+                {
+                    this.counters.Remove(deeperKey);
+                }
             }
 
             private static bool IsOrdered(

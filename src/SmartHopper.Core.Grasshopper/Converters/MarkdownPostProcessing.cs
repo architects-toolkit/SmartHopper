@@ -17,6 +17,7 @@
  */
 
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
@@ -31,9 +32,9 @@ namespace SmartHopper.Core.Grasshopper.Converters
     /// markers (letters, Roman numerals) to a plain "1." marker per item, since CommonMark has no
     /// native support for lettered/Roman ordered lists. Left as-is, this produces a visually
     /// incorrect list where every item reads "1.". This renumberer walks the final Markdown and
-    /// rewrites consecutive ordered-list items (matched by leading indentation) to increasing
-    /// integers, the same way a Markdown renderer would display them, so the raw text also reads
-    /// correctly for humans and for downstream tools that don't render Markdown.
+    /// rewrites only ordered-list runs that are not already a clean sequence, preserving the
+    /// declared start number — a list that legitimately begins at 2 or 3 keeps it, and a single
+    /// item is never touched.
     /// </summary>
     public static class MarkdownListRenumberer
     {
@@ -41,15 +42,16 @@ namespace SmartHopper.Core.Grasshopper.Converters
         private static readonly Regex OrderedItemPattern = new Regex(@"^(?<indent>[ \t]*)(?<num>\d+)\.(?<sep>\s+)", RegexOptions.Compiled);
 
         /// <summary>
-        /// Renumbers consecutive ordered-list items in the given Markdown so each list starts at
-        /// its original first number and increments by one per item, regardless of what number the
-        /// source converter assigned to each line. Lists are tracked per indentation level; a list
-        /// at a given indentation ends when a non-blank line without a matching or deeper indented
-        /// list item is encountered, or when a shallower-indented list item appears (which also
-        /// resets any deeper nested list counters).
+        /// Renumbers ordered-list runs in the given Markdown, but only when a run has more than
+        /// one item and its numbers are not already consecutive. Rewritten runs keep their first
+        /// item's declared number and increment by one per item, so a list starting at 2 or 3
+        /// keeps its start and a single item is never renumbered. Runs are tracked per
+        /// indentation level; a run ends when a non-blank line without a list item is
+        /// encountered, or when a shallower-indented list item appears (which also ends any
+        /// deeper nested runs).
         /// </summary>
         /// <param name="markdown">The Markdown content to normalize.</param>
-        /// <returns>Markdown with ordered-list numbering made consecutive.</returns>
+        /// <returns>Markdown with non-sequential ordered-list runs renumbered.</returns>
         public static string Renumber(string markdown)
         {
             if (string.IsNullOrEmpty(markdown))
@@ -58,61 +60,92 @@ namespace SmartHopper.Core.Grasshopper.Converters
             }
 
             var lines = markdown.Replace("\r\n", "\n").Split('\n');
-            var counters = new Dictionary<int, int>();
-            var sb = new StringBuilder(markdown.Length);
 
-            for (int i = 0; i < lines.Length; i++)
+            foreach (var run in CollectRuns(lines))
             {
-                string line = lines[i];
-                var match = OrderedItemPattern.Match(line);
-
-                if (match.Success)
+                if (run.Count <= 1)
                 {
-                    int indentLength = match.Groups["indent"].Length;
-
-                    // A new item at this indentation ends any deeper nested lists.
-                    ClearDeeperIndents(counters, indentLength);
-
-                    int nextNumber = counters.TryGetValue(indentLength, out int current)
-                        ? current + 1
-                        : int.Parse(match.Groups["num"].Value);
-
-                    counters[indentLength] = nextNumber;
-
-                    sb.Append(match.Groups["indent"].Value)
-                      .Append(nextNumber)
-                      .Append('.')
-                      .Append(match.Groups["sep"].Value)
-                      .Append(line.Substring(match.Length));
+                    continue;
                 }
-                else
+
+                var firstMatch = OrderedItemPattern.Match(lines[run[0]]);
+                int start = int.Parse(firstMatch.Groups["num"].Value, CultureInfo.InvariantCulture);
+
+                var sequential = true;
+                for (int k = 0; k < run.Count; k++)
                 {
-                    // Blank lines don't break a list (converters separate items with blank lines);
-                    // any other content ends all open ordered lists.
-                    if (!string.IsNullOrWhiteSpace(line))
+                    var match = OrderedItemPattern.Match(lines[run[k]]);
+                    if (int.Parse(match.Groups["num"].Value, CultureInfo.InvariantCulture) != start + k)
                     {
-                        counters.Clear();
+                        sequential = false;
+                        break;
                     }
-
-                    sb.Append(line);
                 }
 
-                if (i < lines.Length - 1)
+                if (sequential)
                 {
-                    sb.Append('\n');
+                    continue;
+                }
+
+                for (int k = 0; k < run.Count; k++)
+                {
+                    var line = lines[run[k]];
+                    var match = OrderedItemPattern.Match(line);
+                    lines[run[k]] = match.Groups["indent"].Value
+                        + (start + k).ToString(CultureInfo.InvariantCulture)
+                        + "."
+                        + match.Groups["sep"].Value
+                        + line.Substring(match.Length);
                 }
             }
 
-            return sb.ToString();
+            return string.Join("\n", lines);
         }
 
-        /// <summary>Removes counters for indentation levels deeper than <paramref name="indentLength"/>.</summary>
-        private static void ClearDeeperIndents(Dictionary<int, int> counters, int indentLength)
+        /// <summary>
+        /// Groups ordered-list item lines into runs. A run is a sequence of items at the same
+        /// indentation level; blank lines do not break a run, any other content ends all runs,
+        /// and a shallower-indented item ends any deeper nested runs. Returns the line indexes
+        /// of each run's items.
+        /// </summary>
+        private static List<List<int>> CollectRuns(string[] lines)
         {
-            var deeperKeys = counters.Keys.Where(k => k > indentLength).ToList();
+            var runs = new List<List<int>>();
+            var openRuns = new Dictionary<int, List<int>>();
+
+            for (int i = 0; i < lines.Length; i++)
+            {
+                var match = OrderedItemPattern.Match(lines[i]);
+                if (match.Success)
+                {
+                    int indentLength = match.Groups["indent"].Length;
+                    ClearDeeperIndents(openRuns, indentLength);
+
+                    if (!openRuns.TryGetValue(indentLength, out var run))
+                    {
+                        run = new List<int>();
+                        runs.Add(run);
+                        openRuns[indentLength] = run;
+                    }
+
+                    run.Add(i);
+                }
+                else if (!string.IsNullOrWhiteSpace(lines[i]))
+                {
+                    openRuns.Clear();
+                }
+            }
+
+            return runs;
+        }
+
+        /// <summary>Removes runs for indentation levels deeper than <paramref name="indentLength"/>.</summary>
+        private static void ClearDeeperIndents(Dictionary<int, List<int>> openRuns, int indentLength)
+        {
+            var deeperKeys = openRuns.Keys.Where(k => k > indentLength).ToList();
             foreach (var key in deeperKeys)
             {
-                counters.Remove(key);
+                openRuns.Remove(key);
             }
         }
     }
