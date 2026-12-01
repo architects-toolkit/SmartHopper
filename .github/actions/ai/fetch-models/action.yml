@@ -1,7 +1,7 @@
 # Reusable action that delegates to tools/Update-ProviderModels.ps1.
-# OpenRouter is used as the single source of truth; the script queries
-# OpenRouter's /models endpoint, filters by provider prefix, and updates
-# the *ProviderModels.cs file with full capabilities mapped from metadata.
+# The provider's own API is authoritative when credentials are available;
+# OpenRouter is used as a catalog enrichment/fallback source. OpenRouter
+# pricing and batch variants are applied only to the OpenRouter provider.
 #
 # Usage:
 #   - uses: ./.github/actions/ai/fetch-models
@@ -11,17 +11,17 @@
 #       update-file: true
 
 name: 'Fetch AI Provider Models'
-description: 'Fetch model metadata from OpenRouter and update *ProviderModels.cs via the centralized Update-ProviderModels.ps1 tool'
+description: 'Fetch provider model metadata and update *ProviderModels.cs via the centralized Update-ProviderModels.ps1 tool'
 
 inputs:
   provider:
     description: 'Provider identifier (e.g. OpenAI, MistralAI, Anthropic, OpenRouter, DeepSeek, Gemini)'
     required: true
   api-key:
-    description: 'OpenRouter API key (used as the single source of truth for all providers)'
+    description: 'OpenRouter API key (used as the catalog enrichment/fallback source)'
     required: true
   provider-api-key:
-    description: 'Optional native API key for the target provider. When supplied, the provider''s own /models endpoint is queried as a secondary authoritative source (alias merging, deprecation flags). OpenRouter remains the metadata source of truth.'
+    description: 'Optional native API key for the target provider. When supplied, the provider''s own /models endpoint is queried as the authoritative model list (alias merging, deprecation flags). OpenRouter remains a catalog enrichment/fallback source; direct-provider pricing and batch support are not inferred from OpenRouter reseller data.'
     required: false
     default: ''
   update-file:

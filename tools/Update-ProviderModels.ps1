@@ -1,7 +1,8 @@
 <#
 .SYNOPSIS
-    Queries OpenRouter as the single source of truth for model metadata,
-    then updates the corresponding *ProviderModels.cs file.
+    Queries the provider's own API when available and uses OpenRouter as a
+    catalog enrichment/fallback source, then updates the corresponding
+    *ProviderModels.cs file.
 
 .DESCRIPTION
     Calls OpenRouter's /api/v1/models endpoint (rich metadata including
@@ -27,7 +28,8 @@
 
 .PARAMETER OpenRouterApiKey
     OpenRouter API key. The same key is used for every provider because
-    OpenRouter is the primary source of truth.
+    OpenRouter is the catalog enrichment/fallback source. Provider-native
+    pricing and batch support are never inferred from OpenRouter reseller data.
 
 .PARAMETER ProviderApiKey
     Optional. The provider's own API key. When supplied, the provider's
@@ -124,9 +126,10 @@ PARAMETERS
 
     -OpenRouterApiKey <String>
         Optional. OpenRouter API key.
-        OpenRouter is queried as the primary source of truth for all providers.
-        If omitted, the script falls back to checking the environment variable
-        OPENROUTER_API_KEY.
+        OpenRouter is queried as the catalog enrichment/fallback source.
+        Provider-native pricing and batch support are never inferred from
+        OpenRouter reseller data. If omitted, the script falls back to checking
+        the environment variable OPENROUTER_API_KEY.
 
     -ProviderApiKey <String>
         Optional. The provider's own API key.
@@ -166,9 +169,12 @@ PARAMETERS
 
 BEHAVIOUR
 ---------
-  OpenRouter source of truth
+  OpenRouter catalog fallback
     Every provider except OpenRouter itself is filtered by a provider-specific
     prefix (e.g. "openai/" for OpenAI). OpenRouter models are kept verbatim.
+    OpenRouter pricing and :batch variants are authoritative only for the
+    OpenRouter provider; direct-provider pricing and batch support must come
+    from official provider evidence because reseller rates and features differ.
 
   Deprecation rules
     A model is marked Deprecated = true when:
@@ -887,15 +893,18 @@ foreach ($item in $response.data) {
     }
 }
 
-# Separate :batch variants. They are not standalone chat models; they are used
+# Separate :batch variants. They are not standalone chat models. They describe
+# OpenRouter's own batch catalogue, so only the OpenRouter provider may use them
 # to flag batch support and capture discounted BatchPricing on the base model.
 $batchVariantsByBase = [ordered]@{}
 $openRouterModels = [System.Collections.Generic.List[psobject]]::new()
 foreach ($orm in $rawOpenRouterModels) {
     $fullId = $orm.id
     if ($fullId -match ':batch$') {
-        $baseKey = if ($isOpenRouterProvider) { $fullId -replace ':batch$','' } else { Get-ModelName $fullId }
-        $batchVariantsByBase[$baseKey] = $orm
+        if ($isOpenRouterProvider) {
+            $baseKey = $fullId -replace ':batch$',''
+            $batchVariantsByBase[$baseKey] = $orm
+        }
     }
     else {
         $openRouterModels.Add($orm)
@@ -1510,20 +1519,16 @@ if ($providerApiQueried) {
         }
 
         if ($mergedModels.Contains($canonicalId)) {
-            # Refresh Created/Pricing from OpenRouter when available (always
-        # re-derived, since these are published metadata, not hand-curated).
-        $ormRefresh = Resolve-OpenRouterEntry $pmId $apiAliases
-        $enrichRefresh = Get-OpenRouterEnrichment -orm $ormRefresh
-        if ($enrichRefresh) {
-            if ($enrichRefresh.Created) { $mergedModels[$canonicalId] | Add-Member -NotePropertyName 'Created' -NotePropertyValue $enrichRefresh.Created -Force }
-            if ($enrichRefresh.Pricing) {
-                $existingPricing = $mergedModels[$canonicalId].Pricing
-                $mergedPricing = Merge-Pricing $existingPricing $enrichRefresh.Pricing
-                $mergedModels[$canonicalId] | Add-Member -NotePropertyName 'Pricing' -NotePropertyValue $mergedPricing -Force
+            # Refresh Created from OpenRouter when available. Pricing is
+            # deliberately preserved: OpenRouter is a reseller catalog and its
+            # rates can differ from the provider's official direct API rates.
+            $ormRefresh = Resolve-OpenRouterEntry $pmId $apiAliases
+            $enrichRefresh = Get-OpenRouterEnrichment -orm $ormRefresh
+            if ($enrichRefresh -and $enrichRefresh.Created) {
+                $mergedModels[$canonicalId] | Add-Member -NotePropertyName 'Created' -NotePropertyValue $enrichRefresh.Created -Force
             }
-        }
 
-        # Preserve all hand-curated data but update aliases from provider API
+            # Preserve all hand-curated data but update aliases from provider API
             # (additive merge: keep existing aliases, add any new ones from the API)
             # and propagate provider deprecation flag.
             $existing = $mergedModels[$canonicalId]
@@ -1577,7 +1582,7 @@ if ($providerApiQueried) {
             Rank                  = '50'
             ContextLimit          = $ctx
             Created               = if ($enrichment) { $enrichment.Created } else { $null }
-            Pricing               = if ($enrichment) { $enrichment.Pricing } else { $null }
+            Pricing               = if ($isOpenRouterProvider -and $enrichment) { $enrichment.Pricing } else { $null }
             Aliases               = if ($apiAliases.Count -gt 0) { $apiAliases } else { $null }
             DiscouragedForTools   = if (Test-LiveOrRealtimeModelName $pmId) { @('*') } else { $null }
             CacheKeyStrategy      = $null
@@ -1586,8 +1591,10 @@ if ($providerApiQueried) {
 }
 else {
     # ---- OpenRouter-only mode (legacy behaviour) ----
-    # OpenRouter is the source of truth: capabilities and context limits are
-    # refreshed for every model and brand-new entries are added.
+    # OpenRouter is the catalog fallback: capabilities and context limits are
+    # refreshed for every model and brand-new entries are added. Pricing is
+    # refreshed only for OpenRouter itself because reseller rates are not
+    # authoritative for direct-provider APIs.
     foreach ($orm in $openRouterModels) {
         $modelName  = Get-ModelName $orm.id
         $enrichment = Get-OpenRouterEnrichment -orm $orm
@@ -1606,7 +1613,7 @@ else {
             if ($null -ne $enrichment.ContextLimit) { $existing.ContextLimit = $enrichment.ContextLimit }
             if ($enrichment.Deprecated -or $existing.Deprecated -eq 'true') { $existing.Deprecated = 'true' }
             if ($enrichment.Created) { $existing | Add-Member -NotePropertyName 'Created' -NotePropertyValue $enrichment.Created -Force }
-            if ($enrichment.Pricing) {
+            if ($isOpenRouterProvider -and $enrichment.Pricing) {
                 $mergedPricing = Merge-Pricing $existing.Pricing $enrichment.Pricing
                 $existing | Add-Member -NotePropertyName 'Pricing' -NotePropertyValue $mergedPricing -Force
             }
@@ -1623,7 +1630,7 @@ else {
                 Rank                  = '50'
                 ContextLimit          = $enrichment.ContextLimit
                 Created               = $enrichment.Created
-                Pricing               = $enrichment.Pricing
+                Pricing               = if ($isOpenRouterProvider) { $enrichment.Pricing } else { $null }
                 Aliases               = $null
                 DiscouragedForTools   = if (Test-LiveOrRealtimeModelName $modelName) { @('*') } else { $null }
                 CacheKeyStrategy      = $null
@@ -1633,11 +1640,13 @@ else {
 }
 
 # ---------------------------------------------------------------------------
-# Merge :batch variant metadata into the base model.
+# Merge :batch variant metadata into the base OpenRouter model.
 #
 # OpenRouter returns :batch variants as separate models. They are not standalone
-# chat models; they are used to flag batch support and to capture the discounted
-# BatchPricing on the base model. The original :batch slug is kept as an alias.
+# chat models; they are used to flag OpenRouter batch support and to capture the
+# discounted BatchPricing on the base model. The original :batch slug is kept as
+# an alias. These variants are intentionally ignored for direct providers: an
+# OpenRouter batch route is not evidence that the provider's own API supports batch.
 # ---------------------------------------------------------------------------
 foreach ($kvp in $batchVariantsByBase.GetEnumerator()) {
     $baseKey = $kvp.Key

@@ -6,11 +6,15 @@ name: 🔄 Update Provider Models
 #   - chore-update-model-verification-template.yml (updates issue template)
 #   - model-verification.yml (community model verification process)
 
-# Description: Scheduled CI that queries OpenRouter's unified /models endpoint as the
-# single source of truth, then updates each provider's *ProviderModels.cs file.
-# Auto-inserts new models with capabilities mapped from OpenRouter metadata
-# (architecture.modalities, supported_parameters, context_length), marks models
-# with expiration_date < 1 year as deprecated, and flags disappeared models.
+# Description: Scheduled CI that queries each provider's own /models endpoint when
+# credentials are available and uses OpenRouter's unified /models endpoint as a
+# catalog enrichment/fallback source, then updates each provider's
+# *ProviderModels.cs file. Auto-inserts new models with capabilities mapped from
+# OpenRouter metadata (architecture.modalities, supported_parameters,
+# context_length), marks models with expiration_date < 1 year as deprecated, and
+# flags disappeared models. OpenRouter pricing and batch variants are used only
+# for the OpenRouter provider because reseller rates/features can differ from
+# direct-provider APIs.
 #
 # Provider updates are proposed to main and each active stabilization line.
 #
