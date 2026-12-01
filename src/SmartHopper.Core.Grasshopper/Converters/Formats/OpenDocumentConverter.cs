@@ -652,7 +652,7 @@ namespace SmartHopper.Core.Grasshopper.Converters.Formats
                         sourceDocument: null));
 
                     markdown.AppendLine();
-                    markdown.AppendLine($"[image {context.ImageIndex}]");
+                    markdown.AppendLine($"[Image {context.Result.Images.Count}]");
                 }
                 catch (Exception ex)
                 {

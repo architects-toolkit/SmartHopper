@@ -165,10 +165,13 @@ namespace SmartHopper.Core.Grasshopper.Converters
                 //    for non-CommonMark list styles like lettered/Roman markers) so the raw Markdown
                 //    reads correctly even without a renderer.
                 // 2. General style cleanup: trailing whitespace, heading spacing, excess blank lines.
+                // 3. Every embedded image gets a "[Image N]" placeholder matching its 1-based
+                //    position in the result's Images list (rendered pages/crops excluded).
                 if (result.IsSuccess)
                 {
                     result.MarkdownContent = MarkdownListRenumberer.Renumber(result.MarkdownContent);
                     result.MarkdownContent = MarkdownStyleCleanup.Cleanup(result.MarkdownContent);
+                    result.MarkdownContent = MarkdownImagePlaceholders.EnsurePlaceholders(result.MarkdownContent, result.Images);
                 }
 
                 // Apply max content length if specified

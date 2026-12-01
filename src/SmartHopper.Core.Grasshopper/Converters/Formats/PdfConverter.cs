@@ -25,6 +25,7 @@ using System.Threading.Tasks;
 using SmartHopper.Core.Types;
 using SmartHopper.DocumentProcessing;
 using SmartHopper.DocumentProcessing.Rendering;
+using SmartHopper.ProviderSdk.AICall.Core.Interactions;
 using SmartHopper.ProviderSdk.Documents;
 
 namespace SmartHopper.Core.Grasshopper.Converters.Formats
@@ -94,6 +95,25 @@ namespace SmartHopper.Core.Grasshopper.Converters.Formats
                     source: source));
             }
 
+            // [Image N] placeholders index the file's embedded assets only — the
+            // content of the Images output (1-based). Page renders and crops carry a
+            // Page/Crop SourceReference and land on the Rendered Pages output
+            // instead, so they get no placeholder.
+            var embeddedIndexByImageIndex = new int[document.Images.Count];
+            var embeddedCount = 0;
+            for (var i = 0; i < document.Images.Count; i++)
+            {
+                var kind = document.Images[i].SourceReference?.Kind;
+                if (kind == SourceContentKind.Page || kind == SourceContentKind.Crop)
+                {
+                    embeddedIndexByImageIndex[i] = -1;
+                }
+                else
+                {
+                    embeddedIndexByImageIndex[i] = ++embeddedCount;
+                }
+            }
+
             foreach (var page in document.Pages)
             {
                 if (!string.IsNullOrWhiteSpace(page.Markdown))
@@ -102,13 +122,18 @@ namespace SmartHopper.Core.Grasshopper.Converters.Formats
                     markdown.AppendLine();
                 }
 
-                // Image placeholders reference the compatibility Images list by number.
+                // Emit a placeholder for each embedded asset sourced from this page.
                 for (var i = 0; i < document.Images.Count; i++)
                 {
+                    if (embeddedIndexByImageIndex[i] < 0)
+                    {
+                        continue;
+                    }
+
                     var src = document.Images[i].SourceReference;
                     if (src?.PageNumber == page.PageNumber)
                     {
-                        markdown.AppendLine($"[image {i + 1}]");
+                        markdown.AppendLine($"[Image {embeddedIndexByImageIndex[i]}]");
                         markdown.AppendLine();
                     }
                 }

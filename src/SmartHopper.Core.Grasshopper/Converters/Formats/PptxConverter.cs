@@ -83,15 +83,16 @@ namespace SmartHopper.Core.Grasshopper.Converters.Formats
                         var slidePart = (SlidePart)presentationPart.GetPartById(slideId.RelationshipId!);
                         ProcessSlide(slidePart, slideNumber, markdown, options);
 
-                        // Extract images from the slide when enabled, then emit [image N] placeholders
+                        // Extract images from the slide when enabled, then emit [Image N] placeholders
                         // after the slide's text content (PPTX does not expose inline image positions).
+                        // N is the image's 1-based position in the result's Images list.
                         if (options.ExtractImages)
                         {
                             int slideImageStart = result.Images.Count;
                             imageIndex = ExtractSlideImages(slidePart, slideNumber, imageIndex, result);
                             for (int imgIdx = slideImageStart; imgIdx < result.Images.Count; imgIdx++)
                             {
-                                markdown.AppendLine($"[image {imgIdx + 1}]");
+                                markdown.AppendLine($"[Image {imgIdx + 1}]");
                                 markdown.AppendLine();
                             }
                         }

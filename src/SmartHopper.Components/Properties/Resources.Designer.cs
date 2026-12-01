@@ -207,13 +207,6 @@ namespace SmartHopper.Components.Properties {
             }
         }
 
-        internal static Bitmap AIFile2Md {
-            get {
-                object obj = ResourceManager.GetObject("AIFile2Md", resourceCulture);
-                return ((Bitmap)(obj));
-            }
-        }
-
         internal static Bitmap AIFileMetadata {
             get {
                 object obj = ResourceManager.GetObject("AIFileMetadata", resourceCulture);
@@ -350,13 +343,6 @@ namespace SmartHopper.Components.Properties {
         internal static Bitmap AIText2TextList {
             get {
                 object obj = ResourceManager.GetObject("AIText2TextList", resourceCulture);
-                return ((Bitmap)(obj));
-            }
-        }
-
-        internal static Bitmap AIWeb2Md {
-            get {
-                object obj = ResourceManager.GetObject("AIWeb2Md", resourceCulture);
                 return ((Bitmap)(obj));
             }
         }

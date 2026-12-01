@@ -17,7 +17,7 @@ Adapter components in `src/SmartHopper.Components/Input/` that package Grasshopp
 | `Json2AIComponent` | JSON to AI | `Json2AI` | Validated JSON string |
 | `Img2AIComponent` | Image to AI | `Img2AI` | Image (`VersatileImage`, Bitmap, file path, URL, data URI, or base64) |
 | `Audio2AIComponent` | Audio to AI | `Audio2AI` | Local audio file (`.mp3`, `.wav`, `.m4a`, `.ogg`, `.flac`) |
-| `File2AIComponent` | File to AI | `File2AI` | Local file packaged as one ordered multimodal payload (PDF: rendered pages + extracted text + embedded assets; optional `Pages`/`Region` JSON inputs; no provider call while packaging); also outputs `Markdown` and `Format` |
+| `File2AIComponent` | File to AI | `File2AI` | Local file packaged as one ordered multimodal payload (PDF: rendered pages + extracted text + embedded assets; optional `Pages`/`Region` JSON inputs; no provider call while packaging); also outputs `Markdown` (with `[Image N]` placeholders matching 1-based positions in `Images`), `Rendered Pages`, `Images`, `Format`; shares `FileToMarkdownComponentBase` with File To Markdown |
 | `Web2AIComponent` | Web to AI | `Web2AI` | Web page URL packaged as one ordered multimodal payload (article text + approved materialized images; no provider call while packaging); also outputs `Markdown` |
 | `GhJSON2AIComponent` | Canvas to AI | `GhJSON2AI` | Active canvas (or selected/filtered components) exported as GhJSON; also outputs `GhJSON` |
 | `AIPromptComponent` | AI Prompt | `AIPrompt` | System prompt (`AIAgent.System`) guiding AI behavior |

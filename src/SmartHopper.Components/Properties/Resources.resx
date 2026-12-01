@@ -178,9 +178,6 @@
   <data name="AIExtraSettings" type="System.Resources.ResXFileRef, System.Windows.Forms">
     <value>..\Resources\AIExtraSettings.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
-  <data name="AIFile2Md" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\Resources\AIFile2Md.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
-  </data>
   <data name="AIFileMetadata" type="System.Resources.ResXFileRef, System.Windows.Forms">
     <value>..\Resources\AIFileMetadata.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
@@ -240,9 +237,6 @@
   </data>
   <data name="AIText2TextList" type="System.Resources.ResXFileRef, System.Windows.Forms">
     <value>..\Resources\AIText2TextList.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
-  </data>
-  <data name="AIWeb2Md" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\Resources\AIWeb2Md.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="Audio2AI" type="System.Resources.ResXFileRef, System.Windows.Forms">
     <value>..\Resources\Audio2AI.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>

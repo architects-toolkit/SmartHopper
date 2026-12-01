@@ -42,7 +42,7 @@ namespace SmartHopper.Components.Knowledge
     /// <summary>
     /// Grasshopper component that converts web pages (URLs) to Markdown.
     /// Performs a local web fetch via the <c>web2md</c> tool and keeps images as remote Markdown links.
-    /// No AI provider or model is required. Use <c>AIWeb2MdComponent</c> for AI-powered image description.
+    /// No AI provider or model is required.
     /// </summary>
     public class Web2MdComponent : StatefulComponentBase
     {
@@ -85,7 +85,7 @@ namespace SmartHopper.Components.Knowledge
             : base(
                 "Web To Markdown",
                 "Web2Md",
-                "Fetch a web page (URL) and convert it to clean Markdown locally — no AI provider required. Includes dedicated extractors for Wikipedia, GitHub, GitLab, Discourse forums, and Stack Exchange.\nUse AI Web To Markdown when you want AI-generated image descriptions.",
+                "Fetch a web page (URL) and convert it to clean Markdown locally — no AI provider required. Includes dedicated extractors for Wikipedia, GitHub, GitLab, Discourse forums, and Stack Exchange.",
                 "SmartHopper",
                 "F. Documents")
         {
