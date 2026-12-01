@@ -34,6 +34,7 @@ Many thanks to the following contributors to this release:
 
 ### Changed
 
+- Provider-model generation now prioritizes machine-readable provider-catalog metadata for capabilities, context limits, creation dates and Gemini streaming support, while OpenRouter remains the fallback/enrichment source for missing facts such as pricing. Sorting hints no longer overwrite seeded release dates, unknown streaming support is no longer guessed as `true`, and generator validation treats missing context/release/token-pricing metadata as blocking for newly seeded chat models while reporting pre-existing gaps as validation warnings.
 - Screenshot tools' `savePath` now writes relative names inside the `Screenshots` export folder without overwriting; absolute paths require Write approval and must end in `.png`.
 - Live log echo to Rhino's command line now defaults to the **Error** level (was Info).
 - Provider integrity check now defaults to **Hard** mode (was Soft) — blocks altered and unknown providers while remaining permissive when hash servers are offline.

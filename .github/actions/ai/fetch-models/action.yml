@@ -1,7 +1,6 @@
 # Reusable action that delegates to tools/Update-ProviderModels.ps1.
-# OpenRouter is used as the single source of truth; the script queries
-# OpenRouter's /models endpoint, filters by provider prefix, and updates
-# the *ProviderModels.cs file with full capabilities mapped from metadata.
+# Provider-native catalog metadata has priority where exposed; OpenRouter is
+# the enrichment/fallback source for missing metadata such as pricing.
 #
 # Usage:
 #   - uses: ./.github/actions/ai/fetch-models
@@ -18,10 +17,10 @@ inputs:
     description: 'Provider identifier (e.g. OpenAI, MistralAI, Anthropic, OpenRouter, DeepSeek, Gemini)'
     required: true
   api-key:
-    description: 'OpenRouter API key (used as the single source of truth for all providers)'
+    description: 'OpenRouter API key (used for enrichment/fallback metadata)'
     required: true
   provider-api-key:
-    description: 'Optional native API key for the target provider. When supplied, the provider''s own /models endpoint is queried as a secondary authoritative source (alias merging, deprecation flags). OpenRouter remains the metadata source of truth.'
+    description: 'Optional native API key for the target provider. When supplied, the provider''s own /models endpoint is queried as the authoritative live-model source. Provider metadata has priority where exposed; OpenRouter enriches missing facts.'
     required: false
     default: ''
   update-file:
@@ -29,7 +28,7 @@ inputs:
     required: false
     default: 'false'
   fail-on-validation-errors:
-    description: 'When true, fail if updated provider models are missing required defaults, contain pending capabilities, or contain realtime models'
+    description: 'When true, fail if updated provider models are missing required defaults or static metadata, contain pending capabilities, or contain realtime models'
     required: false
     default: 'false'
 
