@@ -72,6 +72,8 @@ As an alternative to an API key, the OpenAI provider can use a paid ChatGPT plan
 2. Authorize SmartHopper; the redirect returns to a local loopback listener and the grant is stored encrypted in the provider settings store.
 3. The provider is then considered configured even without an API key.
 
+If the one-time authorization code expires or is rejected during the exchange, SmartHopper retains the issued client registration and starts one fresh authorization with it instead of registering a duplicate app.
+
 Credential precedence: the ChatGPT access token is used first for eligible endpoints (`/responses` and `/models`); if OpenAI rejects it with HTTP 401/403, the call retries once with the configured API key. With no ChatGPT grant the API key is used directly; with no API key the ChatGPT token is used alone.
 
 Constraints of plan usage: only the Responses API is supported (legacy endpoints such as `/images/generations` and audio always require an API key), requests are forced to `stream: true` + `store: false`, `max_output_tokens`/`temperature`/`top_p` are omitted, and system messages are sent as `developer` role. Tokens refresh automatically before expiry; **Disconnect** clears the stored grant.

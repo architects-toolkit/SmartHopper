@@ -19,8 +19,11 @@
 namespace SmartHopper.ProviderSdk.Tests.Providers.OpenAI
 {
     using System;
+    using System.Collections.Generic;
     using System.Net;
     using System.Net.Http;
+    using System.Net.Sockets;
+    using System.Text;
     using System.Threading;
     using System.Threading.Tasks;
     using SmartHopper.Providers.OpenAI;
@@ -33,6 +36,7 @@ namespace SmartHopper.ProviderSdk.Tests.Providers.OpenAI
     public sealed class ChatGptOAuthTests : IDisposable
     {
         private readonly Func<HttpClient> previousFactory;
+        private readonly Func<string, Task> previousBrowserLauncher;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="ChatGptOAuthTests"/> class.
@@ -40,12 +44,14 @@ namespace SmartHopper.ProviderSdk.Tests.Providers.OpenAI
         public ChatGptOAuthTests()
         {
             this.previousFactory = ChatGptOAuth.HttpClientFactory;
+            this.previousBrowserLauncher = ChatGptOAuth.OpenBrowserAsync;
         }
 
         /// <inheritdoc />
         public void Dispose()
         {
             ChatGptOAuth.HttpClientFactory = this.previousFactory;
+            ChatGptOAuth.OpenBrowserAsync = this.previousBrowserLauncher;
         }
 
         /// <summary>
@@ -147,6 +153,62 @@ namespace SmartHopper.ProviderSdk.Tests.Providers.OpenAI
         }
 
         /// <summary>
+        /// The issued registration must be handed to the caller before the one-time
+        /// code exchange runs, because that exchange can reject the code after the
+        /// ChatGPT-side registration has already succeeded.
+        /// </summary>
+        [Fact]
+        public async Task SignInAsync_InvokesRegistrationCallbackBeforeRejectedExchange()
+        {
+            var events = new List<string>();
+            var eventsLock = new object();
+            void Record(string value)
+            {
+                lock (eventsLock)
+                {
+                    events.Add(value);
+                }
+            }
+
+            ChatGptOAuth.HttpClientFactory = () => new HttpClient(new DelegateHandler(
+                (_, _) =>
+                {
+                    Record("token");
+                    return Task.FromResult(new HttpResponseMessage(HttpStatusCode.BadRequest)
+                    {
+                        Content = new StringContent("{\"error\":\"invalid_grant\"}"),
+                    });
+                }));
+
+            ChatGptOAuth.OpenBrowserAsync = url =>
+            {
+                var authorization = new Uri(url);
+                var query = ChatGptOAuth.ParseQuery(authorization.Query);
+                var redirect = new Uri(ChatGptOAuth.GetQueryValue(query, "redirect_uri")!);
+                var state = ChatGptOAuth.GetQueryValue(query, "state");
+                var target = "/auth/callback?code=code-1&state=" +
+                    Uri.EscapeDataString(state ?? string.Empty) +
+                    "&client_id=oaiapp_issued";
+                _ = Task.Run(() => SendGetAsync(redirect.Port, target));
+                return Task.CompletedTask;
+            };
+
+            await Assert.ThrowsAsync<ChatGptOAuthInvalidGrantException>(
+                () => ChatGptOAuth.SignInAsync(
+                    "urn:uuid:host-1",
+                    onRegistration: clientId => Record("register:" + clientId),
+                    cancellationToken: CancellationToken.None)).ConfigureAwait(false);
+
+            string[] ordered;
+            lock (eventsLock)
+            {
+                ordered = events.ToArray();
+            }
+
+            Assert.Equal(new[] { "register:oaiapp_issued", "token" }, ordered);
+        }
+
+        /// <summary>
         /// Query parsing must percent-decode keys and values and tolerate the leading '?'.
         /// </summary>
         [Fact]
@@ -231,7 +293,7 @@ namespace SmartHopper.ProviderSdk.Tests.Providers.OpenAI
         /// A 4xx on the refresh grant is terminal and surfaced for a new sign-in.
         /// </summary>
         [Fact]
-        public async Task RefreshAsync_ClientError_ThrowsInvalidOperation()
+        public async Task RefreshAsync_InvalidGrant_ThrowsInvalidGrantException()
         {
             ChatGptOAuth.HttpClientFactory = () => new HttpClient(new DelegateHandler(
                 (_, _) => Task.FromResult(new HttpResponseMessage(HttpStatusCode.BadRequest)
@@ -239,7 +301,7 @@ namespace SmartHopper.ProviderSdk.Tests.Providers.OpenAI
                     Content = new StringContent("{\"error\":\"invalid_grant\"}"),
                 })));
 
-            await Assert.ThrowsAsync<InvalidOperationException>(
+            await Assert.ThrowsAsync<ChatGptOAuthInvalidGrantException>(
                 () => ChatGptOAuth.RefreshAsync("oaiapp_abc", "rt_stale")).ConfigureAwait(false);
         }
 
@@ -289,6 +351,20 @@ namespace SmartHopper.ProviderSdk.Tests.Providers.OpenAI
 
             await Assert.ThrowsAsync<InvalidOperationException>(
                 () => ChatGptOAuth.RefreshAsync("oaiapp_abc", "rt_old")).ConfigureAwait(false);
+        }
+
+        /// <summary>Sends one HTTP GET to the loopback listener and returns the raw response.</summary>
+        private static async Task<string> SendGetAsync(int port, string target)
+        {
+            using var client = new TcpClient();
+            await client.ConnectAsync(IPAddress.Loopback, port).ConfigureAwait(false);
+            var stream = client.GetStream();
+            var request = Encoding.ASCII.GetBytes(
+                $"GET {target} HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\nConnection: close\r\n\r\n");
+            await stream.WriteAsync(request).ConfigureAwait(false);
+            var buffer = new byte[4096];
+            var read = await stream.ReadAsync(buffer).ConfigureAwait(false);
+            return Encoding.ASCII.GetString(buffer, 0, read);
         }
 
         /// <summary>Minimal delegate-based HTTP handler for faking OAuth endpoints.</summary>

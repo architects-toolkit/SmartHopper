@@ -67,6 +67,12 @@ namespace SmartHopper.Providers.OpenAI
         internal static Func<HttpClient> HttpClientFactory { get; set; } = () => new HttpClient();
 
         /// <summary>
+        /// Opens an authorization URL in the system browser. Replaceable in tests;
+        /// production code always uses the default shell launcher.
+        /// </summary>
+        internal static Func<string, Task> OpenBrowserAsync { get; set; } = OpenBrowser;
+
+        /// <summary>
         /// Runs the interactive sign-in: binds a loopback listener on an available port,
         /// opens the browser at the OpenAI authorization endpoint, waits for the callback,
         /// exchanges the code, and validates the ID token.
@@ -75,6 +81,7 @@ namespace SmartHopper.Providers.OpenAI
         /// <param name="existingClientId">Issued client ID from a previous registration for the same account, or <c>null</c> for first-time registration.</param>
         /// <param name="idTokenHint">ID token retained from this account's previous sign-in; skips account selection.</param>
         /// <param name="loginHint">Saved account email used to pre-select the account.</param>
+        /// <param name="onRegistration">Called with the issued client ID before the one-time code exchange.</param>
         /// <param name="cancellationToken">Cancellation token.</param>
         /// <returns>The validated <see cref="ChatGptGrant"/>.</returns>
         public static async Task<ChatGptGrant> SignInAsync(
@@ -82,6 +89,7 @@ namespace SmartHopper.Providers.OpenAI
             string? existingClientId = null,
             string? idTokenHint = null,
             string? loginHint = null,
+            Action<string>? onRegistration = null,
             CancellationToken cancellationToken = default)
         {
             if (string.IsNullOrWhiteSpace(hostId))
@@ -121,17 +129,7 @@ namespace SmartHopper.Providers.OpenAI
                     idTokenHint,
                     loginHint);
 
-#pragma warning disable CA1031
-                try
-                {
-                    Process.Start(new ProcessStartInfo(authorizeUrl) { UseShellExecute = true });
-                    Debug.WriteLine("[ChatGptOAuth] Opened browser for ChatGPT sign-in.");
-                }
-                catch (Exception ex)
-                {
-                    Debug.WriteLine($"[ChatGptOAuth] Could not open browser: {ex.Message}");
-                }
-#pragma warning restore CA1031
+                await OpenBrowserAsync(authorizeUrl).ConfigureAwait(false);
 
                 var query = await WaitForCallbackAsync(listener, cancellationToken, expectedState: state).ConfigureAwait(false);
                 var returnedState = GetQueryValue(query, "state");
@@ -157,10 +155,25 @@ namespace SmartHopper.Providers.OpenAI
                 // On first-time registration the callback returns the issued client ID
                 // (oaiapp_...); later sign-ins reuse the stored one.
                 var issuedClientId = GetQueryValue(query, "client_id");
+                if (!string.IsNullOrWhiteSpace(existingClientId)
+                    && !string.IsNullOrWhiteSpace(issuedClientId)
+                    && !string.Equals(issuedClientId, existingClientId, StringComparison.Ordinal))
+                {
+                    throw new InvalidOperationException("The sign-in returned a different client registration than the selected account.");
+                }
+
                 var clientId = !string.IsNullOrWhiteSpace(issuedClientId) ? issuedClientId : existingClientId;
                 if (string.IsNullOrWhiteSpace(clientId))
                 {
                     throw new InvalidOperationException("The sign-in did not issue a client ID; the registration is incomplete.");
+                }
+
+                // Registration succeeds before the one-time code exchange. Let the caller
+                // persist the issued ID first so a rejected/expired code can be retried
+                // without registering a duplicate app.
+                if (!string.IsNullOrWhiteSpace(issuedClientId))
+                {
+                    onRegistration?.Invoke(issuedClientId);
                 }
 
                 return await ExchangeCodeAsync(redirectUri, code, codeVerifier, nonce, clientId, cancellationToken).ConfigureAwait(false);
@@ -438,6 +451,24 @@ namespace SmartHopper.Providers.OpenAI
 #pragma warning restore CA1031
         }
 
+        /// <summary>Opens the system browser at the authorization URL, logging launch failures.</summary>
+        private static Task OpenBrowser(string authorizeUrl)
+        {
+#pragma warning disable CA1031
+            try
+            {
+                Process.Start(new ProcessStartInfo(authorizeUrl) { UseShellExecute = true });
+                Debug.WriteLine("[ChatGptOAuth] Opened browser for ChatGPT sign-in.");
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"[ChatGptOAuth] Could not open browser: {ex.Message}");
+            }
+#pragma warning restore CA1031
+
+            return Task.CompletedTask;
+        }
+
         /// <summary>
         /// Builds the OpenAI authorization URL. First-time registrations use
         /// <c>client_id=dynamic_agent_client</c> with <c>agent_name_hint</c>; re-authorizations
@@ -590,7 +621,7 @@ namespace SmartHopper.Providers.OpenAI
                 var errorCode = TryGetOAuthError(tokenResponseText);
                 if (errorCode.StartsWith("invalid_grant", StringComparison.OrdinalIgnoreCase))
                 {
-                    throw new InvalidOperationException(
+                    throw new ChatGptOAuthInvalidGrantException(
                         $"OAuth grant rejected: {(int)tokenResponse.StatusCode} {tokenResponse.ReasonPhrase} {errorCode}".Trim());
                 }
 
