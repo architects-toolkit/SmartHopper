@@ -989,6 +989,16 @@ namespace SmartHopper.Menu.Dialogs.SettingsTabs
                 {
                     providerSettings[element.Descriptor.Name] = value;
                 }
+
+                if (element.Descriptor.ControlParams is StatusSettingDescriptorControl statusParams
+                    && !string.IsNullOrWhiteSpace(statusParams.LevelSettingName))
+                {
+                    var levelValue = store.Get<object>(statusParams.LevelSettingName);
+                    if (levelValue != null)
+                    {
+                        providerSettings[statusParams.LevelSettingName] = levelValue;
+                    }
+                }
             }
 
             return providerSettings;
