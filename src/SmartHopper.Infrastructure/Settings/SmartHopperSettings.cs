@@ -1300,9 +1300,22 @@ namespace SmartHopper.Infrastructure.Settings
                         json = JsonConvert.SerializeObject(this, Formatting.Indented);
                     }
 
-                    var temporaryPath = SettingsPath + ".tmp";
-                    File.WriteAllText(temporaryPath, json);
-                    File.Move(temporaryPath, SettingsPath, overwrite: true);
+                    // Use a unique staging file per save: another Rhino process may save
+                    // concurrently, and a shared .tmp name would let one process move the
+                    // other process's snapshot before its owner can publish it.
+                    var temporaryPath = SettingsPath + "." + Guid.NewGuid().ToString("N") + ".tmp";
+                    try
+                    {
+                        File.WriteAllText(temporaryPath, json);
+                        File.Move(temporaryPath, SettingsPath, overwrite: true);
+                    }
+                    finally
+                    {
+                        if (File.Exists(temporaryPath))
+                        {
+                            File.Delete(temporaryPath);
+                        }
+                    }
                 }
 
                 Logger.For<SmartHopperSettings>().Trace($"[Settings] Settings saved successfully ({json.Length} bytes)");
