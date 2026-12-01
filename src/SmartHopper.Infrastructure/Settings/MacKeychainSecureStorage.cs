@@ -128,7 +128,7 @@ namespace SmartHopper.Infrastructure.Settings
 
                 if (result != NoError)
                 {
-                    Logger.Warning(typeof(MacKeychainSecureStorage).FullName, $"[MacKeychainSecureStorage] Store failed for '{keyName}' with status {result}.");
+                    Logger.Warning(typeof(MacKeychainSecureStorage).FullName, $"[MacKeychainSecureStorage] Store failed for '{keyName}'.");
                     return false;
                 }
 
