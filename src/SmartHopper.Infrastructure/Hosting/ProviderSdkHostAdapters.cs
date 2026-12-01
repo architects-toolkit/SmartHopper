@@ -508,6 +508,10 @@ namespace SmartHopper.Infrastructure.Hosting
         /// <inheritdoc />
         public void Set<T>(string key, T value)
             => SmartHopperSettings.Instance.SetSetting(this.ProviderName, key, value);
+
+        /// <inheritdoc />
+        public void Save()
+            => SmartHopperSettings.Instance.Save();
     }
 
     /// <summary>

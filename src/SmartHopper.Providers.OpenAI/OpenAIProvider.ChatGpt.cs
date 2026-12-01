@@ -50,6 +50,13 @@ namespace SmartHopper.Providers.OpenAI
         private CancellationTokenSource? connectionCancellation;
         private int actionInFlight;
 
+        /// <summary>
+        /// Monotonic counter bumped by <see cref="DisconnectChatGpt"/>. A token refresh that
+        /// was in flight across a disconnect must not store its result, or the cleared grant
+        /// silently comes back.
+        /// </summary>
+        private int grantGeneration;
+
         /// <summary>How long the interactive sign-in waits for the browser flow.</summary>
         internal TimeSpan LoginTimeout { get; set; } = TimeSpan.FromMinutes(5);
 
@@ -187,13 +194,27 @@ namespace SmartHopper.Providers.OpenAI
                 }
 
                 var clientId = this.GetSetting<string>("ChatGptClientId") ?? string.Empty;
+                var generationBeforeRefresh = Volatile.Read(ref this.grantGeneration);
                 try
                 {
                     var refreshed = await this.OAuthRefreshAsync(clientId, refreshToken, cancellationToken).ConfigureAwait(false);
                     if (refreshed != null && !string.IsNullOrWhiteSpace(refreshed.AccessToken))
                     {
-                        this.StoreGrant(refreshed);
-                        Debug.WriteLine("[OpenAI] ChatGPT access token refreshed.");
+                        lock (this.connectionStateLock)
+                        {
+                            // A disconnect during the async refresh bumps the generation;
+                            // discard the result instead of resurrecting the cleared grant.
+                            if (Volatile.Read(ref this.grantGeneration) == generationBeforeRefresh)
+                            {
+                                this.StoreGrant(refreshed);
+                                Debug.WriteLine("[OpenAI] ChatGPT access token refreshed.");
+                            }
+                            else
+                            {
+                                Debug.WriteLine("[OpenAI] ChatGPT token refreshed after disconnect; discarding grant.");
+                            }
+                        }
+
                         return;
                     }
 
@@ -260,6 +281,11 @@ namespace SmartHopper.Providers.OpenAI
                 ? DateTimeOffset.UtcNow.AddSeconds(grant.ExpiresIn.Value)
                 : DateTimeOffset.MinValue;
             this.SetSetting("ChatGptAccessTokenExpiresAt", expiresAt.ToString("O", CultureInfo.InvariantCulture));
+
+            // Persist immediately: this path runs outside the settings dialog (initial
+            // sign-in and every proactive refresh), so the grant must reach disk here
+            // or a restart loses it.
+            this.SaveSettings();
         }
 
         /// <summary>
@@ -273,6 +299,7 @@ namespace SmartHopper.Providers.OpenAI
             this.SetSetting("ChatGptIdToken", string.Empty);
             this.SetSetting("ChatGptAccessTokenExpiresAt", string.Empty);
             this.SetSetting("ChatGptScopes", string.Empty);
+            this.SaveSettings();
         }
 
         /// <summary>Returns or creates the stable per-install OAuth host identifier.</summary>
@@ -486,6 +513,7 @@ namespace SmartHopper.Providers.OpenAI
                     _ = Task.Run(() => this.OAuthRevokeAsync(refreshToken, clientId, CancellationToken.None));
                 }
 
+                this.grantGeneration++;
                 this.ClearGrantTokens();
                 this.SetConnectionStatus("Not connected");
             }

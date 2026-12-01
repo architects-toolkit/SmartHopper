@@ -32,6 +32,7 @@ Many thanks to the following contributors to this release:
 
 ### Security
 
+- ChatGPT sign-in callbacks now verify the OAuth `state` before a loopback request is accepted, and header reads are bounded by an async cancellation timeout so an idle or forged local request cannot abort or stall sign-in.
 - security(ci): `model-verification.yml` no longer interpolates the issue-supplied provider/model into a `run:` block — the promote step now receives them via environment variables, the tally step only accepts `[A-Za-z0-9._:/~-]` characters for both values, and the workflow is split into a read-mostly `evaluate` job and a least-privilege `promote` job. This closes a script-injection path where a crafted model name could execute PowerShell with the write-scoped `GITHUB_TOKEN`.
 - `file2md`, `img2text` (local `imageUrl`), `gh_put` (`.ghjson` path arguments), `gh_batch_import_results`, `gh_document_save` (explicit target), `gh_document_open` (files not already open, gated as Execute since scripts may run) and `rhino_read_3dm` now require user approval before touching local files.
 
@@ -47,6 +48,7 @@ Many thanks to the following contributors to this release:
 
 ### Fixed
 
+- ChatGPT credential handling now persists stored grants, cannot resurrect a grant after disconnect, re-encodes the API-key fallback request, forces API-key-shaped batch items, treats token-endpoint throttling as transient, and keeps streamed replies complete instead of truncating at the first text fragment.
 - Chat outgoing-message queue controls now work while a turn is processing: the queue row's "Send now" button promotes the message to the head and sends it immediately (interrupting the live turn, which resumes with it on settle), Enter on an empty composer sends the queue head, and Ctrl/Cmd+Enter with text jumps the queue and sends now via a `now=1` send event.
 - Chat processing UI state no longer collapses mid-turn: queue sends, autonomy-limit extension and turn-settled notifications previously raced a stale `setProcessing(false)` that flipped the composer back to Send and hid Stop while a turn was still live. Turn-end pushes are now drain-time-evaluated (`PushTurnSettledUiState`), emitting the current engaged/idle truth instead of the state captured when the event fired.
 - **File To Markdown** and **File To AI Input** no longer collapse every `file2md` tool failure into a generic "returned no result" warning — the tool's diagnostic messages (e.g. a file locked by another process) are surfaced on the component with their own severity, matching the AI File To Markdown behavior.

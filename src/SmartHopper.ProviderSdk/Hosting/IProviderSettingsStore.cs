@@ -52,6 +52,15 @@ namespace SmartHopper.ProviderSdk.Hosting
         /// Write a single setting value by key.
         /// </summary>
         void Set<T>(string key, T value);
+
+        /// <summary>
+        /// Flush pending writes to durable storage. Implementations may persist on every
+        /// <see cref="Set{T}"/> already; the default is a no-op so external implementers
+        /// remain source-compatible.
+        /// </summary>
+        void Save()
+        {
+        }
     }
 
     /// <summary>

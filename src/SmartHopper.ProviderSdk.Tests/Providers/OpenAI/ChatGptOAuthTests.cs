@@ -244,6 +244,22 @@ namespace SmartHopper.ProviderSdk.Tests.Providers.OpenAI
         }
 
         /// <summary>
+        /// A 429 on the refresh grant is transient and must not be treated as a revoked grant.
+        /// </summary>
+        [Fact]
+        public async Task RefreshAsync_TooManyRequests_ThrowsHttpRequestException()
+        {
+            ChatGptOAuth.HttpClientFactory = () => new HttpClient(new DelegateHandler(
+                (_, _) => Task.FromResult(new HttpResponseMessage((HttpStatusCode)429)
+                {
+                    Content = new StringContent("{\"error\":\"rate_limited\"}"),
+                })));
+
+            await Assert.ThrowsAsync<HttpRequestException>(
+                () => ChatGptOAuth.RefreshAsync("oaiapp_abc", "rt_still_valid")).ConfigureAwait(false);
+        }
+
+        /// <summary>
         /// A 5xx on the refresh grant is transient and surfaced as an HTTP failure.
         /// </summary>
         [Fact]
