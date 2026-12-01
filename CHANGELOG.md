@@ -32,6 +32,7 @@ Many thanks to the following contributors to this release:
 
 ### Security
 
+- security(settings): macOS Keychain storage failure logs no longer include raw Security framework status codes, avoiding cleartext logging of security-API return values.
 - security(openai): ChatGPT sign-in callbacks now verify the OAuth `state` before a loopback request is accepted, and header reads are bounded by an async cancellation timeout so an idle or forged local request cannot abort or stall sign-in.
 - security(settings): OAuth token keys are encrypted even when provider descriptors are unavailable, ChatGPT token expiry and account email are stored as secrets, credential values no longer travel on request objects, settings-file saves are serialized and atomic, and the settings-page repaint reads only the values it uses instead of decrypting every credential every refresh.
 - security(ci): `model-verification.yml` no longer interpolates the issue-supplied provider/model into a `run:` block — the promote step now receives them via environment variables, the tally step only accepts `[A-Za-z0-9._:/~-]` characters for both values, and the workflow is split into a read-mostly `evaluate` job and a least-privilege `promote` job. This closes a script-injection path where a crafted model name could execute PowerShell with the write-scoped `GITHUB_TOKEN`.
