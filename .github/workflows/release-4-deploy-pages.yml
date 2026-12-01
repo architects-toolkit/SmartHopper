@@ -37,6 +37,7 @@ permissions:
   contents: read
   pages: write
   id-token: write
+  actions: read
 
 concurrency:
   group: pages
@@ -51,6 +52,11 @@ jobs:
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
+    env:
+      # Re-running a failed job does not remove artifacts uploaded by earlier
+      # attempts, while artifact names are immutable. Include the attempt so a
+      # retry never creates duplicate `github-pages` artifacts.
+      PAGES_ARTIFACT_NAME: github-pages-attempt-${{ github.run_attempt }}
     
     steps:
     - name: Checkout main branch
@@ -88,8 +94,41 @@ jobs:
     - name: Upload GitHub Pages Artifact
       uses: ./.github/actions/publish-github-pages
       with:
+        artifact-name: ${{ env.PAGES_ARTIFACT_NAME }}
         pages-directory: '.github/pages'
     
+    - name: Wait for GitHub Pages artifact metadata
+      shell: pwsh
+      env:
+        GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      run: |
+        # deploy-pages queries the run artifact index immediately. That index is
+        # eventually consistent and already returned zero entries once right
+        # after a successful upload, so wait until the exact artifact is visible.
+        $artifactName = "$env:PAGES_ARTIFACT_NAME"
+        $uri = "repos/${{ github.repository }}/actions/runs/${{ github.run_id }}/artifacts?name=$artifactName"
+        $deadline = (Get-Date).AddMinutes(2)
+        do {
+          try {
+            $response = gh api $uri | ConvertFrom-Json
+            if ($response.total_count -eq 1) {
+              Write-Host "✓ Artifact metadata for '$artifactName' is visible"
+              exit 0
+            }
+            if ($response.total_count -gt 1) {
+              Write-Host "##[error] Expected one '$artifactName' artifact, found $($response.total_count)"
+              exit 1
+            }
+          } catch {
+            Write-Host "Artifact metadata query failed; retrying: $($_.Exception.Message)"
+          }
+          Start-Sleep -Seconds 2
+        } while ((Get-Date) -lt $deadline)
+        Write-Host "##[error] Artifact metadata for '$artifactName' did not become visible within 2 minutes"
+        exit 1
+
     - name: Deploy to GitHub Pages
       id: deployment
       uses: actions/deploy-pages@v5
+      with:
+        artifact_name: ${{ env.PAGES_ARTIFACT_NAME }}
