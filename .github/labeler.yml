@@ -154,9 +154,6 @@ documentation:
 "component: AI ExtraSettings":
   - changed-files:
       - any-glob-to-any-file: 'src/SmartHopper.Components/AI/AIExtraSettingsComponent.cs'
-"component: AI File2Md":
-  - changed-files:
-      - any-glob-to-any-file: 'src/SmartHopper.Components/Knowledge/AIFile2MdComponent.cs'
 "component: AI FileMetadata":
   - changed-files:
       - any-glob-to-any-file: 'src/SmartHopper.Components/AI/AIFileMetadataComponent.cs'
@@ -217,9 +214,6 @@ documentation:
 "component: AI Text2TextList":
   - changed-files:
       - any-glob-to-any-file: 'src/SmartHopper.Components/Text/AIText2TextListComponent.cs'
-"component: AI Web2Md":
-  - changed-files:
-      - any-glob-to-any-file: 'src/SmartHopper.Components/Knowledge/AIWeb2MdComponent.cs'
 "component: Audio2AI":
   - changed-files:
       - any-glob-to-any-file: 'src/SmartHopper.Components/Input/Audio2AIComponent.cs'
@@ -265,6 +259,9 @@ documentation:
 "component: File2Md":
   - changed-files:
       - any-glob-to-any-file: 'src/SmartHopper.Components/Knowledge/File2MdComponent.cs'
+"component: FileToMarkdownComponentBase":
+  - changed-files:
+      - any-glob-to-any-file: 'src/SmartHopper.Components/Knowledge/FileToMarkdownComponentBase.cs'
 "component: GhDiff":
   - changed-files:
       - any-glob-to-any-file: 'src/SmartHopper.Components/Grasshopper/GhDiffComponents.cs'

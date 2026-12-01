@@ -292,7 +292,7 @@ namespace SmartHopper.Core.Grasshopper.Tests.Converters
 
             Assert.True(result.IsSuccess);
             Assert.Single(result.Images);
-            Assert.Contains("[image 1]", result.MarkdownContent);
+            Assert.Contains("[Image 1]", result.MarkdownContent);
         }
 
         #endregion

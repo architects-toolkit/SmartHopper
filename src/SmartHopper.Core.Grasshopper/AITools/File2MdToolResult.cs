@@ -37,12 +37,13 @@ namespace SmartHopper.Core.Grasshopper.AITools
 {
     /// <summary>
     /// Typed result of a <c>file2md</c> tool call, shared across all components that invoke the tool.
-    /// Eliminates duplicated result-parsing boilerplate from <c>File2MdComponent</c>,
-    /// <c>File2AIComponent</c>, and <c>AIFile2MdComponent</c>.
+    /// Eliminates duplicated result-parsing boilerplate from <c>File2MdComponent</c>
+    /// and <c>File2AIComponent</c> via their shared <c>FileToMarkdownComponentBase</c>.
     /// </summary>
     public sealed class File2MdToolResult
     {
-        /// <summary>Gets the Markdown content returned by the tool, with inline <c>[image N]</c> placeholders.</summary>
+        /// <summary>Gets the Markdown content returned by the tool, with inline <c>[Image N]</c> placeholders
+        /// marking where each embedded image was (1-based position in <see cref="Images"/>).</summary>
         public string Markdown { get; }
 
         /// <summary>Gets the detected original format (e.g., "pdf", "docx", "html").</summary>

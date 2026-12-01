@@ -18,11 +18,15 @@
 
 namespace SmartHopper.Core.Grasshopper.Tests.Converters
 {
+    using System.Collections.Generic;
     using SmartHopper.Core.Grasshopper.Converters;
+    using SmartHopper.Core.Types;
+    using SmartHopper.ProviderSdk.AICall.Core.Interactions;
     using Xunit;
 
     /// <summary>
-    /// Unit tests for <see cref="MarkdownStyleCleanup"/> and <see cref="MarkdownListRenumberer"/>.
+    /// Unit tests for <see cref="MarkdownStyleCleanup"/>, <see cref="MarkdownListRenumberer"/>
+    /// and <see cref="MarkdownImagePlaceholders"/>.
     /// </summary>
     public class MarkdownPostProcessingTests
     {
@@ -87,6 +91,85 @@ namespace SmartHopper.Core.Grasshopper.Tests.Converters
 
             string actual = MarkdownListRenumberer.Renumber(input);
             Assert.Equal("1. A\n2. B\n3. C\n", actual);
+        }
+
+        [Fact]
+        public void Placeholders_AppendsMarkerForEmbeddedImageWithoutOne()
+        {
+            var images = new List<VersatileImage> { EmbeddedImage() };
+
+            string actual = MarkdownImagePlaceholders.EnsurePlaceholders("Some text.", images);
+
+            Assert.Equal("Some text.\n\n[Image 1]", actual);
+        }
+
+        [Fact]
+        public void Placeholders_LeavesExistingMarkerUntouched()
+        {
+            var images = new List<VersatileImage> { EmbeddedImage() };
+            const string markdown = "Some text.\n\n[Image 1]";
+
+            Assert.Equal(markdown, MarkdownImagePlaceholders.EnsurePlaceholders(markdown, images));
+        }
+
+        [Fact]
+        public void Placeholders_SkipsRenderedPagesAndCrops()
+        {
+            var images = new List<VersatileImage>
+            {
+                RenderedImage(SourceContentKind.Page),
+                EmbeddedImage(),
+                RenderedImage(SourceContentKind.Crop),
+                EmbeddedImage(),
+            };
+
+            string actual = MarkdownImagePlaceholders.EnsurePlaceholders("Some text.", images);
+
+            Assert.Equal("Some text.\n\n[Image 1]\n\n[Image 2]", actual);
+        }
+
+        [Fact]
+        public void Placeholders_NoEmbeddedImagesReturnsMarkdownUnchanged()
+        {
+            const string markdown = "Some text.";
+
+            Assert.Equal(markdown, MarkdownImagePlaceholders.EnsurePlaceholders(markdown, null));
+            Assert.Equal(markdown, MarkdownImagePlaceholders.EnsurePlaceholders(markdown, new List<VersatileImage>()));
+            Assert.Equal(
+                markdown,
+                MarkdownImagePlaceholders.EnsurePlaceholders(
+                    markdown,
+                    new List<VersatileImage> { RenderedImage(SourceContentKind.Page) }));
+        }
+
+        private static VersatileImage EmbeddedImage()
+        {
+            return VersatileImage.FromExtractedDocument(
+                base64Data: "aW1hZ2VkYXRh",
+                mimeType: "image/png",
+                id: "img",
+                context: "Document",
+                pageOrSlide: 0,
+                sourceDocument: "test.pdf");
+        }
+
+        private static VersatileImage RenderedImage(SourceContentKind kind)
+        {
+            return VersatileImage.FromExtractedDocument(
+                base64Data: "aW1hZ2VkYXRh",
+                mimeType: "image/png",
+                id: "page-render",
+                context: "Page 1",
+                pageOrSlide: 1,
+                sourceDocument: "test.pdf",
+                source: new SourceContentReference
+                {
+                    DocumentId = "sha256-abc",
+                    SourceName = "test.pdf",
+                    PageNumber = 1,
+                    AssetId = "page-1-render",
+                    Kind = kind,
+                });
         }
     }
 }

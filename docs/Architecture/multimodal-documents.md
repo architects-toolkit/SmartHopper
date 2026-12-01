@@ -107,7 +107,8 @@ Custom prompt for AI image description. If omitted, a built-in detailed descript
 
 - `File To Markdown` remains local, free of model calls, and returns text and visual assets.
 - `File to AI` returns one genuine multimodal payload. It does not pre-describe every image or require an AI provider merely to package content.
-- `AI File To Markdown` explicitly generates textual visual evidence using the shared enrichment path; preserve local text and page references.
+- `File To Markdown` and `File to AI` share one component base (`FileToMarkdownComponentBase`) and output contract (`Markdown`, `Rendered Pages`, `Images`, `Format`). Every embedded image asset is marked in the Markdown by a `[Image N]` placeholder matching its 1-based position in the `Images` output; `File to AI` additionally emits the packaged `Input >` payload first.
+- AI image descriptions are an opt-in composition, not a dedicated component: wire `Images` into Image to AI/AI Image To Text, or let `file2md`/`web2md` callers request `describeImages`/`consumerSupportsImages=false` enrichment through the shared path while preserving local text and page references.
 - Remove converter `Image Mode` inputs/options (`skip`, `link`, `embed`, `caption`, `describe`). Preserve original image references/assets, and use a single thorough contextual evidence behavior when AI enrichment is requested. Do not embed base64 inside Markdown.
 - Apply the same preservation rule to web conversion and web-to-AI; network sources continue through source-access consent.
 - Chat tool results carry typed `ToolResultImage` objects rather than base64 JSON. Provider codecs encode native media.
@@ -155,5 +156,5 @@ Convert the supplied visual evidence into a faithful textual evidence record for
 - **Rendering is not comprehension.** Page renders capture visible composition — they do not recover hidden PDF semantics, and a model can still misread them.
 - **Coverage is the selected subset.** `Coverage.IsComplete` describes only the caller-selected pages/regions, never the whole source document.
 - **Helper calls cost.** Fallback conversions and explicit enrichment are metered provider calls on the helper's provider/model, distinct from the primary call.
-- **Explicit enrichment is synchronous.** `AI File To Markdown`/`AI Web To Markdown` cannot be queued as a provider batch; they fail explicitly under `Run`+batch.
+- **Explicit enrichment is synchronous.** `describeImages`/`consumerSupportsImages=false` enrichment runs inside the `file2md`/`web2md` tool call, not as a provider batch.
 - **macOS renderer unvalidated.** The isolated renderer is packaged for osx-x64/osx-arm64 but the isolated-load path has only been validated on Windows.

@@ -218,9 +218,7 @@ Shared spec: **type glyph center + "AI spark with arrow out" badge bottom-right*
 | Component | Icon | Design spec |
 | --- | --- | --- |
 | Web To Markdown | `webtomd` | Globe + `MD` badge; blue deterministic-helper treatment |
-| AI Web To Markdown | **new:** `aiwebtomd` (replaces shared `webtomd`) | Globe + `MD` badge + green AI accent; use the AI accent on the main globe rather than adding a third badge |
 | File To Markdown | `filetomd` | Document + `MD` badge; pink knowledge treatment |
-| AI File To Markdown | `fileai` | Document + AI spark; use a folded page corner to imply conversion rather than adding a third `MD` badge |
 | Discourse Search | `discourseforumsearch` | Speech-bubble source glyph + magnifier badge |
 | Discourse Post Get | `discoursepostget` | Post card + tray/download badge |
 | Discourse Post Open | `discoursepostopen` | Post card + external-link arrow |
@@ -278,7 +276,7 @@ Shared spec: **type glyph center + "AI spark with arrow out" badge bottom-right*
 
 ### 6. New composed icons required because of missing or shared assets
 
-The new set must include the following **22 distinct 24×24 component icons** in addition to replacing the icons already listed above. Fourteen fill current gaps; eight separate components that currently reuse an icon with different semantics. Resource names below are proposed identifiers and can be adjusted during integration.
+The new set must include the following **21 distinct 24×24 component icons** in addition to replacing the icons already listed above. Fourteen fill current gaps; seven separate components that currently reuse an icon with different semantics. Resource names below are proposed identifiers and can be adjusted during integration.
 
 | Component | Proposed resource | Reason a dedicated icon is required | Composition |
 | --- | --- | --- | --- |
@@ -287,7 +285,6 @@ The new set must include the following **22 distinct 24×24 component icons** in
 | Number List to AI | `toainumericlist` | Reuses scalar `toainumeric` | Decimal-number full glyph + list badge + to-AI badge |
 | JSON Get Value | `jsongetvalue` | Shares `jsonitem` with Set Value | JSON-object full glyph + value-out badge |
 | JSON Set Value | `jsonsetvalue` | Shares `jsonitem` with Get Value | JSON-object full glyph + value-in badge |
-| AI Web To Markdown | `aiwebtomd` | Shares `webtomd` with the deterministic Web To Markdown component | Globe full glyph + Markdown badge + green AI treatment |
 | Canvas To Image | `canvascapture` | Reuses `aitoimg`, incorrectly implying AI image generation | Canvas-frame full glyph + capture badge |
 | Viewport To Image | `viewportcapture` | Reuses `aitoimg`, incorrectly implying AI image generation | Perspective-viewport full glyph + capture badge |
 | McNeel Post to AI | `toaimcneelpost` | Current `Icon => null` | Post full glyph + McNeel source badge + to-AI badge |
@@ -460,7 +457,7 @@ Re-audited against `src/SmartHopper.Components` on 2026-11-05. The component set
 | Combine Metrics | `Misc/CombineMetricsComponent.cs` | `Icon => null` |
 | SmartHopper MCP Server | `Mcp/SmartHopperMcpServerComponent.cs` | no `Icon` override |
 
-- **Eight components reuse an icon with different semantics** — confirmed: `BooleanList2AI`→`toaibool`, `IntegerList2AI`→`toaiinteger`, `NumberList2AI`→`toainumeric`, `JsonGetValue`/`JsonSetValue`→`jsonitem`, `AIWeb2Md`→`webtomd`, `CanvasCapture`/`ViewportCapture`→`aitoimg`.
+- **Seven components reuse an icon with different semantics** — confirmed: `BooleanList2AI`→`toaibool`, `IntegerList2AI`→`toaiinteger`, `NumberList2AI`→`toainumeric`, `JsonGetValue`/`JsonSetValue`→`jsonitem`, `CanvasCapture`/`ViewportCapture`→`aitoimg`.
 - **Naming note:** the GhJSON components are `Gh*Components` classes (e.g. `GhGetComponents`, `GhPatchApplyComponents`), not `*Component.cs`, and `AIListFilter.cs` doesn't follow the `*Component.cs` filename pattern either — future icon audits should scan all `.cs` files, not just `*Component.cs`.
 - Orphaned files in `Resources/`: `websummarize.png` and `imggenerate.png` are embedded in `Resources.resx` but unused; `ghjsonai.png` and `toai-speech.png` exist on disk but aren't even embedded. Remove during integration unless a generated replacement matches a needed composition exactly.
 - Legacy `Resources.resx` aliases (`text2ai`, `web2ai`, `file2ai`, `audio2ai`, `img2ai`, `json2ai`, `list2ai`, `ghjson2ai`, the forum `*2ai` aliases, and `aiprompt`) should be consolidated after all code references are migrated.

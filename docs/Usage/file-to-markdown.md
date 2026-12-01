@@ -58,9 +58,10 @@ This document explains how to convert documents to Markdown within Grasshopper, 
 1. Add the **File2Md** component from the **SmartHopper → Knowledge** panel
 2. Connect a file path (absolute path) to the **File Path** input
 3. Use **Remove Headers** to toggle header/footer removal (default: `true`)
-4. The component outputs:
-   - **Markdown**: Converted Markdown content
-   - **Images**: Extracted images (when present) as `VersatileImage` objects
+4. The component outputs (in order):
+   - **Markdown**: Converted Markdown content; each extracted embedded image is marked by a `[Image N]` placeholder where it appeared
+   - **Rendered Pages**: Rendered page images (PDF renders + requested region crops) as `VersatileImage` objects
+   - **Images**: Embedded image assets extracted from the document as `VersatileImage` objects; `[Image N]` in the Markdown refers to the Nth (1-based) image of this output
    - **Format**: Detected original format (e.g., "pdf", "docx")
 
 > **Note:** Preserve Formatting is always enabled in the `File2Md` component. The `preserveFormatting` tool parameter remains available for direct `file2md` tool calls and for AI components that wrap `file2md`.
@@ -113,13 +114,13 @@ AI: [Calls file2md tool with filePath: "C:\reports\Q4-2025.pdf"]
 
 - **filePath** (required): Absolute path to the file
 - **removeHeadersFooters** (optional, default: true): Attempt to remove headers/footers (PDF, DOCX)
-- **extractImages** (optional, default: false): Extract embedded images as base64 data (PDF, DOCX, PPTX, ODF)
+- **extractImages** (optional, default: true): Preserve visual evidence — embedded assets plus rendered pages and region crops for PDFs. Set false for text-only extraction
 - **preserveFormatting** (optional, default: true): Preserve inline text formatting. DOCX and ODF text documents preserve colors, highlights, bold, italic, underline, and strikethrough; XLSX, ODS, and PPTX preserve bold and italic
 - **preserveComments** (optional, default: true): Preserve comments in DOCX files
 - **preserveFootnotes** (optional, default: true): Expand footnote references and append note text (DOCX)
 - **preserveEndnotes** (optional, default: true): Expand endnote references and append note text (DOCX)
-- **describeImages** (optional, default: false): Use AI to describe each extracted image and embed the results in the markdown output
-- **imageMode** (optional, default: `"embed"`): Controls how described images appear in the markdown (`"embed"`, `"describe"`, `"caption"`)
+- **describeImages** (optional, default: false): Explicitly use a configured vision helper to add contextual textual visual evidence while retaining source text and images; may incur provider costs
+- **consumerSupportsImages** (optional, nullable boolean): Whether the consuming model accepts image input; `false` explicitly requests vision-helper textual evidence, `true` preserves native images
 - **imageDescriptionPrompt** (optional): Custom prompt for AI image description
 - **HTMLreadabilityMode** (optional, default: `"auto"`): HTML main-content extraction strategy (`"auto"`, `"smartreader"`, `"heuristic"`, `"off"`)
 - **includeLinks** (optional, default: true): Keep hyperlinks in the Markdown output for HTML sources
@@ -127,18 +128,11 @@ AI: [Calls file2md tool with filePath: "C:\reports\Q4-2025.pdf"]
 
 > Table structure, hyperlinks, and Office Math are now always preserved and are no longer exposed as individual parameters.
 
-### Image Mode in AI Components
+### Image Placeholders and AI Descriptions
 
-AI file components (`AIFile2Md`, `File2AI`) expose an **Image Mode** input that controls how images are handled after `file2md` extracts them:
+Every file-conversion component (`File2Md`, `File2AI`) emits the same output contract: `Markdown`, `Rendered Pages`, `Images`, `Format`. Each embedded image asset is marked in the Markdown by a `[Image N]` placeholder where the image appeared, where `N` is the asset's 1-based position in the file's `Images` output branch. Rendered page images and region crops land on `Rendered Pages` and get no placeholder.
 
-| Mode | Behavior | Needs AI provider |
-| --- | --- | --- |
-| `embed` (AIFile2Md default) | Embed the image as a base64 data URI with a short AI caption | Yes |
-| `describe` | Replace the image with a long AI text description | Yes |
-| `caption` | Replace the image with a short AI-generated title | Yes |
-| `skip` (File2AI default) | Do not extract images; only convert the document text | No |
-
-`File2AI` maps `skip` to `extractImages=false`; all other modes extract images and then use `img2text` for AI descriptions.
+To describe images with AI, wire the `Images` output into **Image to AI** or **AI Image To Text** — the file components themselves never call a provider.
 
 ### Image Extraction
 
@@ -182,7 +176,7 @@ When images are extracted, the tool result includes two extra fields:
 
 #### Notes
 
-- Image extraction is **disabled by default** to avoid unnecessary processing overhead
+- Image extraction is **enabled by default** (`extractImages: true`); pass `false` for text-only conversion without rendering
 - Failed individual images produce a warning rather than failing the whole conversion
 - The base64 data can be passed directly to `AIBodyBuilder.AddImageInputFromBase64()` for vision AI requests (Phase 3)
 
@@ -323,7 +317,7 @@ No Python or external runtime dependencies required.
 ### Limitations
 
 - **OCR**: Scanned PDFs require external OCR processing (not included)
-- **Image Descriptions**: Images are extracted as raw base64 data; comprehensive descriptions require the `img_to_text` tool
+- **Image Descriptions**: Images are extracted as raw assets; comprehensive descriptions require wiring `Images` into an image-to-text component or the `img2text` tool
 - **Complex Tables**: Very complex table layouts may not convert perfectly
 - **Formulas**: Mathematical formulas in PDFs are extracted as plain text
 - **Macros**: Office document macros are not executed or extracted
@@ -390,7 +384,7 @@ No Python or external runtime dependencies required.
   - `Register(converter)` — registers a single converter
   - `RegisterAll(converters)` — registers multiple converters
   - `IsSupported(extension)` — checks if extension is supported
-  - `ConvertAsync(filePath, options)` — dispatches to appropriate converter, then applies `MarkdownListRenumberer.Renumber()` and `MarkdownStyleCleanup.Cleanup()` to the successful result before returning
+  - `ConvertAsync(filePath, options)` — dispatches to appropriate converter, then applies `MarkdownListRenumberer.Renumber()`, `MarkdownStyleCleanup.Cleanup()` and `MarkdownImagePlaceholders.EnsurePlaceholders()` to the successful result before returning
   - `SupportedExtensions` — returns all registered extensions
 
 #### MarkdownListRenumberer (post-processing)
@@ -407,6 +401,12 @@ No Python or external runtime dependencies required.
 - Ensures a blank line surrounds every ATX heading (`#` through `######`) so strict CommonMark parsers recognize them
 - Collapses runs of 2+ blank lines into a single blank line
 - Trims leading/trailing blank lines from the whole document
+
+#### MarkdownImagePlaceholders (post-processing)
+
+- Static utility applied by `FileConverterRegistry.ConvertAsync` after `MarkdownStyleCleanup`, to every successful conversion result
+- Guarantees every embedded image asset has a `[Image N]` placeholder in the Markdown, where `N` is the asset's 1-based position among the file's embedded images (the same order as `FileConversionResult.Images`, excluding rendered pages and region crops, which never get a placeholder)
+- Appends a marker at the end only when a converter failed to emit one for an extracted asset
 
 #### FileConversionOptions (configuration)
 

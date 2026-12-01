@@ -32,7 +32,7 @@ namespace SmartHopper.Components.Test.AiTools
 {
     /// <summary>
     /// Manual test component for the file2md Pages/Region selection contract and the
-    /// typed image/payload wiring used by File2Md, AIFile2Md, File2AI and Web2AI.
+    /// typed image/payload wiring used by File2Md, File2AI and Web2AI.
     /// Run=True executes the checks; results are reported in the Summary output.
     /// </summary>
     public class TestFile2MdSelectionComponent : GH_Component
@@ -141,7 +141,6 @@ namespace SmartHopper.Components.Test.AiTools
 
             // ---- 2b. Production ports: real components expose optional Pages/Region inputs. ----
             CheckOptionalInput(new SmartHopper.Components.Knowledge.File2MdComponent(), "File2Md");
-            CheckOptionalInput(new SmartHopper.Components.Knowledge.AIFile2MdComponent(), "AIFile2Md");
             CheckOptionalInput(new SmartHopper.Components.Input.File2AIComponent(), "File2AI");
 
             void CheckOptionalInput(GH_Component component, string label)

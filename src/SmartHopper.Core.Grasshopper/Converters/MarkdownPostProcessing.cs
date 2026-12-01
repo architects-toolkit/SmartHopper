@@ -20,6 +20,8 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
+using SmartHopper.Core.Types;
+using SmartHopper.ProviderSdk.AICall.Core.Interactions;
 
 namespace SmartHopper.Core.Grasshopper.Converters
 {
@@ -264,6 +266,65 @@ namespace SmartHopper.Core.Grasshopper.Converters
             }
 
             return -1;
+        }
+    }
+
+    /// <summary>
+    /// Guarantee applied to Markdown produced by any <see cref="IFileConverter"/> that
+    /// extracted images: every embedded image asset must be marked by a
+    /// <c>[Image N]</c> placeholder, where N is the asset's 1-based position among the
+    /// file's embedded images (the same order as the result's Images list, excluding
+    /// rendered pages and region crops, which never get a placeholder). Converters
+    /// emit these markers where the image occurs; a marker missing for any embedded
+    /// asset (e.g. a converter without inline image positions) is appended at the end.
+    /// </summary>
+    public static class MarkdownImagePlaceholders
+    {
+        /// <summary>
+        /// Appends a <c>[Image N]</c> placeholder for every embedded image in
+        /// <paramref name="images"/> that has no marker in <paramref name="markdown"/>.
+        /// </summary>
+        /// <param name="markdown">The Markdown content to normalize.</param>
+        /// <param name="images">The conversion result's extracted images.</param>
+        /// <returns>Markdown in which every embedded image has a placeholder.</returns>
+        public static string EnsurePlaceholders(string markdown, IReadOnlyList<VersatileImage> images)
+        {
+            if (images == null)
+            {
+                return markdown;
+            }
+
+            var embeddedCount = images.Count(image =>
+                image?.SourceReference?.Kind != SourceContentKind.Page
+                && image?.SourceReference?.Kind != SourceContentKind.Crop);
+            if (embeddedCount == 0)
+            {
+                return markdown;
+            }
+
+            var sb = new StringBuilder(markdown ?? string.Empty);
+            var appended = false;
+            for (var i = 0; i < embeddedCount; i++)
+            {
+                var marker = $"[Image {i + 1}]";
+                if (markdown == null || !markdown.Contains(marker))
+                {
+                    while (sb.Length > 0 && sb[sb.Length - 1] == '\n')
+                    {
+                        sb.Length--;
+                    }
+
+                    if (sb.Length > 0)
+                    {
+                        sb.Append("\n\n");
+                    }
+
+                    sb.Append(marker);
+                    appended = true;
+                }
+            }
+
+            return appended ? sb.ToString() : markdown;
         }
     }
 }

@@ -27,7 +27,5 @@ Components in `src/SmartHopper.Components/Knowledge/` for searching, reading, op
 
 | Component | Display Name | Nickname | Purpose |
 | --- | --- | --- | --- |
-| `File2MdComponent` | File To Markdown | `File2Md` | Converts local files (PDF, DOCX, XLSX, PPTX, HTML, CSV, JSON, XML, TXT, EML, EPUB, RTF…) to `Markdown`, embedded `Images` and separate `Rendered Pages` images locally (PDF renders + region crops; optional `Pages`/`Region` inputs; no AI required) |
-| `AIFile2MdComponent` | AI File To Markdown | `AIFile2Md` | Converts local files to `Markdown` through the shared visual-enrichment path, appending AI-generated evidence under `## Visual Evidence (AI-Generated)`; embedded `Images` and `Rendered Pages` surfaces match File To Markdown (optional `Pages`/`Region` inputs; no `Image Mode` choice) |
+| `File2MdComponent` | File To Markdown | `File2Md` | Converts local files (PDF, DOCX, XLSX, PPTX, HTML, CSV, JSON, XML, TXT, EML, EPUB, RTF…) locally (no AI required) to `Markdown`, `Rendered Pages`, `Images`, `Format` — each embedded asset is marked in the Markdown by a `[Image N]` placeholder matching its 1-based position in `Images`; optional `Pages`/`Region` inputs; shares `FileToMarkdownComponentBase` with File to AI |
 | `Web2MdComponent` | Web To Markdown | `Web2Md` | Fetches a web page `URL` and converts it to `Markdown` locally (no AI required) |
-| `AIWeb2MdComponent` | AI Web To Markdown | `AIWeb2Md` | Fetches a web page `URL` and converts it to `Markdown` through the shared visual-enrichment path, appending AI-generated evidence under `## Visual Evidence (AI-Generated)` (no `Image Mode` choice) |

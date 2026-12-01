@@ -71,7 +71,7 @@ SmartHopper's tool system extends Grasshopper components with AI-powered capabil
 A: Check the model's capabilities in the AI Models component. Tool calling requires `AICapability.ToolCalling`.
 
 **Q: Can I use tools without the chat interface?**
-A: Yes. Many tools are wrapped as standalone Grasshopper components (e.g., `AIImg2TextComponent`, `AIFile2MdComponent`).
+A: Yes. Many tools are wrapped as standalone Grasshopper components (e.g., `AIImg2TextComponent`, `File2MdComponent`).
 
 ---
 
