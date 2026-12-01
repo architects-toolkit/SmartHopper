@@ -566,6 +566,200 @@ internal static class DeepSeekProviderModels
     }
 }
 
+Test-Case 'e2e: provider API metadata wins over OpenRouter fallback without guessing streaming' {
+    $tempDir = Join-Path ([System.IO.Path]::GetTempPath()) ("pmprovider-" + [guid]::NewGuid().ToString('N'))
+    New-Item -ItemType Directory -Path $tempDir | Out-Null
+    $target = Join-Path $tempDir 'MistralAIProviderModels.cs'
+    @'
+internal static class MistralAIProviderModels
+{
+    private static List<AIModelCapabilities> RetrieveModels()
+    {
+        var provider = this.ProviderName.Name.ToLowerInvariant();
+        var models = new List<AIModelCapabilities>
+        {
+            new AIModelCapabilities
+            {
+                Provider = provider,
+                Model = "deprecated-fixture",
+                Capabilities = AICapability.TextInput | AICapability.TextOutput,
+                Deprecated = true,
+                Rank = 0,
+            },
+        };
+        return models;
+    }
+}
+'@ | Set-Content -Path $target -Encoding utf8NoBOM
+
+    function Invoke-RestMethod {
+        param($Uri, $Headers, $Method, $TimeoutSec)
+        if ($Uri -eq 'https://api.mistral.ai/v1/models') {
+            return [pscustomobject]@{
+                data = @(
+                    [pscustomobject]@{
+                        id                 = 'mistral-provider-priority'
+                        name               = 'Mistral Provider Priority'
+                        created            = 1760000000
+                        max_context_length = 131072
+                        capabilities       = [pscustomobject]@{
+                            completion_chat  = $true
+                            vision           = $true
+                            function_calling = $true
+                            reasoning        = $true
+                        }
+                        aliases = @()
+                    }
+                )
+            }
+        }
+
+        return [pscustomobject]@{
+            data = @(
+                [pscustomobject]@{
+                    id             = 'mistralai/mistral-provider-priority'
+                    context_length = 32000
+                    created        = 1700000000
+                    architecture   = [pscustomobject]@{ input_modalities = @('text'); output_modalities = @('text') }
+                    supported_parameters = @('tools')
+                    pricing        = [pscustomobject]@{ prompt = '0.000001'; completion = '0.000002' }
+                }
+            )
+        }
+    }
+
+    try {
+        $scriptPath = Join-Path $PSScriptRoot '..' 'Update-ProviderModels.ps1'
+        $reportJson = & $scriptPath -Provider MistralAI -ProviderApiKey test-key -TargetFile $target -UpdateFile | Out-String
+        $report = $reportJson.Trim() | ConvertFrom-Json
+        Assert-True ($report.fileUpdated -eq $true) 'file should be rewritten'
+
+        $written = Get-Content $target -Raw
+        Assert-True ($written -match 'ContextLimit = 131072,') 'provider max_context_length wins over OpenRouter context_length'
+        $createdLine = [regex]::Match($written, 'Created = new DateTime\([^\)]*\),').Value
+        Assert-Equal 'Created = new DateTime(2025, 10, 9),' $createdLine 'provider created timestamp wins over OpenRouter created timestamp'
+        Assert-True ($written -match 'AICapability\.ImageInput') 'provider vision capability is mapped'
+        Assert-True ($written -match 'AICapability\.FunctionCalling') 'provider function_calling capability is mapped'
+        Assert-True ($written -match 'AICapability\.Reasoning') 'provider reasoning capability is mapped'
+        Assert-True ($written -match 'new AIPriceEntry\("text_input", AIPriceUnit\.Token, 0\.000001m\)') 'OpenRouter pricing remains fallback metadata'
+        Assert-True ($written -notmatch 'SupportsStreaming = true,') 'streaming is not guessed without provider evidence'
+    }
+    finally {
+        Remove-Item -Path 'function:Invoke-RestMethod' -Force -ErrorAction SilentlyContinue
+        Remove-Item -Path $tempDir -Recurse -Force -ErrorAction SilentlyContinue
+    }
+}
+
+Test-Case 'e2e: Gemini streaming generation method sets SupportsStreaming evidence' {
+    $tempDir = Join-Path ([System.IO.Path]::GetTempPath()) ("pmgemini-" + [guid]::NewGuid().ToString('N'))
+    New-Item -ItemType Directory -Path $tempDir | Out-Null
+    $target = Join-Path $tempDir 'GeminiProviderModels.cs'
+    @'
+internal static class GeminiProviderModels
+{
+    private static List<AIModelCapabilities> RetrieveModels()
+    {
+        var provider = this.ProviderName.Name.ToLowerInvariant();
+        var models = new List<AIModelCapabilities>
+        {
+            new AIModelCapabilities
+            {
+                Provider = provider,
+                Model = "deprecated-fixture",
+                Capabilities = AICapability.TextInput | AICapability.TextOutput,
+                Deprecated = true,
+                Rank = 0,
+            },
+        };
+        return models;
+    }
+}
+'@ | Set-Content -Path $target -Encoding utf8NoBOM
+
+    function Invoke-RestMethod {
+        param($Uri, $Headers, $Method, $TimeoutSec)
+        if ($Uri -eq 'https://generativelanguage.googleapis.com/v1beta/models') {
+            return [pscustomobject]@{
+                models = @(
+                    [pscustomobject]@{
+                        name                       = 'models/gemini-stream-evidence'
+                        inputTokenLimit            = 123456
+                        supportedGenerationMethods = @('generateContent', 'streamGenerateContent')
+                    }
+                )
+            }
+        }
+
+        return [pscustomobject]@{
+            data = @(
+                [pscustomobject]@{
+                    id           = 'google/gemini-stream-evidence'
+                    architecture = [pscustomobject]@{ input_modalities = @('text'); output_modalities = @('text') }
+                }
+            )
+        }
+    }
+
+    try {
+        $scriptPath = Join-Path $PSScriptRoot '..' 'Update-ProviderModels.ps1'
+        $reportJson = & $scriptPath -Provider Gemini -ProviderApiKey test-key -TargetFile $target -UpdateFile | Out-String
+        $report = $reportJson.Trim() | ConvertFrom-Json
+        Assert-True ($report.fileUpdated -eq $true) 'file should be rewritten'
+
+        $written = Get-Content $target -Raw
+        Assert-True ($written -match 'SupportsStreaming = true,') 'streamGenerateContent is positive streaming evidence'
+        Assert-True ($written -match 'ContextLimit = 123456,') 'Gemini inputTokenLimit wins as provider context metadata'
+        $errors = @($report.validation.errors) -join "`n"
+        Assert-True ($errors -match 'missing release Created') 'new generated seed missing release date is a validation error'
+        Assert-True ($errors -match 'missing token Pricing') 'new generated seed missing pricing is a validation error'
+    }
+    finally {
+        Remove-Item -Path 'function:Invoke-RestMethod' -Force -ErrorAction SilentlyContinue
+        Remove-Item -Path $tempDir -Recurse -Force -ErrorAction SilentlyContinue
+    }
+}
+
+Test-Case 'validate-only: incomplete legacy static model metadata is a validation warning' {
+    $tempDir = Join-Path ([System.IO.Path]::GetTempPath()) ("pmvalidate-" + [guid]::NewGuid().ToString('N'))
+    New-Item -ItemType Directory -Path $tempDir | Out-Null
+    $target = Join-Path $tempDir 'OpenAIProviderModels.cs'
+    @'
+internal static class OpenAIProviderModels
+{
+    private static List<AIModelCapabilities> RetrieveModels()
+    {
+        var provider = this.ProviderName.Name.ToLowerInvariant();
+        var models = new List<AIModelCapabilities>
+        {
+            new AIModelCapabilities
+            {
+                Provider = provider,
+                Model = "incomplete-chat-model",
+                Capabilities = AICapability.TextInput | AICapability.TextOutput,
+                Verified = false,
+                Rank = 50,
+            },
+        };
+        return models;
+    }
+}
+'@ | Set-Content -Path $target -Encoding utf8NoBOM
+
+    try {
+        $scriptPath = Join-Path $PSScriptRoot '..' 'Update-ProviderModels.ps1'
+        $reportJson = & $scriptPath -Provider OpenAI -TargetFile $target -ValidateOnly | Out-String
+        $report = $reportJson.Trim() | ConvertFrom-Json
+        $warnings = @($report.validation.warnings) -join "`n"
+        Assert-True ($report.validation.success -eq $true) 'legacy incomplete source metadata is reported without failing validate-only validation'
+        Assert-True ($warnings -match 'missing ContextLimit') 'missing context limit is reported'
+        Assert-True ($warnings -match 'missing release Created') 'missing release date is reported'
+        Assert-True ($warnings -match 'missing token Pricing') 'missing token pricing is reported'
+    }
+    finally {
+        Remove-Item -Path $tempDir -Recurse -Force -ErrorAction SilentlyContinue
+    }
+}
+
 # ---------------------------------------------------------------------------
 Write-Host ''
 Write-Host "Results: $($script:Pass) passed, $($script:Fail) failed"

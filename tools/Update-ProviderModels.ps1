@@ -1,25 +1,19 @@
 <#
 .SYNOPSIS
-    Queries OpenRouter as the single source of truth for model metadata,
+    Queries the provider-native model catalog when available and OpenRouter as the enrichment/fallback metadata source,
     then updates the corresponding *ProviderModels.cs file.
 
 .DESCRIPTION
-    Calls OpenRouter's /api/v1/models endpoint (rich metadata including
-    architecture.input_modalities, architecture.output_modalities,
-    supported_parameters, context_length, and expiration_date).
+    Calls OpenRouter's /api/v1/models endpoint for enrichment/fallback metadata
+    (modalities, supported parameters, context length, pricing, creation time,
+    and expiration_date). When -ProviderApiKey is supplied, the provider-native
+    /models endpoint is the authoritative live-model catalog and provider-exposed
+    metadata has priority; OpenRouter fills facts the provider does not expose.
 
-    For every model returned by OpenRouter that belongs to the requested
-    provider:
-      - If it already exists in the source file → update Capabilities,
-        ContextLimit, and Deprecated based on expiration_date.
-      - If it is missing from the source file → auto-insert a new
-        AIModelCapabilities block with mapped flags.
-
-    Models present in the source file but absent from OpenRouter are marked
-    Deprecated = true.
-
-    When expiration_date is set and closer than one year from now,
-    the model is also marked Deprecated = true.
+    Existing and newly discovered models are merged under that priority order.
+    Models absent from the authoritative live catalog are marked Deprecated = true.
+    Streaming support is emitted only when machine-readable provider evidence
+    exists; it is not guessed.
 
 .PARAMETER Provider
     Provider name matching the folder under src/SmartHopper.Providers.<Provider>,
@@ -27,15 +21,14 @@
 
 .PARAMETER OpenRouterApiKey
     OpenRouter API key. The same key is used for every provider because
-    OpenRouter is the primary source of truth.
+    OpenRouter is the enrichment/fallback metadata source.
 
 .PARAMETER ProviderApiKey
     Optional. The provider's own API key. When supplied, the provider's
-    official /models endpoint is queried as a secondary source so that
-    models exposed by the provider but not yet listed on OpenRouter are
-    still added to the source file (with conservative default capabilities).
-    A model is only marked Deprecated when it is missing from BOTH OpenRouter
-    and (when queried) the provider's own API.
+    official /models endpoint is queried as the authoritative live-model source. Provider-supplied
+    capabilities, context limits, creation dates, aliases, and streaming evidence have priority;
+    OpenRouter enriches missing facts such as pricing. Models absent from the authoritative
+    live catalog are marked deprecated.
 
     When the provider API response includes alias information, aliases are
     merged into the Aliases list of the corresponding model entry (additive:
@@ -124,16 +117,16 @@ PARAMETERS
 
     -OpenRouterApiKey <String>
         Optional. OpenRouter API key.
-        OpenRouter is queried as the primary source of truth for all providers.
+        OpenRouter is queried as the enrichment/fallback metadata source for all providers.
         If omitted, the script falls back to checking the environment variable
         OPENROUTER_API_KEY.
 
     -ProviderApiKey <String>
         Optional. The provider's own API key.
-        When supplied, the provider's official /models endpoint is also queried
-        so that models exposed by the provider but not yet listed on OpenRouter
-        are still added (with conservative default capabilities).
-        Alias information is merged when available (MistralAI supports this).
+        When supplied, the provider's official /models endpoint is the
+        authoritative live-model catalog. Provider-exposed capabilities,
+        context limits, creation dates, aliases, and streaming evidence have
+        priority; OpenRouter enriches missing facts such as pricing.
 
     -TargetFile <String>
         Optional. Absolute or repo-relative path to the *ProviderModels.cs file.
@@ -149,7 +142,7 @@ PARAMETERS
 
     -FailOnValidationErrors
         Switch. Causes the script to exit with a non-zero code when validation
-        errors are found (e.g. deprecated models still marked Default = true).
+        errors are found (e.g. incomplete newly seeded metadata or pending capabilities).
 
     -ValidateOnly
         Switch. Skips fetching live data and only performs static validation
@@ -594,6 +587,179 @@ function Merge-CuratedSpeechCapabilities($refreshedExpression, $existingExpressi
     return 'AICapability.None'
 }
 
+function Get-CapabilityList($expression) {
+    $parts = [System.Collections.Generic.List[string]]::new()
+    if ([string]::IsNullOrWhiteSpace($expression) -or $expression -eq 'AICapability.None') { return $parts }
+    foreach ($part in ([string]$expression) -split '\s*\|\s*') {
+        $trimmed = $part.Trim()
+        if (-not [string]::IsNullOrWhiteSpace($trimmed) -and -not $parts.Contains($trimmed)) {
+            $parts.Add($trimmed)
+        }
+    }
+    return $parts
+}
+
+function Join-CapabilityList($parts) {
+    if (-not $parts -or $parts.Count -eq 0) { return 'AICapability.None' }
+    return (@($parts) -join ' | ')
+}
+
+function Merge-CapabilityExpressions($preferredExpression, $fallbackExpression) {
+    $parts = Get-CapabilityList $preferredExpression
+    foreach ($part in @(Get-CapabilityList $fallbackExpression)) {
+        if (-not $parts.Contains($part)) { $parts.Add($part) }
+    }
+    return Join-CapabilityList $parts
+}
+
+function Test-ProviderApiCapabilityFlag($capabilities, [string] $name) {
+    if (-not $capabilities) { return $null }
+    $property = $capabilities.PSObject.Properties[$name]
+    if (-not $property) { return $null }
+    return [bool]$property.Value
+}
+
+function Remove-CapabilityPart($parts, [string] $capabilityName) {
+    $qualifiedName = "AICapability.$capabilityName"
+    for ($i = $parts.Count - 1; $i -ge 0; $i--) {
+        if ($parts[$i] -eq $qualifiedName) { $parts.RemoveAt($i) }
+    }
+}
+
+function Get-ProviderApiCapabilities($providerModel) {
+    $providerCapabilities = $providerModel.capabilities
+    if (-not $providerCapabilities) { return $null }
+
+    $parts = [System.Collections.Generic.List[string]]::new()
+    function Add-ProviderCapability([string] $capabilityName) {
+        $qualifiedName = "AICapability.$capabilityName"
+        if (-not $parts.Contains($qualifiedName)) { $parts.Add($qualifiedName) }
+    }
+
+    if ((Test-ProviderApiCapabilityFlag $providerCapabilities 'completion_chat') -or
+        (Test-ProviderApiCapabilityFlag $providerCapabilities 'completion_fim')) {
+        Add-ProviderCapability 'TextInput'
+        Add-ProviderCapability 'TextOutput'
+    }
+    if ((Test-ProviderApiCapabilityFlag $providerCapabilities 'vision') -or
+        (Test-ProviderApiCapabilityFlag $providerCapabilities 'ocr')) {
+        Add-ProviderCapability 'ImageInput'
+    }
+    if (Test-ProviderApiCapabilityFlag $providerCapabilities 'ocr') {
+        Add-ProviderCapability 'TextOutput'
+    }
+    if (Test-ProviderApiCapabilityFlag $providerCapabilities 'audio') {
+        Add-ProviderCapability 'AudioInput'
+    }
+    if (Test-ProviderApiCapabilityFlag $providerCapabilities 'audio_speech') {
+        Add-ProviderCapability 'TextInput'
+        Add-ProviderCapability 'SpeechOutput'
+    }
+    if ((Test-ProviderApiCapabilityFlag $providerCapabilities 'audio_transcription') -or
+        (Test-ProviderApiCapabilityFlag $providerCapabilities 'audio_transcription_realtime')) {
+        Add-ProviderCapability 'SpeechInput'
+        Add-ProviderCapability 'TextOutput'
+    }
+    if (Test-ProviderApiCapabilityFlag $providerCapabilities 'embedding') {
+        Add-ProviderCapability 'TextInput'
+        Add-ProviderCapability 'EmbedOutput'
+    }
+    if (Test-ProviderApiCapabilityFlag $providerCapabilities 'function_calling') {
+        Add-ProviderCapability 'FunctionCalling'
+    }
+    if (Test-ProviderApiCapabilityFlag $providerCapabilities 'reasoning') {
+        Add-ProviderCapability 'Reasoning'
+    }
+
+    return Join-CapabilityList $parts
+}
+
+function Merge-ProviderApiCapabilities($providerModel, $openRouterExpression) {
+    $providerExpression = Get-ProviderApiCapabilities $providerModel
+    if (-not $providerExpression) { return $openRouterExpression }
+
+    $merged = Merge-CapabilityExpressions $providerExpression $openRouterExpression
+    $providerCapabilities = $providerModel.capabilities
+    if (-not $providerCapabilities) { return $merged }
+
+    # Boolean false values in provider capability objects are authoritative for
+    # the dimensions the provider schema explicitly represents. OpenRouter can
+    # still enrich dimensions the provider schema does not represent (notably
+    # JsonOutput and provider-specific tool parameters).
+    $parts = Get-CapabilityList $merged
+    if (($providerCapabilities.PSObject.Properties['function_calling']) -and -not [bool]$providerCapabilities.function_calling) {
+        Remove-CapabilityPart $parts 'FunctionCalling'
+    }
+    if (($providerCapabilities.PSObject.Properties['reasoning']) -and -not [bool]$providerCapabilities.reasoning) {
+        Remove-CapabilityPart $parts 'Reasoning'
+    }
+    if (($providerCapabilities.PSObject.Properties['vision']) -and -not [bool]$providerCapabilities.vision -and
+        -not (Test-ProviderApiCapabilityFlag $providerCapabilities 'ocr')) {
+        Remove-CapabilityPart $parts 'ImageInput'
+    }
+    if (($providerCapabilities.PSObject.Properties['audio']) -and -not [bool]$providerCapabilities.audio) {
+        Remove-CapabilityPart $parts 'AudioInput'
+    }
+    if (($providerCapabilities.PSObject.Properties['audio_speech']) -and -not [bool]$providerCapabilities.audio_speech) {
+        Remove-CapabilityPart $parts 'SpeechOutput'
+    }
+    if (($providerCapabilities.PSObject.Properties['audio_transcription']) -and -not [bool]$providerCapabilities.audio_transcription -and
+        -not (Test-ProviderApiCapabilityFlag $providerCapabilities 'audio_transcription_realtime')) {
+        Remove-CapabilityPart $parts 'SpeechInput'
+    }
+    if (($providerCapabilities.PSObject.Properties['embedding']) -and -not [bool]$providerCapabilities.embedding) {
+        Remove-CapabilityPart $parts 'EmbedOutput'
+    }
+
+    return Join-CapabilityList $parts
+}
+
+function Get-ProviderApiCreated($providerModel) {
+    foreach ($propertyName in @('created', 'created_at', 'createTime')) {
+        $property = $providerModel.PSObject.Properties[$propertyName]
+        if (-not $property -or $null -eq $property.Value) { continue }
+        try {
+            if ($property.Value -is [int] -or $property.Value -is [long] -or "$($property.Value)" -match '^\d{9,}$') {
+                return [DateTimeOffset]::FromUnixTimeSeconds([long]$property.Value).UtcDateTime
+            }
+            return [DateTime]::Parse([string]$property.Value).ToUniversalTime()
+        } catch { }
+    }
+    return $null
+}
+
+function Get-ProviderApiContextLimit($providerModel) {
+    foreach ($propertyName in @('max_context_length', 'inputTokenLimit', 'context_length', 'context_window')) {
+        $property = $providerModel.PSObject.Properties[$propertyName]
+        if ($property -and $null -ne $property.Value -and [int64]$property.Value -gt 0) {
+            return ([int64]$property.Value).ToString()
+        }
+    }
+    return $null
+}
+
+function Get-ProviderApiStreamingSupport($providerModel) {
+    # Gemini is currently the only supported provider whose model catalog exposes
+    # machine-readable streaming evidence. Other catalogs do not expose this fact;
+    # leave it unknown instead of guessing.
+    $methodsProperty = $providerModel.PSObject.Properties['supportedGenerationMethods']
+    if ($methodsProperty -and $methodsProperty.Value) {
+        if (@($methodsProperty.Value) -contains 'streamGenerateContent') { return 'true' }
+        return 'false'
+    }
+    return $null
+}
+
+function Get-ProviderApiEnrichment($providerModel) {
+    if (-not $providerModel) { return $null }
+    return [pscustomobject]@{
+        Capabilities      = Get-ProviderApiCapabilities $providerModel
+        ContextLimit      = Get-ProviderApiContextLimit $providerModel
+        Created           = Get-ProviderApiCreated $providerModel
+        SupportsStreaming = Get-ProviderApiStreamingSupport $providerModel
+    }
+}
+
 function Test-RealtimeModelName($modelName) {
     return -not [string]::IsNullOrWhiteSpace($modelName) -and $modelName -match '(?i)realtime'
 }
@@ -602,14 +768,16 @@ function Test-LiveOrRealtimeModelName($modelName) {
     return -not [string]::IsNullOrWhiteSpace($modelName) -and $modelName -match '(?i)(realtime|live)'
 }
 
-function Test-ProviderModelValidation($models) {
+function Test-ProviderModelValidation($models, [string[]] $strictStaticMetadataModels = @()) {
     $validationErrors = [System.Collections.Generic.List[string]]::new()
     $validationWarnings = [System.Collections.Generic.List[string]]::new()
     $missingDefaultCapabilities = [System.Collections.Generic.List[string]]::new()
     $pendingCapabilityModels = [System.Collections.Generic.List[string]]::new()
     $invalidDefaultModels = [System.Collections.Generic.List[string]]::new()
     $realtimeModels = [System.Collections.Generic.List[string]]::new()
+    $incompleteStaticMetadataModels = [System.Collections.Generic.List[string]]::new()
 
+    $strictStaticMetadataSet = [System.Collections.Generic.HashSet[string]]::new([string[]]$strictStaticMetadataModels, [System.StringComparer]::OrdinalIgnoreCase)
     $nonDeprecatedModelsForValidation = @($models | Where-Object { $_.Deprecated -ne 'true' })
 
     # Helper: Check if a model is discouraged for all tools
@@ -650,6 +818,36 @@ function Test-ProviderModelValidation($models) {
             [void]$validationErrors.Add("Model '$($m.Model)' is non-deprecated but has pending capability definition.")
         }
 
+        $isTextOrMultimodalChat = (Test-CapabilityExpressionContains $m.Capabilities 'TextInput') -and
+            (Test-CapabilityExpressionContains $m.Capabilities 'TextOutput')
+        if ($m.Deprecated -ne 'true' -and $isTextOrMultimodalChat) {
+            $requiresCompleteStaticMetadata = $strictStaticMetadataSet.Contains([string]$m.Model)
+            $missingStaticFacts = [System.Collections.Generic.List[string]]::new()
+            if ([string]::IsNullOrWhiteSpace([string]$m.ContextLimit)) {
+                [void]$missingStaticFacts.Add('ContextLimit')
+                $message = "Model '$($m.Model)' is non-deprecated chat-capable but is missing ContextLimit."
+                if ($requiresCompleteStaticMetadata) { [void]$validationErrors.Add($message) } else { [void]$validationWarnings.Add($message) }
+            }
+            if (-not $m.Created -or $m.Created -eq [DateTime]::MinValue) {
+                [void]$missingStaticFacts.Add('Created')
+                $message = "Model '$($m.Model)' is non-deprecated chat-capable but is missing release Created metadata."
+                if ($requiresCompleteStaticMetadata) { [void]$validationErrors.Add($message) } else { [void]$validationWarnings.Add($message) }
+            }
+
+            $pricingEntries = if ($m.Pricing -and $m.Pricing.Entries) { @($m.Pricing.Entries) } else { @() }
+            $hasTextInputTokenPrice = @($pricingEntries | Where-Object { $_.Kind -eq 'text_input' -and $_.Unit -eq 'Token' }).Count -gt 0
+            $hasTextOutputTokenPrice = @($pricingEntries | Where-Object { $_.Kind -eq 'text_output' -and $_.Unit -eq 'Token' }).Count -gt 0
+            if (-not $hasTextInputTokenPrice -or -not $hasTextOutputTokenPrice) {
+                [void]$missingStaticFacts.Add('Pricing')
+                $message = "Model '$($m.Model)' is non-deprecated chat-capable but is missing token Pricing entries for text_input/text_output."
+                if ($requiresCompleteStaticMetadata) { [void]$validationErrors.Add($message) } else { [void]$validationWarnings.Add($message) }
+            }
+
+            if ($missingStaticFacts.Count -gt 0) {
+                [void]$incompleteStaticMetadataModels.Add("$($m.Model) : $($missingStaticFacts -join ', ')")
+            }
+        }
+
         foreach ($composite in $CompositeDefaultCapabilities.GetEnumerator()) {
             if ((Test-CapabilityExpressionContains $m.Default $composite.Key) -and
                 -not (Test-CapabilityExpressionHasAll $m.Capabilities $composite.Value)) {
@@ -673,6 +871,7 @@ function Test-ProviderModelValidation($models) {
         pendingCapabilityModels    = @($pendingCapabilityModels)
         invalidDefaultModels       = @($invalidDefaultModels)
         realtimeModels             = @($realtimeModels)
+        incompleteStaticMetadataModels = @($incompleteStaticMetadataModels)
     }
 }
 
@@ -1025,11 +1224,10 @@ foreach ($kvp in $existingModels.GetEnumerator()) {
 # ---------------------------------------------------------------------------
 # 2b. Optional primary source: provider's own /models API
 #
-# When -ProviderApiKey is supplied, the provider's own API becomes the
-# authoritative list of live models. OpenRouter is then only used to enrich
-# brand-new models (capabilities, context limit, deprecation hint) that are
-# not yet present in the source file. Models already in the source file are
-# preserved as-is.
+# When -ProviderApiKey is supplied, the provider's own API is the authoritative
+# live-model catalog. Metadata explicitly exposed by that catalog has priority;
+# OpenRouter enriches missing metadata (especially pricing) and remains the
+# sole catalog when no provider key is available.
 # ---------------------------------------------------------------------------
 $providerApiModelNames = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::OrdinalIgnoreCase)
 # Full provider API objects keyed by model id, for alias extraction.
@@ -1489,11 +1687,10 @@ if ($providerApiQueried) {
 # 3. Merge logic
 # ---------------------------------------------------------------------------
 if ($providerApiQueried) {
-    # ---- Provider API is the source of truth ----
-    # Existing source models are preserved verbatim; only their Deprecated flag
-    # is toggled based on whether the provider API still lists them.
-    # Brand-new provider-API models are seeded with defaults and (when matched)
-    # enriched from OpenRouter.
+    # ---- Provider API is the live-model source of truth ----
+    # Explicit provider metadata has priority where exposed. OpenRouter remains
+    # the fallback/enrichment source for missing metadata, especially pricing.
+    # Unknown streaming support is left unset rather than guessed.
     foreach ($pmId in $providerApiModelNames) {
         # Skip API ids that are aliases of another canonical (avoids duplicate entries).
         if ($apiCanonicalByAlias.ContainsKey($pmId)) { continue }
@@ -1509,24 +1706,50 @@ if ($providerApiQueried) {
             $canonicalId = $sourceDeclaredAliases[$pmId]
         }
 
-        if ($mergedModels.Contains($canonicalId)) {
-            # Refresh Created/Pricing from OpenRouter when available (always
-        # re-derived, since these are published metadata, not hand-curated).
-        $ormRefresh = Resolve-OpenRouterEntry $pmId $apiAliases
-        $enrichRefresh = Get-OpenRouterEnrichment -orm $ormRefresh
-        if ($enrichRefresh) {
-            if ($enrichRefresh.Created) { $mergedModels[$canonicalId] | Add-Member -NotePropertyName 'Created' -NotePropertyValue $enrichRefresh.Created -Force }
-            if ($enrichRefresh.Pricing) {
-                $existingPricing = $mergedModels[$canonicalId].Pricing
-                $mergedPricing = Merge-Pricing $existingPricing $enrichRefresh.Pricing
-                $mergedModels[$canonicalId] | Add-Member -NotePropertyName 'Pricing' -NotePropertyValue $mergedPricing -Force
-            }
-        }
+        $providerApiModel = $providerApiLookup[$pmId]
+        $providerEnrichment = Get-ProviderApiEnrichment $providerApiModel
 
-        # Preserve all hand-curated data but update aliases from provider API
-            # (additive merge: keep existing aliases, add any new ones from the API)
-            # and propagate provider deprecation flag.
+        if ($mergedModels.Contains($canonicalId)) {
+            # Provider metadata has priority for facts the provider API exposes.
+            # OpenRouter remains the fallback/enrichment source for facts the
+            # provider catalog does not expose (currently pricing in particular).
+            $ormRefresh = Resolve-OpenRouterEntry $pmId $apiAliases
+            $enrichRefresh = Get-OpenRouterEnrichment -orm $ormRefresh
+            $openRouterCapabilities = if ($enrichRefresh) { $enrichRefresh.Capabilities } else { $null }
+
             $existing = $mergedModels[$canonicalId]
+            $fallbackCapabilities = Merge-CapabilityExpressions $existing.Capabilities $openRouterCapabilities
+            $mergedCapabilities = Merge-ProviderApiCapabilities $providerApiModel $fallbackCapabilities
+            if (-not [string]::IsNullOrWhiteSpace($mergedCapabilities) -and $mergedCapabilities -ne 'AICapability.None') {
+                $existing.Capabilities = $mergedCapabilities
+            }
+
+            if ($providerEnrichment -and $providerEnrichment.ContextLimit) {
+                $existing.ContextLimit = $providerEnrichment.ContextLimit
+            }
+            elseif ($enrichRefresh -and $enrichRefresh.ContextLimit) {
+                $existing.ContextLimit = $enrichRefresh.ContextLimit
+            }
+
+            if ($providerEnrichment -and $providerEnrichment.Created) {
+                $existing | Add-Member -NotePropertyName 'Created' -NotePropertyValue $providerEnrichment.Created -Force
+            }
+            elseif ($enrichRefresh -and $enrichRefresh.Created) {
+                $existing | Add-Member -NotePropertyName 'Created' -NotePropertyValue $enrichRefresh.Created -Force
+            }
+
+            if ($providerEnrichment -and $providerEnrichment.SupportsStreaming) {
+                $existing | Add-Member -NotePropertyName 'SupportsStreaming' -NotePropertyValue $providerEnrichment.SupportsStreaming -Force
+            }
+
+            if ($enrichRefresh -and $enrichRefresh.Pricing) {
+                $existingPricing = $existing.Pricing
+                $mergedPricing = Merge-Pricing $existingPricing $enrichRefresh.Pricing
+                $existing | Add-Member -NotePropertyName 'Pricing' -NotePropertyValue $mergedPricing -Force
+            }
+
+            # Update aliases from provider API (additive merge: keep existing
+            # aliases, add any new ones from the API) and propagate provider deprecation.
             $currentAliases = [System.Collections.Generic.List[string]]::new()
             if ($existing.Aliases) {
                 foreach ($a in @($existing.Aliases)) { [void]$currentAliases.Add($a) }
@@ -1557,14 +1780,24 @@ if ($providerApiQueried) {
         $ormLookup = Resolve-OpenRouterEntry $pmId $apiAliases
         $enrichment = Get-OpenRouterEnrichment -orm $ormLookup
 
-        $caps = if ($enrichment -and -not [string]::IsNullOrWhiteSpace($enrichment.Capabilities) -and $enrichment.Capabilities -ne 'AICapability.None') {
-            $enrichment.Capabilities
-        } else {
-            'AICapability.None'
-        }
+        $openRouterCapabilities = if ($enrichment) { $enrichment.Capabilities } else { $null }
+        $caps = Merge-ProviderApiCapabilities $providerApiModel $openRouterCapabilities
 
         $deprecated = if ($isApiDeprecated -or ($enrichment -and $enrichment.Deprecated)) { 'true' } else { $null }
-        $ctx        = if ($enrichment) { $enrichment.ContextLimit } else { $null }
+        $ctx = if ($providerEnrichment -and $providerEnrichment.ContextLimit) {
+            $providerEnrichment.ContextLimit
+        } elseif ($enrichment) {
+            $enrichment.ContextLimit
+        } else {
+            $null
+        }
+        $created = if ($providerEnrichment -and $providerEnrichment.Created) {
+            $providerEnrichment.Created
+        } elseif ($enrichment) {
+            $enrichment.Created
+        } else {
+            $null
+        }
 
         $mergedModels[$pmId] = [pscustomobject][ordered]@{
             Provider              = $null   # filled by Format-ModelBlock
@@ -1572,11 +1805,11 @@ if ($providerApiQueried) {
             Capabilities          = $caps
             Verified              = 'false'
             Deprecated            = $deprecated
-            SupportsStreaming     = 'true'
+            SupportsStreaming     = if ($providerEnrichment) { $providerEnrichment.SupportsStreaming } else { $null }
             SupportsPromptCaching = $null
             Rank                  = '50'
             ContextLimit          = $ctx
-            Created               = if ($enrichment) { $enrichment.Created } else { $null }
+            Created               = $created
             Pricing               = if ($enrichment) { $enrichment.Pricing } else { $null }
             Aliases               = if ($apiAliases.Count -gt 0) { $apiAliases } else { $null }
             DiscouragedForTools   = if (Test-LiveOrRealtimeModelName $pmId) { @('*') } else { $null }
@@ -1873,18 +2106,19 @@ if ($ProviderAliasSuffix.ContainsKey($Provider) -and $ProviderAliasSuffix[$Provi
 }
 
 # ---------------------------------------------------------------------------
-# Compute sorting keys (Created, OutputPrice) for every merged model
+# Compute sorting keys for every merged model. Sorting keys are derived from
+# the best available metadata but must not overwrite the seeded Created fact:
+# provider/manual Created values have priority over OpenRouter sorting hints.
 # ---------------------------------------------------------------------------
 foreach ($m in $mergedModels.Values) {
     $orm = Resolve-OpenRouterEntry $m.Model $m.Aliases
+    $sortCreated = if ($m.Created) { $m.Created } else { [DateTime]::MinValue }
+
     if ($orm) {
-        # Created: OpenRouter returns Unix epoch seconds
-        if ($orm.created) {
-            $createdDt = [DateTimeOffset]::FromUnixTimeSeconds([long]$orm.created).DateTime
-            $m | Add-Member -NotePropertyName 'Created' -NotePropertyValue $createdDt -Force
-        }
-        else {
-            $m | Add-Member -NotePropertyName 'Created' -NotePropertyValue ([DateTime]::MinValue) -Force
+        if (-not $sortCreated -or $sortCreated -eq [DateTime]::MinValue) {
+            if ($orm.created) {
+                $sortCreated = [DateTimeOffset]::FromUnixTimeSeconds([long]$orm.created).DateTime
+            }
         }
 
         # Output pricing: sum of applicable output prices (completion, image, audio_output)
@@ -1907,10 +2141,10 @@ foreach ($m in $mergedModels.Values) {
         $m | Add-Member -NotePropertyName 'OutputPrice' -NotePropertyValue $sumPrice -Force
     }
     else {
-        # No OpenRouter data → push to bottom of sort
-        $m | Add-Member -NotePropertyName 'Created' -NotePropertyValue ([DateTime]::MinValue) -Force
         $m | Add-Member -NotePropertyName 'OutputPrice' -NotePropertyValue ([decimal]::MaxValue) -Force
     }
+
+    $m | Add-Member -NotePropertyName 'SortCreated' -NotePropertyValue $sortCreated -Force
 }
 
 # ---------------------------------------------------------------------------
@@ -1963,7 +2197,7 @@ $newModels        = @($mergedModels.Values | Where-Object { -not (Test-KnownInSo
 $deprecatedModels = @($mergedModels.Values | Where-Object { (Test-KnownInSource $_) -and $_.Deprecated -eq 'true' -and -not (Test-SourceDeprecated $_) } | ForEach-Object { $_.Model } | Sort-Object)
 $unchangedModels  = @($mergedModels.Values | Where-Object { (Test-KnownInSource $_) -and -not ($_.Deprecated -eq 'true' -and -not (Test-SourceDeprecated $_)) } | ForEach-Object { $_.Model } | Sort-Object)
 
-$validation = Test-ProviderModelValidation @($mergedModels.Values)
+$validation = Test-ProviderModelValidation @($mergedModels.Values) @($newModels)
 
 # ---------------------------------------------------------------------------
 # 5. Optional file update
@@ -1983,7 +2217,7 @@ if ($UpdateFile) {
     }
 
     foreach ($m in $mergedModels.Values) {
-        $m | Add-Member -NotePropertyName 'TermIndex' -NotePropertyValue (Get-TermIndex $m.Created) -Force
+        $m | Add-Member -NotePropertyName 'TermIndex' -NotePropertyValue (Get-TermIndex $m.SortCreated) -Force
     }
 
     # Sort by: deprecated first, then term (most recent first), then verified first, then output price (cheapest first), then created date (newest first), then name
@@ -1992,7 +2226,7 @@ if ($UpdateFile) {
         @{ Expression = { $_.TermIndex }; Ascending = $true }
         @{ Expression = { if ($_.Verified -eq 'true') { 0 } else { 1 } }; Ascending = $true }
         @{ Expression = { $_.OutputPrice }; Ascending = $true }
-        @{ Expression = { $_.Created }; Descending = $true }
+        @{ Expression = { $_.SortCreated }; Descending = $true }
         @{ Expression = { $_.Model }; Ascending = $true }
     )
 
