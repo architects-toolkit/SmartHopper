@@ -184,7 +184,8 @@ namespace SmartHopper.ProviderSdk.Tests.Providers.OpenAI
             {
                 var authorization = new Uri(url);
                 var query = ChatGptOAuth.ParseQuery(authorization.Query);
-                var redirect = new Uri(ChatGptOAuth.GetQueryValue(query, "redirect_uri")!);
+                var redirectUri = ChatGptOAuth.GetQueryValue(query, "redirect_uri") ?? string.Empty;
+                var redirect = new Uri(redirectUri);
                 var state = ChatGptOAuth.GetQueryValue(query, "state");
                 var target = "/auth/callback?code=code-1&state=" +
                     Uri.EscapeDataString(state ?? string.Empty) +
@@ -209,15 +210,47 @@ namespace SmartHopper.ProviderSdk.Tests.Providers.OpenAI
         }
 
         /// <summary>
+        /// An access_denied callback is terminal and its form-encoded description is decoded for diagnostics.
+        /// </summary>
+        [Fact]
+        public async Task SignInAsync_AccessDenied_ThrowsTypedExceptionWithDecodedDescription()
+        {
+            ChatGptOAuth.OpenBrowserAsync = url =>
+            {
+                var authorization = new Uri(url);
+                var query = ChatGptOAuth.ParseQuery(authorization.Query);
+                var redirectUri = ChatGptOAuth.GetQueryValue(query, "redirect_uri") ?? string.Empty;
+                var redirect = new Uri(redirectUri);
+                var state = ChatGptOAuth.GetQueryValue(query, "state");
+                var target = "/auth/callback?error=access_denied&" +
+                    "error_description=The+resource+owner+or+authorization+server+denied+the+request&state=" +
+                    Uri.EscapeDataString(state ?? string.Empty);
+                _ = Task.Run(() => SendGetAsync(redirect.Port, target));
+                return Task.CompletedTask;
+            };
+
+            var exception = await Assert.ThrowsAsync<ChatGptOAuthAccessDeniedException>(
+                () => ChatGptOAuth.SignInAsync("urn:uuid:host-1", cancellationToken: CancellationToken.None))
+                .ConfigureAwait(false);
+
+            Assert.Contains("access_denied", exception.Message, StringComparison.Ordinal);
+            Assert.Contains("resource owner or authorization server denied", exception.Message, StringComparison.Ordinal);
+            Assert.DoesNotContain('+', exception.Message);
+        }
+
+        /// <summary>
         /// Query parsing must percent-decode keys and values and tolerate the leading '?'.
         /// </summary>
         [Fact]
         public void ParseQuery_DecodesEscapedPairs()
         {
-            var parsed = ChatGptOAuth.ParseQuery("?code=abc%20def&state=x%3Dy&bare");
+            var parsed = ChatGptOAuth.ParseQuery(
+                "?code=abc%20def&state=x%3Dy&error_description=The+resource+owner+denied&literal=plus%2Bvalue&bare");
 
             Assert.Equal("abc def", ChatGptOAuth.GetQueryValue(parsed, "code"));
             Assert.Equal("x=y", ChatGptOAuth.GetQueryValue(parsed, "state"));
+            Assert.Equal("The resource owner denied", ChatGptOAuth.GetQueryValue(parsed, "error_description"));
+            Assert.Equal("plus+value", ChatGptOAuth.GetQueryValue(parsed, "literal"));
             Assert.Null(ChatGptOAuth.GetQueryValue(parsed, "bare"));
             Assert.Null(ChatGptOAuth.GetQueryValue(parsed, "missing"));
         }

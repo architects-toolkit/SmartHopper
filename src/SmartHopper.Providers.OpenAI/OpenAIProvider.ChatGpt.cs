@@ -25,6 +25,7 @@ using System.Threading.Tasks;
 using SmartHopper.ProviderSdk.AICall.Core.Requests;
 using SmartHopper.ProviderSdk.Diagnostics;
 using SmartHopper.ProviderSdk.Hosting;
+using SmartHopper.ProviderSdk.Logging;
 
 namespace SmartHopper.Providers.OpenAI
 {
@@ -335,6 +336,7 @@ namespace SmartHopper.Providers.OpenAI
             this.SetSetting("ChatGptClientId", clientId);
             this.SaveSettings();
             Debug.WriteLine("[OpenAI] ChatGPT client registration stored pending token exchange.");
+            Logger.For<OpenAIProvider>().Info("[OpenAI] ChatGPT client registration stored pending token exchange.");
         }
 
         /// <summary>
@@ -378,7 +380,8 @@ namespace SmartHopper.Providers.OpenAI
             if (status.Contains("fail", StringComparison.OrdinalIgnoreCase)
                 || status.Contains("timed out", StringComparison.OrdinalIgnoreCase)
                 || status.Contains("expired", StringComparison.OrdinalIgnoreCase)
-                || status.Contains("revoked", StringComparison.OrdinalIgnoreCase))
+                || status.Contains("revoked", StringComparison.OrdinalIgnoreCase)
+                || status.Contains("not enabled", StringComparison.OrdinalIgnoreCase))
             {
                 return "error";
             }
@@ -447,6 +450,7 @@ namespace SmartHopper.Providers.OpenAI
             this.ConnectionTask = Task.Run(() => this.RunChatGptSignInAsync(connectionCancellation));
             this.SetConnectionStatus("Connecting — complete sign-in in your browser…");
             Debug.WriteLine("[OpenAI] ChatGPT sign-in started.");
+            Logger.For<OpenAIProvider>().Info("[OpenAI] ChatGPT sign-in started.");
             return this.ConnectionTask;
         }
 
@@ -507,6 +511,7 @@ namespace SmartHopper.Providers.OpenAI
 
                             clientId = retryClientId;
                             Debug.WriteLine("[OpenAI] ChatGPT authorization code was rejected; retrying once with the issued client registration.");
+                            Logger.For<OpenAIProvider>().Warning("[OpenAI] ChatGPT authorization code was rejected; retrying once with the issued client registration.");
                         }
                     }
                 }
@@ -533,6 +538,8 @@ namespace SmartHopper.Providers.OpenAI
                 }
 
                 Debug.WriteLine("[OpenAI] ChatGPT sign-in completed; grant stored.");
+                Logger.For<OpenAIProvider>().Info(
+                    $"[OpenAI] ChatGPT sign-in completed; grant stored (planUsage={this.HasChatGptPlanUsage}).");
             }
             catch (OperationCanceledException) when (connectionCancellation.IsCancellationRequested)
             {
@@ -565,13 +572,22 @@ namespace SmartHopper.Providers.OpenAI
 
         private void ReportConnectionFailure(Exception exception)
         {
+            var accessDenied = exception is ChatGptOAuthAccessDeniedException;
+            var statusMessage = accessDenied
+                ? "ChatGPT plan usage not enabled — use an eligible plan or an API key"
+                : "Sign-in failed — retry";
+            var diagnosticMessage = accessDenied
+                ? statusMessage
+                : "ChatGPT sign-in failed — retry";
+
             Debug.WriteLine($"[OpenAI] ChatGPT sign-in background action failed: {exception.Message}");
+            Logger.For<OpenAIProvider>().Exception(exception, "[OpenAI] ChatGPT sign-in background action failed");
             ProviderSdkHost.Diagnostics.Report(this.Name, new SHRuntimeMessage(
                 SHRuntimeMessageSeverity.Error,
                 SHRuntimeMessageOrigin.Provider,
                 SHMessageCode.Unknown,
-                "ChatGPT sign-in failed — retry"));
-            this.SetConnectionStatus("Sign-in failed — retry");
+                diagnosticMessage));
+            this.SetConnectionStatus(statusMessage);
         }
 
         /// <summary>Disconnects the sign-in: revokes the session best-effort and clears tokens.</summary>

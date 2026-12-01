@@ -595,6 +595,45 @@ namespace SmartHopper.ProviderSdk.Tests.Providers.OpenAI
             }
         }
 
+        /// <summary>
+        /// An access_denied authorization is terminal and gets actionable plan-usage guidance
+        /// instead of a generic retry-only failure.
+        /// </summary>
+        [Fact]
+        public async Task StartChatGptSignIn_AccessDenied_ReportsPlanUsageNotEnabled()
+        {
+            var previousLogin = this.provider.OAuthLoginAsync;
+            var attempts = 0;
+            try
+            {
+                this.provider.OAuthLoginAsync = (
+                    hostId,
+                    existingClientId,
+                    idTokenHint,
+                    loginHint,
+                    onRegistration,
+                    cancellationToken) =>
+                {
+                    attempts++;
+                    return Task.FromException<ChatGptGrant>(
+                        new ChatGptOAuthAccessDeniedException(
+                            "ChatGPT sign-in error: access_denied. The resource owner or authorization server denied the request."));
+                };
+
+                await this.provider.StartChatGptSignIn(CancellationToken.None).ConfigureAwait(false);
+
+                Assert.Equal(1, attempts);
+                Assert.Equal(
+                    "ChatGPT plan usage not enabled — use an eligible plan or an API key",
+                    this.store.Get<string>("ChatGptStatus"));
+                Assert.Equal("error", this.store.Get<string>("ChatGptStatusLevel"));
+            }
+            finally
+            {
+                this.provider.OAuthLoginAsync = previousLogin;
+            }
+        }
+
         /// <summary>Disconnecting clears the stored tokens and reports not connected.</summary>
         [Fact]
         public void DisconnectChatGpt_ClearsGrantAndStatus()
