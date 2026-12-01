@@ -1803,10 +1803,10 @@ namespace SmartHopper.Providers.MistralAI
                 new AIExtraDescriptor(
                     "reasoning_effort",
                     "Reasoning Effort",
-                    "Controls the depth of reasoning for supported models. Mistral only supports 'none' and 'high'. Overrides global provider setting.",
+                    "Controls the depth of reasoning for supported models. Accepted values depend on the model: 'none' and 'high' for most reasoning-capable Mistral models; 'low', 'medium' and 'high' for Mistral Large 4 (omitting the parameter means 'high'). Values are normalized per model so an invalid value is never sent. Overrides the global provider setting.",
                     typeof(string),
                     "none",
-                    new[] { "none", "high" }),
+                    new[] { "none", "low", "medium", "high" }),
 
                 // General parameters (shared across providers)
                 new AIExtraDescriptor(

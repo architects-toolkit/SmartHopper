@@ -24,6 +24,7 @@ using System.Linq;
 using System.Threading;
 using Grasshopper.Kernel;
 using Grasshopper.Kernel.Parameters;
+using Grasshopper.Kernel.Types;
 using Newtonsoft.Json.Linq;
 using SmartHopper.Components.Properties;
 using SmartHopper.Core.ComponentBase;
@@ -258,36 +259,86 @@ namespace SmartHopper.Components.AI
 
             var descriptors = ProviderManager.Instance.GetExtraDescriptors(providerName).ToList();
 
-            // Build target param names
-            var targetNames = descriptors.Select(d => d.Key).ToHashSet();
+            // Params are always recreated so descriptions, allowed values and value
+            // types never go stale when the provider's descriptor set differs from the
+            // previous one (e.g. same key on two providers with different metadata).
+            // Wires, display flags and persistent data are migrated by name so user
+            // wiring and entered values survive the rebuild.
+            var previous = this.Params.Input.Where(p => p != null).ToList();
+            var sourcesByName = previous.ToDictionary(p => p.Name, p => p.Sources.ToList());
+            var previousByName = previous.GroupBy(p => p.Name).ToDictionary(g => g.Key, g => g.First());
 
-            // Remove params that no longer belong to this provider
-            // (keep params whose name still appears in descriptors to preserve wires)
-            var toRemove = this.Params.Input
-                .Where(p => !targetNames.Contains(p.Name))
-                .ToList();
-            foreach (var p in toRemove)
+            foreach (var p in previous)
             {
                 this.Params.UnregisterInputParameter(p, true);
             }
 
-            // Add new params that don't exist yet
-            var existingNames = this.Params.Input.Select(p => p.Name).ToHashSet();
-
             for (int i = 0; i < descriptors.Count; i++)
             {
                 var d = descriptors[i];
-                if (existingNames.Contains(d.Key)) continue;
-
                 var param = this.CreateParamFromDescriptor(d);
-                if (param != null)
+                if (param == null)
                 {
-                    this.Params.RegisterInputParam(param, i);
+                    continue;
                 }
+
+                if (previousByName.TryGetValue(d.Key, out var oldParam))
+                {
+                    MigrateParamState(oldParam, param, sourcesByName[d.Key]);
+                }
+
+                this.Params.RegisterInputParam(param, i);
             }
 
             this._builtForProvider = providerName;
             this.Params.OnParametersChanged();
+        }
+
+        /// <summary>
+        /// Migrates wiring, display flags and persistent data from a discarded input
+        /// parameter to its freshly created replacement.
+        /// </summary>
+        /// <param name="oldParam">The param being replaced.</param>
+        /// <param name="newParam">The newly created param.</param>
+        /// <param name="sources">Sources wired to the old param, captured before it was unregistered.</param>
+        private static void MigrateParamState(IGH_Param oldParam, IGH_Param newParam, List<IGH_Param> sources)
+        {
+            foreach (var source in sources)
+            {
+                newParam.AddSource(source);
+            }
+
+            newParam.DataMapping = oldParam.DataMapping;
+            newParam.Simplify = oldParam.Simplify;
+            newParam.Reverse = oldParam.Reverse;
+            newParam.WireDisplay = oldParam.WireDisplay;
+
+            // Persistent data only migrates when the concrete param type is unchanged;
+            // carrying data across a changed value type would seed invalid values.
+            switch (oldParam)
+            {
+                case Param_Boolean oldBool when newParam is Param_Boolean newBool:
+                    CopyPersistentData(oldBool, newBool);
+                    break;
+                case Param_Integer oldInt when newParam is Param_Integer newInt:
+                    CopyPersistentData(oldInt, newInt);
+                    break;
+                case Param_Number oldNumber when newParam is Param_Number newNumber:
+                    CopyPersistentData(oldNumber, newNumber);
+                    break;
+                case Param_String oldString when newParam is Param_String newString:
+                    CopyPersistentData(oldString, newString);
+                    break;
+            }
+        }
+
+        /// <summary>
+        /// Copies all persistent data branches from one param to another of the same type.
+        /// </summary>
+        private static void CopyPersistentData<T>(GH_PersistentParam<T> from, GH_PersistentParam<T> to)
+            where T : class, IGH_Goo
+        {
+            to.PersistentData.MergeStructure(from.PersistentData);
         }
 
         /// <summary>
