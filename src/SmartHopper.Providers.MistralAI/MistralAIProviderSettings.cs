@@ -57,6 +57,7 @@ namespace SmartHopper.Providers.MistralAI
                     DefaultValue = string.Empty,
                     IsSecret = true,
                     DisplayName = "API Key",
+                    Section = "API",
                     Description = "Your MistralAI API key. Get one at https://console.mistral.ai/",
                 },
                 new SettingDescriptor
@@ -64,6 +65,7 @@ namespace SmartHopper.Providers.MistralAI
                     Name = "Model",
                     Type = typeof(string),
                     DisplayName = "Model",
+                    Section = "Model Settings",
                     Description = "The model to use for completions",
                 }.Apply(d => d.SetLazyDefault(() => this.provider.GetDefaultModel())),
                 new SettingDescriptor
@@ -72,6 +74,7 @@ namespace SmartHopper.Providers.MistralAI
                     Type = typeof(bool),
                     DefaultValue = true,
                     DisplayName = "Enable Streaming",
+                    Section = "Model Settings",
                     Description = "Allow streaming responses for this provider. When enabled, you will receive the response as it is generated",
                 },
                 new SettingDescriptor
@@ -80,6 +83,7 @@ namespace SmartHopper.Providers.MistralAI
                     Type = typeof(int),
                     DefaultValue = 2000,
                     DisplayName = "Max Tokens",
+                    Section = "Model Settings",
                     Description = "Maximum number of tokens to generate. Set to 0 for unlimited.",
                     ControlParams = new NumericSettingDescriptorControl
                     {
@@ -95,6 +99,7 @@ namespace SmartHopper.Providers.MistralAI
                     Type = typeof(string),
                     DefaultValue = "0.5",
                     DisplayName = "Temperature",
+                    Section = "Model Settings",
                     Description = "Controls randomness (0.0–1.5). Higher values like 1.5 will make the output more random, while lower values like 0.2 will make it more focused and deterministic.",
                 },
                 new SettingDescriptor
@@ -103,6 +108,7 @@ namespace SmartHopper.Providers.MistralAI
                     Type = typeof(string),
                     DefaultValue = "none",
                     DisplayName = "Reasoning Effort",
+                    Section = "Model Settings",
                     Description = "Controls the depth of reasoning for supported models. Mistral Large 4 accepts 'low', 'medium' and 'high' (omitting the parameter means 'high'); other reasoning-capable Mistral models accept 'none' and 'high'. Values are normalized per model so an invalid value is never sent. Value can be overridden per-request via Extra Settings.",
                     AllowedValues = new[] { "none", "low", "medium", "high" },
                 },

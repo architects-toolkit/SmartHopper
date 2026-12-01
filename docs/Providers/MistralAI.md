@@ -54,6 +54,8 @@ Get your API key from [Mistral AI Console](https://console.mistral.ai/):
 
 #### Settings
 
+In the settings dialog, connection and endpoint options are grouped under **API**, while model and generation defaults are grouped under **Model Settings**.
+
 - **API Key**: Your MistralAI API key (required)
 - **Model**: Select from available MistralAI models (default resolved from registry)
 - **Enable Streaming**: Allow streaming responses (default: enabled)

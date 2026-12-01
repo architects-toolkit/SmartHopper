@@ -110,19 +110,19 @@ namespace SmartHopper.ProviderSdk.Tests.Providers.OpenAI
             Assert.Equal(
                 new[]
                 {
-                    "Model",
-                    "EnableStreaming",
-                    "MaxTokens",
-                    "Temperature",
-                    "ReasoningEffort",
                     "ChatGptConnect",
                     "ChatGptStatus",
                     "ChatGptUsageLink",
                     "ApiKey",
                     "ForceChatCompletions",
+                    "Model",
+                    "EnableStreaming",
+                    "MaxTokens",
+                    "Temperature",
+                    "ReasoningEffort",
                 },
                 names);
-            Assert.Equal("General", elements.Single(element => element.Descriptor.Name == "Model").Section);
+            Assert.Equal("Model Settings", elements.Single(element => element.Descriptor.Name == "Model").Section);
             Assert.Equal("ChatGPT Login", elements.Single(element => element.Descriptor.Name == "ChatGptConnect").Section);
             Assert.Equal("ChatGPT Login", elements.Single(element => element.Descriptor.Name == "ChatGptUsageLink").Section);
             Assert.Equal("API", elements.Single(element => element.Descriptor.Name == "ApiKey").Section);

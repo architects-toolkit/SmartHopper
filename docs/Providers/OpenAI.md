@@ -76,7 +76,7 @@ Credential precedence: the ChatGPT access token is used first for eligible endpo
 
 Constraints of plan usage: only the Responses API is supported (legacy endpoints such as `/images/generations` and audio always require an API key), requests are forced to `stream: true` + `store: false`, `max_output_tokens`/`temperature`/`top_p` are omitted, and system messages are sent as `developer` role. Tokens refresh automatically before expiry; **Disconnect** clears the stored grant.
 
-The settings dialog groups these controls by task: **General** contains model and generation behavior, **ChatGPT Login** contains sign-in status and plan usage, and **API** contains the API key plus endpoint compatibility options.
+The settings dialog groups these controls by task: **ChatGPT Login** contains sign-in status and plan usage, **API** contains the API key plus endpoint compatibility options, and **Model Settings** contains model and generation behavior.
 
 ### JSON Schema Support
 

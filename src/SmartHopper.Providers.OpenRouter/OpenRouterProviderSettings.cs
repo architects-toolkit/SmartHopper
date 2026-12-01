@@ -57,6 +57,7 @@ namespace SmartHopper.Providers.OpenRouter
                     DefaultValue = string.Empty,
                     IsSecret = true,
                     DisplayName = "API Key",
+                    Section = "API",
                     Description = "Your OpenRouter API key. Get one at https://openrouter.ai/",
                 },
                 new SettingDescriptor
@@ -64,6 +65,7 @@ namespace SmartHopper.Providers.OpenRouter
                     Name = "Model",
                     Type = typeof(string),
                     DisplayName = "Model",
+                    Section = "Model Settings",
                     Description = "The model to use for completions",
                 }.Apply(d => d.SetLazyDefault(() => this.provider.GetDefaultModel())),
                 new SettingDescriptor
@@ -72,6 +74,7 @@ namespace SmartHopper.Providers.OpenRouter
                     Type = typeof(bool),
                     DefaultValue = true,
                     DisplayName = "Enable Streaming",
+                    Section = "Model Settings",
                     Description = "Allow streaming responses for this provider. When enabled, you will receive the response as it is generated",
                 },
                 new SettingDescriptor
@@ -80,6 +83,7 @@ namespace SmartHopper.Providers.OpenRouter
                     Type = typeof(int),
                     DefaultValue = 2000,
                     DisplayName = "Max Tokens",
+                    Section = "Model Settings",
                     Description = "Maximum number of tokens to generate. Set to 0 for unlimited.",
                     ControlParams = new NumericSettingDescriptorControl
                     {
@@ -95,6 +99,7 @@ namespace SmartHopper.Providers.OpenRouter
                     Type = typeof(string),
                     DefaultValue = "0.5",
                     DisplayName = "Temperature",
+                    Section = "Model Settings",
                     Description = "Controls randomness (0.0–2.0). Some underlying models may ignore this parameter.",
                 },
 
@@ -105,6 +110,7 @@ namespace SmartHopper.Providers.OpenRouter
                     Type = typeof(string),
                     DefaultValue = "price",
                     DisplayName = "Sort Strategy",
+                    Section = "Routing",
                     Description = "Provider selection sort: price, throughput, or latency.",
                     AllowedValues = new object[] { "price", "throughput", "latency" },
                 },
@@ -114,6 +120,7 @@ namespace SmartHopper.Providers.OpenRouter
                     Type = typeof(string),
                     DefaultValue = "deny",
                     DisplayName = "Data Collection",
+                    Section = "Routing",
                     Description = "Allow or deny provider data collection (allow|deny). Defaults to deny.",
                     AllowedValues = new object[] { "deny", "allow" },
                 },
@@ -123,6 +130,7 @@ namespace SmartHopper.Providers.OpenRouter
                     Type = typeof(bool),
                     DefaultValue = true,
                     DisplayName = "Allow Fallbacks",
+                    Section = "Routing",
                     Description = "Allow OpenRouter to fall back to compatible models if the preferred model is unavailable.",
                 },
                 new SettingDescriptor
@@ -131,6 +139,7 @@ namespace SmartHopper.Providers.OpenRouter
                     Type = typeof(string),
                     DefaultValue = string.Empty,
                     DisplayName = "Provider Order",
+                    Section = "Routing",
                     Description = "Preferred upstream providers, comma-separated slugs tried in order (e.g., 'groq,cerebras'). Per-request 'provider_order' overrides this.",
                 },
                 new SettingDescriptor
@@ -139,6 +148,7 @@ namespace SmartHopper.Providers.OpenRouter
                     Type = typeof(string),
                     DefaultValue = string.Empty,
                     DisplayName = "Providers Only",
+                    Section = "Routing",
                     Description = "Restrict routing to these upstream providers, comma-separated slugs (e.g., 'google,anthropic'). Per-request 'provider_only' overrides this.",
                 },
                 new SettingDescriptor
@@ -147,6 +157,7 @@ namespace SmartHopper.Providers.OpenRouter
                     Type = typeof(string),
                     DefaultValue = string.Empty,
                     DisplayName = "Providers Ignore",
+                    Section = "Routing",
                     Description = "Never route to these upstream providers, comma-separated slugs (e.g., 'deepinfra'). Per-request 'provider_ignore' overrides this.",
                 },
             };

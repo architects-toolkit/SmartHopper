@@ -57,6 +57,7 @@ namespace SmartHopper.Providers.DeepSeek
                 {
                     Name = "ApiKey",
                     DisplayName = "API Key",
+                    Section = "API",
                     Description = "Your API key for DeepSeek. Get one at https://platform.deepseek.com/",
                     IsSecret = true, // Set to true for sensitive data like API keys
                     Type = typeof(string),
@@ -65,6 +66,7 @@ namespace SmartHopper.Providers.DeepSeek
                 {
                     Name = "Model",
                     DisplayName = "Model",
+                    Section = "Model Settings",
                     Description = "The model to use for generating responses",
                     Type = typeof(string),
                 }.Apply(d => d.SetLazyDefault(() => this.provider.GetDefaultModel())),
@@ -74,6 +76,7 @@ namespace SmartHopper.Providers.DeepSeek
                     Type = typeof(bool),
                     DefaultValue = true,
                     DisplayName = "Enable Streaming",
+                    Section = "Model Settings",
                     Description = "Allow streaming responses for this provider. When enabled, you will receive the response as it is generated",
                 },
                 new SettingDescriptor
@@ -82,6 +85,7 @@ namespace SmartHopper.Providers.DeepSeek
                     Type = typeof(string),
                     DefaultValue = "high",
                     DisplayName = "Reasoning Effort",
+                    Section = "Model Settings",
                     Description = "Controls DeepSeek thinking mode and reasoning depth. Use 'none' to disable thinking, or 'high'/'max' to enable it. Only applies to deepseek-v4 models and deepseek-reasoner.",
                     AllowedValues = new[] { "none", "high", "max" },
                 },
@@ -89,6 +93,7 @@ namespace SmartHopper.Providers.DeepSeek
                 {
                     Name = "MaxTokens",
                     DisplayName = "Max Tokens",
+                    Section = "Model Settings",
                     Description = "Maximum number of tokens to generate. Set to 0 for unlimited.",
                     Type = typeof(int),
                     DefaultValue = 2000,
@@ -106,6 +111,7 @@ namespace SmartHopper.Providers.DeepSeek
                     Type = typeof(string),
                     DefaultValue = "0.5",
                     DisplayName = "Temperature",
+                    Section = "Model Settings",
                     Description = "Controls randomness (0.0–2.0). Higher values like 1.5 will make the output more random, while lower values like 0.2 will make it more focused and deterministic. Has no effect in thinking mode. Check https://api-docs.deepseek.com/quick_start/parameter_settings/ for more information.",
                 },
                 new SettingDescriptor
@@ -114,6 +120,7 @@ namespace SmartHopper.Providers.DeepSeek
                     Type = typeof(string),
                     DefaultValue = "1",
                     DisplayName = "Top P",
+                    Section = "Model Settings",
                     Description = "Controls nucleus sampling (0.0–1.0). Only adjust this or Temperature, not both. Has no effect in thinking mode.",
                 },
             };

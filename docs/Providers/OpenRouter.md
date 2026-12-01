@@ -54,6 +54,8 @@ Get your API key from [OpenRouter](https://openrouter.ai/):
 
 #### Settings
 
+In the settings dialog, the API key is grouped under **API**, generation defaults under **Model Settings**, and upstream provider selection, fallback, and data-collection controls under **Routing**.
+
 | Setting | Description | Default |
 | --- | --- | --- |
 | **API Key** | Your OpenRouter API key (required) | â€” |
