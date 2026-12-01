@@ -81,6 +81,7 @@ param(
     [Parameter(Mandatory = $false)][string] $OpenRouterApiKey = "",
     [Parameter(Mandatory = $false)][string] $ProviderApiKey = "",
     [Parameter(Mandatory = $false)][string] $TargetFile = "",
+    [Parameter(Mandatory = $false)][string] $BaseFile = "",
     [Parameter(Mandatory = $false)][switch] $UpdateFile,
     [Parameter(Mandatory = $false)][switch] $FailOnValidationErrors,
     [Parameter(Mandatory = $false)][switch] $ValidateOnly,
@@ -132,6 +133,15 @@ PARAMETERS
         Optional. Absolute or repo-relative path to the *ProviderModels.cs file.
         Defaults to:
           src/SmartHopper.Providers.<Provider>/<Provider>ProviderModels.cs
+
+    -BaseFile <String>
+        Optional. Path to the previous version of the *ProviderModels.cs file
+        (e.g. the file as it exists on the PR base branch). Used with
+        -ValidateOnly: models whose canonical id or aliases are unknown to the
+        base file are treated as newly generated, so their missing static
+        metadata (ContextLimit, Created, token Pricing) is reported as a
+        validation error instead of a legacy warning. A missing or unparseable
+        base file means every model is treated as new.
 
     -UpdateFile
         Switch. When present, the source file is rewritten with:
@@ -589,14 +599,17 @@ function Merge-CuratedSpeechCapabilities($refreshedExpression, $existingExpressi
 
 function Get-CapabilityList($expression) {
     $parts = [System.Collections.Generic.List[string]]::new()
-    if ([string]::IsNullOrWhiteSpace($expression) -or $expression -eq 'AICapability.None') { return $parts }
+    if ([string]::IsNullOrWhiteSpace($expression) -or $expression -eq 'AICapability.None') { return ,$parts }
     foreach ($part in ([string]$expression) -split '\s*\|\s*') {
         $trimmed = $part.Trim()
         if (-not [string]::IsNullOrWhiteSpace($trimmed) -and -not $parts.Contains($trimmed)) {
             $parts.Add($trimmed)
         }
     }
-    return $parts
+    # The unary comma keeps the List<string> out of the pipeline's enumeration:
+    # callers need the mutable list itself (Add/RemoveAt), not a fixed-size
+    # array of its elements.
+    return ,$parts
 }
 
 function Join-CapabilityList($parts) {
@@ -606,7 +619,7 @@ function Join-CapabilityList($parts) {
 
 function Merge-CapabilityExpressions($preferredExpression, $fallbackExpression) {
     $parts = Get-CapabilityList $preferredExpression
-    foreach ($part in @(Get-CapabilityList $fallbackExpression)) {
+    foreach ($part in (Get-CapabilityList $fallbackExpression)) {
         if (-not $parts.Contains($part)) { $parts.Add($part) }
     }
     return Join-CapabilityList $parts
@@ -741,11 +754,14 @@ function Get-ProviderApiContextLimit($providerModel) {
 function Get-ProviderApiStreamingSupport($providerModel) {
     # Gemini is currently the only supported provider whose model catalog exposes
     # machine-readable streaming evidence. Other catalogs do not expose this fact;
-    # leave it unknown instead of guessing.
+    # leave it unknown instead of guessing. A catalog without streamGenerateContent
+    # is also not evidence that streaming is unsupported (the field is a method
+    # allow-list, not an exhaustive capability declaration), so only positive
+    # evidence is reported and everything else stays unknown.
     $methodsProperty = $providerModel.PSObject.Properties['supportedGenerationMethods']
-    if ($methodsProperty -and $methodsProperty.Value) {
-        if (@($methodsProperty.Value) -contains 'streamGenerateContent') { return 'true' }
-        return 'false'
+    if ($methodsProperty -and $methodsProperty.Value -and
+        @($methodsProperty.Value) -contains 'streamGenerateContent') {
+        return 'true'
     }
     return $null
 }
@@ -878,82 +894,107 @@ function Test-ProviderModelValidation($models, [string[]] $strictStaticMetadataM
 # ---------------------------------------------------------------------------
 # 1. Read and parse the existing C# file
 # ---------------------------------------------------------------------------
-# Read as UTF-8 text (handles BOM correctly), matching Update-LicenseHeaders.ps1
-$sourceContent = [System.IO.File]::ReadAllText($TargetFile, [System.Text.Encoding]::UTF8)
-# Normalize: strip BOM if present so regexes don't see \uFEFF
-$sourceContent = $sourceContent -replace '^[\uFEFF]', ''
+function Read-ProviderModelFile([string] $path) {
+    # Read as UTF-8 text (handles BOM correctly), matching Update-LicenseHeaders.ps1
+    $content = [System.IO.File]::ReadAllText($path, [System.Text.Encoding]::UTF8)
+    # Normalize: strip BOM if present so regexes don't see \uFEFF
+    $content = $content -replace '^[\uFEFF]', ''
 
-# Extract the provider variable name used inside RetrieveModels()
-$providerVarRx = [regex]::Match($sourceContent, 'var\s+(\w+)\s*=\s*this\.\w+\.Name\.ToLowerInvariant\(\)\s*;')
-$providerVar = if ($providerVarRx.Success) { $providerVarRx.Groups[1].Value } else { 'provider' }
+    # Extract the provider variable name used inside RetrieveModels()
+    $providerVarRx = [regex]::Match($content, 'var\s+(\w+)\s*=\s*this\.\w+\.Name\.ToLowerInvariant\(\)\s*;')
+    $providerVar = if ($providerVarRx.Success) { $providerVarRx.Groups[1].Value } else { 'provider' }
 
-# Find the RetrieveModels() model list boundaries using brace counting
-$startMarkerRx = [regex]::new('var\s+models\s*=\s*new\s+List<AIModelCapabilities>\s*\n\s*\{\s*\n')
-$startMatch = $startMarkerRx.Match($sourceContent)
-if (-not $startMatch.Success) {
-    Write-Error "Could not find model list start in $TargetFile"
-    exit 5
-}
+    # Find the RetrieveModels() model list boundaries using brace counting
+    $startMarkerRx = [regex]::new('var\s+models\s*=\s*new\s+List<AIModelCapabilities>\s*\n\s*\{\s*\n')
+    $startMatch = $startMarkerRx.Match($content)
+    if (-not $startMatch.Success) {
+        return [pscustomobject]@{ Error = 'start' }
+    }
 
-$startIndex = $startMatch.Index + $startMatch.Length
-$searchContent = $sourceContent.Substring($startIndex)
+    $startIndex = $startMatch.Index + $startMatch.Length
+    $searchContent = $content.Substring($startIndex)
 
-$depth = 1   # already inside the List<...> { initializer
-$inString = $false
-$stringChar = $null
-$endOffset = -1
+    $depth = 1   # already inside the List<...> { initializer
+    $inString = $false
+    $stringChar = $null
+    $endOffset = -1
 
-for ($i = 0; $i -lt $searchContent.Length; $i++) {
-    $ch = $searchContent[$i]
+    for ($i = 0; $i -lt $searchContent.Length; $i++) {
+        $ch = $searchContent[$i]
 
-    if ($inString) {
-        if ($ch -eq $stringChar -and ($i -eq 0 -or $searchContent[$i - 1] -ne '\')) {
-            $inString = $false
+        if ($inString) {
+            if ($ch -eq $stringChar -and ($i -eq 0 -or $searchContent[$i - 1] -ne '\')) {
+                $inString = $false
+            }
+            continue
         }
-        continue
-    }
 
-    if ($ch -eq '"' -or $ch -eq "'") {
-        $inString = $true
-        $stringChar = $ch
-        continue
-    }
+        if ($ch -eq '"' -or $ch -eq "'") {
+            $inString = $true
+            $stringChar = $ch
+            continue
+        }
 
-    if ($ch -eq '{') { $depth++ }
-    elseif ($ch -eq '}') {
-        $depth--
-        if ($depth -eq 0) {
-            # check for trailing semicolon
-            $j = $i + 1
-            while ($j -lt $searchContent.Length -and [char]::IsWhiteSpace($searchContent[$j])) { $j++ }
-            if ($j -lt $searchContent.Length -and $searchContent[$j] -eq ';') {
-                $endOffset = $j
-                break
+        if ($ch -eq '{') { $depth++ }
+        elseif ($ch -eq '}') {
+            $depth--
+            if ($depth -eq 0) {
+                # check for trailing semicolon
+                $j = $i + 1
+                while ($j -lt $searchContent.Length -and [char]::IsWhiteSpace($searchContent[$j])) { $j++ }
+                if ($j -lt $searchContent.Length -and $searchContent[$j] -eq ';') {
+                    $endOffset = $j
+                    break
+                }
             }
         }
     }
+
+    if ($endOffset -lt 0) {
+        return [pscustomobject]@{ Error = 'end' }
+    }
+
+    $listContent = $searchContent.Substring(0, $endOffset + 1)
+
+    # Extract existing model blocks
+    $blockRx = [regex]::new('new\s+AIModelCapabilities\s*\{(?:[^{}]|\{(?:[^{}]|\{[^{}]*\})*\})*\},?', [System.Text.RegularExpressions.RegexOptions]::Singleline)
+    $blockMatches = $blockRx.Matches($listContent)
+
+    $models = @{ }
+    foreach ($bm in $blockMatches) {
+        $parsed = ConvertFrom-ModelBlock -blockText $bm.Value
+        if ($parsed.Model) {
+            $models[$parsed.Model] = $parsed
+        }
+    }
+
+    return [pscustomobject]@{
+        Error         = $null
+        SourceContent = $content
+        ProviderVar   = $providerVar
+        BeforeList    = $content.Substring(0, $startIndex)
+        ListContent   = $listContent
+        AfterList     = $searchContent.Substring($endOffset + 1)
+        Models        = $models
+    }
 }
 
-if ($endOffset -lt 0) {
+$parsedSource = Read-ProviderModelFile $TargetFile
+if (-not $parsedSource -or $parsedSource.Error -eq 'start') {
+    Write-Error "Could not find model list start in $TargetFile"
+    exit 5
+}
+if ($parsedSource.Error -eq 'end') {
     Write-Error "Could not find model list end in $TargetFile"
     exit 6
 }
 
-$beforeList = $sourceContent.Substring(0, $startIndex)
-$listContent = $searchContent.Substring(0, $endOffset + 1)
-$afterList  = $searchContent.Substring($endOffset + 1)
-
-# Extract existing model blocks
-$blockRx = [regex]::new('new\s+AIModelCapabilities\s*\{(?:[^{}]|\{(?:[^{}]|\{[^{}]*\})*\})*\},?', [System.Text.RegularExpressions.RegexOptions]::Singleline)
-$blockMatches = $blockRx.Matches($listContent)
-
-$existingModels = @{ }
-foreach ($bm in $blockMatches) {
-    $parsed = ConvertFrom-ModelBlock -blockText $bm.Value
-    if ($parsed.Model) {
-        $existingModels[$parsed.Model] = $parsed
-    }
-}
+$sourceContent = $parsedSource.SourceContent
+$providerVar   = $parsedSource.ProviderVar
+$beforeList    = $parsedSource.BeforeList
+$listContent   = $parsedSource.ListContent
+$afterList     = $parsedSource.AfterList
+$existingModels = $parsedSource.Models
 
 # Capture the original deprecated state before any merge/update logic mutates it.
 $sourceDeprecatedSet = [System.Collections.Generic.HashSet[string]]::new(
@@ -980,7 +1021,29 @@ foreach ($kvp in $existingModels.GetEnumerator()) {
 Write-Host "[$Provider] Parsed $($existingModels.Count) existing model block(s)."
 
 if ($ValidateOnly) {
-    $validation = Test-ProviderModelValidation @($existingModels.Values)
+    # When -BaseFile is supplied (e.g. the PR check validating a generated file
+    # against the PR base), models unknown to the base are treated as newly
+    # generated: their static metadata gaps are blocking validation errors, not
+    # legacy warnings. A missing or unparseable base file means every model is
+    # treated as new.
+    $strictNewModels = @()
+    if (-not [string]::IsNullOrWhiteSpace($BaseFile)) {
+        $baseKnownIds = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::OrdinalIgnoreCase)
+        $parsedBase = if (Test-Path $BaseFile) { Read-ProviderModelFile $BaseFile } else { $null }
+        if ($parsedBase -and -not $parsedBase.Error) {
+            foreach ($kvp in $parsedBase.Models.GetEnumerator()) {
+                [void]$baseKnownIds.Add([string]$kvp.Key)
+                foreach ($alias in @($kvp.Value.Aliases)) {
+                    if (-not [string]::IsNullOrWhiteSpace($alias)) { [void]$baseKnownIds.Add([string]$alias) }
+                }
+            }
+        }
+        $strictNewModels = @($existingModels.Values | Where-Object {
+            -not $baseKnownIds.Contains([string]$_.Model) -and
+            -not (@($_.Aliases) | Where-Object { $baseKnownIds.Contains([string]$_) })
+        } | ForEach-Object { $_.Model } | Sort-Object)
+    }
+    $validation = Test-ProviderModelValidation @($existingModels.Values) @($strictNewModels)
     $report = [ordered]@{
         provider           = $Provider
         apiUrl             = $null
@@ -990,7 +1053,7 @@ if ($ValidateOnly) {
         openrouterModels   = @()
         providerApiModels  = $null
         sourceModels       = @($existingModels.Keys | Sort-Object)
-        newModels          = @()
+        newModels          = @($strictNewModels)
         deprecatedModels   = @()
         unchangedModels    = @()
         fileUpdated        = $false

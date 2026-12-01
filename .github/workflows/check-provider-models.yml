@@ -137,9 +137,34 @@ jobs:
           $ErrorActionPreference = 'Stop'
           $provider = '${{ matrix.provider }}'
 
+          # Resolve the PR base ref so models added by this PR are held to the
+          # strict static-metadata bar. Without a base file, ValidateOnly reads
+          # every entry as pre-existing and reports new-model gaps as warnings.
+          if ($env:GITHUB_EVENT_NAME -eq 'merge_group') {
+            $baseRefName = ($env:GITHUB_REF_NAME -replace '^gh-readonly-queue/', '') -replace '/[^/]+$', ''
+          } elseif ('${{ inputs.base_ref }}') {
+            $baseRefName = '${{ inputs.base_ref }}'
+          } elseif ($env:GITHUB_BASE_REF) {
+            $baseRefName = $env:GITHUB_BASE_REF
+          } else {
+            $baseRefName = 'main'
+          }
+
+          git fetch origin $baseRefName --depth=1
+
+          $targetPath = "src/SmartHopper.Providers.$provider/${provider}ProviderModels.cs"
+          $baseFile = Join-Path $env:RUNNER_TEMP "$provider-ProviderModels.base.cs"
+          git show "origin/${baseRefName}:$targetPath" 2>$null | Set-Content -Path $baseFile -Encoding utf8
+          if ($LASTEXITCODE -ne 0) {
+            # The provider file does not exist on the base ref (new provider):
+            # an empty base marks every model as new.
+            New-Item -ItemType File -Path $baseFile -Force | Out-Null
+          }
+
           $rawOutput = .\tools\Update-ProviderModels.ps1 `
             -Provider $provider `
-            -ValidateOnly
+            -ValidateOnly `
+            -BaseFile $baseFile
           $output = @($rawOutput -split "`r?`n")
 
           $output | ForEach-Object { Write-Host $_ }

@@ -760,6 +760,245 @@ internal static class OpenAIProviderModels
     }
 }
 
+Test-Case 'e2e: OpenRouter capability enrichment merges into provider capability list' {
+    $tempDir = Join-Path ([System.IO.Path]::GetTempPath()) ("pmmerge-" + [guid]::NewGuid().ToString('N'))
+    New-Item -ItemType Directory -Path $tempDir | Out-Null
+    $target = Join-Path $tempDir 'MistralAIProviderModels.cs'
+    @'
+internal static class MistralAIProviderModels
+{
+    private static List<AIModelCapabilities> RetrieveModels()
+    {
+        var provider = this.ProviderName.Name.ToLowerInvariant();
+        var models = new List<AIModelCapabilities>
+        {
+            new AIModelCapabilities
+            {
+                Provider = provider,
+                Model = "deprecated-fixture",
+                Capabilities = AICapability.TextInput | AICapability.TextOutput,
+                Deprecated = true,
+                Rank = 0,
+            },
+        };
+        return models;
+    }
+}
+'@ | Set-Content -Path $target -Encoding utf8NoBOM
+
+    function Invoke-RestMethod {
+        param($Uri, $Headers, $Method, $TimeoutSec)
+        if ($Uri -eq 'https://api.mistral.ai/v1/models') {
+            return [pscustomobject]@{
+                data = @(
+                    [pscustomobject]@{
+                        id                 = 'mistral-merge-test'
+                        created            = 1760000000
+                        max_context_length = 131072
+                        capabilities       = [pscustomobject]@{
+                            completion_chat  = $true
+                            function_calling = $false
+                        }
+                        aliases = @()
+                    }
+                )
+            }
+        }
+
+        return [pscustomobject]@{
+            data = @(
+                [pscustomobject]@{
+                    id             = 'mistralai/mistral-merge-test'
+                    architecture   = [pscustomobject]@{ input_modalities = @('text'); output_modalities = @('text') }
+                    # OpenRouter claims tools + JSON output: FunctionCalling must be
+                    # added then authoritatively removed (provider says false), and
+                    # JsonOutput must be appended to the mutable capability list.
+                    supported_parameters = @('tools', 'response_format')
+                    pricing        = [pscustomobject]@{ prompt = '0.000001'; completion = '0.000002' }
+                }
+            )
+        }
+    }
+
+    try {
+        $scriptPath = Join-Path $PSScriptRoot '..' 'Update-ProviderModels.ps1'
+        $reportJson = & $scriptPath -Provider MistralAI -ProviderApiKey test-key -TargetFile $target -UpdateFile | Out-String
+        $report = $reportJson.Trim() | ConvertFrom-Json
+        Assert-True ($report.fileUpdated -eq $true) 'file should be rewritten'
+
+        $written = Get-Content $target -Raw
+        Assert-True ($written -match 'AICapability\.JsonOutput') 'OpenRouter enrichment appends to the provider capability list (mutable, not fixed-size)'
+        Assert-True ($written -notmatch 'AICapability\.FunctionCalling') 'provider function_calling=false removes the OpenRouter-inferred flag'
+    }
+    finally {
+        Remove-Item -Path 'function:Invoke-RestMethod' -Force -ErrorAction SilentlyContinue
+        Remove-Item -Path $tempDir -Recurse -Force -ErrorAction SilentlyContinue
+    }
+}
+
+Test-Case 'e2e: Gemini catalog without streamGenerateContent keeps existing SupportsStreaming' {
+    $tempDir = Join-Path ([System.IO.Path]::GetTempPath()) ("pmgemabsent-" + [guid]::NewGuid().ToString('N'))
+    New-Item -ItemType Directory -Path $tempDir | Out-Null
+    $target = Join-Path $tempDir 'GeminiProviderModels.cs'
+    @'
+internal static class GeminiProviderModels
+{
+    private static List<AIModelCapabilities> RetrieveModels()
+    {
+        var provider = this.ProviderName.Name.ToLowerInvariant();
+        var models = new List<AIModelCapabilities>
+        {
+            new AIModelCapabilities
+            {
+                Provider = provider,
+                Model = "gemini-existing",
+                Capabilities = AICapability.TextInput | AICapability.TextOutput,
+                SupportsStreaming = true,
+                Rank = 50,
+            },
+        };
+        return models;
+    }
+}
+'@ | Set-Content -Path $target -Encoding utf8NoBOM
+
+    function Invoke-RestMethod {
+        param($Uri, $Headers, $Method, $TimeoutSec)
+        if ($Uri -eq 'https://generativelanguage.googleapis.com/v1beta/models') {
+            return [pscustomobject]@{
+                models = @(
+                    [pscustomobject]@{
+                        name                       = 'models/gemini-existing'
+                        inputTokenLimit            = 123456
+                        supportedGenerationMethods = @('generateContent', 'countTokens')
+                    }
+                )
+            }
+        }
+
+        return [pscustomobject]@{
+            data = @(
+                [pscustomobject]@{
+                    id           = 'google/gemini-existing'
+                    architecture = [pscustomobject]@{ input_modalities = @('text'); output_modalities = @('text') }
+                }
+            )
+        }
+    }
+
+    try {
+        $scriptPath = Join-Path $PSScriptRoot '..' 'Update-ProviderModels.ps1'
+        $reportJson = & $scriptPath -Provider Gemini -ProviderApiKey test-key -TargetFile $target -UpdateFile | Out-String
+        $report = $reportJson.Trim() | ConvertFrom-Json
+        Assert-True ($report.fileUpdated -eq $true) 'file should be rewritten'
+
+        $written = Get-Content $target -Raw
+        Assert-True ($written -match 'SupportsStreaming = true,') 'absence of streamGenerateContent is not negative streaming evidence'
+        Assert-True ($written -notmatch 'SupportsStreaming = false,') 'existing streaming support must not be cleared by a catalog omission'
+    }
+    finally {
+        Remove-Item -Path 'function:Invoke-RestMethod' -Force -ErrorAction SilentlyContinue
+        Remove-Item -Path $tempDir -Recurse -Force -ErrorAction SilentlyContinue
+    }
+}
+
+Test-Case 'validate-only: models unknown to -BaseFile are strict static-metadata errors' {
+    $tempDir = Join-Path ([System.IO.Path]::GetTempPath()) ("pmbase-" + [guid]::NewGuid().ToString('N'))
+    New-Item -ItemType Directory -Path $tempDir | Out-Null
+    $base = Join-Path $tempDir 'OpenAIProviderModels.base.cs'
+    $target = Join-Path $tempDir 'OpenAIProviderModels.cs'
+    @'
+internal static class OpenAIProviderModels
+{
+    private static List<AIModelCapabilities> RetrieveModels()
+    {
+        var provider = this.ProviderName.Name.ToLowerInvariant();
+        var models = new List<AIModelCapabilities>
+        {
+            new AIModelCapabilities
+            {
+                Provider = provider,
+                Model = "base-model",
+                Capabilities = AICapability.TextInput | AICapability.TextOutput,
+                Verified = false,
+                ContextLimit = 128000,
+                Created = new DateTime(2025, 10, 9),
+                Rank = 50,
+                Pricing = new AIModelPricing
+                {
+                    Entries =
+                    {
+                        new AIPriceEntry("text_input", AIPriceUnit.Token, 0.001m),
+                        new AIPriceEntry("text_output", AIPriceUnit.Token, 0.002m),
+                    },
+                },
+            },
+        };
+        return models;
+    }
+}
+'@ | Set-Content -Path $base -Encoding utf8NoBOM
+
+    @'
+internal static class OpenAIProviderModels
+{
+    private static List<AIModelCapabilities> RetrieveModels()
+    {
+        var provider = this.ProviderName.Name.ToLowerInvariant();
+        var models = new List<AIModelCapabilities>
+        {
+            new AIModelCapabilities
+            {
+                Provider = provider,
+                Model = "base-model",
+                Capabilities = AICapability.TextInput | AICapability.TextOutput,
+                Verified = false,
+                ContextLimit = 128000,
+                Created = new DateTime(2025, 10, 9),
+                Rank = 50,
+                Pricing = new AIModelPricing
+                {
+                    Entries =
+                    {
+                        new AIPriceEntry("text_input", AIPriceUnit.Token, 0.001m),
+                        new AIPriceEntry("text_output", AIPriceUnit.Token, 0.002m),
+                    },
+                },
+            },
+
+            new AIModelCapabilities
+            {
+                Provider = provider,
+                Model = "new-model",
+                Capabilities = AICapability.TextInput | AICapability.TextOutput,
+                Verified = false,
+                Rank = 50,
+            },
+        };
+        return models;
+    }
+}
+'@ | Set-Content -Path $target -Encoding utf8NoBOM
+
+    try {
+        $scriptPath = Join-Path $PSScriptRoot '..' 'Update-ProviderModels.ps1'
+        $reportJson = & $scriptPath -Provider OpenAI -TargetFile $target -ValidateOnly -BaseFile $base | Out-String
+        $report = $reportJson.Trim() | ConvertFrom-Json
+        $errors = @($report.validation.errors) -join "`n"
+        $warnings = @($report.validation.warnings) -join "`n"
+        Assert-True ($report.validation.success -eq $false) 'models absent from the base file must fail validation like generated seeds'
+        Assert-True (@($report.newModels) -contains 'new-model') 'new-model reported as new relative to the base file'
+        Assert-True ($errors -match 'new-model.*missing ContextLimit') 'new-model missing ContextLimit is an error'
+        Assert-True ($errors -match 'new-model.*missing release Created') 'new-model missing Created is an error'
+        Assert-True ($errors -match 'new-model.*missing token Pricing') 'new-model missing Pricing is an error'
+        Assert-True ($warnings -notmatch 'new-model') 'new-model gaps must not be downgraded to warnings'
+        Assert-True ($errors -notmatch 'base-model.*missing') 'base-model metadata gaps would remain warnings'
+    }
+    finally {
+        Remove-Item -Path $tempDir -Recurse -Force -ErrorAction SilentlyContinue
+    }
+}
+
 # ---------------------------------------------------------------------------
 Write-Host ''
 Write-Host "Results: $($script:Pass) passed, $($script:Fail) failed"
