@@ -158,6 +158,7 @@ namespace SmartHopper.Providers.OpenAI
                     DefaultValue = string.Empty,
                     DisplayName = "ChatGPT account email",
                     Description = "Managed automatically by the ChatGPT sign-in.",
+                    IsSecret = true,
                     IsHidden = true,
                 },
                 new SettingDescriptor
@@ -167,6 +168,7 @@ namespace SmartHopper.Providers.OpenAI
                     DefaultValue = string.Empty,
                     DisplayName = "ChatGPT access token expiry",
                     Description = "Managed automatically by the ChatGPT sign-in.",
+                    IsSecret = true,
                     IsHidden = true,
                 },
                 new SettingDescriptor
@@ -272,13 +274,13 @@ namespace SmartHopper.Providers.OpenAI
             settings.Remove("ChatGptScopes");
             settings.Remove("ChatGptUsageLink");
 
+            // One-shot action: consumed here, never persisted.
             var connect = settings.TryGetValue("ChatGptConnect", out var connectObj)
                 && bool.TryParse(connectObj?.ToString(), out var connectValue)
                 && connectValue;
+            settings.Remove("ChatGptConnect");
             if (connect)
             {
-                // One-shot action: consumed here, never persisted.
-                settings.Remove("ChatGptConnect");
                 if (this.provider.IsChatGptActionRunning)
                 {
                     // The button doubles as a cancel while work is in flight.

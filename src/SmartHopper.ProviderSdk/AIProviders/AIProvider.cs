@@ -751,6 +751,18 @@ namespace SmartHopper.ProviderSdk.AIProviders
         }
 
         /// <summary>
+        /// Resolves the credential used for request authentication just-in-time. Providers
+        /// holding multiple credential types can select one from the request's non-secret
+        /// credential tag; credentials themselves must never be stored on the request.
+        /// </summary>
+        /// <param name="request">The request being executed.</param>
+        /// <returns>The credential string, or <see cref="string.Empty"/> if not configured.</returns>
+        protected virtual string GetRequestCredential(AIRequestCall request)
+        {
+            return this.GetApiKey();
+        }
+
+        /// <summary>
         /// Returns an alternate credential for a single retry when a bearer-authenticated
         /// request is rejected with HTTP 401 or 403. Providers holding more than one
         /// credential type (for example a signed-in OAuth token plus a direct API key)
@@ -762,6 +774,19 @@ namespace SmartHopper.ProviderSdk.AIProviders
         protected virtual string? GetAuthFallbackCredential(AIRequestCall request)
         {
             return null;
+        }
+
+        /// <summary>
+        /// Creates the request shape used for the fallback-credential retry. Providers whose
+        /// encoded body depends on the selected credential should return an execution copy
+        /// with the fallback credential slot selected; secrets must still not be copied onto
+        /// the request.
+        /// </summary>
+        /// <param name="request">The request whose primary credential was rejected.</param>
+        /// <returns>The request to encode for the fallback retry.</returns>
+        protected virtual AIRequestCall CreateAuthFallbackRequest(AIRequestCall request)
+        {
+            return request;
         }
 
         /// <summary>
@@ -1334,11 +1359,9 @@ namespace SmartHopper.ProviderSdk.AIProviders
                 // Set up authentication from request
                 var auth = authentication?.Trim().ToLowerInvariant();
 
-                // Centralized API key handling: fetch from provider settings.
-                // A credential resolved by the provider during PreCallAsync takes precedence.
-                var apiKey = !string.IsNullOrWhiteSpace(request?.ResolvedCredential)
-                    ? request!.ResolvedCredential!
-                    : this.GetApiKey();
+                // Centralized credential handling: providers resolve secrets just-in-time
+                // instead of carrying them on the request object.
+                var apiKey = request == null ? this.GetApiKey() : this.GetRequestCredential(request);
 
                 if (string.IsNullOrWhiteSpace(auth) || auth == "none")
                 {
@@ -1387,24 +1410,24 @@ namespace SmartHopper.ProviderSdk.AIProviders
                 HttpResponseMessage response = null;
                 try
                 {
-                    Task<HttpResponseMessage> SendAsync()
+                    Task<HttpResponseMessage> SendAsync(AIRequestCall requestToSend)
                     {
                         switch (httpMethod.ToUpper(CultureInfo.InvariantCulture))
                         {
                             case "GET":
                                 return httpClient.GetAsync(fullUri, cancellationToken);
                             case "POST":
-                                return httpClient.PostAsync(fullUri, this.BuildRequestContent(request), cancellationToken);
+                                return httpClient.PostAsync(fullUri, this.BuildRequestContent(requestToSend), cancellationToken);
                             case "DELETE":
                                 return httpClient.DeleteAsync(fullUri, cancellationToken);
                             case "PATCH":
-                                return httpClient.PatchAsync(fullUri, this.BuildRequestContent(request), cancellationToken);
+                                return httpClient.PatchAsync(fullUri, this.BuildRequestContent(requestToSend), cancellationToken);
                             default:
                                 throw new NotSupportedException($"HTTP method '{httpMethod}' is not supported. Supported methods: GET, POST, DELETE, PATCH");
                         }
                     }
 
-                    response = await SendAsync().ConfigureAwait(false);
+                    response = await SendAsync(request).ConfigureAwait(false);
 
                     // When a bearer credential is rejected, providers may offer an alternate
                     // credential for exactly one retry (for example a sign-in token followed
@@ -1419,7 +1442,7 @@ namespace SmartHopper.ProviderSdk.AIProviders
                             Debug.WriteLine($"[{this.Name}] Call - Primary credential rejected ({(int)response.StatusCode}); retrying once with the fallback credential");
                             response.Dispose();
                             httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", fallbackCredential);
-                            response = await SendAsync().ConfigureAwait(false);
+                            response = await SendAsync(this.CreateAuthFallbackRequest(request)).ConfigureAwait(false);
                         }
                     }
 

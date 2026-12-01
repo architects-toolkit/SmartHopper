@@ -1777,10 +1777,8 @@ namespace SmartHopper.Providers.OpenAI
                 AIReturn? authError = null;
                 try
                 {
-                    var apiKey = !string.IsNullOrWhiteSpace(request.ResolvedCredential)
-                        ? request.ResolvedCredential
-                        : ((OpenAIProvider)this.Provider).GetApiKey();
-                    this.ApplyAuthentication(httpClient, request.Authentication, apiKey);
+                    var credential = this.provider.GetRequestCredential(request);
+                    this.ApplyAuthentication(httpClient, request.Authentication, credential);
                 }
                 catch (Exception ex)
                 {
@@ -1832,9 +1830,7 @@ namespace SmartHopper.Providers.OpenAI
 
                         // Re-encode for the API-key credential: the ChatGPT sign-in route uses
                         // a restricted Responses body that is not valid for the API-key path.
-                        var fallbackRequest = request.CreateExecutionCopy();
-                        fallbackRequest.ResolvedCredential = fallbackCredential;
-                        fallbackRequest.ResolvedCredentialTag = null;
+                        var fallbackRequest = this.provider.CreateAuthFallbackRequest(request);
                         var retryBody = JObject.Parse(this.Provider.Encode(fallbackRequest));
                         retryBody["stream"] = true;
                         if (isChatCompApi)
@@ -2608,15 +2604,13 @@ namespace SmartHopper.Providers.OpenAI
 
             foreach (var (customId, request) in items)
             {
-                var (preparedRequest, bodyObj) = await this.EncodeBatchItemAsync(request, cancellationToken).ConfigureAwait(false);
-                if (string.Equals(preparedRequest.ResolvedCredentialTag, ChatGptCredentialTag, StringComparison.Ordinal))
-                {
-                    // Batch upload/job endpoints are submitted with the configured API key,
-                    // so every JSONL item must use the API-key request shape rather than the
-                    // restricted ChatGPT-sign-in shape selected by normal Responses calls.
-                    preparedRequest = preparedRequest.CreateExecutionCopy();
-                    bodyObj = JObject.Parse(this.Encode(preparedRequest));
-                }
+                // Batch upload/job endpoints are submitted with the configured API key,
+                // so every JSONL item must use the API-key request shape. Forcing the
+                // credential slot before preparation also avoids refreshing an OAuth grant
+                // the batch path never uses.
+                var batchRequest = request.CreateExecutionCopy();
+                batchRequest.ResolvedCredentialTag = ApiKeyCredentialTag;
+                var (preparedRequest, bodyObj) = await this.EncodeBatchItemAsync(batchRequest, cancellationToken).ConfigureAwait(false);
 
                 if (firstEncodedBody == null) firstEncodedBody = bodyObj.ToString();
 

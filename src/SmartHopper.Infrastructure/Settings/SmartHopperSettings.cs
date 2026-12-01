@@ -55,6 +55,19 @@ namespace SmartHopper.Infrastructure.Settings
         private const int GcmNonceSize = 12;
         private const int GcmTagSize = 16;
 
+        /// <summary>
+        /// Determines whether a provider setting must be treated as secret. OAuth token keys
+        /// are included independent of descriptor availability so a missing provider or an
+        /// incomplete descriptor list can never downgrade tokens to plaintext persistence.
+        /// </summary>
+        private static bool IsSecretProviderSetting(string settingName, SettingDescriptor? descriptor)
+        {
+            return descriptor?.IsSecret == true
+                || settingName.EndsWith("AccessToken", StringComparison.OrdinalIgnoreCase)
+                || settingName.EndsWith("RefreshToken", StringComparison.OrdinalIgnoreCase)
+                || settingName.EndsWith("IdToken", StringComparison.OrdinalIgnoreCase);
+        }
+
         // Recursion guard to prevent infinite loops during settings access
         [ThreadStatic]
         private static HashSet<string> _currentlyGettingSettings;
@@ -74,6 +87,11 @@ namespace SmartHopper.Infrastructure.Settings
         // The lock is only held for the dictionary operation itself, never across calls
         // into providers or descriptors.
         private readonly object _providerSettingsLock = new object();
+
+        // Serializes full-file saves across every SmartHopperSettings instance. Without this,
+        // two callers can snapshot in one order and write in the opposite order, leaving an
+        // older settings JSON as the final contents of the shared settings file.
+        private static readonly object SettingsFileSaveLock = new object();
 
         /// <summary>
         /// Gets or sets the persisted provider settings dictionary keyed by provider name, then setting name.
@@ -296,7 +314,7 @@ namespace SmartHopper.Infrastructure.Settings
                     var descriptors = this.GetProviderDescriptors(providerName);
                     var descriptor = descriptors.FirstOrDefault(d => d.Name == settingName);
 
-                    if (descriptor?.IsSecret == true && value != null)
+                    if (IsSecretProviderSetting(settingName, descriptor) && value != null)
                     {
                         var encrypted = value.ToString();
                         if (string.IsNullOrEmpty(encrypted))
@@ -318,7 +336,7 @@ namespace SmartHopper.Infrastructure.Settings
 
                 if (missingDescriptor?.DefaultValue != null)
                 {
-                    Logger.For<SmartHopperSettings>().Trace($"[Settings] Using default for {providerName}.{settingName} = {(missingDescriptor.IsSecret ? "<secret>" : missingDescriptor.DefaultValue)}");
+                    Logger.For<SmartHopperSettings>().Trace($"[Settings] Using default for {providerName}.{settingName} = {(IsSecretProviderSetting(settingName, missingDescriptor) ? "<secret>" : missingDescriptor.DefaultValue)}");
                     return missingDescriptor.DefaultValue;
                 }
 
@@ -345,7 +363,7 @@ namespace SmartHopper.Infrastructure.Settings
             object? storedValue = value;
             var remove = false;
 
-            if (descriptor?.IsSecret == true && value != null)
+            if (IsSecretProviderSetting(settingName, descriptor) && value != null)
             {
                 var secret = value.ToString();
                 if (string.IsNullOrEmpty(secret))
@@ -397,8 +415,8 @@ namespace SmartHopper.Infrastructure.Settings
 
             foreach (var setting in updates)
             {
-                var isSecret = descriptors
-                    .FirstOrDefault(descriptor => descriptor.Name == setting.Key)?.IsSecret ?? false;
+                var descriptor = descriptors.FirstOrDefault(d => d.Name == setting.Key);
+                var isSecret = IsSecretProviderSetting(setting.Key, descriptor);
 
                 if (string.IsNullOrWhiteSpace(setting.Value?.ToString()))
                 {
@@ -580,7 +598,7 @@ namespace SmartHopper.Infrastructure.Settings
                                     : "(from default)";
 
                                 Logger.For<SmartHopperSettings>().Trace($"Setting {provider.Name}.{descriptor.Name} = " +
-                                    $"{(descriptor.IsSecret ? "<secret>" : value)} {sourceInfo}");
+                                    $"{(IsSecretProviderSetting(descriptor.Name, descriptor) ? "<secret>" : value)} {sourceInfo}");
                             }
                         }
 
@@ -1002,7 +1020,7 @@ namespace SmartHopper.Infrastructure.Settings
                     }
 
                     var descriptor = descriptors.FirstOrDefault(d => d.Name == settingName);
-                    if (descriptor?.IsSecret != true)
+                    if (!IsSecretProviderSetting(settingName, descriptor))
                     {
                         continue;
                     }
@@ -1265,8 +1283,9 @@ namespace SmartHopper.Infrastructure.Settings
                         foreach (var settingKvp in settingSnapshot)
                         {
                             // Don't log the actual values of secrets
-                            var isSecret = this.GetProviderDescriptors(providerKvp.Key)
-                                .FirstOrDefault(d => d.Name == settingKvp.Key)?.IsSecret ?? false;
+                            var descriptor = this.GetProviderDescriptors(providerKvp.Key)
+                                .FirstOrDefault(d => d.Name == settingKvp.Key);
+                            var isSecret = IsSecretProviderSetting(settingKvp.Key, descriptor);
 
                             Logger.For<SmartHopperSettings>().Trace($"[Settings]   - {settingKvp.Key} = {(isSecret ? "<secret>" : settingKvp.Value)}");
                         }
@@ -1274,11 +1293,18 @@ namespace SmartHopper.Infrastructure.Settings
                 }
 
                 string json;
-                lock (this._providerSettingsLock)
+                lock (SettingsFileSaveLock)
                 {
-                    json = JsonConvert.SerializeObject(this, Formatting.Indented);
+                    lock (this._providerSettingsLock)
+                    {
+                        json = JsonConvert.SerializeObject(this, Formatting.Indented);
+                    }
+
+                    var temporaryPath = SettingsPath + ".tmp";
+                    File.WriteAllText(temporaryPath, json);
+                    File.Move(temporaryPath, SettingsPath, overwrite: true);
                 }
-                File.WriteAllText(SettingsPath, json);
+
                 Logger.For<SmartHopperSettings>().Trace($"[Settings] Settings saved successfully ({json.Length} bytes)");
 
                 // After saving, refresh all providers

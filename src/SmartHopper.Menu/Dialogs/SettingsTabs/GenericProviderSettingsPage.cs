@@ -29,6 +29,7 @@ using SmartHopper.Infrastructure.AIProviders;
 using SmartHopper.Infrastructure.Dialogs;
 using SmartHopper.Infrastructure.Settings;
 using SmartHopper.ProviderSdk.AIProviders;
+using SmartHopper.ProviderSdk.Hosting;
 using SmartHopper.ProviderSdk.Logging;
 using SmartHopper.ProviderSdk.Settings;
 
@@ -87,7 +88,6 @@ namespace SmartHopper.Menu.Dialogs.SettingsTabs
             };
 
             this.CreateLayout();
-
             this._refreshTimer = new UITimer { Interval = 2 };
             this._refreshTimer.Elapsed += (sender, e) => this.SafeReloadProviderSettings();
 
@@ -97,23 +97,6 @@ namespace SmartHopper.Menu.Dialogs.SettingsTabs
             // that is never shown — gate it on Load/UnLoad instead.
             this.Load += (sender, e) => this._refreshTimer?.Start();
             this.UnLoad += (sender, e) => this._refreshTimer?.Stop();
-        }
-
-        /// <inheritdoc/>
-        protected override void OnLoad(EventArgs e)
-        {
-            base.OnLoad(e);
-            this._refreshTimer?.Start();
-        }
-
-        /// <inheritdoc/>
-        protected override void OnUnLoad(EventArgs e)
-        {
-            // Stop the periodic refresh once the page leaves the visual tree so the
-            // timer does not keep firing (and keep the page alive) after the dialog
-            // closes; OnLoad restarts it if the page is re-attached.
-            this._refreshTimer?.Stop();
-            base.OnUnLoad(e);
         }
 
         /// <summary>
@@ -416,7 +399,6 @@ namespace SmartHopper.Menu.Dialogs.SettingsTabs
         }
 
         /// <summary>
-
         /// Creates a read-only status label whose colour follows a sibling level
         /// setting ("ok", "busy", "error", anything else = neutral).
         /// </summary>
@@ -574,13 +556,11 @@ namespace SmartHopper.Menu.Dialogs.SettingsTabs
         /// <returns>Created control</returns>
         private Control CreateStringControl(SettingDescriptor descriptor)
         {
-
             // If descriptor has allowed values, render a dropdown (possibly empty;
             // items are repopulated on refresh when the list changes).
             if (descriptor.AllowedValues != null || this.HasLiveAllowedValues(descriptor))
             {
                 var dropdown = new DropDown();
-
                 SyncDropDownItems(this.AllowedValuesFor(descriptor), dropdown);
                 return dropdown;
             }
@@ -742,7 +722,6 @@ namespace SmartHopper.Menu.Dialogs.SettingsTabs
                     break;
 
                 case DropDown dropDown:
-
                     SyncDropDownItems(this.AllowedValuesFor(descriptor), dropDown);
                     dropDown.SelectedIndex = IndexOfDropDownKey(dropDown, stringValue);
                     if (dropDown.SelectedIndex < 0)
@@ -824,7 +803,6 @@ namespace SmartHopper.Menu.Dialogs.SettingsTabs
                     continue;
                 }
 
-
                 var descriptor = element.Descriptor;
                 if (!control.Enabled)
                 {
@@ -893,7 +871,6 @@ namespace SmartHopper.Menu.Dialogs.SettingsTabs
         }
 
         /// <summary>
-
         /// Timer entry point that keeps the periodic refresh alive even when a single
         /// reload fails; failures are logged instead of surfacing on the UI thread.
         /// </summary>
@@ -905,7 +882,6 @@ namespace SmartHopper.Menu.Dialogs.SettingsTabs
             }
             catch (Exception ex)
             {
-
                 Logger.For<GenericProviderSettingsPage>().Exception(ex, $"[SettingsPage] Periodic settings reload failed for {this._provider?.Name}");
             }
         }
@@ -917,20 +893,17 @@ namespace SmartHopper.Menu.Dialogs.SettingsTabs
         /// </summary>
         private void ReloadProviderSettings()
         {
-            var providerSettings = SmartHopper.Infrastructure.Settings.SmartHopperSettings.Instance.GetProviderSettings(this._provider.Name);
+            var providerSettings = this.GetProviderSettingsForRefresh();
 
             foreach (var (name, element) in this._boundElements)
             {
                 var descriptor = element.Descriptor;
                 if (this._controls.TryGetValue(name, out var control))
                 {
-
-
                     control.Enabled = SafeEvaluateValue(element.Enabled) ?? descriptor.Enabled;
 
                     switch (control)
                     {
-
                         case Button button:
                             button.Text = ButtonText(descriptor);
                             break;
@@ -990,7 +963,36 @@ namespace SmartHopper.Menu.Dialogs.SettingsTabs
             }
         }
 
+        /// <summary>
+        /// Reads only the bound values the periodic repaint consumes. Status labels need
+        /// live persisted state; editable controls deliberately keep the user's in-progress
+        /// input, and hidden credential descriptors are never decrypted for the timer path.
+        /// </summary>
+        private Dictionary<string, object> GetProviderSettingsForRefresh()
+        {
+            var providerSettings = new Dictionary<string, object>();
+            var store = ProviderSdkHost.SettingsStoreFactory?.Invoke(this._provider.Name);
+            if (store == null)
+            {
+                return providerSettings;
+            }
 
+            foreach (var (name, element) in this._boundElements)
+            {
+                if (!this._controls.TryGetValue(name, out var control) || control is not Label)
+                {
+                    continue;
+                }
+
+                var value = store.Get<object>(element.Descriptor.Name);
+                if (value != null)
+                {
+                    providerSettings[element.Descriptor.Name] = value;
+                }
+            }
+
+            return providerSettings;
+        }
 
         private static string ButtonText(SettingDescriptor descriptor)
         {
