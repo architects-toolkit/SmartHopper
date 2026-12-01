@@ -29,6 +29,7 @@ using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using Newtonsoft.Json.Linq;
+using SmartHopper.ProviderSdk.Logging;
 
 namespace SmartHopper.Providers.OpenAI
 {
@@ -139,7 +140,15 @@ namespace SmartHopper.Providers.OpenAI
 
                 if (!string.IsNullOrWhiteSpace(error))
                 {
-                    throw new InvalidOperationException($"ChatGPT sign-in error: {error}. {errorDescription}".Trim());
+                    var safeError = SanitizeDiagnosticText(error);
+                    var safeErrorDescription = SanitizeDiagnosticText(errorDescription);
+                    var message = $"ChatGPT sign-in error: {safeError}. {safeErrorDescription}".Trim();
+                    if (string.Equals(error, "access_denied", StringComparison.OrdinalIgnoreCase))
+                    {
+                        throw new ChatGptOAuthAccessDeniedException(message);
+                    }
+
+                    throw new InvalidOperationException(message);
                 }
 
                 if (string.IsNullOrWhiteSpace(code))
@@ -324,7 +333,7 @@ namespace SmartHopper.Providers.OpenAI
 #pragma warning disable CA1031
                     catch (Exception ex) when (!(ex is OperationCanceledException))
                     {
-                        Debug.WriteLine($"[ChatGptOAuth] Dropped unreadable callback connection: {ex.GetType().Name}");
+                        Logger.Warning(nameof(ChatGptOAuth), $"[ChatGptOAuth] Dropped unreadable callback connection: {ex.GetType().Name}");
                         continue;
                     }
 #pragma warning restore CA1031
@@ -340,18 +349,36 @@ namespace SmartHopper.Providers.OpenAI
                         && !string.Equals(GetQueryValue(query, "state"), expectedState, StringComparison.Ordinal))
                     {
                         await WriteResponseAsync(client, "400 Bad Request", "Invalid sign-in state.", cancellationToken).ConfigureAwait(false);
-                        Debug.WriteLine("[ChatGptOAuth] Rejected callback request with mismatched state");
+                        Logger.Warning(nameof(ChatGptOAuth), "[ChatGptOAuth] Rejected callback request with mismatched state");
                         continue;
                     }
 
                     var error = GetQueryValue(query, "error");
 
                     var success = string.IsNullOrWhiteSpace(error);
+                    var failureMessage = string.Equals(error, "access_denied", StringComparison.OrdinalIgnoreCase)
+                        ? "ChatGPT plan usage is not enabled for this account. Use an eligible ChatGPT plan or configure an API key in SmartHopper."
+                        : WebUtility.HtmlEncode(error);
                     var message = success
                         ? "Sign-in successful. You can close this tab and return to SmartHopper."
-                        : $"Sign-in failed: {WebUtility.HtmlEncode(error)}. You can close this tab.";
+                        : $"Sign-in failed: {failureMessage}. You can close this tab.";
                     await WriteResponseAsync(client, "200 OK", message, cancellationToken).ConfigureAwait(false);
-                    Debug.WriteLine($"[ChatGptOAuth] Received sign-in callback request (success={success})");
+
+                    var scope = GetQueryValue(query, "scope");
+                    var scopeSummary = scope == null
+                        ? "scope not present"
+                        : scope.Split(' ', StringSplitOptions.RemoveEmptyEntries).Contains(PlanUsageScope, StringComparer.Ordinal)
+                            ? "plan scope present"
+                            : "plan scope absent";
+                    var errorSummary = success ? "none" : SanitizeDiagnosticText(error);
+                    var errorDescription = GetQueryValue(query, "error_description");
+                    var errorDescriptionSummary = success || string.IsNullOrWhiteSpace(errorDescription)
+                        ? string.Empty
+                        : $", errorDescription='{SanitizeDiagnosticText(errorDescription)}'";
+                    var hasClientId = !string.IsNullOrWhiteSpace(GetQueryValue(query, "client_id"));
+                    Logger.Info(
+                        nameof(ChatGptOAuth),
+                        $"[ChatGptOAuth] Received sign-in callback request (success={success}, error={errorSummary}{errorDescriptionSummary}, hasClientId={hasClientId}, {scopeSummary})");
                     return query;
                 }
             }
@@ -458,7 +485,7 @@ namespace SmartHopper.Providers.OpenAI
             try
             {
                 Process.Start(new ProcessStartInfo(authorizeUrl) { UseShellExecute = true });
-                Debug.WriteLine("[ChatGptOAuth] Opened browser for ChatGPT sign-in.");
+                Logger.Info(nameof(ChatGptOAuth), "[ChatGptOAuth] Opened browser for ChatGPT sign-in.");
             }
             catch (Exception ex)
             {
@@ -568,13 +595,58 @@ namespace SmartHopper.Providers.OpenAI
                         return null;
                     }
 
-                    var key = Uri.UnescapeDataString(pair[0]);
-                    var value = Uri.UnescapeDataString(pair[1]);
+                    var key = DecodeFormComponent(pair[0]);
+                    var value = DecodeFormComponent(pair[1]);
                     return $"{key}={value}";
                 })
                 .Where(x => x != null)
                 .Select(x => x!)
                 .ToArray();
+        }
+
+        /// <summary>Decodes one form-url-encoded query component, including '+' as a space.</summary>
+        private static string DecodeFormComponent(string value)
+        {
+            return Uri.UnescapeDataString(value.Replace("+", " "));
+        }
+
+        /// <summary>Converts non-secret remote diagnostic text into a bounded single-line value.</summary>
+        private static string SanitizeDiagnosticText(string? value)
+        {
+            if (string.IsNullOrWhiteSpace(value))
+            {
+                return string.Empty;
+            }
+
+            var builder = new StringBuilder(value.Length);
+            foreach (var character in value)
+            {
+                builder.Append(char.IsControl(character) ? ' ' : character);
+            }
+
+            const int MaxDiagnosticLength = 240;
+            var sanitized = builder.ToString().Trim();
+            return sanitized.Length <= MaxDiagnosticLength
+                ? sanitized
+                : sanitized.Substring(0, MaxDiagnosticLength) + "…";
+        }
+
+        /// <summary>Extracts OpenAI's non-secret request identifier when the token endpoint provides one.</summary>
+        private static string GetRequestId(HttpResponseMessage response)
+        {
+            foreach (var headerName in new[] { "x-request-id", "openai-request-id" })
+            {
+                if (response.Headers.TryGetValues(headerName, out var values))
+                {
+                    var requestId = values.FirstOrDefault();
+                    if (!string.IsNullOrWhiteSpace(requestId))
+                    {
+                        return SanitizeDiagnosticText(requestId);
+                    }
+                }
+            }
+
+            return string.Empty;
         }
 
         internal static string? GetQueryValue(string[] parsed, string key)
@@ -618,7 +690,14 @@ namespace SmartHopper.Providers.OpenAI
 
             if (!tokenResponse.IsSuccessStatusCode)
             {
-                var errorCode = TryGetOAuthError(tokenResponseText);
+                var errorCode = SanitizeDiagnosticText(TryGetOAuthError(tokenResponseText));
+                var grantType = fields.TryGetValue("grant_type", out var configuredGrantType) ? configuredGrantType : "unknown";
+                var requestId = GetRequestId(tokenResponse);
+                var requestIdSummary = string.IsNullOrWhiteSpace(requestId) ? string.Empty : $", requestId={requestId}";
+                Logger.Warning(
+                    nameof(ChatGptOAuth),
+                    $"[ChatGptOAuth] OAuth token request failed (grantType={grantType}, status={(int)tokenResponse.StatusCode} {tokenResponse.ReasonPhrase}, error='{errorCode}'{requestIdSummary})");
+
                 if (errorCode.StartsWith("invalid_grant", StringComparison.OrdinalIgnoreCase))
                 {
                     throw new ChatGptOAuthInvalidGrantException(
