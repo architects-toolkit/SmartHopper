@@ -57,6 +57,8 @@ Get your API key from [Anthropic Console](https://console.anthropic.com/):
 
 #### Settings
 
+In the settings dialog, connection and endpoint options are grouped under **API**, while model and generation defaults are grouped under **Model Settings**.
+
 - **API Key**: Your Anthropic API key (required)
 - **Model**: Select from available Claude models (default resolved from registry)
 - **Enable Streaming**: Allow streaming responses (default: enabled)

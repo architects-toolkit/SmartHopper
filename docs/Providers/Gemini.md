@@ -56,6 +56,8 @@ Get your API key from [Google AI Studio](https://ai.google.dev/):
 
 #### Settings
 
+In the settings dialog, connection and endpoint options are grouped under **API**, while model and generation defaults are grouped under **Model Settings**.
+
 - **API Key**: Your Google AI API key (required)
 - **Model**: Select from available Gemini models (default: `gemini-2.5-flash`)
 - **Enable Streaming**: Allow streaming responses (default: enabled)

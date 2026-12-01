@@ -52,6 +52,7 @@ namespace SmartHopper.Providers.Gemini
                     DefaultValue = string.Empty,
                     IsSecret = true,
                     DisplayName = "API Key",
+                    Section = "API",
                     Description = "Your Google AI API key. Get one at https://ai.google.dev/",
                 },
                 new SettingDescriptor
@@ -59,6 +60,7 @@ namespace SmartHopper.Providers.Gemini
                     Name = "Model",
                     Type = typeof(string),
                     DisplayName = "Model",
+                    Section = "Model Settings",
                     Description = "The model to use for messages",
                 }.Apply(d => d.SetLazyDefault(() => this.provider?.GetDefaultModel() ?? "gemini-2.5-flash")),
                 new SettingDescriptor
@@ -67,6 +69,7 @@ namespace SmartHopper.Providers.Gemini
                     Type = typeof(bool),
                     DefaultValue = true,
                     DisplayName = "Enable Streaming",
+                    Section = "Model Settings",
                     Description = "Allow streaming responses for this provider. When enabled, you will receive the response as it is generated",
                 },
                 new SettingDescriptor
@@ -75,6 +78,7 @@ namespace SmartHopper.Providers.Gemini
                     Type = typeof(int),
                     DefaultValue = 2000,
                     DisplayName = "Max Tokens",
+                    Section = "Model Settings",
                     Description = "Maximum number of tokens to generate. Set to 0 for unlimited.",
                     ControlParams = new NumericSettingDescriptorControl
                     {
@@ -90,6 +94,7 @@ namespace SmartHopper.Providers.Gemini
                     Type = typeof(string),
                     DefaultValue = "1.0",
                     DisplayName = "Temperature",
+                    Section = "Model Settings",
                     Description = "Controls randomness (0.0–2.0). Higher values make the output more random; lower values make it more deterministic. Google recommends keeping this value at 1.0.",
                 },
                 new SettingDescriptor
@@ -98,6 +103,7 @@ namespace SmartHopper.Providers.Gemini
                     Type = typeof(string),
                     DefaultValue = string.Empty,
                     DisplayName = "Thinking Level",
+                    Section = "Model Settings",
                     Description = "Reasoning effort for thinking-capable models. Gemini 3: minimal, low, medium, high. Gemini 2.5: integer token budget as string (0=off). Empty leaves the API default. Value can be overridden per-request via the 'thinking_level' extra.",
                 },
                 new SettingDescriptor
@@ -106,6 +112,7 @@ namespace SmartHopper.Providers.Gemini
                     Type = typeof(string),
                     DefaultValue = "standard",
                     DisplayName = "Service Tier",
+                    Section = "Model Settings",
                     Description = "Inference tier for GenerateContent requests: standard (default), flex (50% discount, 1-15 min), priority (premium, lower latency, but 75-100% more expensive than standard). Value can be overridden per-request via Extra Settings.",
                     AllowedValues = new[] { "standard", "flex", "priority" },
                 },
@@ -115,6 +122,7 @@ namespace SmartHopper.Providers.Gemini
                     Type = typeof(string),
                     DefaultValue = "BLOCK_MEDIUM_AND_ABOVE",
                     DisplayName = "Safety Level",
+                    Section = "Model Settings",
                     Description = "Default safety filter level for content moderation",
                     AllowedValues = new[] { "BLOCK_NONE", "BLOCK_ONLY_HIGH", "BLOCK_MEDIUM_AND_ABOVE", "BLOCK_LOW_AND_ABOVE", "HARM_BLOCK_THRESHOLD_UNSPECIFIED" },
                 },

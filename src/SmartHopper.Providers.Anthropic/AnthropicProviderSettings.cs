@@ -53,6 +53,7 @@ namespace SmartHopper.Providers.Anthropic
                     DefaultValue = string.Empty,
                     IsSecret = true,
                     DisplayName = "API Key",
+                    Section = "API",
                     Description = "Your Anthropic API key. Get one at https://console.anthropic.com/",
                 },
                 new SettingDescriptor
@@ -60,6 +61,7 @@ namespace SmartHopper.Providers.Anthropic
                     Name = "Model",
                     Type = typeof(string),
                     DisplayName = "Model",
+                    Section = "Model Settings",
                     Description = "The model to use for messages",
                 }.Apply(d => d.SetLazyDefault(() => this.provider.GetDefaultModel())),
                 new SettingDescriptor
@@ -68,6 +70,7 @@ namespace SmartHopper.Providers.Anthropic
                     Type = typeof(bool),
                     DefaultValue = true,
                     DisplayName = "Enable Streaming",
+                    Section = "Model Settings",
                     Description = "Allow streaming responses for this provider. When enabled, you will receive the response as it is generated",
                 },
                 new SettingDescriptor
@@ -76,6 +79,7 @@ namespace SmartHopper.Providers.Anthropic
                     Type = typeof(int),
                     DefaultValue = 2000,
                     DisplayName = "Max Tokens",
+                    Section = "Model Settings",
                     Description = "Maximum number of tokens to generate. Required by the API — 0 is not allowed.",
                     ControlParams = new NumericSettingDescriptorControl
                     {
@@ -91,6 +95,7 @@ namespace SmartHopper.Providers.Anthropic
                     Type = typeof(string),
                     DefaultValue = "0.5",
                     DisplayName = "Temperature",
+                    Section = "Model Settings",
                     Description = "Controls randomness (0.0–2.0). Higher values make the output more random; lower values make it more deterministic.",
                 },
                 new SettingDescriptor
@@ -99,6 +104,7 @@ namespace SmartHopper.Providers.Anthropic
                     Type = typeof(string),
                     DefaultValue = "standard_only",
                     DisplayName = "Service Tier",
+                    Section = "Model Settings",
                     Description = "Service tier for request processing. 'auto' uses Priority Tier when available, 'standard_only' uses only standard tier. Value can be overridden per-request via Extra Settings.",
                     AllowedValues = new[] { "auto", "standard_only" },
                 },
@@ -108,6 +114,7 @@ namespace SmartHopper.Providers.Anthropic
                     Type = typeof(string),
                     DefaultValue = "medium",
                     DisplayName = "Reasoning Effort",
+                    Section = "Model Settings",
                     Description = "The amount of effort to use in the output. 'low' is fastest, 'high' is most thorough. Value can be overridden per-request via Extra Settings.",
                     AllowedValues = new[] { "low", "medium", "high", "xhigh", "max" },
                 },

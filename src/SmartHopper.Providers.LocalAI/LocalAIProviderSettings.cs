@@ -55,6 +55,7 @@ namespace SmartHopper.Providers.LocalAI
                 {
                     Name = "ServerUrl",
                     DisplayName = "Base URL",
+                    Section = "API",
                     Description = "Base URL of your LocalAI server, including the API version prefix (e.g. http://localhost:8080/v1).",
                     Type = typeof(string),
                     DefaultValue = LocalAIProvider.FallbackServerUrl.ToString(),
@@ -63,6 +64,7 @@ namespace SmartHopper.Providers.LocalAI
                 {
                     Name = "ApiKey",
                     DisplayName = "API Key",
+                    Section = "API",
                     Description = "Optional API key for LocalAI installations that have authentication enabled. Leave empty for unauthenticated local instances.",
                     IsSecret = true,
                     Type = typeof(string),
@@ -71,6 +73,7 @@ namespace SmartHopper.Providers.LocalAI
                 {
                     Name = "Model",
                     DisplayName = "Model",
+                    Section = "Model Settings",
                     Description = "Model name as registered in your LocalAI instance (e.g. 'gpt-3.5-turbo', 'llama-3-8b-instruct').",
                     Type = typeof(string),
                 }.Apply(d => d.SetLazyDefault(() => this.provider.GetDefaultModel())),
@@ -80,12 +83,14 @@ namespace SmartHopper.Providers.LocalAI
                     Type = typeof(bool),
                     DefaultValue = true,
                     DisplayName = "Enable Streaming",
+                    Section = "Model Settings",
                     Description = "Allow streaming responses for this provider. When enabled, you will receive the response as it is generated.",
                 },
                 new SettingDescriptor
                 {
                     Name = "MaxTokens",
                     DisplayName = "Max Tokens",
+                    Section = "Model Settings",
                     Description = "Maximum number of tokens to generate. Set to 0 for unlimited.",
                     Type = typeof(int),
                     DefaultValue = 2000,
@@ -103,6 +108,7 @@ namespace SmartHopper.Providers.LocalAI
                     Type = typeof(string),
                     DefaultValue = "0.5",
                     DisplayName = "Temperature",
+                    Section = "Model Settings",
                     Description = "Controls randomness (0.0-2.0). Higher values produce more diverse output; lower values are more focused and deterministic.",
                 },
             };

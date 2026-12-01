@@ -55,6 +55,8 @@ Get your API key from [DeepSeek Platform](https://platform.deepseek.com/):
 
 #### Settings
 
+In the settings dialog, connection and endpoint options are grouped under **API**, while model and generation defaults are grouped under **Model Settings**.
+
 - **API Key**: Your DeepSeek API key (required)
 - **Model**: Select from available DeepSeek models (default resolved from registry)
 - **Enable Streaming**: Allow streaming responses (default: enabled)

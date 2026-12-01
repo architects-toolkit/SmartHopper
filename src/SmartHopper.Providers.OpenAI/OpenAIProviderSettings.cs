@@ -202,7 +202,7 @@ namespace SmartHopper.Providers.OpenAI
                     Name = "Model",
                     Type = typeof(string),
                     DisplayName = "Model",
-                    Section = "General",
+                    Section = "Model Settings",
                     Description = "The model to use for completions",
                 }.Apply(d => d.SetLazyDefault(() => this.provider.GetDefaultModel())),
                 new SettingDescriptor
@@ -211,7 +211,7 @@ namespace SmartHopper.Providers.OpenAI
                     Type = typeof(bool),
                     DefaultValue = true,
                     DisplayName = "Enable Streaming",
-                    Section = "General",
+                    Section = "Model Settings",
                     Description = "Allow streaming responses for this provider. When enabled, you will receive the response as it is generated",
                 },
                 new SettingDescriptor
@@ -220,7 +220,7 @@ namespace SmartHopper.Providers.OpenAI
                     Type = typeof(int),
                     DefaultValue = 2000,
                     DisplayName = "Max Tokens",
-                    Section = "General",
+                    Section = "Model Settings",
                     Description = "Maximum number of tokens to generate. Set to 0 for unlimited.",
                     ControlParams = new NumericSettingDescriptorControl
                     {
@@ -236,7 +236,7 @@ namespace SmartHopper.Providers.OpenAI
                     Type = typeof(string),
                     DefaultValue = "0.5",
                     DisplayName = "Temperature",
-                    Section = "General",
+                    Section = "Model Settings",
                     Description = "Controls randomness (0.0–2.0). Higher values like 0.8 will make the output more random, while lower values like 0.2 will make it more focused and deterministic. Some models like o-series or gpt-5 do not support this parameter and it will be ignored.",
                 },
                 new SettingDescriptor
@@ -246,7 +246,7 @@ namespace SmartHopper.Providers.OpenAI
                     DefaultValue = "low",
                     IsSecret = false,
                     DisplayName = "Reasoning Effort",
-                    Section = "General",
+                    Section = "Model Settings",
                     Description = "Level of reasoning effort for reasoning models (low, medium, or high)",
                     AllowedValues = new[] { "low", "medium", "high" },
                 },
@@ -267,16 +267,16 @@ namespace SmartHopper.Providers.OpenAI
         {
             var orderedNames = new[]
             {
-                "Model",
-                "EnableStreaming",
-                "MaxTokens",
-                "Temperature",
-                "ReasoningEffort",
                 "ChatGptConnect",
                 "ChatGptStatus",
                 "ChatGptUsageLink",
                 "ApiKey",
                 "ForceChatCompletions",
+                "Model",
+                "EnableStreaming",
+                "MaxTokens",
+                "Temperature",
+                "ReasoningEffort",
             };
             var descriptors = this.GetSettingDescriptors()
                 .Where(descriptor => descriptor != null && !descriptor.IsHidden)
