@@ -34,6 +34,7 @@ namespace SmartHopper.ProviderSdk.Tests.Providers.OpenAI
     using SmartHopper.ProviderSdk.AICall.Core.Returns;
     using SmartHopper.ProviderSdk.AIModels;
     using SmartHopper.ProviderSdk.Hosting;
+    using SmartHopper.ProviderSdk.Settings;
     using SmartHopper.ProviderSdk.Tests.TestHelpers;
     using Xunit;
 
@@ -96,6 +97,36 @@ namespace SmartHopper.ProviderSdk.Tests.Providers.OpenAI
             ProviderSdkHost.ProviderRegistry = this.previousRegistry;
             ProviderSdkHost.HttpClientFactory = this.previousHttpFactory;
             ProviderSdkHost.SettingsStoreFactory = this.previousStoreFactory!;
+        }
+
+        /// <summary>The visible settings surface is grouped and ordered by user task.</summary>
+        [Fact]
+        public void GetSurface_GroupsVisibleSettingsByTask()
+        {
+            var settings = new OpenAIProviderSettings(this.provider);
+            var elements = settings.GetSurface().OfType<BoundSettingElement>().ToList();
+            var names = elements.Select(element => element.Descriptor.Name).ToArray();
+
+            Assert.Equal(
+                new[]
+                {
+                    "Model",
+                    "EnableStreaming",
+                    "MaxTokens",
+                    "Temperature",
+                    "ReasoningEffort",
+                    "ChatGptConnect",
+                    "ChatGptStatus",
+                    "ChatGptUsageLink",
+                    "ApiKey",
+                    "ForceChatCompletions",
+                },
+                names);
+            Assert.Equal("General", elements.Single(element => element.Descriptor.Name == "Model").Section);
+            Assert.Equal("ChatGPT Login", elements.Single(element => element.Descriptor.Name == "ChatGptConnect").Section);
+            Assert.Equal("ChatGPT Login", elements.Single(element => element.Descriptor.Name == "ChatGptUsageLink").Section);
+            Assert.Equal("API", elements.Single(element => element.Descriptor.Name == "ApiKey").Section);
+            Assert.Equal("API", elements.Single(element => element.Descriptor.Name == "ForceChatCompletions").Section);
         }
 
         /// <summary>Managed grant tokens and sensitive account metadata stay hidden and encrypted.</summary>

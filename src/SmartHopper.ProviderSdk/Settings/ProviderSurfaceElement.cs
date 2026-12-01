@@ -38,6 +38,11 @@ namespace SmartHopper.ProviderSdk.Settings
     /// </remarks>
     public abstract class ProviderSurfaceElement
     {
+        /// <summary>
+        /// Gets or sets the optional logical settings section. Elements with the same
+        /// non-empty section are rendered under a shared heading when contiguous.
+        /// </summary>
+        public string Section { get; set; } = string.Empty;
     }
 
     /// <summary>
@@ -54,6 +59,7 @@ namespace SmartHopper.ProviderSdk.Settings
         public BoundSettingElement(SettingDescriptor descriptor)
         {
             this.Descriptor = descriptor ?? throw new ArgumentNullException(nameof(descriptor));
+            this.Section = descriptor.Section;
         }
 
         /// <summary>Gets the persisted setting's descriptor (name, type, secret and hidden flags).</summary>
