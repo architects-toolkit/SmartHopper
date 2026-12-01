@@ -160,9 +160,33 @@ namespace SmartHopper.Menu.Dialogs.SettingsTabs
                 // Load current provider settings
                 var providerSettings = SmartHopper.Infrastructure.Settings.SmartHopperSettings.Instance.GetProviderSettings(this._provider.Name);
 
-                // Render the ordered surface
-                foreach (var element in surface)
+                // Render the ordered surface. Hidden descriptors are filtered before
+                // section headings so a hidden-only section never leaves an orphan title.
+                var visibleSurface = surface.Where(IsVisibleSurfaceElement).ToList();
+                string? currentSection = null;
+                var firstRow = true;
+                foreach (var element in visibleSurface)
                 {
+                    var section = element.Section?.Trim() ?? string.Empty;
+                    if (!string.Equals(section, currentSection, StringComparison.Ordinal))
+                    {
+                        if (!firstRow)
+                        {
+                            layout.Add(new Panel { Height = 8 });
+                        }
+
+                        if (!string.IsNullOrEmpty(section))
+                        {
+                            layout.Add(new Label
+                            {
+                                Text = section,
+                                Font = new Font(SystemFont.Bold, 11),
+                            });
+                        }
+
+                        currentSection = section;
+                    }
+
                     switch (element)
                     {
                         case BoundSettingElement bound:
@@ -180,10 +204,19 @@ namespace SmartHopper.Menu.Dialogs.SettingsTabs
                             this.AddChromeRow(layout, link, this.CreateLinkChromeControl(link), link.Description ?? string.Empty);
                             break;
                     }
+
+                    firstRow = false;
                 }
             }
 
             this.Content = new Scrollable { Content = layout };
+        }
+
+        /// <summary>Determines whether a surface element can produce a visible row.</summary>
+        private static bool IsVisibleSurfaceElement(ProviderSurfaceElement element)
+        {
+            return element is not BoundSettingElement bound
+                || (bound.Descriptor != null && !bound.Descriptor.IsHidden);
         }
 
         /// <summary>

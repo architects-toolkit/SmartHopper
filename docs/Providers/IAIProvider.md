@@ -73,7 +73,7 @@ Provide a stable interface so components and tools can call any provider in a pr
 - Settings
   - `void RefreshCachedSettings(Dictionary<string, object> settings)`
   - `IEnumerable<SettingDescriptor> GetSettingDescriptors()`
-  - `IEnumerable<ProviderSurfaceElement> GetSurface()` — ordered dialog surface; default wraps non-hidden descriptors
+  - `IEnumerable<ProviderSurfaceElement> GetSurface()` — ordered dialog surface; default wraps non-hidden descriptors; `Section` optionally groups contiguous rows under headings
 
 ### Implementing a Custom Provider
 

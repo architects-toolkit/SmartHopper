@@ -231,6 +231,12 @@ namespace SmartHopper.ProviderSdk.Settings
         public string Description { get; set; } = string.Empty;
 
         /// <summary>
+        /// Gets or sets the optional logical settings section. Visible descriptors with
+        /// the same non-empty section are rendered under a shared heading when contiguous.
+        /// </summary>
+        public string Section { get; set; } = string.Empty;
+
+        /// <summary>
         /// Gets or sets the list of allowed values that will be displayed as a dropdown for string settings.
         /// </summary>
         public IEnumerable<object>? AllowedValues { get; set; }

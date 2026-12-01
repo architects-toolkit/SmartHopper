@@ -74,6 +74,7 @@ namespace SmartHopper.Providers.OpenAI
                     DefaultValue = string.Empty,
                     IsSecret = true,
                     DisplayName = "API Key",
+                    Section = "API",
                     Description = "Your OpenAI API key. Get one at https://platform.openai.com/. When a ChatGPT sign-in is active it is used first and this key serves as fallback.",
                 },
                 new SettingDescriptor
@@ -82,6 +83,7 @@ namespace SmartHopper.Providers.OpenAI
                     Type = typeof(bool),
                     DefaultValue = false,
                     DisplayName = "ChatGPT sign-in",
+                    Section = "ChatGPT Login",
                     Description = connectDescription,
                     ControlParams = new ButtonSettingDescriptorControl { Text = connectText },
                 },
@@ -91,6 +93,7 @@ namespace SmartHopper.Providers.OpenAI
                     Type = typeof(string),
                     DefaultValue = "Not connected",
                     DisplayName = "Status",
+                    Section = "ChatGPT Login",
                     ControlParams = new StatusSettingDescriptorControl
                     {
                         LevelSettingName = "ChatGptStatusLevel",
@@ -186,6 +189,7 @@ namespace SmartHopper.Providers.OpenAI
                     Type = typeof(string),
                     DefaultValue = string.Empty,
                     DisplayName = "Plan usage",
+                    Section = "ChatGPT Login",
                     Description = "Review how much of your ChatGPT plan this app uses and manage app access.",
                     ControlParams = new LinkSettingDescriptorControl
                     {
@@ -198,6 +202,7 @@ namespace SmartHopper.Providers.OpenAI
                     Name = "Model",
                     Type = typeof(string),
                     DisplayName = "Model",
+                    Section = "General",
                     Description = "The model to use for completions",
                 }.Apply(d => d.SetLazyDefault(() => this.provider.GetDefaultModel())),
                 new SettingDescriptor
@@ -206,6 +211,7 @@ namespace SmartHopper.Providers.OpenAI
                     Type = typeof(bool),
                     DefaultValue = true,
                     DisplayName = "Enable Streaming",
+                    Section = "General",
                     Description = "Allow streaming responses for this provider. When enabled, you will receive the response as it is generated",
                 },
                 new SettingDescriptor
@@ -214,6 +220,7 @@ namespace SmartHopper.Providers.OpenAI
                     Type = typeof(int),
                     DefaultValue = 2000,
                     DisplayName = "Max Tokens",
+                    Section = "General",
                     Description = "Maximum number of tokens to generate. Set to 0 for unlimited.",
                     ControlParams = new NumericSettingDescriptorControl
                     {
@@ -229,6 +236,7 @@ namespace SmartHopper.Providers.OpenAI
                     Type = typeof(string),
                     DefaultValue = "0.5",
                     DisplayName = "Temperature",
+                    Section = "General",
                     Description = "Controls randomness (0.0–2.0). Higher values like 0.8 will make the output more random, while lower values like 0.2 will make it more focused and deterministic. Some models like o-series or gpt-5 do not support this parameter and it will be ignored.",
                 },
                 new SettingDescriptor
@@ -238,6 +246,7 @@ namespace SmartHopper.Providers.OpenAI
                     DefaultValue = "low",
                     IsSecret = false,
                     DisplayName = "Reasoning Effort",
+                    Section = "General",
                     Description = "Level of reasoning effort for reasoning models (low, medium, or high)",
                     AllowedValues = new[] { "low", "medium", "high" },
                 },
@@ -247,9 +256,50 @@ namespace SmartHopper.Providers.OpenAI
                     Type = typeof(bool),
                     DefaultValue = false,
                     DisplayName = "Force Chat Completions",
+                    Section = "API",
                     Description = "Force the legacy /v1/chat/completions endpoint instead of the default v1/responses. Only use this if you specifically need Chat Completions behavior. The Responses API is a superset and recommended by OpenAI for all new projects.",
                 },
             };
+        }
+
+        /// <inheritdoc/>
+        public override IEnumerable<ProviderSurfaceElement> GetSurface()
+        {
+            var orderedNames = new[]
+            {
+                "Model",
+                "EnableStreaming",
+                "MaxTokens",
+                "Temperature",
+                "ReasoningEffort",
+                "ChatGptConnect",
+                "ChatGptStatus",
+                "ChatGptUsageLink",
+                "ApiKey",
+                "ForceChatCompletions",
+            };
+            var descriptors = this.GetSettingDescriptors()
+                .Where(descriptor => descriptor != null && !descriptor.IsHidden)
+                .ToDictionary(descriptor => descriptor.Name, descriptor => descriptor);
+            var emitted = new HashSet<string>(StringComparer.Ordinal);
+
+            foreach (var name in orderedNames)
+            {
+                if (descriptors.TryGetValue(name, out var descriptor))
+                {
+                    emitted.Add(name);
+                    yield return new BoundSettingElement(descriptor);
+                }
+            }
+
+            // Future descriptors stay visible after the curated groups rather than disappearing.
+            foreach (var descriptor in descriptors.Values)
+            {
+                if (emitted.Add(descriptor.Name))
+                {
+                    yield return new BoundSettingElement(descriptor);
+                }
+            }
         }
 
         /// <inheritdoc/>
