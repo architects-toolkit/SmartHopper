@@ -133,7 +133,7 @@ namespace SmartHopper.Providers.OpenAI
                 }
 #pragma warning restore CA1031
 
-                var query = await WaitForCallbackAsync(listener, cancellationToken).ConfigureAwait(false);
+                var query = await WaitForCallbackAsync(listener, cancellationToken, expectedState: state).ConfigureAwait(false);
                 var returnedState = GetQueryValue(query, "state");
                 var code = GetQueryValue(query, "code");
                 var error = GetQueryValue(query, "error");
@@ -264,11 +264,14 @@ namespace SmartHopper.Providers.OpenAI
         /// <param name="listener">The started loopback listener.</param>
         /// <param name="cancellationToken">Cancellation token.</param>
         /// <param name="timeout">Optional wait budget; defaults to 5 minutes.</param>
+        /// <param name="expectedState">When set, only callback requests carrying this OAuth
+        /// <c>state</c> are accepted; mismatched requests are rejected and ignored.</param>
         /// <returns>Parsed <c>key=value</c> callback query entries.</returns>
         internal static async Task<string[]> WaitForCallbackAsync(
             TcpListener listener,
             CancellationToken cancellationToken,
-            TimeSpan? timeout = null)
+            TimeSpan? timeout = null,
+            string? expectedState = null)
         {
             var timeoutTask = Task.Delay(timeout ?? TimeSpan.FromMinutes(5), cancellationToken);
 
@@ -320,6 +323,14 @@ namespace SmartHopper.Providers.OpenAI
                     }
 
                     var query = ParseQuery(new Uri($"http://127.0.0.1{target}", UriKind.Absolute).Query);
+                    if (!string.IsNullOrEmpty(expectedState)
+                        && !string.Equals(GetQueryValue(query, "state"), expectedState, StringComparison.Ordinal))
+                    {
+                        await WriteResponseAsync(client, "400 Bad Request", "Invalid sign-in state.", cancellationToken).ConfigureAwait(false);
+                        Debug.WriteLine("[ChatGptOAuth] Rejected callback request with mismatched state");
+                        continue;
+                    }
+
                     var error = GetQueryValue(query, "error");
 
                     var success = string.IsNullOrWhiteSpace(error);
@@ -342,9 +353,23 @@ namespace SmartHopper.Providers.OpenAI
             var buffer = new byte[4096];
             var builder = new StringBuilder();
 
+            // NetworkStream.ReceiveTimeout does not apply to asynchronous reads, so enforce
+            // the read budget with a linked cancellation token instead.
+            using var timeoutCts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+            timeoutCts.CancelAfter(ReadWriteTimeoutMilliseconds);
+
             while (builder.Length <= MaxRequestBytes)
             {
-                var read = await stream.ReadAsync(buffer.AsMemory(0, buffer.Length), cancellationToken).ConfigureAwait(false);
+                int read;
+                try
+                {
+                    read = await stream.ReadAsync(buffer.AsMemory(0, buffer.Length), timeoutCts.Token).ConfigureAwait(false);
+                }
+                catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
+                {
+                    return null;
+                }
+
                 if (read <= 0)
                 {
                     break;
@@ -563,12 +588,14 @@ namespace SmartHopper.Providers.OpenAI
             if (!tokenResponse.IsSuccessStatusCode)
             {
                 var errorCode = TryGetOAuthError(tokenResponseText);
-                if ((int)tokenResponse.StatusCode >= 400 && (int)tokenResponse.StatusCode < 500)
+                if (errorCode.StartsWith("invalid_grant", StringComparison.OrdinalIgnoreCase))
                 {
                     throw new InvalidOperationException(
                         $"OAuth grant rejected: {(int)tokenResponse.StatusCode} {tokenResponse.ReasonPhrase} {errorCode}".Trim());
                 }
 
+                // Throttling and all other non-grant failures are transient: callers keep
+                // the stored grant instead of erasing it on a temporary authorization error.
                 throw new HttpRequestException(
                     $"OAuth token request failed: {(int)tokenResponse.StatusCode} {tokenResponse.ReasonPhrase} {errorCode}".Trim());
             }

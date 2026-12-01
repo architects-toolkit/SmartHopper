@@ -916,6 +916,24 @@ namespace SmartHopper.ProviderSdk.AIProviders
         }
 
         /// <summary>
+        /// Flushes pending provider setting writes to durable storage. <see cref="SetSetting"/>
+        /// updates the store immediately but the backing file is only written when
+        /// <see cref="IProviderSettingsStore.Save"/> runs, so providers that mutate settings
+        /// outside the settings dialog (e.g. OAuth token refreshes) must call this.
+        /// </summary>
+        protected void SaveSettings()
+        {
+            try
+            {
+                ProviderSdkHost.SettingsStoreFactory(this.Name)?.Save();
+            }
+            catch (Exception ex)
+            {
+                Logger.For<AIProvider>().Exception(ex, $"Error saving settings for provider {this.Name}: {ex.Message}");
+            }
+        }
+
+        /// <summary>
         /// Checks whether the specified provider setting is present and non-empty in the persisted settings.
         /// This reads directly from storage, not the in-memory cache, so it reflects the current configuration.
         /// </summary>
@@ -1542,15 +1560,10 @@ namespace SmartHopper.ProviderSdk.AIProviders
                         continue;
                     }
 
+                    // Keep the latest cumulative delta: adapters emit progressively aggregated
+                    // snapshots, so the last one carries the complete reply. Breaking on the
+                    // first non-empty text interaction would truncate the response.
                     finalReturn = delta;
-                    if (delta.Body?.GetNewInteractions()?.Any() == true)
-                    {
-                        var lastInteraction = delta.Body.GetNewInteractions().LastOrDefault();
-                        if (lastInteraction is AIInteractionText textInteraction && !string.IsNullOrEmpty(textInteraction.Content))
-                        {
-                            break;
-                        }
-                    }
                 }
             }
             catch (OperationCanceledException)

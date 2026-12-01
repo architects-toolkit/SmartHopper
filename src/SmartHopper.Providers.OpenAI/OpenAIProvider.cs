@@ -1829,7 +1829,23 @@ namespace SmartHopper.Providers.OpenAI
                         response.Dispose();
                         httpClient.DefaultRequestHeaders.Authorization =
                             new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", fallbackCredential);
-                        using var retryRequest = this.CreateSsePost(fullUrl, body.ToString(), "application/json");
+
+                        // Re-encode for the API-key credential: the ChatGPT sign-in route uses
+                        // a restricted Responses body that is not valid for the API-key path.
+                        var fallbackRequest = request.CreateExecutionCopy();
+                        fallbackRequest.ResolvedCredential = fallbackCredential;
+                        fallbackRequest.ResolvedCredentialTag = null;
+                        var retryBody = JObject.Parse(this.Provider.Encode(fallbackRequest));
+                        retryBody["stream"] = true;
+                        if (isChatCompApi)
+                        {
+                            retryBody["stream_options"] = new JObject
+                            {
+                                ["include_usage"] = true,
+                            };
+                        }
+
+                        using var retryRequest = this.CreateSsePost(fullUrl, retryBody.ToString(), "application/json");
                         AIReturn? retryError = null;
                         try
                         {
@@ -2593,6 +2609,15 @@ namespace SmartHopper.Providers.OpenAI
             foreach (var (customId, request) in items)
             {
                 var (preparedRequest, bodyObj) = await this.EncodeBatchItemAsync(request, cancellationToken).ConfigureAwait(false);
+                if (string.Equals(preparedRequest.ResolvedCredentialTag, ChatGptCredentialTag, StringComparison.Ordinal))
+                {
+                    // Batch upload/job endpoints are submitted with the configured API key,
+                    // so every JSONL item must use the API-key request shape rather than the
+                    // restricted ChatGPT-sign-in shape selected by normal Responses calls.
+                    preparedRequest = preparedRequest.CreateExecutionCopy();
+                    bodyObj = JObject.Parse(this.Encode(preparedRequest));
+                }
+
                 if (firstEncodedBody == null) firstEncodedBody = bodyObj.ToString();
 
                 // Derive the endpoint from the prepared request (e.g. /responses or /chat/completions).
