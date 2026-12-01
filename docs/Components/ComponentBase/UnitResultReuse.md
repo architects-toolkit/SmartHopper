@@ -102,7 +102,7 @@ or policy, not produced output).
 
 ## Sharing policy
 
-`Settings → Share` (default true): identical units inside a run share one
+`Settings → Reuse results` (default true): identical units inside a run share one
 produced result (`AIRequestParameters.ShareIdenticalResults`, local policy —
 never sent to providers). When false, occurrences get deterministic `#N` slot
 suffixes so each generates independently **and** planner-level

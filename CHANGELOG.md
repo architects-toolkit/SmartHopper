@@ -40,6 +40,7 @@ Many thanks to the following contributors to this release:
 
 ### Changed
 
+- The `Share` input on the **AI Settings** component is renamed to `Reuse results` with a plain-language description: when true (default), identical requests in the same run are sent to the AI provider only once and the result is reused for every occurrence, saving tokens. Saved documents keep working unchanged — inputs deserialize positionally.
 - Provider-model generation now prioritizes machine-readable provider-catalog metadata for capabilities, context limits, creation dates and Gemini streaming support, while OpenRouter remains the fallback/enrichment source for missing facts such as pricing. Sorting hints no longer overwrite seeded release dates, unknown streaming support is no longer guessed as `true`, and generator validation treats missing context/release/token-pricing metadata as blocking for newly seeded chat models while reporting pre-existing gaps as validation warnings. The PR model check now diffs each provider file against the base branch (`-BaseFile`) so models added by a PR are held to the same strict bar as freshly generated seeds.
 - Screenshot tools' `savePath` now writes relative names inside the `Screenshots` export folder without overwriting; absolute paths require Write approval and must end in `.png`.
 - Live log echo to Rhino's command line now defaults to the **Error** level (was Info).
