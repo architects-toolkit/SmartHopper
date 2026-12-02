@@ -48,6 +48,7 @@ Repeat features as necessary for the release.
 Help shape SmartHopper's future by:
 - Sharing your experiences with the new features
 - Suggesting improvements by opening an [issue](https://github.com/architects-toolkit/SmartHopper/issues)
+- Joining the community on the [McNeel forum](https://discourse.mcneel.com/tag/smarthopper) with the `smarthopper` tag
 - Telling us what AI capabilities would help your workflow most
 
 We hope you enjoy these new features and improvements!

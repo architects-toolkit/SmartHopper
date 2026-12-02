@@ -9,4 +9,5 @@
 Help shape SmartHopper's future by:
 - Sharing your experiences with the new features
 - Suggesting improvements by opening an issue: [https://github.com/architects-toolkit/SmartHopper/issues](https://github.com/architects-toolkit/SmartHopper/issues)
+- Joining the community on the McNeel forum with the `smarthopper` tag: [https://discourse.mcneel.com/tag/smarthopper](https://discourse.mcneel.com/tag/smarthopper)
 - Telling us what AI capabilities would help your workflow most
