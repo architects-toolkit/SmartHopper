@@ -54,6 +54,10 @@ Help the community confirm which AI models work reliably with SmartHopper by sub
 
 Before submitting a release, please ensure you have completed the checks in the [RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md).
 
+## Community Forum
+
+You can engage with the SmartHopper community on the [McNeel forum](https://discourse.mcneel.com/tag/smarthopper) using the `smarthopper` tag: share your work, discuss feature ideas, and ask support questions.
+
 ## Pull Request Guidelines
 
 1. Focus each PR on a single feature or bug fix

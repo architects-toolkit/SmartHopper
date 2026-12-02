@@ -3,6 +3,6 @@ contact_links:
   - name: Feature Ideas
     url: https://github.com/architects-toolkit/SmartHopper/issues/new/choose
     about: Please suggest new features or improvements by opening an issue
-  - name: Support
-    url: https://github.com/architects-toolkit/SmartHopper/issues/new/choose
-    about: Please ask questions or get help by opening an issue
+  - name: Community Support
+    url: https://discourse.mcneel.com/tag/smarthopper
+    about: Please ask questions or get help on the McNeel forum using the smarthopper tag

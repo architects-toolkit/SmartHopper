@@ -15,3 +15,4 @@
 
 - Report issues on GitHub: [https://github.com/architects-toolkit/SmartHopper/issues](https://github.com/architects-toolkit/SmartHopper/issues)
 - Suggesting improvements by opening an issue: [https://github.com/architects-toolkit/SmartHopper/issues](https://github.com/architects-toolkit/SmartHopper/issues)
+- Joining the community on the McNeel forum with the `smarthopper` tag: [https://discourse.mcneel.com/tag/smarthopper](https://discourse.mcneel.com/tag/smarthopper)
