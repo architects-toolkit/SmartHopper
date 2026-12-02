@@ -42,8 +42,8 @@ SmartHopper's tool system extends Grasshopper components with AI-powered capabil
 | text2json | Generates a JSON object from a prompt, conforming strictly to a provided JSON Schema |
 | list_filter | Filters list items based on criteria |
 | textlist2boolean | Evaluates list items against criteria and returns boolean results |
-| canvas_screenshot | Captures the visible Grasshopper canvas as a bounded base64 PNG |
-| viewport_screenshot | Captures the active or named Rhino viewport as a bounded base64 PNG |
+| canvas_screenshot | Captures the visible Grasshopper canvas as a bounded PNG |
+| viewport_screenshot | Captures the active or named Rhino viewport as a bounded PNG |
 | canvas_view | Repositions the Grasshopper canvas viewport (zoom extents, frame GUIDs, set zoom/center) without mutating the document |
 | canvas_point | Pans/zooms the viewport to components or a region and draws an 8-second border highlight; chat surfaces get a replayable "Show on canvas" card |
 | canvas_hi-res_screenshot | Renders a canvas region (document, selection, GUIDs, or explicit bounds) to a high-resolution PNG at a chosen scale with optional transparent background. For publishing/printing, not agent vision |

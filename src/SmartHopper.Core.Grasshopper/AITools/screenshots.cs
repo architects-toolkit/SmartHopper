@@ -61,15 +61,15 @@ namespace SmartHopper.Core.Grasshopper.AITools
         }";
         private const string CanvasOutputSchema = @"{
             ""type"": ""object"",
+            ""description"": ""Metadata returned in MCP structuredContent. PNG bytes are emitted as a native MCP image content block, not as JSON base64."",
             ""properties"": {
-                ""imageBase64"": { ""type"": ""string"" },
                 ""mimeType"": { ""type"": ""string"", ""const"": ""image/png"" },
                 ""imageAudience"": { ""type"": ""string"", ""const"": ""model"", ""description"": ""Declares the image is intended for model vision; the session extracts it into a model-visible image part."" },
                 ""width"": { ""type"": ""integer"" },
                 ""height"": { ""type"": ""integer"" },
                 ""savedTo"": { ""type"": ""string"", ""description"": ""Absolute path the PNG was written to, when savePath was provided."" }
             },
-            ""required"": [""imageBase64"", ""mimeType"", ""width"", ""height""]
+            ""required"": [""mimeType"", ""imageAudience"", ""width"", ""height""]
         }";
         private const string CanvasToolName = "canvas_screenshot";
         private const string ViewportParametersSchema = @"{
@@ -101,8 +101,8 @@ namespace SmartHopper.Core.Grasshopper.AITools
         }";
         private const string ViewportOutputSchema = @"{
             ""type"": ""object"",
+            ""description"": ""Metadata returned in MCP structuredContent. PNG bytes are emitted as a native MCP image content block, not as JSON base64."",
             ""properties"": {
-                ""imageBase64"": { ""type"": ""string"" },
                 ""mimeType"": { ""type"": ""string"", ""const"": ""image/png"" },
                 ""imageAudience"": { ""type"": ""string"", ""const"": ""model"", ""description"": ""Declares the image is intended for model vision; the session extracts it into a model-visible image part."" },
                 ""width"": { ""type"": ""integer"" },
@@ -110,7 +110,7 @@ namespace SmartHopper.Core.Grasshopper.AITools
                 ""viewName"": { ""type"": ""string"" },
                 ""savedTo"": { ""type"": ""string"", ""description"": ""Absolute path the PNG was written to, when savePath was provided."" }
             },
-            ""required"": [""imageBase64"", ""mimeType"", ""width"", ""height"", ""viewName""]
+            ""required"": [""mimeType"", ""imageAudience"", ""width"", ""height"", ""viewName""]
         }";
         private const string ViewportToolName = "viewport_screenshot";
         private const string HiResParametersSchema = @"{
@@ -162,15 +162,15 @@ namespace SmartHopper.Core.Grasshopper.AITools
         }";
         private const string HiResOutputSchema = @"{
             ""type"": ""object"",
+            ""description"": ""Metadata returned in MCP structuredContent. PNG bytes are emitted as a native MCP image content block, not as JSON base64."",
             ""properties"": {
-                ""imageBase64"": { ""type"": ""string"" },
                 ""mimeType"": { ""type"": ""string"", ""const"": ""image/png"" },
                 ""imageAudience"": { ""type"": ""string"", ""const"": ""display"", ""description"": ""Declares the image is display-only; it is rendered in WebChat but never sent to the model."" },
                 ""width"": { ""type"": ""integer"" },
                 ""height"": { ""type"": ""integer"" },
                 ""savedTo"": { ""type"": ""string"", ""description"": ""Absolute path the PNG was written to, when savePath was provided."" }
             },
-            ""required"": [""imageBase64"", ""mimeType"", ""width"", ""height""]
+            ""required"": [""mimeType"", ""imageAudience"", ""width"", ""height""]
         }";
         private const string HiResToolName = "canvas_hi-res_screenshot";
         private readonly ICanvasCaptureService canvasCaptureService;

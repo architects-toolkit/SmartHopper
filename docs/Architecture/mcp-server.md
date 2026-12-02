@@ -123,7 +123,7 @@ Every `AITool` now carries metadata that the adapter projects into the MCP `tool
 | --- | --- | --- |
 | `description` | `AITool.Description` | Prefixed with `[Read-only]` or `[Mutates canvas]` and appended with category tags for broad client compatibility. |
 | `inputSchema` | `AITool.ParametersSchema` | JSON schema for tool arguments. |
-| `outputSchema` | `AITool.OutputSchema` | JSON schema describing the tool's result payload. |
+| `outputSchema` | `AITool.OutputSchema` | JSON schema describing the successful call's MCP `structuredContent` contract. Binary payloads projected into native MCP content blocks must not be required here. |
 | `tags` | `AITool.Tags` | Category and behavior tags (e.g., `canvas`, `scripting`, `read-only`, `mutating`). |
 | `annotations` | `AITool.Annotations` | MCP hints: `readOnlyHint`, `destructiveHint`, `openWorldHint`, `idempotentHint`, `title`. |
 
@@ -147,7 +147,7 @@ Results carrying typed `ToolResultImage` entries (`McpToolCallResult.Images`, po
 
 For document tools (`file2md`, `web2md`), the payload describes visual evidence through the `consumerSupportsImages` tri-state contract: `true` yields native image blocks for model-visible renders/assets; `false` produces page-linked textual visual evidence through the configured vision helper and emits no native image blocks; omitted reports `consumerCapability: "unknown"` with `clientAdaptationRequired: true`, preserving the original evidence without an unconsented provider call. MCP image-block transport never implies the remote model accepts images — the client decides consumption.
 
-`canvas_screenshot` and `viewport_screenshot` return `{ imageBase64, mimeType, width, height }` (plus `viewName` for a Rhino viewport). The dispatcher still maps such legacy payloads to one native `image` block with the binary field stripped from the metadata text block — ordinary JSON results stay text-only. Both tools accept an optional `savePath` that also writes the PNG to disk (creating parent directories) and reports the normalized path as `savedTo`. Capture is marshalled to Rhino's UI thread and dimensions are limited to 4096 pixels per axis. Screenshot payloads can contain sensitive project information; use bearer authentication when other local processes are not trusted and avoid forwarding captures to external services without user intent.
+Internally, `canvas_screenshot`, `viewport_screenshot`, and `canvas_hi-res_screenshot` produce `{ imageBase64, mimeType, width, height }` (plus `viewName` for a Rhino viewport). The dispatcher maps that payload to one native `image` block and strips the binary field from both the metadata text block and `structuredContent`; the screenshot tools' advertised `outputSchema` therefore describes only the remaining metadata (`mimeType`, `imageAudience`, dimensions, optional `viewName`/`savedTo`) and must not require `imageBase64`. Ordinary JSON results stay text-only. Both tools accept an optional `savePath` that also writes the PNG to disk (creating parent directories) and reports the normalized path as `savedTo`. Capture is marshalled to Rhino's UI thread and dimensions are limited to 4096 pixels per axis. Screenshot payloads can contain sensitive project information; use bearer authentication when other local processes are not trusted and avoid forwarding captures to external services without user intent.
 
 ### Idempotent Mutation Retries
 
