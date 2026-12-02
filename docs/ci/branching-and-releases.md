@@ -76,15 +76,49 @@ writes the version except version automation.
 | Situation | Version format | Example |
 | --- | --- | --- |
 | `main` between releases | `X.Y.Z-dev.YYMMDD` | `2.0.0-dev.260828` |
-| Prerelease | `X.Y.Z-alpha.N` / `-beta.N` / `-rc.N` | `2.0.0-beta.2` |
+| Prerelease (first compile) | `X.Y.Z-alpha` / `-beta` / `-rc` (bare, no sequence) | `2.0.0-beta` |
+| Prerelease (recompile) | `X.Y.Z-alpha.N` / `-beta.N` / `-rc.N` with `N >= 2` | `2.0.0-beta.2` |
 | Stable | `X.Y.Z` | `2.0.0` |
 
 Development versions are legitimate dated prereleases intended mainly for testers. If the base
 `X.Y.Z-dev.YYMMDD` tag already exists, same-day development bumps append a sequence:
-`X.Y.Z-dev.YYMMDD.1`, then `.2`, and so on. The prerelease counter `N` for alpha, beta, and rc
-starts at `1` and is derived from existing tags for the same core version and stage. A legacy
-suffix-only tag (`1.4.2-alpha`) counts as `N = 1`.
+`X.Y.Z-dev.YYMMDD.1`, then `.2`, and so on.
+
+Alpha, beta, and rc versions ship **bare** on the first compilation of a version line — the first
+alpha of `2.0.2` is tagged `2.0.2-alpha`, not `2.0.2-alpha.1`. The sequence suffix only appears
+when the stage is compiled again for the same core version: the second alpha is `2.0.2-alpha.2`,
+then `.3`, and so on (`.1` is never produced). The counter is derived from existing tags for the
+same core version and stage, scanned locally and on the remote; a bare tag counts as `N = 1`, and
+legacy `.1` tags from before this scheme are honored the same way, so their successor is `.2`.
+Six-digit numeric suffixes that look like embedded legacy dates (e.g. `alpha.260831`) are ignored
+by the scan.
 The dated `-dev.YYMMDD` suffix is refreshed by `chore-version-sync.yml` when `src/` changes.
+
+## 2.1 Artifact packaging contract
+
+Release artifacts are collected by `.github/actions/compile-solution` and flow unchanged through
+merge → zip → Yak package. The collection ships:
+
+- every root-level `*.dll` / `*.gha` in each platform output folder (enumerated, so **new managed
+  dependencies are picked up automatically** — there is no hard-coded list),
+- the complete `DocumentRendering/` subtree recursively: the isolated PDF renderer assembly, its
+  managed dependencies (PDFtoImage, SkiaSharp), its `deps.json`, and the native pdfium/libSkiaSharp
+  assets for Windows and macOS,
+- any NuGet `runtimes/<rid>/native/*` assets elsewhere in the output.
+
+Compile-time noise is intentionally excluded: `*.pdb`, root-level `*.deps.json` /
+`*.runtimeconfig.json`, and `runtimes/<rid>/lib/*` managed duplicates already shipped flat.
+
+**When you add a new project or output layout, you own its packaging.** A root-level managed
+assembly needs nothing. Anything else — a subdirectory, a native asset outside the standard
+folders, a non-dll payload — must be added to the collection in
+`.github/actions/compile-solution/action.yml` in the same PR, and the hash/publish chain must be
+checked: `tools/Calculate-ProviderHashes.ps1` decides which assemblies enter the signed hash
+manifest, and trust-gated code (like the renderer, verified by `RendererIntegrityGate`) cannot
+load unless it is both shipped and hashed. A missing file surfaces far downstream as a runtime
+trust or load failure in the released package, never as a CI error — the 2.0.1-alpha.1 package
+shipped without `DocumentRendering/` for exactly this reason. After changing the layout, verify by
+inspecting the built zip or Yak package contents, not just the CI outcome.
 
 ## 3. Tags
 
