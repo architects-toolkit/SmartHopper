@@ -19,6 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Release notes and community documentation no longer reference GitHub Discussions, which has been discontinued for this repository; feedback and feature requests now point to GitHub Issues, and community support to the McNeel forum (`smarthopper` tag).
 
 ### Fixed
+- Fixed the AI Extra Settings component expiring downstream components mid-solution: parameter rebuilds caused by provider switches or file reloads now skip surgery entirely when the existing parameter structure already matches (refreshing metadata in place instead), and genuinely needed rebuilds are deferred via `ScheduleSolution` so they execute outside any running solution instead of unregistering inputs inside it.
 
 - Single-value inputs (one branch holding exactly one item, whatever the branch path shape) now broadcast uniformly to every iteration of richer inputs instead of creating phantom processing branches: components receiving structured file paths alongside default-valued settings no longer emit extra null output items, and the spurious branch-mismatch remark no longer fires for this supported one-to-many case.
 
