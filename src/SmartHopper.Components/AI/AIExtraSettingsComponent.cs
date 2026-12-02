@@ -45,6 +45,7 @@ namespace SmartHopper.Components.AI
 
         private bool _infrastructureReady = false;
         private bool _retryScheduled = false;
+        private bool _rebuildScheduled = false;
         private System.Diagnostics.Stopwatch _retryStopwatch = new System.Diagnostics.Stopwatch();
         private CancellationTokenSource _cancellationTokenSource = new CancellationTokenSource();
         private const int MaxRetryDurationSeconds = 60;
@@ -155,12 +156,25 @@ namespace SmartHopper.Components.AI
             // Rebuild inputs if provider changed
             if (effectiveProvider != this._builtForProvider)
             {
-                this.RebuildInputParams(effectiveProvider);
+                var targetDescriptors = ProviderManager.Instance.GetExtraDescriptors(effectiveProvider).ToList();
 
-                // Expire solution to trigger recompute with new parameter structure.
-                // DA was created for the old structure, so we must not continue using it.
-                this.ExpireSolutionCooperative();
-                return;
+                if (this.InputParamsMatchDescriptors(targetDescriptors))
+                {
+                    // Structure already matches the new provider: refresh metadata in
+                    // place (no unregistration, so no wire isolation or downstream
+                    // expiration) and continue this solve normally.
+                    this.RefreshParamMetadata(targetDescriptors);
+                    this._builtForProvider = effectiveProvider;
+                }
+                else
+                {
+                    // Parameter surgery mid-solution is illegal: unregistering inputs
+                    // isolates wires and expires downstream objects inside the running
+                    // solution. Defer the rebuild to just before the next solution starts.
+                    this.ScheduleDeferredRebuild(effectiveProvider);
+                    DA.SetData("Extras", "{}");
+                    return;
+                }
             }
 
             var descriptors = ProviderManager.Instance.GetExtraDescriptors(effectiveProvider).ToList();
@@ -244,7 +258,113 @@ namespace SmartHopper.Components.AI
         /// </summary>
         protected override void OnProviderChanged()
         {
-            this.RebuildInputParams(this.GetActualAIProviderName());
+            this.ScheduleDeferredRebuild(this.GetActualAIProviderName());
+        }
+
+        /// <summary>
+        /// Determines whether the current input parameters already match the descriptor
+        /// set structurally: same count, same keys in the same order, same value types.
+        /// When true, no unregister/register surgery is needed.
+        /// </summary>
+        private bool InputParamsMatchDescriptors(IReadOnlyList<AIExtraDescriptor> descriptors)
+        {
+            var inputs = this.Params.Input.Where(x => x != null).ToList();
+            if (inputs.Count != descriptors.Count)
+            {
+                return false;
+            }
+
+            for (int i = 0; i < descriptors.Count; i++)
+            {
+                if (inputs[i].Name != descriptors[i].Key)
+                {
+                    return false;
+                }
+
+                var expected = ExpectedParamType(descriptors[i].Type);
+                if (inputs[i].GetType() != expected)
+                {
+                    return false;
+                }
+            }
+
+            return true;
+        }
+
+        private static Type ExpectedParamType(Type descriptorType)
+        {
+            if (descriptorType == typeof(bool))
+            {
+                return typeof(Param_Boolean);
+            }
+
+            if (descriptorType == typeof(int))
+            {
+                return typeof(Param_Integer);
+            }
+
+            if (descriptorType == typeof(double))
+            {
+                return typeof(Param_Number);
+            }
+
+            return typeof(Param_String);
+        }
+
+        /// <summary>
+        /// Updates descriptions and nicknames on existing parameters in place. Unlike
+        /// unregistration, plain property mutation does not isolate wires or expire
+        /// downstream objects, so it is safe inside a running solution.
+        /// </summary>
+        private void RefreshParamMetadata(IReadOnlyList<AIExtraDescriptor> descriptors)
+        {
+            var inputs = this.Params.Input.Where(x => x != null).ToList();
+            for (int i = 0; i < descriptors.Count && i < inputs.Count; i++)
+            {
+                var d = descriptors[i];
+                if (inputs[i].Name != d.Key)
+                {
+                    continue;
+                }
+
+                var fresh = this.CreateParamFromDescriptor(d);
+                if (fresh == null)
+                {
+                    continue;
+                }
+
+                inputs[i].Description = fresh.Description;
+                inputs[i].NickName = fresh.NickName;
+            }
+        }
+
+        /// <summary>
+        /// Schedules a parameter rebuild so it executes outside any running solution.
+        /// Grasshopper invokes <see cref="GH_Document.ScheduleSolution"/> callbacks just
+        /// before the scheduled solution starts, never during one, which makes them a
+        /// safe point for parameter surgery.
+        /// </summary>
+        private void ScheduleDeferredRebuild(string providerName)
+        {
+            if (this._rebuildScheduled)
+            {
+                return;
+            }
+
+            var doc = this.OnPingDocument();
+            if (doc == null)
+            {
+                // Not part of a document: no solution can be running, rebuild directly.
+                this.RebuildInputParams(providerName);
+                return;
+            }
+
+            this._rebuildScheduled = true;
+            doc.ScheduleSolution(5, _ =>
+            {
+                this._rebuildScheduled = false;
+                this.RebuildInputParams(providerName);
+            });
         }
 
         internal void RebuildInputParams(string providerName)
@@ -257,6 +377,15 @@ namespace SmartHopper.Components.AI
             }
 
             var descriptors = ProviderManager.Instance.GetExtraDescriptors(providerName).ToList();
+
+            if (this.InputParamsMatchDescriptors(descriptors))
+            {
+                // Nothing structural to do: refresh metadata without touching wires and
+                // avoid the unregistration cascade entirely.
+                this.RefreshParamMetadata(descriptors);
+                this._builtForProvider = providerName;
+                return;
+            }
 
             // Params are always recreated so descriptions, allowed values and value
             // types never go stale when the provider's descriptor set differs from the
