@@ -29,7 +29,7 @@ Existing component-local fallback must be replaced by the central path rather th
 - Associate each page with its own Markdown, page dimensions and page-render evidence. Retain embedded assets separately; avoid sending both every asset and its containing page redundantly.
 - Preserve source text alongside AI interpretation. Mark generated evidence and uncertain/approximate readings. Do not invent values or silently reconcile contradictory evidence.
 - Render selected pages at 144 DPI, bounded to 2048 pixels on the longest side, PNG on a white background. A requested detail crop uses normalized coordinates and may render up to 4096 pixels on the longest side.
-- Local PDF size limit: 128 MiB. At most 32 pages may be rendered in one call. Reject an oversized default selection with an actionable page-selection error, not silent truncation. Bound total encoded visual data to 64 MiB and report an explicit limit error when exceeded. Plain text-only local conversion remains available without rendering.
+- Local PDF size limit: 128 MiB. At most 100 pages may be rendered in one call. Reject an oversized default selection with an actionable page-selection error, not silent truncation. Bound total encoded visual data to 200 MiB and report an explicit limit error when exceeded. Plain text-only local conversion remains available without rendering.
 - Tool `pages` is an optional array of unique 1-based page numbers; omitted means the whole document. Reject empty, duplicate, fractional or out-of-range selections. An optional `region` contains `page`, `x`, `y`, `width`, `height` in normalized top-left coordinates; it must lie entirely within one selected page.
 - Return total page count, selected/rendered page numbers and explicit visual coverage. Rendering failures are warnings/partial coverage for local extraction and errors when the caller explicitly requested AI visual comprehension.
 - Conversion and rendering are cancellable and run off the UI thread. Never execute document scripts or follow embedded links during rendering. Native dependencies must ship for Windows x64 and macOS x64/arm64, with actionable renderer-unavailable diagnostics.
@@ -92,7 +92,7 @@ consumerSupportsImages:
 Whether the external consuming model accepts image input. False explicitly requests vision-helper textual evidence; true preserves native images. If omitted, return original evidence and report that the client must check its model capabilities. This does not infer capabilities from MCP image transport support.
 
 pages:
-Optional unique 1-based PDF page numbers. Omit to select the whole document. Empty, duplicate, fractional and out-of-range values are invalid. Render at most 32 pages per call.
+Optional unique 1-based PDF page numbers. Omit to select the whole document. Empty, duplicate, fractional and out-of-range values are invalid. Render at most 100 pages per call.
 
 region:
 Optional high-resolution PDF detail region: page is a selected 1-based page number; x, y, width and height are normalized top-left coordinates within that visible page. The region must lie entirely inside the page.
