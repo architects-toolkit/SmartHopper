@@ -22,6 +22,7 @@ Many thanks to the following contributors to this release:
 
 ### Changed
 
+- Pre-release versions no longer carry a sequence suffix on the first compilation: the first alpha of a version line is now tagged bare (e.g. `2.0.2-alpha` instead of `2.0.2-alpha.1`), and the `.N` sequence only appears from the second run onward (`.2`, `.3`, …). Existing `.1` tags from previous releases are still honored when computing the next sequence.
 - PDF page rendering limit raised from 32 to 100 pages per conversion, with the total encoded visual budget scaled proportionally (64 → 200 MiB at the same 2 MiB per-page budget), so larger PDFs can be rendered without narrowing the page selection.
 
 ### Fixed
