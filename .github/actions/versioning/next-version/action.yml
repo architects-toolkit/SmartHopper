@@ -159,7 +159,15 @@ runs:
             awk '{ sub("refs/tags/", "", $2); print $2 }'
         } | sort -u)
 
-        NEW_VERSION="${BASE_VERSION}.$((HIGHEST + 1))"
+        # The first compilation of a stage ships bare (e.g. 2.0.1-alpha) with no
+        # sequence suffix; numbering only appears from the second run onward (.2,
+        # .3, ...). HIGHEST is already 1 when the bare tag exists, so reruns skip
+        # .1 entirely — it is never produced under this scheme.
+        if (( HIGHEST == 0 )); then
+          NEW_VERSION="$BASE_VERSION"
+        else
+          NEW_VERSION="${BASE_VERSION}.$((HIGHEST + 1))"
+        fi
         echo "new-version=$NEW_VERSION" >> "$GITHUB_OUTPUT"
 
     - name: Use base version for stable
