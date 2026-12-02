@@ -20,6 +20,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Single-value inputs (one branch holding exactly one item, whatever the branch path shape) now broadcast uniformly to every iteration of richer inputs instead of creating phantom processing branches: components receiving structured file paths alongside default-valued settings no longer emit extra null output items, and the spurious branch-mismatch remark no longer fires for this supported one-to-many case.
+
+
 - Components saved by older versions whose parameter layout no longer matches the current code now surface an actionable error telling the user to replace the instance from the component panel, instead of crashing with an internal index error or looping on a misleading "recompute" message. The `AI Settings` component degrades gracefully on stale instances — inputs that do exist still produce settings — and downstream AI components now warn when a wired Settings input arrives empty instead of silently running with provider defaults.
 
 - Fixed repeated "The object expired during a solution" breakpoint dialogs, most visible when reopening files while SmartHopper infrastructure was still initializing. All solution expirations across the component base, settings/chat components, selection machinery, and canvas utilities now go through a central cooperative helper that defers expiration until the current solution finishes instead of crashing into it.
