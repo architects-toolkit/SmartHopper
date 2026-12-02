@@ -23,7 +23,9 @@ namespace SmartHopper.Core.Grasshopper.Tests.AITools
     using System.Drawing;
     using System.IO;
     using System.Linq;
+    using System.Text.Json.Nodes;
     using System.Threading.Tasks;
+    using Json.Schema;
     using Newtonsoft.Json.Linq;
     using SmartHopper.Core.Grasshopper.AITools;
     using SmartHopper.Core.Grasshopper.Utils.Internal;
@@ -80,7 +82,8 @@ namespace SmartHopper.Core.Grasshopper.Tests.AITools
             Assert.False(canvas.Annotations.DestructiveHint);
             Assert.Contains("vision", canvas.Tags);
             Assert.Equal(1920, (int?)canvas.InputSchema["properties"]?["maxWidth"]?["default"]);
-            Assert.Equal("string", (string?)canvas.OutputSchema["properties"]?["imageBase64"]?["type"]);
+            Assert.Null(canvas.OutputSchema["properties"]?["imageBase64"]);
+            Assert.DoesNotContain("imageBase64", canvas.OutputSchema["required"]?.Values<string>() ?? Enumerable.Empty<string>());
             Assert.True(viewport.Annotations.ReadOnlyHint);
             Assert.False(viewport.Annotations.DestructiveHint);
             Assert.Equal(1024, (int?)viewport.InputSchema["properties"]?["width"]?["default"]);
@@ -106,6 +109,53 @@ namespace SmartHopper.Core.Grasshopper.Tests.AITools
             Assert.Equal("model", (string?)result.Payload["imageAudience"]);
             Assert.Equal(640, (int?)result.Payload["width"]);
             Assert.Equal(360, (int?)result.Payload["height"]);
+        }
+
+        [Fact]
+        public async Task McpWire_CanvasScreenshotStructuredContentMatchesAdvertisedOutputSchema()
+        {
+            var tools = BuildTools(new ValidPngCanvasCaptureService(), new FakeViewportCaptureService());
+            var adapter = BuildAdapter(tools);
+            using var dispatcher = new JsonRpcDispatcher(new McpServerOptions(), adapter);
+            var fileName = $"screenshot-schema-{Guid.NewGuid():N}.png";
+            string? savedTo = null;
+
+            try
+            {
+                var raw = await dispatcher.DispatchAsync(
+                    "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/call\",\"params\":{\"name\":\"canvas_screenshot\",\"arguments\":{\"maxWidth\":1280,\"maxHeight\":720,\"savePath\":\"" + fileName + "\"}}}").ConfigureAwait(false);
+
+                var response = JObject.Parse(raw!);
+                Assert.Equal(false, (bool?)response["result"]?["isError"]);
+                Assert.Equal("image", (string?)response["result"]?["content"]?[0]?["type"]);
+                Assert.False(string.IsNullOrWhiteSpace((string?)response["result"]?["content"]?[0]?["data"]));
+                var structured = (JObject?)response["result"]?["structuredContent"];
+                Assert.NotNull(structured);
+                Assert.Null(structured!["imageBase64"]);
+                savedTo = (string?)structured["savedTo"];
+                Assert.False(string.IsNullOrWhiteSpace(savedTo));
+
+                var descriptor = adapter.BuildDescriptors().Single(tool => tool.Name == "canvas_screenshot");
+                AssertSchemaValid(descriptor.OutputSchema, structured);
+
+                var inlineRaw = await dispatcher.DispatchAsync(
+                    "{\"jsonrpc\":\"2.0\",\"id\":2,\"method\":\"tools/call\",\"params\":{\"name\":\"canvas_screenshot\",\"arguments\":{\"maxWidth\":1280,\"maxHeight\":720}}}").ConfigureAwait(false);
+                var inlineResponse = JObject.Parse(inlineRaw!);
+                Assert.Equal(false, (bool?)inlineResponse["result"]?["isError"]);
+                Assert.Equal("image", (string?)inlineResponse["result"]?["content"]?[0]?["type"]);
+                var inlineStructured = (JObject?)inlineResponse["result"]?["structuredContent"];
+                Assert.NotNull(inlineStructured);
+                Assert.Null(inlineStructured!["imageBase64"]);
+                Assert.Null(inlineStructured["savedTo"]);
+                AssertSchemaValid(descriptor.OutputSchema, inlineStructured);
+            }
+            finally
+            {
+                if (!string.IsNullOrWhiteSpace(savedTo) && File.Exists(savedTo))
+                {
+                    File.Delete(savedTo);
+                }
+            }
         }
 
         [Fact]
@@ -254,6 +304,14 @@ namespace SmartHopper.Core.Grasshopper.Tests.AITools
             return new AIToolMcpAdapter(new McpServerOptions(), () => tools, Execute);
         }
 
+        private static void AssertSchemaValid(JObject schemaJson, JObject instance)
+        {
+            var schema = JsonSchema.FromText(schemaJson.ToString());
+            var instanceNode = JsonNode.Parse(instance.ToString());
+            var evaluation = schema.Evaluate(instanceNode);
+            Assert.True(evaluation.IsValid, "structuredContent does not satisfy the advertised MCP outputSchema");
+        }
+
         private sealed class FakeCanvasCaptureService : ICanvasCaptureService
         {
             public int? MaxWidth { get; private set; }
@@ -265,6 +323,15 @@ namespace SmartHopper.Core.Grasshopper.Tests.AITools
                 this.MaxWidth = maxWidth;
                 this.MaxHeight = maxHeight;
                 return Task.FromResult(new ImageCaptureResult("canvas-png", 640, 360));
+            }
+        }
+
+        private sealed class ValidPngCanvasCaptureService : ICanvasCaptureService
+        {
+            public Task<ImageCaptureResult> CaptureCanvasAsync(int? maxWidth, int? maxHeight)
+            {
+                const string onePixelPng = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==";
+                return Task.FromResult(new ImageCaptureResult(onePixelPng, 1280, 543));
             }
         }
 

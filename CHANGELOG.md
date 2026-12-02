@@ -16,6 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Screenshot MCP output schemas now match their actual `structuredContent`: `canvas_screenshot`, `viewport_screenshot`, and `canvas_hi-res_screenshot` advertise image metadata without requiring `imageBase64`, whose bytes are transported in the native MCP image content block. This keeps strict schema-validating clients compatible with token-efficient `savePath` captures.
 - GitHub Pages deployment now survives workflow retries: the Pages artifact name includes the run attempt so immutable artifacts from earlier attempts cannot duplicate, and the workflow waits for artifact metadata propagation before `deploy-pages` queries it.
 
 ## [2.0.1-alpha.1] - 2026-12-01
