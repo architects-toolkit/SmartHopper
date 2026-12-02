@@ -14,6 +14,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Release notes and community documentation no longer reference GitHub Discussions, which has been discontinued for this repository; feedback and feature requests now point to GitHub Issues.
+
 ## [2.0.1-alpha.2] - 2026-12-02
 
 Many thanks to the following contributors to this release:

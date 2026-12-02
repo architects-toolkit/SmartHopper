@@ -14,4 +14,4 @@
 ## Feedback
 
 - Report issues on GitHub: [https://github.com/architects-toolkit/SmartHopper/issues](https://github.com/architects-toolkit/SmartHopper/issues)
-- Suggest improvements via our discussion: [https://github.com/architects-toolkit/SmartHopper/discussions](https://github.com/architects-toolkit/SmartHopper/discussions)
+- Suggesting improvements by opening an issue: [https://github.com/architects-toolkit/SmartHopper/issues](https://github.com/architects-toolkit/SmartHopper/issues)
