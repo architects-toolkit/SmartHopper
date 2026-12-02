@@ -112,28 +112,15 @@ namespace SmartHopper.Core.DataTree
                     return true;
                 }
 
-                // {0} scalar: broadcast to all EXCEPT deeper {0;...} when Rule 4 applies
+                // {0} scalar: broadcasts unconditionally to any path other than its own.
+                // Scalar-like inputs are topology-neutral one-to-many broadcast sources
+                // (see GetProcessingPaths): since they no longer create iterations of their
+                // own when richer inputs exist, there is no "direct {0} match" iteration
+                // left for Rule 4 to protect, and withholding the value would leave
+                // iterations at deeper paths without it.
                 if (flatTree.PathCount == 1 && flatPathStr == "{0}")
                 {
-                    // Requested is {0}? No broadcasting, direct match
-                    if (requestedPathStr == "{0}")
-                    {
-                        return false;
-                    }
-
-                    // Check Rule 4: if other trees have {0} and requested is {0;...}, don't broadcast
-                    if (requestedPathStr.StartsWith("{0;"))
-                    {
-                        bool otherTreeHasZero = otherTreePaths.Any(p => p.ToString() == "{0}");
-                        if (otherTreeHasZero)
-                        {
-                            // Rule 4: direct {0} match takes precedence, don't broadcast to {0;...}
-                            return false;
-                        }
-                    }
-
-                    // Otherwise, scalar broadcasts (e.g. to {1}, {2}, or {1;0} if no {0} elsewhere)
-                    return true;
+                    return requestedPathStr != "{0}";
                 }
             }
 
@@ -440,9 +427,24 @@ namespace SmartHopper.Core.DataTree
             // remarks. Computed once here; used by matching AND reporting below.
             var dataTrees = trees.Where(t => t.Value.DataCount > 0).ToList();
 
+            // Scalar-like inputs (exactly one branch holding exactly one item, whatever the
+            // path shape) are pure one-to-many broadcast sources: their value applies to every
+            // iteration but they never drive iteration topology. When at least one richer
+            // input exists, only non-scalar trees contribute paths to process — otherwise
+            // sibling scalars would veto each other's broadcast-only removal (each seeing the
+            // others' shared path as a direct match) and phantom iterations would run at
+            // paths where the real inputs have no data at all.
+            var topologyTrees = dataTrees
+                .Where(t => !(t.Value.PathCount == 1 && t.Value.DataCount == 1))
+                .ToList();
+            if (topologyTrees.Count == 0)
+            {
+                topologyTrees = dataTrees;
+            }
+
             if (!onlyMatchingPaths)
             {
-                allPaths = GetAllUniquePaths(dataTrees.Select(t => t.Value));
+                allPaths = GetAllUniquePaths(topologyTrees.Select(t => t.Value));
 
                 Logger.For<ProcessingResult<T>>().Trace($"[DataTreeProcessor] All paths: {string.Join(", ", allPaths)}");
 
@@ -525,7 +527,7 @@ namespace SmartHopper.Core.DataTree
             // dataTrees (declared above) also gates the matching set: an
             // input with no items must not delete the other inputs' paths
             // from the intersection.
-            var matchingPaths = GetMatchingPaths(dataTrees.Select(t => t.Value));
+            var matchingPaths = GetMatchingPaths(topologyTrees.Select(t => t.Value));
             var processingPaths = onlyMatchingPaths ? matchingPaths : allPaths;
 
             // Check for paths that will be completely omitted due to no match (OnlyMatchingPaths mode)
@@ -545,14 +547,14 @@ namespace SmartHopper.Core.DataTree
 
             // Check for unmatched paths when not using OnlyMatchingPaths —
             // only among inputs that actually carry data (see dataTrees above).
-            if (!onlyMatchingPaths && dataTrees.Count >= 2 && allPaths.Count > matchingPaths.Count)
+            if (!onlyMatchingPaths && topologyTrees.Count >= 2 && allPaths.Count > matchingPaths.Count)
             {
                 // Collect each input's unmatched branches first, so the whole
                 // mismatch is reported once instead of one mirrored remark per
                 // input complaining about the same condition.
                 var unmatchedInputs = new List<(string Name, List<GH_Path> Paths)>();
 
-                foreach (var kvp in dataTrees)
+                foreach (var kvp in topologyTrees)
                 {
                     var treeName = kvp.Key;
                     var tree = kvp.Value;
@@ -560,8 +562,8 @@ namespace SmartHopper.Core.DataTree
 
                     foreach (var path in tree.Paths)
                     {
-                        // Check if this path exists in ALL other data-carrying trees
-                        bool existsInAllOthers = dataTrees
+                        // Check if this path exists in ALL other topology-driving trees
+                        bool existsInAllOthers = topologyTrees
                             .Where(t => t.Key != treeName)
                             .All(t => t.Value.PathExists(path));
 
