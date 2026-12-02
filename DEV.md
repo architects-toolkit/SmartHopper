@@ -199,7 +199,7 @@ Notes:
 - **`web2md`** supports dedicated flows for Wikipedia/Wikimedia APIs, Discourse raw markdown (`/posts/{id}.json`), GitHub/GitLab raw files, and Stack Exchange questions via the public API. Use it for AI-friendly text without extra HTML cleanup.
 - **`smarthopper_readme`** is an internal tool that provides operational instructions to the AI agent by topic. It is always available.
 
-Is there something missing? Do you have a suggestion? Please open a discussion in the [Ideas](https://github.com/architects-toolkit/SmartHopper/discussions/categories/ideas) section in the Discussions tab.
+Is there something missing? Do you have a suggestion? Please open an issue in [GitHub Issues](https://github.com/architects-toolkit/SmartHopper/issues/new/choose).
 
 ## ➡️ Available Providers
 
@@ -224,7 +224,7 @@ Notes:
 - “Live reasoning streaming in UI” depends on the provider exposing a distinct reasoning/thinking channel and SmartHopper adapter support.
 - OpenRouter capabilities vary by the routed underlying model; the SmartHopper adapter enables streaming, but reasoning support depends on the routed model.
 
-Do you want more providers? Please open a discussion in the [Ideas](https://github.com/architects-toolkit/SmartHopper/discussions/categories/ideas) section in the Discussions tab.
+Do you want more providers? Please open an issue in [GitHub Issues](https://github.com/architects-toolkit/SmartHopper/issues/new/choose).
 
 ## 🧠 Default Models by Provider
 
@@ -306,4 +306,4 @@ See [`docs/Components/IO/Persistence.md`](./docs/Components/IO/Persistence.md) f
 
 —
 
-Is there something missing? Do you have a suggestion? Please open a discussion in the [Ideas](https://github.com/architects-toolkit/SmartHopper/discussions/categories/ideas) section in the Discussions tab.
+Is there something missing? Do you have a suggestion? Please open an issue in [GitHub Issues](https://github.com/architects-toolkit/SmartHopper/issues/new/choose).

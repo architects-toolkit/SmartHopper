@@ -14,7 +14,7 @@ ${STAGE_LINE}
 
 Help shape SmartHopper's future by:
 - Sharing your experiences with the new features
-- Suggesting improvements via our discussion: [https://github.com/architects-toolkit/SmartHopper/discussions](https://github.com/architects-toolkit/SmartHopper/discussions)
+- Suggesting improvements by opening an issue: [https://github.com/architects-toolkit/SmartHopper/issues](https://github.com/architects-toolkit/SmartHopper/issues)
 - Telling us what AI capabilities would help your workflow most
 
 We hope you enjoy these new features and improvements!

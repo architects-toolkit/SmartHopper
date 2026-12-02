@@ -24,7 +24,7 @@ If you encounter a bug when using SmartHopper, please do the following:
 
 Would you like to see a feature added to SmartHopper? If so, please do the following:
 
-   - Open a new discussion in the **Ideas** category in [GitHub Discussions](https://github.com/architects-toolkit/SmartHopper/discussions/categories/ideas)
+   - Open a new issue in [GitHub Issues](https://github.com/architects-toolkit/SmartHopper/issues/new/choose)
    - Describe the use case
    - Provide examples if possible
 
@@ -53,13 +53,6 @@ Help the community confirm which AI models work reliably with SmartHopper by sub
 ### 5. **Release Checklist**
 
 Before submitting a release, please ensure you have completed the checks in the [RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md).
-
-## Discussion Forum
-
-You can use the discussion forum to engage with the community:
-- Share your work: [Show and Tell](https://github.com/architects-toolkit/SmartHopper/discussions/categories/show-and-tell)
-- Feature requests: [Ideas](https://github.com/architects-toolkit/SmartHopper/discussions/categories/ideas)
-- Support questions: [Q&A](https://github.com/architects-toolkit/SmartHopper/discussions/categories/q-a)
 
 ## Pull Request Guidelines
 
