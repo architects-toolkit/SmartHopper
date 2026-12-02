@@ -1,0 +1,34 @@
+{
+  "algorithm": "SHA-256",
+  "providers": {
+    "SmartHopper.Providers.LocalAI.dll-net7.0": "a2c74919f9efa8cb84b72075cb0b8469e8be466ffa95dc911d31625b45659c19",
+    "SmartHopper.Providers.LocalAI.dll-net7.0-windows": "f08ddf78eb14b31cbaa76f3ba5c7b3ce720591a0744375e3c22070308d901a8b",
+    "SmartHopper.Providers.OpenRouter.dll-net7.0-windows": "a12daf3b0fbd0f0f20a79bf6f23cffa57f40a4159443cc5cd52fe436325417a7",
+    "SmartHopper.DocumentRendering.dll-net7.0": "e01ffc6583627be7031df60579b165dcb7558b472dbb76d8afb24725f09444f1",
+    "SmartHopper.Providers.OpenAI.dll-net7.0": "d5a1f235523ebe42c2cf9efb664aafee33d1d94f7ad41169d4adab87d20c45d0",
+    "SmartHopper.Providers.Anthropic.dll-net7.0-windows": "fdf8351bd6ad802f94f84a97ddd8c9d0b1759ee1007a4ad85f386a33a67f19d1",
+    "SmartHopper.Providers.MistralAI.dll-net7.0": "25aefef58ffb87baef0ccf862e1876ce1db35dd7b2d7594b6f2fbd4de3998564",
+    "SmartHopper.DocumentRendering.dll-net7.0-windows": "a1aaa60aacc8386580767dece57101f3fc56d099b9b39061c3a716aa976ec34a",
+    "SmartHopper.Providers.MistralAI.dll-net7.0-windows": "0bf44344a6c6d7d0b3f55e60c6bc2e9cb08ddf519f43949ff19b6a7f6f7aece9",
+    "SmartHopper.Providers.Anthropic.dll-net7.0": "583a28180bdce8745e74d96d1a93942bf7d1e9ca9d49c820ea8785ac014371dd",
+    "SmartHopper.Providers.Ollama.dll-net7.0-windows": "1bc9ccb74cc9061a16f9651c0f7f993fce6939299d76884d6af6edc27a9d220b",
+    "SmartHopper.Providers.Gemini.dll-net7.0-windows": "5f5e2998c26c9e6c26de7dbea2010fb18be6deba12b8186730c891991082a93e",
+    "SmartHopper.Providers.Ollama.dll-net7.0": "3c5a317494d612c7e46bad433d70a37d852d5244cc03ce93e9842af0622563d1",
+    "SmartHopper.Providers.OpenRouter.dll-net7.0": "cc45e725d2256c5dcb9583cafdeb3e3e521fb4423f746240af259b50036b0bed",
+    "SmartHopper.Providers.Gemini.dll-net7.0": "352e6e4d2f10ec1a6ecb19b67fc957763c034f30d6d97dfc767480b522bc1ca3",
+    "SmartHopper.Providers.DeepSeek.dll-net7.0-windows": "3b0a840044facb68ebe03f9ebb8b9400c992c17620ea3cfab051c2e4075dca42",
+    "SmartHopper.Providers.DeepSeek.dll-net7.0": "8e647f89a4f7f0a026ea9bad43500c03e1719163fbfbc2491b7cff610811d231",
+    "SmartHopper.Providers.OpenAI.dll-net7.0-windows": "71999594b82c715259fc0b321750b78adf096098361ba39ee85e2c254af49d4b"
+  },
+  "version": "2.0.1-alpha.2",
+  "generated": "2026-12-02T12:12:30Z",
+  "metadata": {
+    "buildNumber": "4",
+    "repository": "architects-toolkit/SmartHopper",
+    "commitSha": "fc4e64312da0d90a8fa9ce56e033eae14a460c89",
+    "platforms": [
+      "net7.0-windows",
+      "net7.0"
+    ]
+  }
+}
