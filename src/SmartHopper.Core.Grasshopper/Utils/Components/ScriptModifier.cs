@@ -26,10 +26,10 @@ using Grasshopper.Kernel;
 using Grasshopper.Kernel.Parameters;
 using Grasshopper.Kernel.Special;
 using Newtonsoft.Json.Linq;
+using SmartHopper.Core.ComponentBase;
 using SmartHopper.Core.Grasshopper.Utils.Canvas;
 using SmartHopper.Core.Grasshopper.Utils.Internal;
 using SmartHopper.Infrastructure.Dialogs;
-
 using SmartHopper.ProviderSdk.Logging;
 namespace SmartHopper.Core.Grasshopper.Utils.Components
 {
@@ -379,7 +379,7 @@ namespace SmartHopper.Core.Grasshopper.Utils.Components
 
             // Recreate attributes and expire solution
             ghComp.CreateAttributes();
-            ghComp.ExpireSolution(true);
+            ghComp.ExpireSolutionCooperative();
 
             Logger.Trace(typeof(ScriptModifier).FullName, $"[ScriptModifier] Refreshed script component '{ghComp.Name}'");
         }

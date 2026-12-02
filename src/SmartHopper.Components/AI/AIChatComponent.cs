@@ -34,7 +34,6 @@ using SmartHopper.Core.UI.Chat;
 using SmartHopper.ProviderSdk.AICall.Core.Base;
 using SmartHopper.ProviderSdk.AICall.Core.Returns;
 using SmartHopper.ProviderSdk.AIModels;
-
 using SmartHopper.ProviderSdk.Logging;
 namespace SmartHopper.Components.AI
 {
@@ -300,7 +299,7 @@ namespace SmartHopper.Components.AI
                                 // Force downstream recompute so UI and dependents update promptly
                                 Rhino.RhinoApp.InvokeOnUiThread(() =>
                                 {
-                                    this.component.ExpireSolution(true);
+                                    this.component.ExpireSolutionCooperative();
                                 });
 
                                 // Nudge GH to keep UI responsive

@@ -23,6 +23,7 @@ using System.Windows.Forms;
 using Grasshopper.GUI;
 using Grasshopper.GUI.Canvas;
 using Grasshopper.Kernel;
+using SmartHopper.Core.ComponentBase;
 using SmartHopper.Core.ComponentBase.Contracts;
 using SmartHopper.Core.ComponentBase.Cores;
 using Timer = System.Timers.Timer;
@@ -135,7 +136,7 @@ namespace SmartHopper.Core.ComponentBase.Attributes
             if (e.Button == MouseButtons.Left && this.buttonBounds.Contains((int)e.CanvasLocation.X, (int)e.CanvasLocation.Y))
             {
                 this.isClicking = true;
-                this.owner.ExpireSolution(true);
+                this.owner.ExpireSolutionCooperative();
                 this.selectingComponent.EnableSelectionMode();
 
                 // Refresh cache after selection completes
@@ -188,7 +189,7 @@ namespace SmartHopper.Core.ComponentBase.Attributes
             if (this.isClicking)
             {
                 this.isClicking = false;
-                this.owner.ExpireSolution(true);
+                this.owner.ExpireSolutionCooperative();
             }
 
             return GH_ObjectResponse.Ignore;

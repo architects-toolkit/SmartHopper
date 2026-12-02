@@ -33,7 +33,6 @@ using SmartHopper.Core.Types;
 using SmartHopper.Infrastructure.AIProviders;
 using SmartHopper.ProviderSdk.AICall.Core;
 using SmartHopper.ProviderSdk.AIProviders;
-
 using SmartHopper.ProviderSdk.Logging;
 namespace SmartHopper.Components.AI
 {
@@ -289,7 +288,7 @@ namespace SmartHopper.Components.AI
                                 if (this.OnPingDocument() != null && !this.Locked)
                                 {
                                     this._retryScheduled = false;
-                                    this.ExpireSolution(true);
+                                    this.ExpireSolutionCooperative();
                                 }
                             }
                             catch (Exception ex)

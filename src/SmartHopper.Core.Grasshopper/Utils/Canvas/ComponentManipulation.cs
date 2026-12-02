@@ -30,7 +30,7 @@ using Grasshopper.Kernel;
 using Grasshopper.Kernel.Special;
 using Newtonsoft.Json.Linq;
 using Rhino;
-
+using SmartHopper.Core.ComponentBase;
 using SmartHopper.ProviderSdk.Logging;
 namespace SmartHopper.Core.Grasshopper.Utils.Canvas
 {
@@ -364,7 +364,7 @@ namespace SmartHopper.Core.Grasshopper.Utils.Canvas
                 var doc = GhJsonGrasshopper.GetActiveDocument();
 
                 press();
-                obj.ExpireSolution(true);
+                obj.ExpireSolutionCooperative();
                 doc?.NewSolution(false);
 
                 Task.Run(async () =>
@@ -374,7 +374,7 @@ namespace SmartHopper.Core.Grasshopper.Utils.Canvas
                     global::Rhino.RhinoApp.InvokeOnUiThread(() =>
                     {
                         release();
-                        obj.ExpireSolution(true);
+                        obj.ExpireSolutionCooperative();
                         doc?.NewSolution(false);
                     });
                 });
@@ -513,7 +513,7 @@ namespace SmartHopper.Core.Grasshopper.Utils.Canvas
                     // Expire the affected object; the caller owns the actual solve
                     // (standalone: synchronous NewSolution; composite: one scheduled
                     // solve shared by the whole change set).
-                    active.ExpireSolution(true);
+                    active.ExpireSolutionCooperative();
                 }
 
                 return (result, detail);

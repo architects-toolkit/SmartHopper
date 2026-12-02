@@ -26,6 +26,7 @@ using Grasshopper;
 using Grasshopper.Kernel;
 using Grasshopper.Kernel.Special;
 using Newtonsoft.Json.Linq;
+using SmartHopper.Core.ComponentBase;
 
 namespace SmartHopper.Core.Grasshopper.Utils.Canvas
 {
@@ -186,7 +187,7 @@ namespace SmartHopper.Core.Grasshopper.Utils.Canvas
                     var expireTarget = (IGH_DocumentObject?)targetParam ?? obj;
                     if (expireTarget is IGH_ActiveObject active)
                     {
-                        active.ExpireSolution(true);
+                        active.ExpireSolutionCooperative();
                     }
 
                     // Defer the downstream solve to a scheduled solution instead of

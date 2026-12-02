@@ -28,9 +28,9 @@ using System.Threading;
 using System.Threading.Tasks;
 using Grasshopper;
 using Grasshopper.Kernel;
+using SmartHopper.Core.ComponentBase;
 using SmartHopper.ProviderSdk.AICall.Core.Requests;
 using SmartHopper.ProviderSdk.AICall.Core.Returns;
-
 using SmartHopper.ProviderSdk.Logging;
 namespace SmartHopper.Core.UI.Chat
 {
@@ -105,7 +105,7 @@ namespace SmartHopper.Core.UI.Chat
                         var ghCanvas = Instances.ActiveCanvas;
                         var ghDoc = ghCanvas?.Document;
                         var comp = ghDoc?.Objects.OfType<GH_Component>().FirstOrDefault(c => c.InstanceGuid == this.componentId);
-                        comp?.ExpireSolution(true);
+                        comp?.ExpireSolutionCooperative();
                     });
                 };
             }

@@ -30,7 +30,6 @@ using SmartHopper.Components.Properties;
 using SmartHopper.Core.ComponentBase;
 using SmartHopper.Infrastructure.AIProviders;
 using SmartHopper.ProviderSdk.AIProviders;
-
 using SmartHopper.ProviderSdk.Logging;
 namespace SmartHopper.Components.AI
 {
@@ -160,7 +159,7 @@ namespace SmartHopper.Components.AI
 
                 // Expire solution to trigger recompute with new parameter structure.
                 // DA was created for the old structure, so we must not continue using it.
-                this.ExpireSolution(true);
+                this.ExpireSolutionCooperative();
                 return;
             }
 
@@ -365,7 +364,7 @@ namespace SmartHopper.Components.AI
                                 if (this.OnPingDocument() != null && !this.Locked)
                                 {
                                     this._retryScheduled = false;
-                                    this.ExpireSolution(true);
+                                    this.ExpireSolutionCooperative();
                                 }
                             }
                             catch (Exception ex)

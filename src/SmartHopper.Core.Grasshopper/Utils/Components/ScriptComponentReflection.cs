@@ -22,7 +22,7 @@ using System.Diagnostics;
 using System.Linq;
 using GhJSON.Core.NameResolution;
 using Grasshopper.Kernel;
-
+using SmartHopper.Core.ComponentBase;
 using SmartHopper.ProviderSdk.Logging;
 namespace SmartHopper.Core.Grasshopper.Utils.Components
 {
@@ -218,7 +218,7 @@ namespace SmartHopper.Core.Grasshopper.Utils.Components
             }
 
             ghComp.CreateAttributes();
-            ghComp.ExpireSolution(true);
+            ghComp.ExpireSolutionCooperative();
 
             Logger.Trace(typeof(ScriptComponentReflection).FullName, $"[ScriptComponentReflection] Refreshed script component '{ghComp.Name}'");
         }

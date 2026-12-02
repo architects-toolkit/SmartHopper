@@ -27,6 +27,7 @@ using System.Linq;
 using Grasshopper;
 using Grasshopper.GUI.Canvas;
 using Grasshopper.Kernel;
+using SmartHopper.Core.ComponentBase;
 using SmartHopper.Core.ComponentBase.Attributes;
 using SmartHopper.Core.ComponentBase.Contracts;
 using SmartHopper.Core.UI;
@@ -61,7 +62,7 @@ namespace SmartHopper.Core.ComponentBase.Cores
 
             canvas.ContextMenuStrip?.Hide();
             this.CanvasSelectionChanged();
-            this.owner.ExpireSolution(true);
+            this.owner.ExpireSolutionCooperative();
         }
 
         public bool Write(GH_IO.Serialization.GH_IWriter writer)
@@ -173,7 +174,7 @@ namespace SmartHopper.Core.ComponentBase.Cores
             if (foundCount > 0)
             {
                 Logger.For<SelectingComponentCore>().Trace($"[SelectingComponentCore] TryRestoreSelection: Restored {foundCount} objects, {this.pendingSelectionGuids.Count} still pending");
-                this.owner.ExpireSolution(true);
+                this.owner.ExpireSolutionCooperative();
             }
         }
 
@@ -283,7 +284,7 @@ namespace SmartHopper.Core.ComponentBase.Cores
                                   obj is Grasshopper.Kernel.Special.GH_Scribble));
 
             this.owner.Message = $"{this.selectingComponent.SelectedObjects.Count} selected";
-            this.owner.ExpireSolution(true);
+            this.owner.ExpireSolutionCooperative();
         }
 
         internal static Dictionary<Guid, RectangleF> BuildSelectedBounds(ISelectingComponent selectingComponent)

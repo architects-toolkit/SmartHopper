@@ -42,6 +42,7 @@ using Grasshopper.Kernel;
 using Grasshopper.Kernel.Data;
 using Grasshopper.Kernel.Types;
 using Newtonsoft.Json.Linq;
+using SmartHopper.Core.ComponentBase;
 using SmartHopper.Core.ComponentBase.Contracts;
 using SmartHopper.Core.ComponentBase.Cores;
 using SmartHopper.Core.ComponentBase.State;
@@ -290,7 +291,7 @@ namespace SmartHopper.Core.ComponentBase
             {
                 Rhino.RhinoApp.InvokeOnUiThread(() =>
                 {
-                    this.ExpireSolution(true);
+                    this.ExpireSolutionCooperative();
                 });
             }
         }
@@ -309,7 +310,7 @@ namespace SmartHopper.Core.ComponentBase
                     Logger.For<StatefulComponentBase>().Trace($"[{this.GetType().Name}] Processing state without workers after delay, forcing ExpireSolution");
                     Rhino.RhinoApp.InvokeOnUiThread(() =>
                     {
-                        this.ExpireSolution(true);
+                        this.ExpireSolutionCooperative();
                     });
                 }
             });
@@ -622,7 +623,7 @@ namespace SmartHopper.Core.ComponentBase
 
             base.OnWorkerCompleted();
             Logger.For<StatefulComponentBase>().Trace("[StatefulComponentBase] Worker completed, expiring solution");
-            this.ExpireSolution(true);
+            this.ExpireSolutionCooperative();
         }
 
         /// <summary>
@@ -2077,7 +2078,7 @@ namespace SmartHopper.Core.ComponentBase
             this.persistentOutputs.Clear();
             this.OnClearResultCache();
             this.StateManager.ForceState(ComponentState.NeedsRun);
-            this.ExpireSolution(true);
+            this.ExpireSolutionCooperative();
         }
 
         /// <summary>
@@ -2110,17 +2111,17 @@ namespace SmartHopper.Core.ComponentBase
             Menu_AppendItem(menu, "Debug: Force Completed", (s, e) =>
             {
                 this.StateManager.ForceState(ComponentState.Completed);
-                this.ExpireSolution(true);
+                this.ExpireSolutionCooperative();
             });
             Menu_AppendItem(menu, "Debug: Force NeedsRun", (s, e) =>
             {
                 this.StateManager.ForceState(ComponentState.NeedsRun);
-                this.ExpireSolution(true);
+                this.ExpireSolutionCooperative();
             });
             Menu_AppendItem(menu, "Debug: Reset StateManager", (s, e) =>
             {
                 this.StateManager.Reset();
-                this.ExpireSolution(true);
+                this.ExpireSolutionCooperative();
             });
 #endif
         }
