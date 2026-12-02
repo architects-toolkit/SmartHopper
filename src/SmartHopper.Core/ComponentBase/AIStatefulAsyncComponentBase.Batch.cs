@@ -26,6 +26,7 @@ using Grasshopper.Kernel;
 using Grasshopper.Kernel.Data;
 using Grasshopper.Kernel.Types;
 using Newtonsoft.Json.Linq;
+using SmartHopper.Core.ComponentBase;
 using SmartHopper.Core.ComponentBase.Batch;
 using SmartHopper.Core.ComponentBase.Contracts;
 using SmartHopper.Core.ComponentBase.Cores;
@@ -277,7 +278,7 @@ namespace SmartHopper.Core.ComponentBase
                     detail,
                     transitionToError: false);
                 this.StateManager.RequestTransition(ComponentState.Error, TransitionReason.Error);
-                this.ExpireSolution(true);
+                this.ExpireSolutionCooperative();
             });
         }
 
@@ -793,7 +794,7 @@ namespace SmartHopper.Core.ComponentBase
                     Logger.For<AIStatefulAsyncComponentBase>().Exception(ex, $"[AIStatefulAsync] collect-only finalization failed: {ex.Message}");
                     this.SetPersistentRuntimeMessage("load_results_error", GH_RuntimeMessageLevel.Error, $"Error finalizing loaded results: {ex.Message}", false);
                     this.StateManager.ForceState(ComponentState.Error);
-                    this.ExpireSolution(true);
+                    this.ExpireSolutionCooperative();
                 }
             });
         }
@@ -961,7 +962,7 @@ namespace SmartHopper.Core.ComponentBase
                 this._batchState.Submission = null;
                 this.OnBatchFinalized(AIBatchState.Expired, null, null, "Batch polling timeout exceeded (24 hours)");
                 this.StateManager.RequestTransition(ComponentState.Error, TransitionReason.Error);
-                Rhino.RhinoApp.InvokeOnUiThread(() => this.ExpireSolution(true));
+                Rhino.RhinoApp.InvokeOnUiThread(() => this.ExpireSolutionCooperative());
                 return;
             }
 
@@ -1058,7 +1059,7 @@ namespace SmartHopper.Core.ComponentBase
 
                         // Transition to Error state for terminal failures
                         this.StateManager.RequestTransition(ComponentState.Error, TransitionReason.Error);
-                        Rhino.RhinoApp.InvokeOnUiThread(() => this.ExpireSolution(true));
+                        Rhino.RhinoApp.InvokeOnUiThread(() => this.ExpireSolutionCooperative());
                         break;
                 }
             }
@@ -1331,7 +1332,7 @@ namespace SmartHopper.Core.ComponentBase
                 this.StateManager.RequestTransition(targetState, targetReason);
             }
 
-            Rhino.RhinoApp.InvokeOnUiThread(() => this.ExpireSolution(true));
+            Rhino.RhinoApp.InvokeOnUiThread(() => this.ExpireSolutionCooperative());
         }
 
         /// <summary>
@@ -1528,7 +1529,7 @@ namespace SmartHopper.Core.ComponentBase
             this._batchState.SubmittedRoles = null;
 
             this.StateManager.RequestTransition(ComponentState.Cancelled, TransitionReason.Cancelled);
-            this.ExpireSolution(true);
+            this.ExpireSolutionCooperative();
         }
 
         /// <summary>

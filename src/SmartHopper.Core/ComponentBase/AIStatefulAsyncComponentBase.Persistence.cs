@@ -26,6 +26,7 @@ using Grasshopper.Kernel;
 using Grasshopper.Kernel.Data;
 using Grasshopper.Kernel.Types;
 using Newtonsoft.Json.Linq;
+using SmartHopper.Core.ComponentBase;
 using SmartHopper.Core.ComponentBase.Batch;
 using SmartHopper.Core.ComponentBase.Contracts;
 using SmartHopper.Core.ComponentBase.State;
@@ -38,7 +39,6 @@ using SmartHopper.ProviderSdk.AICall.Core.Returns;
 using SmartHopper.ProviderSdk.AICall.Validation;
 using SmartHopper.ProviderSdk.AIProviders;
 using SmartHopper.ProviderSdk.Diagnostics;
-
 using SmartHopper.ProviderSdk.Logging;
 namespace SmartHopper.Core.ComponentBase
 {
@@ -483,7 +483,7 @@ namespace SmartHopper.Core.ComponentBase
                         this.StartBatchPollTimer(immediateFirstPoll: true);
 
                         // Expire solution to trigger recompute with Processing state
-                        this.ExpireSolution(true);
+                        this.ExpireSolutionCooperative();
                     }
                 });
             }
@@ -830,7 +830,7 @@ namespace SmartHopper.Core.ComponentBase
                                 $"Error processing loaded results: {ex.Message}",
                                 false);
                             this.StateManager.ForceState(ComponentState.Error);
-                            this.ExpireSolution(true);
+                            this.ExpireSolutionCooperative();
                         }
                     });
                     outcome.Success = true;
@@ -870,7 +870,7 @@ namespace SmartHopper.Core.ComponentBase
                     {
                         this.ClearPersistentRuntimeMessages();
                         this.StateManager.ForceState(ComponentState.Processing);
-                        this.ExpireSolution(true);
+                        this.ExpireSolutionCooperative();
                     }
                     catch (Exception ex)
                     {
@@ -883,7 +883,7 @@ namespace SmartHopper.Core.ComponentBase
                             $"Error triggering collect-only fallback: {ex.Message}",
                             false);
                         this.StateManager.ForceState(ComponentState.Error);
-                        this.ExpireSolution(true);
+                        this.ExpireSolutionCooperative();
                     }
                 });
                 outcome.Success = true;

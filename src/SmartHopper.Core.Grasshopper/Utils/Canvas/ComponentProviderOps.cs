@@ -21,6 +21,7 @@ using System.Drawing;
 using System.Linq;
 using Grasshopper.Kernel;
 using Grasshopper.Kernel.Special;
+using SmartHopper.Core.ComponentBase;
 using SmartHopper.Core.ComponentBase.Contracts;
 using SmartHopper.Infrastructure.AIProviders;
 
@@ -122,7 +123,7 @@ namespace SmartHopper.Core.Grasshopper.Utils.Canvas
                 doc.UndoUtil.RecordAddObjectEvent("[SH] Add model panel", inverse.AddedPanel);
             }
 
-            ghComp.ExpireSolution(true);
+            ghComp.ExpireSolutionCooperative();
 
             return new SetProviderOutcome
             {
@@ -175,7 +176,7 @@ namespace SmartHopper.Core.Grasshopper.Utils.Canvas
                 inverse.ProviderComponent.SetSelectedProviderName(inverse.PreviousProviderName);
             }
 
-            inverse.Component.ExpireSolution(true);
+            inverse.Component.ExpireSolutionCooperative();
         }
 
         /// <summary>

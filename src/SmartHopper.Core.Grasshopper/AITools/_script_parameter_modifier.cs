@@ -23,6 +23,7 @@ using System.Threading.Tasks;
 using Grasshopper;
 using Grasshopper.Kernel;
 using Newtonsoft.Json.Linq;
+using SmartHopper.Core.ComponentBase;
 using SmartHopper.Core.Grasshopper.Utils.Canvas;
 using SmartHopper.Core.Grasshopper.Utils.Components;
 using SmartHopper.Infrastructure.AICall.Tools;
@@ -30,7 +31,6 @@ using SmartHopper.Infrastructure.AITools;
 using SmartHopper.ProviderSdk.AICall.Core.Interactions;
 using SmartHopper.ProviderSdk.AICall.Core.Returns;
 using SmartHopper.ProviderSdk.AIModels;
-
 using SmartHopper.ProviderSdk.Logging;
 namespace SmartHopper.Core.Grasshopper.AITools
 {
@@ -363,7 +363,7 @@ namespace SmartHopper.Core.Grasshopper.AITools
             var comp = scriptComp as IGH_Component;
             comp?.RecordUndoEvent("[SH] Modify Script Parameter");
             var result = operation(scriptComp, comp);
-            comp?.ExpireSolution(true);
+            comp?.ExpireSolutionCooperative();
             Instances.RedrawCanvas();
             return result;
         }

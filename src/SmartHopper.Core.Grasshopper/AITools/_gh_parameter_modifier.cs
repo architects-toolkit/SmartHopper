@@ -23,6 +23,7 @@ using System.Threading.Tasks;
 using Grasshopper;
 using Grasshopper.Kernel;
 using Newtonsoft.Json.Linq;
+using SmartHopper.Core.ComponentBase;
 using SmartHopper.Core.Grasshopper.Utils.Canvas;
 using SmartHopper.Core.Grasshopper.Utils.Components;
 using SmartHopper.Infrastructure.AICall.Tools;
@@ -30,7 +31,6 @@ using SmartHopper.Infrastructure.AITools;
 using SmartHopper.ProviderSdk.AICall.Core.Interactions;
 using SmartHopper.ProviderSdk.AICall.Core.Returns;
 using SmartHopper.ProviderSdk.AIModels;
-
 using SmartHopper.ProviderSdk.Logging;
 namespace SmartHopper.Core.Grasshopper.AITools
 {
@@ -173,7 +173,7 @@ namespace SmartHopper.Core.Grasshopper.AITools
                 var param = paramList[parameterIndex];
                 component.RecordUndoEvent("[SH] Flatten Parameter");
                 ParameterModifier.SetDataMapping(param, GH_DataMapping.Flatten);
-                component.ExpireSolution(true);
+                component.ExpireSolutionCooperative();
                 Instances.RedrawCanvas();
 
                 return $"Flattened {(isInput ? "input" : "output")} parameter '{param.Name}'";
@@ -203,7 +203,7 @@ namespace SmartHopper.Core.Grasshopper.AITools
                 var param = paramList[parameterIndex];
                 component.RecordUndoEvent("[SH] Graft Parameter");
                 ParameterModifier.SetDataMapping(param, GH_DataMapping.Graft);
-                component.ExpireSolution(true);
+                component.ExpireSolutionCooperative();
                 Instances.RedrawCanvas();
 
                 return $"Grafted {(isInput ? "input" : "output")} parameter '{param.Name}'";
@@ -233,7 +233,7 @@ namespace SmartHopper.Core.Grasshopper.AITools
                 var param = paramList[parameterIndex];
                 component.RecordUndoEvent("[SH] None Parameter");
                 ParameterModifier.SetDataMapping(param, GH_DataMapping.None);
-                component.ExpireSolution(true);
+                component.ExpireSolutionCooperative();
                 Instances.RedrawCanvas();
 
                 return $"Set data mapping to None for {(isInput ? "input" : "output")} parameter '{param.Name}'";
@@ -264,7 +264,7 @@ namespace SmartHopper.Core.Grasshopper.AITools
                 var param = paramList[parameterIndex];
                 component.RecordUndoEvent("[SH] Reverse Parameter");
                 ParameterModifier.SetReverse(param, enable);
-                component.ExpireSolution(true);
+                component.ExpireSolutionCooperative();
                 Instances.RedrawCanvas();
 
                 return $"{(enable ? "Enabled" : "Disabled")} reverse for {(isInput ? "input" : "output")} parameter '{param.Name}'";
@@ -295,7 +295,7 @@ namespace SmartHopper.Core.Grasshopper.AITools
                 var param = paramList[parameterIndex];
                 component.RecordUndoEvent("[SH] Simplify Parameter");
                 ParameterModifier.SetSimplify(param, enable);
-                component.ExpireSolution(true);
+                component.ExpireSolutionCooperative();
                 Instances.RedrawCanvas();
 
                 return $"{(enable ? "Enabled" : "Disabled")} simplify for {(isInput ? "input" : "output")} parameter '{param.Name}'";

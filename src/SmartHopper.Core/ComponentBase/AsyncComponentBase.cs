@@ -36,8 +36,8 @@ using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 using Grasshopper.Kernel;
+using SmartHopper.Core.ComponentBase;
 using SmartHopper.Infrastructure.Mcp;
-
 using SmartHopper.ProviderSdk.Logging;
 namespace SmartHopper.Core.ComponentBase
 {
@@ -329,7 +329,7 @@ namespace SmartHopper.Core.ComponentBase
                                 this.AddRuntimeMessage(GH_RuntimeMessageLevel.Warning, "Tasks were canceled.");
                                 this.ResetAsyncState();
                                 this.OnTasksCancelDetected();
-                                this.ExpireSolution(true);
+                                this.ExpireSolutionCooperative();
                             });
 
                             return;
@@ -352,7 +352,7 @@ namespace SmartHopper.Core.ComponentBase
                         // Schedule component update on UI thread
                         Rhino.RhinoApp.InvokeOnUiThread(() =>
                         {
-                            this.ExpireSolution(true);
+                            this.ExpireSolutionCooperative();
                         });
                     }, TaskScheduler.Default);
             }

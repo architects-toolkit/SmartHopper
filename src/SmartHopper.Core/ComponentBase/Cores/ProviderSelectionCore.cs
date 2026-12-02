@@ -21,10 +21,10 @@ using System.Diagnostics;
 using System.Linq;
 using System.Windows.Forms;
 using Grasshopper.Kernel;
+using SmartHopper.Core.ComponentBase;
 using SmartHopper.Core.ComponentBase.Contracts;
 using SmartHopper.Infrastructure.AIProviders;
 using SmartHopper.ProviderSdk.AIProviders;
-
 using SmartHopper.ProviderSdk.Logging;
 namespace SmartHopper.Core.ComponentBase.Cores
 {
@@ -155,7 +155,7 @@ namespace SmartHopper.Core.ComponentBase.Cores
                 {
                     this.currentProvider = providerName;
                     this.ProviderChanged?.Invoke(this, EventArgs.Empty);
-                    this.owner.ExpireSolution(true);
+                    this.owner.ExpireSolutionCooperative();
                 });
         }
 

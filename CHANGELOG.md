@@ -22,6 +22,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Components saved by older versions whose parameter layout no longer matches the current code now surface an actionable error telling the user to replace the instance from the component panel, instead of crashing with an internal index error or looping on a misleading "recompute" message. The `AI Settings` component degrades gracefully on stale instances — inputs that do exist still produce settings — and downstream AI components now warn when a wired Settings input arrives empty instead of silently running with provider defaults.
 
+- Fixed repeated "The object expired during a solution" breakpoint dialogs, most visible when reopening files while SmartHopper infrastructure was still initializing. All solution expirations across the component base, settings/chat components, selection machinery, and canvas utilities now go through a central cooperative helper that defers expiration until the current solution finishes instead of crashing into it.
+
 ## [2.0.1-alpha.2] - 2026-12-02
 
 Many thanks to the following contributors to this release:
