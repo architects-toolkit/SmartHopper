@@ -168,6 +168,17 @@ namespace SmartHopper.Core.ComponentBase
         {
             Logger.For<AsyncComponentBase>().Trace($"[AsyncComponentBase] SolveInstance - State: {this._state}, Tasks: {this._tasks.Count}, SetData: {this._setData}");
 
+            // Stale-layout detection: instances saved by older versions keep their
+            // original parameter layout and crash or misbehave when the current code
+            // expects different parameters. Surface an actionable error once per solve.
+            var layoutMismatch = ComponentLayoutValidator.ValidateLayout(this);
+            if (layoutMismatch != null)
+            {
+                this.AddRuntimeMessage(
+                    GH_RuntimeMessageLevel.Error,
+                    ComponentLayoutValidator.StaleLayoutWarning(this, layoutMismatch));
+            }
+
             // Initial run
             if (this._state == 0 && this._tasks.Count == 0)
             {

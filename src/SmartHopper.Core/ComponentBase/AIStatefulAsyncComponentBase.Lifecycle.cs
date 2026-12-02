@@ -108,6 +108,13 @@ namespace SmartHopper.Core.ComponentBase
         /// </remarks>
         protected override void SolveInstance(IGH_DataAccess DA)
         {
+            // Detect a wired but starved Settings input: the upstream Settings component
+            // is connected yet nothing usable arrives — typically because that component
+            // failed and emitted empty settings. Warn instead of silently running with
+            // defaults, which hides configuration loss such as a disabled batch tier.
+            var settingsParamIndex = this.Params.IndexOfInputParam(WellKnownInputs.Settings);
+            var settingsWired = settingsParamIndex >= 0 && this.Params.Input[settingsParamIndex].SourceCount > 0;
+
             Grasshopper.Kernel.Types.IGH_Goo rawGoo = null;
             if (DA.GetData(WellKnownInputs.Settings, ref rawGoo))
             {
@@ -122,10 +129,28 @@ namespace SmartHopper.Core.ComponentBase
 
                 Logger.For<AIStatefulAsyncComponentBase>().Trace($"[AIStatefulAsyncComponentBase] Settings parsed: Model={parsed.Model}, MaxTokens={parsed.MaxTokens}, Temperature={parsed.Temperature}");
                 this.SetParameters(parsed);
+
+                if (settingsWired && object.ReferenceEquals(parsed, AIRequestParameters.Empty))
+                {
+                    this.SetPersistentRuntimeMessage(
+                        "settings_empty_upstream",
+                        GH_RuntimeMessageLevel.Warning,
+                        "The connected Settings component produced no settings — it is probably failing (check its own messages). Running with provider defaults.",
+                        false);
+                }
             }
             else
             {
                 this.SetParameters(AIRequestParameters.Empty);
+
+                if (settingsWired)
+                {
+                    this.SetPersistentRuntimeMessage(
+                        "settings_empty_upstream",
+                        GH_RuntimeMessageLevel.Warning,
+                        "The Settings input is connected but no data arrived — the upstream Settings component is probably failing (check its own messages). Running with provider defaults.",
+                        false);
+                }
             }
 
             // Update badge cache using current inputs before executing the solution
