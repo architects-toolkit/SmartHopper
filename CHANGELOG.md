@@ -18,6 +18,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Release notes and community documentation no longer reference GitHub Discussions, which has been discontinued for this repository; feedback and feature requests now point to GitHub Issues, and community support to the McNeel forum (`smarthopper` tag).
 
+### Fixed
+
+- Components saved by older versions whose parameter layout no longer matches the current code now surface an actionable error telling the user to replace the instance from the component panel, instead of crashing with an internal index error or looping on a misleading "recompute" message. The `AI Settings` component degrades gracefully on stale instances — inputs that do exist still produce settings — and downstream AI components now warn when a wired Settings input arrives empty instead of silently running with provider defaults.
+
 ## [2.0.1-alpha.2] - 2026-12-02
 
 Many thanks to the following contributors to this release:

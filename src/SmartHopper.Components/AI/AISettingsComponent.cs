@@ -27,6 +27,7 @@ using Grasshopper.Kernel;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using SmartHopper.Components.Properties;
+using SmartHopper.Core.ComponentBase;
 using SmartHopper.Core.Models;
 using SmartHopper.Core.Types;
 using SmartHopper.Infrastructure.AIProviders;
@@ -146,6 +147,16 @@ namespace SmartHopper.Components.AI
         /// <inheritdoc/>
         protected override void SolveInstance(IGH_DataAccess DA)
         {
+            // Stale-layout detection: instances placed by older versions lack newer
+            // inputs and must be replaced rather than recomputed.
+            var layoutMismatch = ComponentLayoutValidator.ValidateLayout(this);
+            if (layoutMismatch != null)
+            {
+                this.AddRuntimeMessage(
+                    GH_RuntimeMessageLevel.Error,
+                    ComponentLayoutValidator.StaleLayoutWarning(this, layoutMismatch));
+            }
+
             // Check if infrastructure is ready
             this._infrastructureReady = this.IsInfrastructureReady();
 
@@ -180,25 +191,25 @@ namespace SmartHopper.Components.AI
                 var builder = AIRequestParameters.Create();
 
                 string model = null;
-                if (DA.GetData("Model", ref model) && !string.IsNullOrWhiteSpace(model))
+                if (ComponentLayoutValidator.HasInputParameter(this, "Model") && DA.GetData("Model", ref model) && !string.IsNullOrWhiteSpace(model))
                 {
                     builder.WithModel(model.Trim());
                 }
 
                 double temperature = double.NaN;
-                if (DA.GetData("Temperature", ref temperature) && !double.IsNaN(temperature))
+                if (ComponentLayoutValidator.HasInputParameter(this, "Temperature") && DA.GetData("Temperature", ref temperature) && !double.IsNaN(temperature))
                 {
                     builder.WithTemperature(temperature);
                 }
 
                 int maxTokens = 0;
-                if (DA.GetData("Max Tokens", ref maxTokens) && maxTokens >= 0)
+                if (ComponentLayoutValidator.HasInputParameter(this, "Max Tokens") && DA.GetData("Max Tokens", ref maxTokens) && maxTokens >= 0)
                 {
                     builder.WithMaxTokens(maxTokens);
                 }
 
                 string extrasJson = null;
-                if (DA.GetData("Extras", ref extrasJson) && !string.IsNullOrWhiteSpace(extrasJson))
+                if (ComponentLayoutValidator.HasInputParameter(this, "Extras") && DA.GetData("Extras", ref extrasJson) && !string.IsNullOrWhiteSpace(extrasJson))
                 {
                     try
                     {
@@ -215,19 +226,19 @@ namespace SmartHopper.Components.AI
                 }
 
                 bool batch = false;
-                if (DA.GetData("Batch", ref batch) && batch)
+                if (ComponentLayoutValidator.HasInputParameter(this, "Batch") && DA.GetData("Batch", ref batch) && batch)
                 {
                     builder.WithBatchTier(true);
                 }
 
                 int timeoutSeconds = 0;
-                if (DA.GetData("Timeout", ref timeoutSeconds) && timeoutSeconds > 0)
+                if (ComponentLayoutValidator.HasInputParameter(this, "Timeout") && DA.GetData("Timeout", ref timeoutSeconds) && timeoutSeconds > 0)
                 {
                     builder.WithTimeout(timeoutSeconds);
                 }
 
                 bool shareIdentical = true;
-                if (DA.GetData("Reuse results", ref shareIdentical) && !shareIdentical)
+                if (ComponentLayoutValidator.HasInputParameter(this, "Reuse results") && DA.GetData("Reuse results", ref shareIdentical) && !shareIdentical)
                 {
                     builder.WithShareIdenticalResults(false);
                 }
