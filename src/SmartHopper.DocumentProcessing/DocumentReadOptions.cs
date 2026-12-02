@@ -74,11 +74,12 @@ namespace SmartHopper.DocumentProcessing
         /// <summary>Max pixels on the longest side of a detail crop (default 4096).</summary>
         public int MaxCropSide { get; init; } = 4096;
 
-        /// <summary>Maximum pages rendered in one call (default 32).</summary>
-        public int MaxRenderPages { get; init; } = 32;
+        /// <summary>Maximum pages rendered in one call (default 100).</summary>
+        public int MaxRenderPages { get; init; } = 100;
 
-        /// <summary>Maximum total encoded PNG bytes across renders/crops (64 MiB).</summary>
-        public long MaxEncodedBytes { get; init; } = 64L * 1024 * 1024;
+        /// <summary>Maximum total encoded PNG bytes across renders/crops (200 MiB,
+        /// scaled with <see cref="MaxRenderPages"/> at a 2 MiB per-page budget).</summary>
+        public long MaxEncodedBytes { get; init; } = 200L * 1024 * 1024;
 
         /// <summary>Maximum source file size (128 MiB).</summary>
         public long MaxFileBytes { get; init; } = 128L * 1024 * 1024;

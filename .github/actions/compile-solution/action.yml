@@ -188,13 +188,56 @@ runs:
             
             Write-Host "  Files copied: $filesCopied"
             $totalFilesCopied += $filesCopied
-            
-            # Verify copied files
-            $copiedFiles = Get-ChildItem -Path $targetPath -File
-            if ($copiedFiles.Count -ne $filesCopied) {
-              Write-Host "##[warning] Expected $filesCopied files but found $($copiedFiles.Count) in target"
+
+            # Copy the isolated document renderer subtree recursively. The runtime loads
+            # SmartHopper.DocumentRendering.dll strictly from this folder together with its
+            # managed (PDFtoImage/SkiaSharp) and native (pdfium/libSkiaSharp, win+osx) assets;
+            # without it the packaged plugin cannot render PDF pages at all.
+            $subtreeFilesCopied = 0
+            $rendererSrc = Join-Path $platformPath 'DocumentRendering'
+            if (Test-Path $rendererSrc) {
+              try {
+                Copy-Item -Path $rendererSrc -Destination $targetPath -Recurse -Force -ErrorAction Stop
+                $subtreeFilesCopied += @(Get-ChildItem -Path (Join-Path $targetPath 'DocumentRendering') -Recurse -File).Count
+                Write-Host "    Copied: DocumentRendering/ ($subtreeFilesCopied files, recursive)"
+              } catch {
+                Write-Host "##[error] Failed to copy DocumentRendering subtree from '$rendererSrc': $_"
+                exit 1
+              }
+            } else {
+              Write-Host "##[warning] DocumentRendering folder not found in '$platformPath' — PDF page rendering will be missing from the package"
             }
-          } else {
+
+            # Copy native runtime assets outside the renderer folder (NuGet runtimes/<rid>/native/*
+            # convention). Managed runtimes/<rid>/lib duplicates are compile-time resolution
+            # artifacts already shipped flat at the root, so they are intentionally skipped.
+            $runtimesSrc = Join-Path $platformPath 'runtimes'
+            if (Test-Path $runtimesSrc) {
+              try {
+                Get-ChildItem -Path $runtimesSrc -Recurse -File -ErrorAction Stop |
+                  Where-Object { $_.FullName -match '[\\/]native[\\/]' } |
+                  ForEach-Object {
+                    $relative = $_.FullName.Substring($platformPath.Length).TrimStart('\', '/') -replace '\\', '/'
+                    $targetFile = Join-Path $targetPath $relative
+                    New-Item -ItemType Directory -Force -Path (Split-Path $targetFile) -ErrorAction Stop | Out-Null
+                    Copy-Item $_.FullName -Destination $targetFile -Force -ErrorAction Stop
+                    Write-Host "    Copied: $relative"
+                    $subtreeFilesCopied++
+                  }
+              } catch {
+                Write-Host "##[error] Failed to copy native runtime assets from '$runtimesSrc': $_"
+                exit 1
+              }
+            }
+
+            $totalFilesCopied += $subtreeFilesCopied
+
+            # Verify copied files (recursive: flat assemblies plus subtrees)
+            $copiedFiles = @(Get-ChildItem -Path $targetPath -Recurse -File)
+            $expectedFiles = $filesCopied + $subtreeFilesCopied
+            if ($copiedFiles.Count -ne $expectedFiles) {
+              Write-Host "##[warning] Expected $expectedFiles files but found $($copiedFiles.Count) in target"
+            }
             Write-Host ""
             Write-Host "##[warning] Platform folder '$platformPath' not found, skipping"
           }
