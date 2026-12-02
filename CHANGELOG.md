@@ -14,6 +14,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.0.1-alpha.2] - 2026-12-02
+
 Many thanks to the following contributors to this release:
 
 - [marc-romu](https://github.com/marc-romu)
@@ -22,14 +24,14 @@ Many thanks to the following contributors to this release:
 
 ### Changed
 
-- Pre-release versions no longer carry a sequence suffix on the first compilation: the first alpha of a version line is now tagged bare (e.g. `2.0.2-alpha` instead of `2.0.2-alpha.1`), and the `.N` sequence only appears from the second run onward (`.2`, `.3`, …). Existing `.1` tags from previous releases are still honored when computing the next sequence.
-- PDF page rendering limit raised from 32 to 100 pages per conversion, with the total encoded visual budget scaled proportionally (64 → 200 MiB at the same 2 MiB per-page budget), so larger PDFs can be rendered without narrowing the page selection.
+- Pre-release version tags are now cleaner: the first alpha of a version line no longer includes a sequence number (e.g., `2.0.2-alpha` instead of `2.0.2-alpha.1`).
+- PDF rendering now supports up to 100 pages per conversion (previously 32), allowing larger documents to be processed without narrowing page selection.
 
 ### Fixed
 
-- Release packages now include the isolated PDF renderer again: CI artifact collection copied only root-level `*.dll`/`*.gha` files and silently dropped the entire `DocumentRendering/` subtree (renderer assembly, PDFtoImage/SkiaSharp, and native pdfium/libSkiaSharp assets for Windows and macOS), so released packages could never render PDF pages and misleadingly reported the missing renderer as failing trust verification. Native runtime assets following the NuGet `runtimes/<rid>/native/` convention are now collected as well.
-- Screenshot MCP output schemas now match their actual `structuredContent`: `canvas_screenshot`, `viewport_screenshot`, and `canvas_hi-res_screenshot` advertise image metadata without requiring `imageBase64`, whose bytes are transported in the native MCP image content block. This keeps strict schema-validating clients compatible with token-efficient `savePath` captures.
-- GitHub Pages deployment now survives workflow retries: the Pages artifact name includes the run attempt so immutable artifacts from earlier attempts cannot duplicate, and the workflow waits for artifact metadata propagation before `deploy-pages` queries it.
+- Fixed PDF page rendering in official release packages: the PDF renderer and its native dependencies are now correctly included.
+- Screenshot MCP tools now correctly advertise their output format, ensuring compatibility with strict schema-validating clients.
+- Improved CI/CD reliability for documentation deployment.
 
 ## [2.0.1-alpha.1] - 2026-12-01
 
