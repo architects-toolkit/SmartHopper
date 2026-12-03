@@ -206,7 +206,7 @@ namespace SmartHopper.Core.ComponentBase
                         writer.SetString(PersistenceKeys.BatchDecodeContext, decodeContext.ToString(Newtonsoft.Json.Formatting.None));
                     }
 
-                    Logger.For<AIStatefulAsyncComponentBase>().Trace($"[AIStatefulAsync] Write: persisted batch state, batchId={this._batchState.Submission.BatchId}, items={this._batchState.Submission.CustomIds?.Count ?? 0}");
+                    this.LogTrace($"[AIStatefulAsync] Write: persisted batch state, batchId={this._batchState.Submission.BatchId}, items={this._batchState.Submission.CustomIds?.Count ?? 0}");
                 }
 
                 // Persist sentinel IDs so OnBatchCompleted can reconstruct trees after reload
@@ -248,7 +248,7 @@ namespace SmartHopper.Core.ComponentBase
                     }
 
                     writer.SetString(PersistenceKeys.BatchSentinelTrees, sentinelTreesJson.ToString(Newtonsoft.Json.Formatting.None));
-                    Logger.For<AIStatefulAsyncComponentBase>().Trace($"[AIStatefulAsync] Write: persisted {this._batchState.SentinelTrees.Count} sentinel tree(s)");
+                    this.LogTrace($"[AIStatefulAsync] Write: persisted {this._batchState.SentinelTrees.Count} sentinel tree(s)");
                 }
 
                 // Persist pending unit fragments (which still contain sentinels) and the
@@ -271,7 +271,7 @@ namespace SmartHopper.Core.ComponentBase
             }
             catch (Exception ex)
             {
-                Logger.For<AIStatefulAsyncComponentBase>().Exception(ex, $"[AIStatefulAsync] Write batch state error: {ex.Message}");
+                this.LogException(ex, $"[AIStatefulAsync] Write batch state error: {ex.Message}");
             }
 
             return true;
@@ -293,7 +293,7 @@ namespace SmartHopper.Core.ComponentBase
                     }
                     catch (Exception manifestEx)
                     {
-                        Logger.For<AIStatefulAsyncComponentBase>().Error($"[AIStatefulAsync] Failed to restore batch manifest: {manifestEx.Message}");
+                        this.LogError($"[AIStatefulAsync] Failed to restore batch manifest: {manifestEx.Message}");
                         this.SetPersistentRuntimeMessage("batch_manifest_read_error", GH_RuntimeMessageLevel.Warning, $"Error restoring batch manifest: {manifestEx.Message}", false);
                     }
                 }
@@ -316,7 +316,7 @@ namespace SmartHopper.Core.ComponentBase
                         {
                             submittedAt = parsedSubmittedAt;
                             this._batchState.StartTime = parsedSubmittedAt.UtcDateTime;
-                            Logger.For<AIStatefulAsyncComponentBase>().Trace($"[AIStatefulAsync] Read: restored batch submission clock, submittedAt={parsedSubmittedAt:O}");
+                            this.LogTrace($"[AIStatefulAsync] Read: restored batch submission clock, submittedAt={parsedSubmittedAt:O}");
                         }
                     }
 
@@ -332,7 +332,7 @@ namespace SmartHopper.Core.ComponentBase
                             }
                             catch (Exception parseEx)
                             {
-                                Logger.For<AIStatefulAsyncComponentBase>().Error($"[AIStatefulAsync] Failed to parse batch custom IDs: {parseEx.Message}");
+                                this.LogError($"[AIStatefulAsync] Failed to parse batch custom IDs: {parseEx.Message}");
                             }
                         }
                     }
@@ -348,11 +348,11 @@ namespace SmartHopper.Core.ComponentBase
                     {
                         this._batchState.Submission = new SmartHopper.ProviderSdk.AICall.Batch.AIBatchSubmission(batchId, providerName, serializedReq, customIds ?? new List<string>().AsReadOnly(), submittedAt);
                         restoredActiveSubmission = true;
-                        Logger.For<AIStatefulAsyncComponentBase>().Trace($"[AIStatefulAsync] Read: restored batch state, batchId={batchId}, items={customIds?.Count ?? 0}");
+                        this.LogTrace($"[AIStatefulAsync] Read: restored batch state, batchId={batchId}, items={customIds?.Count ?? 0}");
 
                         // Restore component to Processing state so sentinel values aren't output
                         this.StateManager.ForceState(ComponentState.Processing);
-                        Logger.For<AIStatefulAsyncComponentBase>().Trace($"[AIStatefulAsync] Read: restored state to Processing for active batch");
+                        this.LogTrace($"[AIStatefulAsync] Read: restored state to Processing for active batch");
                     }
                 }
 
@@ -364,11 +364,11 @@ namespace SmartHopper.Core.ComponentBase
                         try
                         {
                             this._batchState.SentinelIds = new HashSet<string>(JArray.Parse(sentinelJson).Values<string>());
-                            Logger.For<AIStatefulAsyncComponentBase>().Trace($"[AIStatefulAsync] Read: restored {this._batchState.SentinelIds.Count} sentinel IDs");
+                            this.LogTrace($"[AIStatefulAsync] Read: restored {this._batchState.SentinelIds.Count} sentinel IDs");
                         }
                         catch (Exception parseEx)
                         {
-                            Logger.For<AIStatefulAsyncComponentBase>().Error($"[AIStatefulAsync] Failed to parse batch sentinel IDs: {parseEx.Message}");
+                            this.LogError($"[AIStatefulAsync] Failed to parse batch sentinel IDs: {parseEx.Message}");
                         }
                     }
                 }
@@ -381,11 +381,11 @@ namespace SmartHopper.Core.ComponentBase
                         try
                         {
                             this._batchState.SubmittedRoles = JObject.Parse(rolesJson).ToObject<Dictionary<string, string>>();
-                            Logger.For<AIStatefulAsyncComponentBase>().Trace($"[AIStatefulAsync] Read: restored {this._batchState.SubmittedRoles?.Count ?? 0} submitted metrics role(s)");
+                            this.LogTrace($"[AIStatefulAsync] Read: restored {this._batchState.SubmittedRoles?.Count ?? 0} submitted metrics role(s)");
                         }
                         catch (Exception parseEx)
                         {
-                            Logger.For<AIStatefulAsyncComponentBase>().Error($"[AIStatefulAsync] Failed to parse batch submitted roles: {parseEx.Message}");
+                            this.LogError($"[AIStatefulAsync] Failed to parse batch submitted roles: {parseEx.Message}");
                         }
                     }
                 }
@@ -398,11 +398,11 @@ namespace SmartHopper.Core.ComponentBase
                         try
                         {
                             this._batchState.SubmittedModels = JObject.Parse(modelsJson).ToObject<Dictionary<string, string>>();
-                            Logger.For<AIStatefulAsyncComponentBase>().Trace($"[AIStatefulAsync] Read: restored {this._batchState.SubmittedModels?.Count ?? 0} submitted model name(s)");
+                            this.LogTrace($"[AIStatefulAsync] Read: restored {this._batchState.SubmittedModels?.Count ?? 0} submitted model name(s)");
                         }
                         catch (Exception parseEx)
                         {
-                            Logger.For<AIStatefulAsyncComponentBase>().Error($"[AIStatefulAsync] Failed to parse batch submitted models: {parseEx.Message}");
+                            this.LogError($"[AIStatefulAsync] Failed to parse batch submitted models: {parseEx.Message}");
                         }
                     }
                 }
@@ -417,7 +417,7 @@ namespace SmartHopper.Core.ComponentBase
                     }
                     catch (Exception parseEx)
                     {
-                        Logger.For<AIStatefulAsyncComponentBase>().Error($"[AIStatefulAsync] Failed to restore batch decode context: {parseEx.Message}");
+                        this.LogError($"[AIStatefulAsync] Failed to restore batch decode context: {parseEx.Message}");
                     }
                 }
 
@@ -431,7 +431,7 @@ namespace SmartHopper.Core.ComponentBase
                     }
                     catch (Exception parseEx)
                     {
-                        Logger.For<AIStatefulAsyncComponentBase>().Error($"[AIStatefulAsync] Failed to parse pending result cache: {parseEx.Message}");
+                        this.LogError($"[AIStatefulAsync] Failed to parse pending result cache: {parseEx.Message}");
                     }
                 }
 
@@ -443,7 +443,7 @@ namespace SmartHopper.Core.ComponentBase
                     }
                     catch (Exception parseEx)
                     {
-                        Logger.For<AIStatefulAsyncComponentBase>().Error($"[AIStatefulAsync] Failed to parse unit customId map: {parseEx.Message}");
+                        this.LogError($"[AIStatefulAsync] Failed to parse unit customId map: {parseEx.Message}");
                     }
                 }
 
@@ -473,18 +473,18 @@ namespace SmartHopper.Core.ComponentBase
                                 this._batchState.SentinelTrees[prop.Name] = tree;
                             }
 
-                            Logger.For<AIStatefulAsyncComponentBase>().Trace($"[AIStatefulAsync] Read: restored {this._batchState.SentinelTrees.Count} sentinel tree(s)");
+                            this.LogTrace($"[AIStatefulAsync] Read: restored {this._batchState.SentinelTrees.Count} sentinel tree(s)");
                         }
                         catch (Exception parseEx)
                         {
-                            Logger.For<AIStatefulAsyncComponentBase>().Error($"[AIStatefulAsync] Failed to parse batch sentinel trees: {parseEx.Message}");
+                            this.LogError($"[AIStatefulAsync] Failed to parse batch sentinel trees: {parseEx.Message}");
                         }
                     }
                 }
             }
             catch (Exception ex)
             {
-                Logger.For<AIStatefulAsyncComponentBase>().Exception(ex, $"[AIStatefulAsync] Read batch state error: {ex.Message}");
+                this.LogException(ex, $"[AIStatefulAsync] Read batch state error: {ex.Message}");
                 this.SetPersistentRuntimeMessage("batch_read_error", GH_RuntimeMessageLevel.Error, $"Error restoring batch state: {ex.Message}", false);
             }
 
@@ -559,7 +559,7 @@ namespace SmartHopper.Core.ComponentBase
                                 && BatchSentinel.TryExtract(sentinel?.Value, out var customId)
                                 && !this.ResultStore.TryGetCommittedForSentinel(customId, output.Key, out _))
                             {
-                                Logger.For<AIStatefulAsyncComponentBase>().Trace($"[AIStatefulAsync] Read: output '{output.Key}' carries orphaned sentinel '{customId}' with no resumable batch or committed result — forcing NeedsRun");
+                                this.LogTrace($"[AIStatefulAsync] Read: output '{output.Key}' carries orphaned sentinel '{customId}' with no resumable batch or committed result — forcing NeedsRun");
                                 this.StateManager.ForceState(ComponentState.NeedsRun);
                                 return;
                             }
@@ -569,7 +569,7 @@ namespace SmartHopper.Core.ComponentBase
             }
             catch (Exception ex)
             {
-                Logger.For<AIStatefulAsyncComponentBase>().Warning($"[AIStatefulAsync] Orphaned-sentinel scan failed, leaving restored state unchanged: {ex.Message}");
+                this.LogWarning($"[AIStatefulAsync] Orphaned-sentinel scan failed, leaving restored state unchanged: {ex.Message}");
             }
         }
 
@@ -844,7 +844,7 @@ namespace SmartHopper.Core.ComponentBase
                 outcome.ExpectedCount = recovery.OriginalTopologyIds.Count;
                 outcome.MatchedCount = matchedIds.Count;
 
-                Logger.For<AIStatefulAsyncComponentBase>().Trace($"[AIStatefulAsync] ImportBatchResultContents: provider={providerName}, results={resultIds.Count}, topology={recovery.OriginalTopologyIds.Count}, matched={outcome.MatchedCount}, recoveryBranch={recovery.UnmatchedIds.Count}");
+                this.LogTrace($"[AIStatefulAsync] ImportBatchResultContents: provider={providerName}, results={resultIds.Count}, topology={recovery.OriginalTopologyIds.Count}, matched={outcome.MatchedCount}, recoveryBranch={recovery.UnmatchedIds.Count}");
 
                 var missingCount = recovery.OriginalTopologyIds.Count(id => !status.Results.ContainsKey(id));
                 if (missingCount > 0)
@@ -861,7 +861,7 @@ namespace SmartHopper.Core.ComponentBase
                 var priorSubmission = this._batchState.Submission;
                 if (priorSubmission != null || this._batchState.PendingSubmissionEpoch >= 0)
                 {
-                    Logger.For<AIStatefulAsyncComponentBase>().Trace($"[AIStatefulAsync] Import detaching local poll for batch {priorSubmission?.BatchId ?? "(pending submission)"} — import takes over completion");
+                    this.LogTrace($"[AIStatefulAsync] Import detaching local poll for batch {priorSubmission?.BatchId ?? "(pending submission)"} — import takes over completion");
                     if (priorSubmission != null)
                     {
                         this._batchState.SubmittedProviderName = priorSubmission.ProviderName;

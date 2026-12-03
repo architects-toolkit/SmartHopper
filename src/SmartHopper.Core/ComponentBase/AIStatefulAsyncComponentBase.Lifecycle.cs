@@ -127,7 +127,7 @@ namespace SmartHopper.Core.ComponentBase
                         false);
                 }
 
-                Logger.For<AIStatefulAsyncComponentBase>().Trace($"[AIStatefulAsyncComponentBase] Settings parsed: Model={parsed.Model}, MaxTokens={parsed.MaxTokens}, Temperature={parsed.Temperature}");
+                this.LogTrace($"[AIStatefulAsyncComponentBase] Settings parsed: Model={parsed.Model}, MaxTokens={parsed.MaxTokens}, Temperature={parsed.Temperature}");
                 this.SetParameters(parsed);
 
                 if (settingsWired && object.ReferenceEquals(parsed, AIRequestParameters.Empty))
@@ -198,7 +198,7 @@ namespace SmartHopper.Core.ComponentBase
             // "reused" units and completes the run before the job even exists.
             if (this._batchState.BatchInFlight)
             {
-                Logger.For<AIStatefulAsyncComponentBase>().Warning("[AIStatefulAsyncComponentBase] OnStateProcessing: batch active, skipping worker spawn");
+                this.LogWarning("[AIStatefulAsyncComponentBase] OnStateProcessing: batch active, skipping worker spawn");
                 return;
             }
 
@@ -214,7 +214,7 @@ namespace SmartHopper.Core.ComponentBase
             // (queue, sentinel ids, progress, unsupported flag, timings, persisted metrics)
             // while preserving the two cross-run survivors (Submission, SentinelTrees) so an
             // in-flight remote batch keeps polling and saved-batch reload remains correct.
-            Logger.For<AIStatefulAsyncComponentBase>().Trace($"[AIStatefulAsyncComponentBase] OnEnteringNeedsRun: resetting per-run state, SentinelTrees count={this._batchState.SentinelTrees?.Count ?? 0}");
+            this.LogTrace($"[AIStatefulAsyncComponentBase] OnEnteringNeedsRun: resetting per-run state, SentinelTrees count={this._batchState.SentinelTrees?.Count ?? 0}");
             this.AIReturnSnapshot = null;
             this._batchState.ResetForNextRun();
             this._currentProcessingPath = null;
@@ -242,7 +242,7 @@ namespace SmartHopper.Core.ComponentBase
             // epoch and orphan the queue's own submit.
             if (!this._batchState.BatchInFlight)
             {
-                Logger.For<AIStatefulAsyncComponentBase>().Trace("[AIStatefulAsyncComponentBase] OnEnteringProcessing: no in-flight batch, resetting per-run state");
+                this.LogTrace("[AIStatefulAsyncComponentBase] OnEnteringProcessing: no in-flight batch, resetting per-run state");
                 this.OnEnteringNeedsRun();
 
                 // Snapshot the inputs this run was gathered with, so batch submission
@@ -457,7 +457,7 @@ namespace SmartHopper.Core.ComponentBase
             // Skip output if batch is still active - outputs will be set after batch completes
             if (this._batchState.BatchInFlight)
             {
-                Logger.For<AIStatefulAsyncComponentBase>().Warning("[AIStatefulAsync] OnSolveInstancePostSolve: Batch still active, skipping output");
+                this.LogWarning("[AIStatefulAsync] OnSolveInstancePostSolve: Batch still active, skipping output");
                 return;
             }
 
@@ -479,7 +479,7 @@ namespace SmartHopper.Core.ComponentBase
             // If a batch is actively being processed, skip restoration of sentinel trees
             if (this._batchState.BatchInFlight)
             {
-                Logger.For<AIStatefulAsyncComponentBase>().Warning("[AIStatefulAsync] RestorePersistentOutputs: Batch submission active, skipping sentinel tree output");
+                this.LogWarning("[AIStatefulAsync] RestorePersistentOutputs: Batch submission active, skipping sentinel tree output");
                 return;
             }
 
@@ -501,7 +501,7 @@ namespace SmartHopper.Core.ComponentBase
                     // Document/Rhino closing: preserve batch, just stop polling.
                     // A still-pending submit cannot be persisted anyway — invalidate
                     // it so the late provider response is dropped, not installed.
-                    Logger.For<AIStatefulAsyncComponentBase>().Trace($"[AIStatefulAsync] RemovedFromDocument (shutdown): Preserving batch {this._batchState.Submission?.BatchId ?? "(pending)"}");
+                    this.LogTrace($"[AIStatefulAsync] RemovedFromDocument (shutdown): Preserving batch {this._batchState.Submission?.BatchId ?? "(pending)"}");
                     this.StopBatchPollTimer();
                     this._batchState.PendingSubmissionEpoch = -1;
                 }
@@ -512,14 +512,14 @@ namespace SmartHopper.Core.ComponentBase
                     var batchId = this._batchState.Submission?.BatchId;
                     if (batchId != null)
                     {
-                        Logger.For<AIStatefulAsyncComponentBase>().Trace($"[AIStatefulAsync] RemovedFromDocument (manual removal): Cancelling batch {batchId}");
+                        this.LogTrace($"[AIStatefulAsync] RemovedFromDocument (manual removal): Cancelling batch {batchId}");
                         _ = this.CancelRemoteBatchAsync(batchId);
                     }
                 }
             }
             else if (this._batchPollTimer != null)
             {
-                Logger.For<AIStatefulAsyncComponentBase>().Trace($"[AIStatefulAsync] RemovedFromDocument: Stopping batch poll timer");
+                this.LogTrace($"[AIStatefulAsync] RemovedFromDocument: Stopping batch poll timer");
                 this.StopBatchPollTimer();
             }
 
@@ -537,7 +537,7 @@ namespace SmartHopper.Core.ComponentBase
             // base.OnWorkerCompleted and finished the run mid-submit.
             if (this._batchState.BatchInFlight)
             {
-                Logger.For<AIStatefulAsyncComponentBase>().Trace($"[AIStatefulAsync] OnWorkerCompleted: Batch in flight ({this._batchState.Submission?.BatchId ?? "pending submission"}), staying in Processing state");
+                this.LogTrace($"[AIStatefulAsync] OnWorkerCompleted: Batch in flight ({this._batchState.Submission?.BatchId ?? "pending submission"}), staying in Processing state");
 
                 // Stay in Processing state - batch polling will transition to Completed
                 // Still commit hashes so we don't re-trigger processing — commit the
@@ -560,7 +560,7 @@ namespace SmartHopper.Core.ComponentBase
                 var sentinelTrees = this.DeriveSentinelTreesFromCollectedOutputs();
                 if (sentinelTrees.Count == 0)
                 {
-                    Logger.For<AIStatefulAsyncComponentBase>().Warning("[AIStatefulAsync] OnWorkerCompleted: batch queue is populated but no sentinel-bearing output was collected — submitting with plain-list recovery semantics");
+                    this.LogWarning("[AIStatefulAsync] OnWorkerCompleted: batch queue is populated but no sentinel-bearing output was collected — submitting with plain-list recovery semantics");
                     this.SetPersistentRuntimeMessage(
                         "batch_topology_missing",
                         GH_RuntimeMessageLevel.Warning,
@@ -568,7 +568,7 @@ namespace SmartHopper.Core.ComponentBase
                         false);
                 }
 
-                Logger.For<AIStatefulAsyncComponentBase>().Trace($"[AIStatefulAsync] OnWorkerCompleted: submitting {this._batchState.Queue.Count} queued request(s) via parent-owned handoff ({sentinelTrees.Count} sentinel tree(s))");
+                this.LogTrace($"[AIStatefulAsync] OnWorkerCompleted: submitting {this._batchState.Queue.Count} queued request(s) via parent-owned handoff ({sentinelTrees.Count} sentinel tree(s))");
 
                 // Mark the submission in flight SYNCHRONOUSLY, before the
                 // provider HTTP call begins: every lifecycle guard keys off
@@ -609,7 +609,7 @@ namespace SmartHopper.Core.ComponentBase
             {
                 this._batchState.InvalidateAsyncWork();
                 var batchId = this._batchState.Submission?.BatchId;
-                Logger.For<AIStatefulAsyncComponentBase>().Trace($"[AIStatefulAsync] OnTasksCancelDetected: Cancelling remote batch {batchId ?? "(pending submission)"}");
+                this.LogTrace($"[AIStatefulAsync] OnTasksCancelDetected: Cancelling remote batch {batchId ?? "(pending submission)"}");
 
                 // Add immediate feedback that cancellation is in progress
                 this.SetPersistentRuntimeMessage(
@@ -658,7 +658,7 @@ namespace SmartHopper.Core.ComponentBase
 
             this._batchState.InvalidateAsyncWork();
             var batchId = this._batchState.Submission?.BatchId;
-            Logger.For<AIStatefulAsyncComponentBase>().Trace($"[AIStatefulAsync] OnEnteringCancelled: cancelling in-flight batch {batchId ?? "(pending submission)"}");
+            this.LogTrace($"[AIStatefulAsync] OnEnteringCancelled: cancelling in-flight batch {batchId ?? "(pending submission)"}");
             if (batchId != null)
             {
                 _ = this.CancelRemoteBatchAsync(batchId);
@@ -703,18 +703,18 @@ namespace SmartHopper.Core.ComponentBase
                 {
                     await batchProvider.CancelBatchAsync(submission, CancellationToken.None).ConfigureAwait(false);
                     cancelledSuccessfully = true;
-                    Logger.For<AIStatefulAsyncComponentBase>().Trace($"[AIStatefulAsync] Remote batch cancelled successfully: {batchId}");
+                    this.LogTrace($"[AIStatefulAsync] Remote batch cancelled successfully: {batchId}");
                 }
                 else
                 {
                     errorMessage = "Provider does not support batch cancellation";
-                    Logger.For<AIStatefulAsyncComponentBase>().Trace($"[AIStatefulAsync] Provider does not support batch cancellation: {submission.ProviderName}");
+                    this.LogTrace($"[AIStatefulAsync] Provider does not support batch cancellation: {submission.ProviderName}");
                 }
             }
             catch (Exception ex)
             {
                 errorMessage = ex.Message;
-                Logger.For<AIStatefulAsyncComponentBase>().Exception(ex, $"[AIStatefulAsync] Error cancelling remote batch {batchId}: {ex.Message}");
+                this.LogException(ex, $"[AIStatefulAsync] Error cancelling remote batch {batchId}: {ex.Message}");
             }
             finally
             {
@@ -812,7 +812,7 @@ namespace SmartHopper.Core.ComponentBase
                     }
                 }
 
-                Logger.For<AIStatefulAsyncComponentBase>().Trace($"[AIStatefulAsync] SetPersistentOutput('{paramName}'): resolved {resolved} sentinel placeholder(s) from committed results, stripped {stripped}");
+                this.LogTrace($"[AIStatefulAsync] SetPersistentOutput('{paramName}'): resolved {resolved} sentinel placeholder(s) from committed results, stripped {stripped}");
                 value = rebuilt;
             }
 

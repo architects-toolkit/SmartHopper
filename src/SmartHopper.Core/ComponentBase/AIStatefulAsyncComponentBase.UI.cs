@@ -65,11 +65,11 @@ namespace SmartHopper.Core.ComponentBase
                     providerName = SmartHopperSettings.Instance.DefaultAIProvider;
                 }
 
-                Logger.For<AIStatefulAsyncComponentBase>().Trace($"[UpdateBadgeCache] START: provider={providerName}, component={this.Name}");
+                this.LogTrace($"[UpdateBadgeCache] START: provider={providerName}, component={this.Name}");
 
                 // Resolve model the user currently configured (for validation/replacement decisions)
                 string configuredModel = this.GetModel();
-                Logger.For<AIStatefulAsyncComponentBase>().Trace($"[UpdateBadgeCache] configuredModel={configuredModel}, capability={this.RequiredCapability}");
+                this.LogTrace($"[UpdateBadgeCache] configuredModel={configuredModel}, capability={this.RequiredCapability}");
 
                 // If provider is missing, we cannot resolve anything
                 if (string.IsNullOrWhiteSpace(providerName))
@@ -96,16 +96,16 @@ namespace SmartHopper.Core.ComponentBase
 
                 // This triggers provider-scoped selection/fallback based on capability
                 string resolvedModel = req.Model;
-                Logger.For<AIStatefulAsyncComponentBase>().Trace($"[UpdateBadgeCache] resolvedModel={resolvedModel}");
+                this.LogTrace($"[UpdateBadgeCache] resolvedModel={resolvedModel}");
 
                 // Gather validation messages (may include provider/model issues)
                 var (isValid, validationMessages) = req.IsValid();
-                Logger.For<AIStatefulAsyncComponentBase>().Trace($"[UpdateBadgeCache] isValid={isValid}, messageCount={validationMessages?.Count ?? 0}");
+                this.LogTrace($"[UpdateBadgeCache] isValid={isValid}, messageCount={validationMessages?.Count ?? 0}");
                 if (validationMessages != null)
                 {
                     foreach (var msg in validationMessages)
                     {
-                        Logger.For<AIStatefulAsyncComponentBase>().Trace($"[UpdateBadgeCache]   - {msg.Severity} {msg.Code}: {msg.Message}");
+                        this.LogTrace($"[UpdateBadgeCache]   - {msg.Severity} {msg.Code}: {msg.Message}");
                     }
                 }
 
@@ -135,7 +135,7 @@ namespace SmartHopper.Core.ComponentBase
                                             && !string.IsNullOrWhiteSpace(resolvedModel)
                                             && !string.Equals(configuredModel, resolvedModel, StringComparison.Ordinal))
                                            || hasCapabilityMismatch);
-                Logger.For<AIStatefulAsyncComponentBase>().Trace($"[UpdateBadgeCache] badgeReplacedModel={this.badgeReplacedModel}");
+                this.LogTrace($"[UpdateBadgeCache] badgeReplacedModel={this.badgeReplacedModel}");
 
                 // Invalid when missing/unknown provider, unknown model, no capable model, capability mismatch, or empty configured model
                 this.badgeInvalidModel = string.IsNullOrWhiteSpace(configuredModel)
@@ -144,7 +144,7 @@ namespace SmartHopper.Core.ComponentBase
                                          || hasNoCapableModel
                                          || hasCapabilityMismatch
                                          || this.badgeReplacedModel;
-                Logger.For<AIStatefulAsyncComponentBase>().Trace($"[UpdateBadgeCache] badgeInvalidModel={this.badgeInvalidModel}");
+                this.LogTrace($"[UpdateBadgeCache] badgeInvalidModel={this.badgeInvalidModel}");
 
                 // Read metadata from the resolved model to set Verified/Deprecated/NotRecommended when available
                 var resolvedCaps = string.IsNullOrWhiteSpace(resolvedModel) ? null : AIModelCapabilityRegistry.Instance.GetCapabilities(providerName, resolvedModel);
@@ -166,19 +166,19 @@ namespace SmartHopper.Core.ComponentBase
                     var toolNames = this.UsingAiTools;
                     this.badgeNotRecommended = toolNames != null && toolNames.Count > 0 &&
                                                resolvedCaps.IsDiscouragedForAnyTool(toolNames);
-                    Logger.For<AIStatefulAsyncComponentBase>().Trace($"[UpdateBadgeCache] notRecommended={this.badgeNotRecommended}, usingTools={string.Join(", ", toolNames ?? Array.Empty<string>())}");
+                    this.LogTrace($"[UpdateBadgeCache] notRecommended={this.badgeNotRecommended}, usingTools={string.Join(", ", toolNames ?? Array.Empty<string>())}");
 
                     this.badgeCacheValid = true;
                 }
 
-                Logger.For<AIStatefulAsyncComponentBase>().Warning($"[UpdateBadgeCache] END: verified={this.badgeVerified}, deprecated={this.badgeDeprecated}, invalid={this.badgeInvalidModel}, replaced={this.badgeReplacedModel}, notRecommended={this.badgeNotRecommended}, cacheValid={this.badgeCacheValid}");
+                this.LogWarning($"[UpdateBadgeCache] END: verified={this.badgeVerified}, deprecated={this.badgeDeprecated}, invalid={this.badgeInvalidModel}, replaced={this.badgeReplacedModel}, notRecommended={this.badgeNotRecommended}, cacheValid={this.badgeCacheValid}");
 
                 return;
             }
             catch (Exception ex)
             {
                 // On any failure, mark cache invalid to avoid rendering
-                Logger.For<AIStatefulAsyncComponentBase>().Exception(ex, $"[UpdateBadgeCache] EXCEPTION: {ex.Message}");
+                this.LogException(ex, $"[UpdateBadgeCache] EXCEPTION: {ex.Message}");
                 this.badgeVerified = false;
                 this.badgeDeprecated = false;
                 this.badgeInvalidModel = false;

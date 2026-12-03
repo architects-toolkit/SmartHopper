@@ -181,6 +181,9 @@ namespace SmartHopper.Core.ComponentBase
 
         #endregion
 
+        /// <summary>Short stable component instance identifier used to correlate multi-instance logs.</summary>
+        protected string ComponentLogTag => $"{this.GetType().Name}#{this.InstanceGuid.ToString("N").Substring(0, 8)}";
+
         #region Constructor
 
         /// <summary>
@@ -204,7 +207,7 @@ namespace SmartHopper.Core.ComponentBase
             this.runtimeMessages = new Dictionary<string, (GH_RuntimeMessageLevel Level, string Message)>();
 
             // Initialize the centralized state manager
-            this.StateManager = new ComponentStateManager(this.GetType().Name);
+            this.StateManager = new ComponentStateManager(this.ComponentLogTag);
 
             // Subscribe to state manager events. StateChanged is the single source of
             // truth for component-level reactions (message + per-state hooks);
@@ -223,7 +226,7 @@ namespace SmartHopper.Core.ComponentBase
         /// <param name="newState">The new state.</param>
         private void OnStateManagerStateChanged(ComponentState oldState, ComponentState newState)
         {
-            Logger.For<StatefulComponentBase>().Trace($"[{this.GetType().Name}] StateManager: {oldState} -> {newState}");
+            Logger.For<StatefulComponentBase>().Trace($"[{this.ComponentLogTag}] StateManager: {oldState} -> {newState}");
 
             // Update component message
             this.Message = this.GetStateMessage();
@@ -254,7 +257,7 @@ namespace SmartHopper.Core.ComponentBase
                 case ComponentState.Processing:
                     if (oldState != ComponentState.Processing)
                     {
-                        Logger.For<StatefulComponentBase>().Trace($"[{this.GetType().Name}] Resetting async state for fresh Processing transition");
+                        Logger.For<StatefulComponentBase>().Trace($"[{this.ComponentLogTag}] Resetting async state for fresh Processing transition");
                         this.ResetAsyncState();
                         this.ResetProgress();
 
@@ -307,7 +310,7 @@ namespace SmartHopper.Core.ComponentBase
 
                 if (this.StateManager.CurrentState == ComponentState.Processing && this.Workers.Count == 0)
                 {
-                    Logger.For<StatefulComponentBase>().Trace($"[{this.GetType().Name}] Processing state without workers after delay, forcing ExpireSolution");
+                    Logger.For<StatefulComponentBase>().Trace($"[{this.ComponentLogTag}] Processing state without workers after delay, forcing ExpireSolution");
                     Rhino.RhinoApp.InvokeOnUiThread(() =>
                     {
                         this.ExpireSolutionCooperative();
@@ -391,7 +394,7 @@ namespace SmartHopper.Core.ComponentBase
             // Handle first solve after restoration - clear suppression
             if (this.StateManager.IsSuppressingInputChanges)
             {
-                Logger.For<StatefulComponentBase>().Trace($"[{this.GetType().Name}] First solve after restoration, clearing suppression");
+                Logger.For<StatefulComponentBase>().Trace($"[{this.ComponentLogTag}] First solve after restoration, clearing suppression");
                 this.StateManager.ClearSuppressionAfterFirstSolve();
 
                 // Adopt the restored Run value as the edge baseline — a persisted
@@ -423,7 +426,7 @@ namespace SmartHopper.Core.ComponentBase
             // Track the last observed Run value to detect button pulses reliably.
             bool runValueChanged = !this.hasPreviousRun || this.previousRun != this.run;
 
-            Logger.For<StatefulComponentBase>().Trace($"[{this.GetType().Name}] SolveInstance - State: {this.StateManager.CurrentState}, InPreSolve: {this.InPreSolve}, Run: {this.run}");
+            Logger.For<StatefulComponentBase>().Trace($"[{this.ComponentLogTag}] SolveInstance - State: {this.StateManager.CurrentState}, InPreSolve: {this.InPreSolve}, Run: {this.run}");
 
             // Calculate current input hashes
             this.UpdatePendingInputHashes();
@@ -505,7 +508,7 @@ namespace SmartHopper.Core.ComponentBase
             // the run replays cached units or executes — the trigger only starts it.
             if (runValueChanged && this.run)
             {
-                Logger.For<StatefulComponentBase>().Trace($"[{this.GetType().Name}] Run value changed to true (volatile-aware), transitioning to Processing");
+                Logger.For<StatefulComponentBase>().Trace($"[{this.ComponentLogTag}] Run value changed to true (volatile-aware), transitioning to Processing");
                 this.StateManager.RequestTransition(ComponentState.Processing, TransitionReason.RunEnabled);
                 return;
             }
@@ -513,14 +516,14 @@ namespace SmartHopper.Core.ComponentBase
             // If only Run parameter changed to false, stay in current state
             if (changedInputs.Count == 1 && changedInputs[0] == WellKnownInputs.Run && !this.run)
             {
-                Logger.For<StatefulComponentBase>().Trace($"[{this.GetType().Name}] Only Run changed to false, staying in current state");
+                Logger.For<StatefulComponentBase>().Trace($"[{this.ComponentLogTag}] Only Run changed to false, staying in current state");
                 return;
             }
 
             // If only Run parameter changed to true
             if (changedInputs.Count == 1 && changedInputs[0] == WellKnownInputs.Run && this.run)
             {
-                Logger.For<StatefulComponentBase>().Trace($"[{this.GetType().Name}] Only Run changed to true");
+                Logger.For<StatefulComponentBase>().Trace($"[{this.ComponentLogTag}] Only Run changed to true");
                 this.StateManager.RequestTransition(ComponentState.Processing, TransitionReason.RunEnabled);
                 return;
             }
@@ -532,7 +535,7 @@ namespace SmartHopper.Core.ComponentBase
                 // regardless of Run parameter value, so user explicitly triggers recalculation
                 if (changedInputs.Contains(WellKnownInputs.AIProvider))
                 {
-                    Logger.For<StatefulComponentBase>().Trace($"[{this.GetType().Name}] AI Provider changed, forcing transition to NeedsRun");
+                    Logger.For<StatefulComponentBase>().Trace($"[{this.ComponentLogTag}] AI Provider changed, forcing transition to NeedsRun");
                     this.StateManager.CancelDebounce(); // Cancel any pending timer
                     this.StateManager.RequestTransition(ComponentState.NeedsRun, TransitionReason.InputChanged);
                     return;
@@ -540,12 +543,12 @@ namespace SmartHopper.Core.ComponentBase
 
                 if (!this.run)
                 {
-                    Logger.For<StatefulComponentBase>().Trace($"[{this.GetType().Name}] Inputs changed, starting debounce to NeedsRun");
+                    Logger.For<StatefulComponentBase>().Trace($"[{this.ComponentLogTag}] Inputs changed, starting debounce to NeedsRun");
                     this.StateManager.StartDebounce(ComponentState.NeedsRun, this.GetDebounceTime());
                 }
                 else
                 {
-                    Logger.For<StatefulComponentBase>().Trace($"[{this.GetType().Name}] Inputs changed with Run=true, starting debounce to Processing");
+                    Logger.For<StatefulComponentBase>().Trace($"[{this.ComponentLogTag}] Inputs changed with Run=true, starting debounce to Processing");
                     this.StateManager.StartDebounce(ComponentState.Processing, this.GetDebounceTime());
                 }
             }
@@ -647,7 +650,7 @@ namespace SmartHopper.Core.ComponentBase
         /// <param name="DA">The data access object.</param>
         protected virtual void OnStateCompleted(IGH_DataAccess DA)
         {
-            Logger.For<StatefulComponentBase>().Trace($"[{this.GetType().Name}] OnStateCompleted");
+            Logger.For<StatefulComponentBase>().Trace($"[{this.ComponentLogTag}] OnStateCompleted");
 
             this.Message = ComponentState.Completed.ToMessageString();
             this.ApplyPersistentRuntimeMessages();
@@ -664,7 +667,7 @@ namespace SmartHopper.Core.ComponentBase
         /// <param name="DA">The data access object.</param>
         protected virtual void OnStateWaiting(IGH_DataAccess DA)
         {
-            Logger.For<StatefulComponentBase>().Trace($"[{this.GetType().Name}] OnStateWaiting");
+            Logger.For<StatefulComponentBase>().Trace($"[{this.ComponentLogTag}] OnStateWaiting");
 
             this.ApplyPersistentRuntimeMessages();
 
@@ -680,7 +683,7 @@ namespace SmartHopper.Core.ComponentBase
         /// <param name="DA">The data access object.</param>
         protected virtual void OnStateNeedsRun(IGH_DataAccess DA)
         {
-            Logger.For<StatefulComponentBase>().Trace($"[{this.GetType().Name}] OnStateNeedsRun");
+            Logger.For<StatefulComponentBase>().Trace($"[{this.ComponentLogTag}] OnStateNeedsRun");
 
             bool runInput = false;
             DA.GetData(WellKnownInputs.Run, ref runInput);
@@ -703,7 +706,7 @@ namespace SmartHopper.Core.ComponentBase
         /// <param name="DA">The data access object.</param>
         protected virtual void OnStateProcessing(IGH_DataAccess DA)
         {
-            Logger.For<StatefulComponentBase>().Trace($"[{this.GetType().Name}] OnStateProcessing");
+            Logger.For<StatefulComponentBase>().Trace($"[{this.ComponentLogTag}] OnStateProcessing");
 
             // Delegate to AsyncComponentBase
             base.SolveInstance(DA);
@@ -831,7 +834,7 @@ namespace SmartHopper.Core.ComponentBase
         /// <param name="DA">The data access object.</param>
         protected virtual void OnStateCancelled(IGH_DataAccess DA)
         {
-            Logger.For<StatefulComponentBase>().Trace($"[{this.GetType().Name}] OnStateCancelled");
+            Logger.For<StatefulComponentBase>().Trace($"[{this.ComponentLogTag}] OnStateCancelled");
 
             this.ApplyPersistentRuntimeMessages();
             this.SetPersistentRuntimeMessage("cancelled", GH_RuntimeMessageLevel.Error, "The execution was manually cancelled", false);
@@ -848,7 +851,7 @@ namespace SmartHopper.Core.ComponentBase
             // If a provider change arrived while cancelled, force a re-run request regardless of Run.
             if (changedInputs.Contains(WellKnownInputs.AIProvider))
             {
-                Logger.For<StatefulComponentBase>().Trace($"[{this.GetType().Name}] OnStateCancelled: AI Provider changed, transitioning to NeedsRun");
+                Logger.For<StatefulComponentBase>().Trace($"[{this.ComponentLogTag}] OnStateCancelled: AI Provider changed, transitioning to NeedsRun");
                 this.StateManager.CancelDebounce();
                 this.StateManager.RequestTransition(ComponentState.NeedsRun, TransitionReason.InputChanged);
                 return;
@@ -867,7 +870,7 @@ namespace SmartHopper.Core.ComponentBase
         /// <param name="DA">The data access object.</param>
         protected virtual void OnStateError(IGH_DataAccess DA)
         {
-            Logger.For<StatefulComponentBase>().Trace($"[{this.GetType().Name}] OnStateError");
+            Logger.For<StatefulComponentBase>().Trace($"[{this.ComponentLogTag}] OnStateError");
             this.ApplyPersistentRuntimeMessages();
         }
 
@@ -944,7 +947,7 @@ namespace SmartHopper.Core.ComponentBase
         /// <param name="transitionToError">If true and level is Error, transitions to Error state.</param>
         protected void SetPersistentRuntimeMessage(string key, GH_RuntimeMessageLevel level, string message, bool transitionToError = true)
         {
-            Logger.For<StatefulComponentBase>().Trace($"[{this.GetType().Name}] [PersistentMessage] key='{key}', level={level}, message='{message}'");
+            Logger.For<StatefulComponentBase>().Trace($"[{this.ComponentLogTag}] [PersistentMessage] key='{key}', level={level}, message='{message}'");
             this.runtimeMessages[key] = (level, message);
 
             if (transitionToError && level == GH_RuntimeMessageLevel.Error)
@@ -1003,7 +1006,7 @@ namespace SmartHopper.Core.ComponentBase
         /// </summary>
         protected void ApplyPersistentRuntimeMessages()
         {
-            Logger.For<StatefulComponentBase>().Trace($"[{this.GetType().Name}] Applying {this.runtimeMessages.Count} runtime messages");
+            Logger.For<StatefulComponentBase>().Trace($"[{this.ComponentLogTag}] Applying {this.runtimeMessages.Count} runtime messages");
             foreach (var (level, message) in this.runtimeMessages.Values)
             {
                 this.AddRuntimeMessage(level, message);
