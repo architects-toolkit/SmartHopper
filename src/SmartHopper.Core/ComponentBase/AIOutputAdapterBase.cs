@@ -680,11 +680,16 @@ namespace SmartHopper.Core.ComponentBase
             var rebuiltTrees = this.ResultStore.BuildRunTrees(this.ComponentProcessingOptions.Topology);
             if (rebuiltTrees != null)
             {
+                var sentinelWalkTrees = perMappingTrees.ToDictionary(kvp => kvp.Key, kvp => kvp.Value, StringComparer.Ordinal);
                 foreach (var m in mappings)
                 {
                     if (rebuiltTrees.TryGetValue(m.ParamName, out var tree))
                     {
                         perMappingTrees[m.ParamName] = tree;
+                        if (sentinelWalkTrees.TryGetValue(m.ParamName, out var sentinelWalkTree))
+                        {
+                            BatchTreeMerge.AppendMissingBranches(tree, sentinelWalkTree);
+                        }
                     }
                 }
             }

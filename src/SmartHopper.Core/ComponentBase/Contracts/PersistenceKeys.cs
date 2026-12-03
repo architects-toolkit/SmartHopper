@@ -52,6 +52,9 @@ namespace SmartHopper.Core.ComponentBase.Contracts
 
         // ----- AIStatefulAsyncComponentBase batch state -----
 
+        /// <summary>Versioned durable batch-run manifest JSON.</summary>
+        public const string BatchRunManifest = "BatchRunManifest";
+
         /// <summary>Provider-assigned batch identifier.</summary>
         public const string BatchId = "BatchId";
 

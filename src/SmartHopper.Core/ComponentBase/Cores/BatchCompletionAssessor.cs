@@ -32,9 +32,6 @@ namespace SmartHopper.Core.ComponentBase.Cores
         /// <summary>Every expected item reached a terminal outcome (resolved or provider-failed).</summary>
         Completed,
 
-        /// <summary>Some expected items remain retryable — they re-execute on the next run.</summary>
-        NeedsRun,
-
         /// <summary>No successful work exists, or the completion pipeline itself failed.</summary>
         Error,
     }
@@ -50,17 +47,17 @@ namespace SmartHopper.Core.ComponentBase.Cores
         public int ResolvedCount { get; set; }
 
         /// <summary>
-        /// Expected ids with no result or only a local decode failure — eligible for
-        /// re-execution on the next run. Provider-failed ids are excluded: the provider
-        /// answered definitively, so resubmitting them would only re-charge.
+        /// Expected ids with no result or only a local decode failure. They are
+        /// terminal for this completed batch: re-execution is always an explicit new
+        /// user run, never an automatic consequence of result delivery.
         /// </summary>
-        public int UnresolvedRetryableCount { get; set; }
+        public int UnresolvedCount { get; set; }
 
         /// <summary>True when the run produced no successful work at all → <see cref="BatchCompletionTarget.Error"/>.</summary>
         public bool AllFailed { get; set; }
 
-        /// <summary>True when at least one expected item remains retryable → <see cref="BatchCompletionTarget.NeedsRun"/>.</summary>
-        public bool HasUnresolvedSentinels => this.UnresolvedRetryableCount > 0;
+        /// <summary>True when at least one expected item has no terminal successful output.</summary>
+        public bool HasUnresolvedSentinels => this.UnresolvedCount > 0;
 
         /// <summary>The lifecycle target the completion should transition to.</summary>
         public BatchCompletionTarget Target { get; set; }
@@ -69,7 +66,7 @@ namespace SmartHopper.Core.ComponentBase.Cores
     /// <summary>
     /// Pure decision logic for <c>CompleteBatchAndTransition</c>: given the set of
     /// expected sentinel ids, per-id resolution/failure facts and the delivered
-    /// result count, computes resolved/retryable counts and the lifecycle target.
+    /// result count, computes resolved/unresolved counts and the lifecycle target.
     /// Kept Grasshopper-free so the accounting rules are directly unit-testable —
     /// the component only maps the target onto the state machine and surfaces
     /// diagnostics.
@@ -82,7 +79,7 @@ namespace SmartHopper.Core.ComponentBase.Cores
         /// <param name="expectedIds">
         /// Sentinel customIds submitted upstream, or <c>null</c> when the
         /// expectation is unknown — then delivered-body counting applies and no
-        /// item is classified retryable.
+        /// item is treated as retryable work.
         /// </param>
         /// <param name="isResolved">Predicate: did this expected id's sentinel get replaced inside its unit fragment?</param>
         /// <param name="providerFailedIds">Ids the provider reported as terminally failed; never retried.</param>
@@ -104,33 +101,34 @@ namespace SmartHopper.Core.ComponentBase.Cores
             var hasErrors = hasProviderErrors || decodeErrorCount > 0;
 
             int resolvedCount;
-            int unresolvedRetryableCount;
+            int unresolvedCount;
             if (expectedIds != null)
             {
                 resolvedCount = expectedIds.Count(id => isResolved(id));
-                unresolvedRetryableCount = expectedIds.Count(id =>
+                unresolvedCount = expectedIds.Count(id =>
                     !isResolved(id) && !(providerFailedIds?.Contains(id) ?? false));
             }
             else
             {
                 resolvedCount = Math.Max(0, resultCount - decodeErrorCount);
-                unresolvedRetryableCount = 0;
+                unresolvedCount = 0;
             }
 
             var allFailed = completionFailed
                 || (!hasResults && hasErrors)
-                || (expectedIds?.Count > 0 && resolvedCount == 0 && hasErrors);
+                || (expectedIds?.Count > 0 && resolvedCount == 0 && hasErrors)
+                || (expectedIds == null && hasResults && decodeErrorCount >= resultCount);
 
+            // Missing or undecodable work is terminal accounting, not a retry
+            // trigger. Re-running paid provider work requires an explicit new run.
             var target = allFailed
                 ? BatchCompletionTarget.Error
-                : unresolvedRetryableCount > 0
-                    ? BatchCompletionTarget.NeedsRun
-                    : BatchCompletionTarget.Completed;
+                : BatchCompletionTarget.Completed;
 
             return new BatchCompletionAssessment
             {
                 ResolvedCount = resolvedCount,
-                UnresolvedRetryableCount = unresolvedRetryableCount,
+                UnresolvedCount = unresolvedCount,
                 AllFailed = allFailed,
                 Target = target,
             };

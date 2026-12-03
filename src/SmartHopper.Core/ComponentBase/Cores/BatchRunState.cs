@@ -19,6 +19,7 @@
 using System;
 using System.Collections.Generic;
 using Newtonsoft.Json.Linq;
+using SmartHopper.Core.ComponentBase.Batch;
 using SmartHopper.ProviderSdk.AICall.Batch;
 using SmartHopper.ProviderSdk.AICall.Core.Requests;
 using SmartHopper.ProviderSdk.AICall.Metrics;
@@ -71,6 +72,13 @@ namespace SmartHopper.Core.ComponentBase.Cores
         /// <see cref="ResetForNextRun"/>.
         /// </summary>
         public AIBatchSubmission Submission { get; set; }
+
+        /// <summary>
+        /// Durable recovery manifest captured once the batch submission boundary is complete.
+        /// This is the authoritative topology/identity source for file-based recovery and
+        /// survives completion until cached outputs are explicitly cleared.
+        /// </summary>
+        public BatchRunManifest Manifest { get; set; }
 
         /// <summary>
         /// Name of the provider that actually executed the submitted batch, captured
@@ -274,17 +282,6 @@ namespace SmartHopper.Core.ComponentBase.Cores
                 : this.Submission?.SubmittedAt;
 
         /// <summary>
-        /// Results of a manual file import staged for the collect-only fallback:
-        /// the payload bodies re-keyed to the freshly collected customIds. Held
-        /// (not dispatched) until the caller has installed the sentinel trees, so
-        /// completion can never observe an empty reconstruction map.
-        /// </summary>
-        public IReadOnlyDictionary<string, JObject> StagedImportResults { get; set; }
-
-        /// <summary>Diagnostic messages staged alongside <see cref="StagedImportResults"/>.</summary>
-        public List<SHRuntimeMessage> StagedImportMessages { get; set; }
-
-        /// <summary>
         /// Wall-clock seconds elapsed from submission to completion, consumed by
         /// <c>FinishResults</c> to stamp <c>AIMetrics.CompletionTime</c>.
         /// Per-run scratch.
@@ -349,8 +346,6 @@ namespace SmartHopper.Core.ComponentBase.Cores
             this.CollectedOutputs = null;
             this.DecodeErrors = null;
             this.CompletionFailed = false;
-            this.StagedImportResults = null;
-            this.StagedImportMessages = null;
 
             // A new run invalidates a still-pending submission belonging to the
             // previous one: its captured epoch no longer matches, so the late
@@ -367,6 +362,7 @@ namespace SmartHopper.Core.ComponentBase.Cores
         public void ResetForRestoration()
         {
             this.Submission = null;
+            this.Manifest = null;
             this.SubmittedProviderName = null;
             this.SubmittedModels = null;
             this.SubmittedRoles = null;

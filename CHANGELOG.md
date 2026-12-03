@@ -14,11 +14,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Added durable, exportable batch manifests for AI batch components: submitted batch identity, custom ids, sentinel output topology, decode context, item attribution, and input provenance are now captured as one versioned JSON contract. The component menu can download the manifest while one exists or load a manifest when none exists; clearing cached outputs clears the manifest as well.
+
 ### Changed
 
 - Release notes and community documentation no longer reference GitHub Discussions, which has been discontinued for this repository; feedback and feature requests now point to GitHub Issues, and community support to the McNeel forum (`smarthopper` tag).
 
 ### Fixed
+- Fixed manual batch-result recovery after reopening or losing local batch state. Imports no longer recollect live inputs or use the fragile collect-only fallback: manifest-matched results decode into their original branches, unmatched results are still emitted in a final plain-list recovery branch, missing work never resubmits automatically, and result metrics keep the provider/model identity carried by the batch file.
 - Fixed the AI Extra Settings component expiring downstream components mid-solution: parameter rebuilds caused by provider switches or file reloads now skip surgery entirely when the existing parameter structure already matches (refreshing metadata in place instead), and genuinely needed rebuilds are deferred via `ScheduleSolution` so they execute outside any running solution instead of unregistering inputs inside it.
 
 - Single-value inputs (one branch holding exactly one item, whatever the branch path shape) now broadcast uniformly to every iteration of richer inputs instead of creating phantom processing branches: components receiving structured file paths alongside default-valued settings no longer emit extra null output items, and the spurious branch-mismatch remark no longer fires for this supported one-to-many case.

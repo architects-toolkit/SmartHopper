@@ -1,0 +1,62 @@
+# BatchRunManifest
+
+`src/SmartHopper.Core/ComponentBase/Batch/BatchRunManifest.cs`
+
+Versioned recovery contract for one submitted batch run. The manifest is captured when the batch submission boundary completes — after the provider accepts the batch and sentinel trees are installed — and is the durable source of truth for batch recovery.
+
+## Why it exists
+
+Batch recovery must not recreate a processing run just to discover which results belong where. The manifest preserves the submission-time facts independently of current component inputs:
+
+- provider, batch id, serialized request, and submission timestamp;
+- submitted custom ids in order, with model, metrics role, and unit key when known;
+- sentinel output topology: output parameter → branches → sentinel items;
+- input hash/branch-count snapshot and provider selection;
+- component-specific decode context required to interpret results.
+
+Polling, save/reopen, exported manifests, and manual provider-result imports all use this same conceptual artifact.
+
+## Lifecycle
+
+```text
+batch accepted + sentinel trees installed
+  → manifest captured
+  → persisted inside the .gh file
+  → optionally exported as JSON
+  → used to decode/provider-result recovery
+  → kept until cached outputs are cleared or a new batch supersedes it
+```
+
+- **Download batch manifest** is visible on AI batch components and enabled only while a local manifest exists.
+- **Load batch manifest from file** is visible too, but enabled only when no local manifest exists.
+- **Clear cached outputs** also clears the manifest. This is the explicit destructive action required before loading a different manifest.
+- Loading a manifest restores topology, decode context, item attribution, and input provenance. It does not inspect live inputs and does not start provider polling by itself.
+
+## Result-file recovery contract
+
+Manual result import never recollects inputs and never submits new paid work.
+
+| Case | Output behavior |
+| --- | --- |
+| Manifest topology matches artifact ids | Decoded results are placed at their original sentinel positions |
+| Partial match | Matched ids use original positions; unmatched ids are appended in one final plain-list branch |
+| Unknown ids | All unknown ids are appended in that final plain-list branch |
+| No manifest/topology or zero matches | Every imported result is emitted in one plain-list branch |
+| Missing expected ids | Their branches remain empty; missing work is not resubmitted automatically |
+| Provider selection changed | Recovery still uses the manifest/submission provider for parsing, decoding, and metrics identity |
+
+The recovery branch is a normal branch in the primary output tree. Results are decoded through the same component batch pipeline as provider-polled completions whenever possible, so users receive usable typed outputs rather than an internal artifact they cannot access.
+
+## Persistence and schema
+
+Schema version `1` is stored as camel-case JSON. The same JSON representation is used for `.gh` persistence and user-exported manifest files. Files written before the manifest contract are migrated in memory from the legacy scattered batch keys on read; new saves write the manifest as the canonical recovery metadata while active-polling compatibility keys remain during the migration period.
+
+## Cost-safety rule
+
+Batch completion and result-file import are terminal recovery boundaries, never hidden retry triggers. Partial, missing, mismatched, or decode-failed items surface warnings/errors, but SmartHopper does not resubmit them automatically. The user must explicitly run the component again to purchase new provider work.
+
+## Metadata
+
+- Source Code: See source repository.
+- Since Version: 2.1.0
+- Documentation Maintainer: Marc Roca Musach

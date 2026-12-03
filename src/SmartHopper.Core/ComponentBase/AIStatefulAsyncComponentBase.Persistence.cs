@@ -153,6 +153,14 @@ namespace SmartHopper.Core.ComponentBase
 
             try
             {
+                // Persist the durable recovery manifest independently of whether the
+                // provider batch is still active. It is the authoritative topology and
+                // identity contract for manual result recovery after reopening.
+                if (this._batchState.Manifest != null)
+                {
+                    writer.SetString(PersistenceKeys.BatchRunManifest, this._batchState.Manifest.ToCompactJson());
+                }
+
                 // Persist batch state so polling can resume after file close/reopen
                 if (this._batchState.Submission != null)
                 {
@@ -277,6 +285,19 @@ namespace SmartHopper.Core.ComponentBase
             var restoredActiveSubmission = false;
             try
             {
+                if (reader.ItemExists(PersistenceKeys.BatchRunManifest))
+                {
+                    try
+                    {
+                        this.InstallBatchManifest(BatchRunManifest.FromJson(reader.GetString(PersistenceKeys.BatchRunManifest)));
+                    }
+                    catch (Exception manifestEx)
+                    {
+                        Logger.For<AIStatefulAsyncComponentBase>().Error($"[AIStatefulAsync] Failed to restore batch manifest: {manifestEx.Message}");
+                        this.SetPersistentRuntimeMessage("batch_manifest_read_error", GH_RuntimeMessageLevel.Warning, $"Error restoring batch manifest: {manifestEx.Message}", false);
+                    }
+                }
+
                 if (reader.ItemExists(PersistenceKeys.BatchId))
                 {
                     var batchId = reader.GetString(PersistenceKeys.BatchId);
@@ -467,6 +488,14 @@ namespace SmartHopper.Core.ComponentBase
                 this.SetPersistentRuntimeMessage("batch_read_error", GH_RuntimeMessageLevel.Error, $"Error restoring batch state: {ex.Message}", false);
             }
 
+            // Legacy migration: files written before the manifest contract carry the
+            // same facts as scattered keys. Capture them once into the durable model;
+            // new saves write the manifest as the canonical recovery representation.
+            if (this._batchState.Manifest == null)
+            {
+                this._batchState.Manifest = this.CaptureBatchRunManifest();
+            }
+
             this.MarkNeedsRunForOrphanedSentinels();
 
             // Restore-before-resume invariant: polling resumes only after ALL
@@ -558,12 +587,109 @@ namespace SmartHopper.Core.ComponentBase
                 this.LoadResultsFromFile();
             });
 
+            var downloadManifestItem = Menu_AppendItem(menu, "Download batch manifest", (s, e) =>
+            {
+                this.DownloadBatchManifest();
+            });
+            downloadManifestItem.Enabled = this._batchState.Manifest != null;
+
+            var loadManifestItem = Menu_AppendItem(menu, "Load batch manifest from file", (s, e) =>
+            {
+                this.LoadBatchManifestFromFile();
+            });
+            loadManifestItem.Enabled = this._batchState.Manifest == null;
+
             // Only available when in processing batch state
             var checkBatchItem = Menu_AppendItem(menu, "Check batch status", (s, e) =>
             {
                 this.CheckBatchStatus();
             });
             checkBatchItem.Enabled = this._batchState.Submission != null;
+        }
+
+        /// <summary>
+        /// Exports the durable batch manifest to a user-selected JSON file.
+        /// </summary>
+        private void DownloadBatchManifest()
+        {
+            var manifest = this._batchState.Manifest;
+            if (manifest == null)
+            {
+                return;
+            }
+
+            using var dialog = new SaveFileDialog
+            {
+                Filter = "SmartHopper batch manifest (*.json)|*.json|All files (*.*)|*.*",
+                Title = "Download Batch Manifest",
+                FileName = string.IsNullOrWhiteSpace(manifest.BatchId)
+                    ? "batch-manifest.json"
+                    : $"batch-manifest-{manifest.BatchId}.json",
+                OverwritePrompt = true,
+            };
+            if (dialog.ShowDialog() != DialogResult.OK)
+            {
+                return;
+            }
+
+            try
+            {
+                File.WriteAllText(dialog.FileName, manifest.ToJson());
+            }
+            catch (Exception ex)
+            {
+                this.SetPersistentRuntimeMessage(
+                    "batch_manifest_write_error",
+                    GH_RuntimeMessageLevel.Error,
+                    $"Error writing batch manifest: {ex.Message}",
+                    false);
+            }
+        }
+
+        /// <summary>
+        /// Imports a durable batch manifest exported from this or another compatible component.
+        /// Loading is intentionally blocked while a local manifest exists; clearing cached
+        /// outputs is the explicit destructive operation that also clears recovery metadata.
+        /// </summary>
+        private void LoadBatchManifestFromFile()
+        {
+            if (this._batchState.Manifest != null)
+            {
+                return;
+            }
+
+            using var dialog = new OpenFileDialog
+            {
+                Filter = "SmartHopper batch manifest (*.json)|*.json|All files (*.*)|*.*",
+                Title = "Load Batch Manifest",
+                CheckFileExists = true,
+                Multiselect = false,
+            };
+            if (dialog.ShowDialog() != DialogResult.OK)
+            {
+                return;
+            }
+
+            try
+            {
+                var manifest = BatchRunManifest.FromJson(File.ReadAllText(dialog.FileName));
+                this.InstallBatchManifest(manifest);
+                this.ClearOnePersistentRuntimeMessage("batch_manifest_read_error");
+                this.SetPersistentRuntimeMessage(
+                    "batch_manifest_loaded",
+                    GH_RuntimeMessageLevel.Remark,
+                    $"Batch manifest loaded ({manifest.GetSubmittedCustomIds().Count} submitted item(s), {manifest.GetTopologyCustomIds().Count} topology item(s)).",
+                    false);
+                this.ExpireSolutionCooperative();
+            }
+            catch (Exception ex)
+            {
+                this.SetPersistentRuntimeMessage(
+                    "batch_manifest_read_error",
+                    GH_RuntimeMessageLevel.Error,
+                    $"Error loading batch manifest: {ex.Message}",
+                    false);
+            }
         }
 
         /// <summary>
@@ -632,9 +758,9 @@ namespace SmartHopper.Core.ComponentBase
         /// <summary>
         /// Shared batch-results import pipeline: parses raw provider result
         /// payloads, takes over completion ownership from any in-flight local
-        /// poll, and either finalizes directly (expected sentinel ids matched)
-        /// or triggers a collect-only re-collection run that rebuilds sentinel
-        /// trees before the staged results finalize.
+        /// poll, reconstructs topology from the durable batch manifest when one
+        /// exists, and always materializes unmatched results in a final plain-list
+        /// recovery branch. It never recollects live inputs or submits new paid work.
         /// </summary>
         /// <remarks>
         /// <b>Threading:</b> must be invoked on the Grasshopper UI thread —
@@ -652,18 +778,15 @@ namespace SmartHopper.Core.ComponentBase
             var outcome = new Cores.BatchImportOutcome();
             try
             {
-                var hasSentinels = this._batchState.SentinelTrees != null && this._batchState.SentinelTrees.Count > 0;
-
                 if (contents == null || contents.Count == 0)
                 {
-                    outcome.Error = "No result contents were provided.";
+                    outcome.Error = "No batch result file contents were provided.";
                     return outcome;
                 }
 
-                // Resolve provider: the one attached to the active submission,
-                // else the provider that last submitted/executed (covers a
-                // restored or already-completed batch), else the live selection.
-                var providerName = this._batchState.Submission?.ProviderName
+                var manifest = this._batchState.Manifest;
+                var providerName = manifest?.ProviderName
+                    ?? this._batchState.Submission?.ProviderName
                     ?? this._batchState.SubmittedProviderName
                     ?? this.GetActualAIProviderName();
                 outcome.ProviderName = providerName;
@@ -672,32 +795,22 @@ namespace SmartHopper.Core.ComponentBase
                 if (provider is not IAIBatchProvider batchProvider)
                 {
                     outcome.Error = $"Provider '{providerName}' does not support batch results.";
-                    this.SetPersistentRuntimeMessage(
-                        "load_results_error",
-                        GH_RuntimeMessageLevel.Error,
-                        outcome.Error,
-                        false);
+                    this.SetPersistentRuntimeMessage("load_results_error", GH_RuntimeMessageLevel.Error, outcome.Error, false);
                     return outcome;
                 }
 
                 AIBatchStatus status;
                 try
                 {
-                    status = batchProvider.ParseBatchResultsFiles(contents, this._batchState.Submission?.BatchId);
+                    status = batchProvider.ParseBatchResultsFiles(contents, manifest?.BatchId ?? this._batchState.Submission?.BatchId);
                 }
                 catch (Exception ex)
                 {
                     outcome.Error = $"Provider '{providerName}' failed to parse loaded files: {ex.Message}";
-                    this.SetPersistentRuntimeMessage(
-                        "load_results_error",
-                        GH_RuntimeMessageLevel.Error,
-                        outcome.Error,
-                        false);
+                    this.SetPersistentRuntimeMessage("load_results_error", GH_RuntimeMessageLevel.Error, outcome.Error, false);
                     return outcome;
                 }
 
-                // Append filesystem read errors as SHRuntimeMessages; the provider
-                // has no visibility into disk I/O.
                 var messages = status.Messages?.ToList() ?? new List<SHRuntimeMessage>();
                 if (readErrors != null)
                 {
@@ -711,79 +824,56 @@ namespace SmartHopper.Core.ComponentBase
                     }
                 }
 
-                // Determine whether sentinels we have are usable for the loaded results.
-                //
-                // _batchSentinelIds is the set of custom_ids the current in-memory sentinel
-                // tree expects (persisted to .ghx and restored on open). When it matches the
-                // loaded file, we can finalize directly. Otherwise we trigger a collect-only
-                // run that lets the component's normal processing rebuild sentinel trees
-                // from scratch, then re-maps results in order.
-                var expectedIds = this._batchState.SentinelIds;
-                var loadedIds = status.Results?.Keys;
-                var loadedTotal = status.Results?.Count ?? 0;
-                var expectedTotal = expectedIds?.Count ?? 0;
-                var matchedIds = hasSentinels && expectedIds != null && expectedIds.Count > 0 && loadedIds != null
-                    ? loadedIds.Where(expectedIds.Contains).ToList()
-                    : new List<string>();
-                var matched = matchedIds.Count;
-                outcome.LoadedCount = loadedTotal;
-                outcome.ExpectedCount = expectedTotal;
-                outcome.MatchedCount = matched;
-
-                Logger.For<AIStatefulAsyncComponentBase>().Trace($"[AIStatefulAsync] ImportBatchResultContents: provider={providerName}, " +
-                    $"results={loadedTotal}, messages={messages.Count}, hasSentinels={hasSentinels}, matched={matched}/{expectedTotal}");
-
-                if (loadedTotal == 0)
+                var resultIds = status.Results?.Keys.ToList() ?? new List<string>();
+                outcome.LoadedCount = resultIds.Count;
+                if (resultIds.Count == 0)
                 {
-                    // Nothing parseable — an empty import takes no ownership:
-                    // report the failure but leave the in-flight poll and the
-                    // component state untouched so the user can retry.
-                    var detail = messages.Count > 0
-                        ? $" ({messages[0].Message})"
-                        : string.Empty;
+                    var detail = messages.Count > 0 ? $" ({messages[0].Message})" : string.Empty;
                     outcome.Error = $"No batch results could be parsed from the provided file(s).{detail}";
-                    this.SetPersistentRuntimeMessage(
-                        "load_results_error",
-                        GH_RuntimeMessageLevel.Error,
-                        outcome.Error,
-                        false);
+                    this.SetPersistentRuntimeMessage("load_results_error", GH_RuntimeMessageLevel.Error, outcome.Error, false);
                     return outcome;
                 }
 
-                // Pre-flight the chosen mode BEFORE taking completion
-                // ownership: the collect-only fallback needs an active batch
-                // mode to rebuild the queue, and an import that cannot proceed
-                // must leave the live poll untouched.
-                //
-                // A direct finalize additionally requires every matched id to be
-                // resolvable — the customId → unitKey map and the unit's pending
-                // fragment must both exist in the result store. They are only
-                // persisted while a submission is in flight, so a matched id on
-                // a restored completed component is stale bookkeeping:
-                // finalizing it directly resolves nothing, the assessor counts
-                // the id unresolved, and the resulting NeedsRun resubmits paid
-                // work against already-published outputs. Unresolvable matches
-                // fall back to collect-only, which rebuilds a live mapping.
-                var canFinalizeDirectly = hasSentinels
-                    && matched > 0
-                    && matchedIds.All(id => this.ResultStore.CanResolveSentinel(id));
-                if (!canFinalizeDirectly && !this.IsBatchRequest())
+                // Recovery is topology reconstruction, never input recollection. The
+                // durable manifest supplies submitted positions when available; every
+                // unmatched artifact id is still materialized in a final plain-list branch.
+                var recovery = this.BuildRecoveryTopology(resultIds);
+                var originalIdSet = new HashSet<string>(recovery.OriginalTopologyIds, StringComparer.Ordinal);
+                var matchedIds = resultIds.Where(originalIdSet.Contains).ToList();
+                outcome.ExpectedCount = recovery.OriginalTopologyIds.Count;
+                outcome.MatchedCount = matchedIds.Count;
+
+                Logger.For<AIStatefulAsyncComponentBase>().Trace($"[AIStatefulAsync] ImportBatchResultContents: provider={providerName}, results={resultIds.Count}, topology={recovery.OriginalTopologyIds.Count}, matched={outcome.MatchedCount}, recoveryBranch={recovery.UnmatchedIds.Count}");
+
+                if (!recovery.HadTopology)
                 {
-                    outcome.Error = "Cannot rebuild the sentinel mapping: batch mode is not active on this component (Batch tier disabled, or the selected provider/model does not support batch). Re-enable batch mode or align the file's custom_ids with the expected sentinel ids and retry.";
-                    this.SetPersistentRuntimeMessage(
-                        "load_results_error",
-                        GH_RuntimeMessageLevel.Error,
-                        outcome.Error,
-                        false);
-                    return outcome;
+                    messages.Add(new SHRuntimeMessage(
+                        SHRuntimeMessageSeverity.Warning,
+                        SHRuntimeMessageOrigin.Worker,
+                        SHMessageCode.ReturnInvalid,
+                        $"No batch manifest topology is available; all {resultIds.Count} result(s) were placed in the final plain-list recovery branch."));
+                }
+                else if (recovery.UnmatchedIds.Count > 0)
+                {
+                    messages.Add(new SHRuntimeMessage(
+                        SHRuntimeMessageSeverity.Warning,
+                        SHRuntimeMessageOrigin.Worker,
+                        SHMessageCode.ReturnInvalid,
+                        $"{recovery.UnmatchedIds.Count} result(s) did not match the batch topology and were placed in the final plain-list recovery branch."));
                 }
 
-                // Single completion owner: the import supersedes local polling.
-                // Detach the poll timer, drop the installed submission (keeping
-                // its provider for decode/metrics) and invalidate in-flight
-                // callbacks — including a still-pending provider submit — so
-                // nothing can finalize the same run again. The remote batch is
-                // left alone upstream.
+                var missingCount = recovery.OriginalTopologyIds.Count(id => !status.Results.ContainsKey(id));
+                if (missingCount > 0)
+                {
+                    messages.Add(new SHRuntimeMessage(
+                        SHRuntimeMessageSeverity.Warning,
+                        SHRuntimeMessageOrigin.Worker,
+                        SHMessageCode.ConversionFailed,
+                        $"{missingCount} expected batch result(s) are missing from the loaded file(s); those branch(es) will remain empty. Missing work is not resubmitted automatically."));
+                }
+
+                // Single completion owner: the import supersedes local polling. The
+                // remote provider batch is intentionally left untouched upstream.
                 var priorSubmission = this._batchState.Submission;
                 if (priorSubmission != null || this._batchState.PendingSubmissionEpoch >= 0)
                 {
@@ -798,106 +888,65 @@ namespace SmartHopper.Core.ComponentBase
                     this.StopBatchPollTimer(priorSubmission);
                 }
 
-                // Direct path: sentinels are present and at least some custom_ids match.
-                if (canFinalizeDirectly)
-                {
-                    if (matched < expectedTotal)
-                    {
-                        messages.Add(new SHRuntimeMessage(
-                            SHRuntimeMessageSeverity.Warning,
-                            SHRuntimeMessageOrigin.Worker,
-                            SHMessageCode.ConversionFailed,
-                            $"Only {matched}/{expectedTotal} expected sentinels matched the loaded file(s); " +
-                            $"{expectedTotal - matched} output branch(es) will retain their sentinel placeholders."));
-                    }
+                // Decode with the provider that owns the artifact/manifest rather than
+                // the live component selection. Provider selection changes therefore do
+                // not block recovery or rewrite the metrics identity.
+                this._batchState.SubmittedProviderName = providerName;
+                this._batchState.SentinelTrees = recovery.SentinelTrees;
+                this._batchState.SentinelIds = new HashSet<string>(
+                    this.ExtractTopologyCustomIds(recovery.SentinelTrees),
+                    StringComparer.Ordinal);
+                this._batchState.CompletionTime = manifest?.SubmittedAt != null
+                    ? Math.Max(0.0, (DateTimeOffset.UtcNow - manifest.SubmittedAt.Value).TotalSeconds)
+                    : 0.0;
 
-                    var effectiveResults = status.Results;
-                    this.StateManager.SuppressInputChangesForNextSolve();
-                    Rhino.RhinoApp.InvokeOnUiThread(() =>
-                    {
-                        try
-                        {
-                            this.ClearPersistentRuntimeMessages();
-                            this._batchState.CompletionTime ??= 0.0;
-                            this.CompleteBatchAndTransition(effectiveResults, messages, expectedIds, forceState: true);
-                            this.CommitRunInputSnapshot();
-                        }
-                        catch (Exception ex)
-                        {
-                            this.SetPersistentRuntimeMessage(
-                                "load_results_error",
-                                GH_RuntimeMessageLevel.Error,
-                                $"Error processing loaded results: {ex.Message}",
-                                false);
-                            this.StateManager.ForceState(ComponentState.Error);
-                            this.ExpireSolutionCooperative();
-                        }
-                    });
-                    outcome.Success = true;
-                    outcome.Mode = Cores.BatchImportOutcome.ImportMode.Direct;
+                if (manifest?.DecodeContext != null)
+                {
+                    this.RestoreBatchDecodeContext(manifest.DecodeContext.DeepClone() as JObject);
+                }
+
+                // A manual import is a fresh terminal completion boundary. Decode
+                // diagnostics and metrics from any prior failed/completed recovery
+                // must not leak into the assessment of this artifact.
+                this._batchState.DecodeErrors = null;
+                this._batchState.CompletionFailed = false;
+                this.PersistedMetricsList = null;
+
+                try
+                {
+                    this.ClearPersistentRuntimeMessages();
+                    this.CompleteBatchAndTransition(status.Results, messages, null, forceState: true);
+
+                    // Manual recovery is an explicit override: publish the artifact for
+                    // the component as it exists now without recollecting or re-running
+                    // live inputs. Acknowledge the current input revision so the next
+                    // solve does not silently turn recovery into a paid rerun.
+                    this.StateManager.CommitHashes();
+                    this.CommitProviderChange();
+                }
+                catch (Exception ex)
+                {
+                    this.SetPersistentRuntimeMessage(
+                        "load_results_error",
+                        GH_RuntimeMessageLevel.Error,
+                        $"Error processing loaded results: {ex.Message}",
+                        false);
+                    this.StateManager.ForceState(ComponentState.Error);
+                    this.ExpireSolutionCooperative();
+                    outcome.Error = ex.Message;
                     return outcome;
                 }
 
-                // Fallback path: sentinels missing or custom_ids don't match.
-                // Stage loaded results and trigger a collect-only run so the component's
-                // normal processing rebuilds sentinel trees, then SubmitBatchQueueAsync
-                // re-maps our staged results to fresh custom IDs (order-based) and
-                // finalizes through the same OnBatchFinalized pipeline.
-                Logger.For<AIStatefulAsyncComponentBase>().Trace($"[AIStatefulAsync] ImportBatchResultContents: Triggering collect-only fallback run (hasSentinels={hasSentinels}, matched={matched})");
-
-                messages.Add(new SHRuntimeMessage(
-                    SHRuntimeMessageSeverity.Warning,
-                    SHRuntimeMessageOrigin.Worker,
-                    SHMessageCode.ReturnInvalid,
-                    $"Sentinel mapping unavailable; loaded {loadedTotal} result(s) will be mapped to input branches in order. " +
-                    "This assumes the input structure hasn't changed since the batch was submitted."));
-
-                this._pendingFileLoadedResults = status.Results;
-                this._pendingFileLoadMessages = messages;
-                this._batchCollectOnly = true;
-
-                // Suppress input-change detection so the forced solve is not misclassified.
-                this.StateManager.SuppressInputChangesForNextSolve();
-
-                // Trigger the component's normal processing path on the UI thread.
-                // ForceState(Processing) followed by ExpireSolution runs OnStateProcessing,
-                // which spawns the worker → RunProcessingAsync → TrySubmitBatchAsync →
-                // SubmitBatchQueueAsync (collect-only branch) → CompleteSubmissionSetup
-                // drains the staged results after the sentinel trees are installed.
-                Rhino.RhinoApp.InvokeOnUiThread(() =>
-                {
-                    try
-                    {
-                        this.ClearPersistentRuntimeMessages();
-                        this.StateManager.ForceState(ComponentState.Processing);
-                        this.ExpireSolutionCooperative();
-                    }
-                    catch (Exception ex)
-                    {
-                        this._batchCollectOnly = false;
-                        this._pendingFileLoadedResults = null;
-                        this._pendingFileLoadMessages = null;
-                        this.SetPersistentRuntimeMessage(
-                            "load_results_error",
-                            GH_RuntimeMessageLevel.Error,
-                            $"Error triggering collect-only fallback: {ex.Message}",
-                            false);
-                        this.StateManager.ForceState(ComponentState.Error);
-                        this.ExpireSolutionCooperative();
-                    }
-                });
                 outcome.Success = true;
-                outcome.Mode = Cores.BatchImportOutcome.ImportMode.CollectOnly;
+                outcome.Mode = recovery.HadTopology
+                    ? Cores.BatchImportOutcome.ImportMode.Direct
+                    : Cores.BatchImportOutcome.ImportMode.PlainList;
                 return outcome;
             }
             catch (Exception ex)
             {
                 outcome.Error = $"Error loading results files: {ex.Message}";
-                this.SetPersistentRuntimeMessage(
-                    "load_results_error",
-                    GH_RuntimeMessageLevel.Error,
-                    outcome.Error,
-                    false);
+                this.SetPersistentRuntimeMessage("load_results_error", GH_RuntimeMessageLevel.Error, outcome.Error, false);
                 return outcome;
             }
         }

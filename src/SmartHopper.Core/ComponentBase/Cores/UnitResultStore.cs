@@ -836,6 +836,19 @@ namespace SmartHopper.Core.ComponentBase.Cores
         }
 
         /// <summary>
+        /// Gets a point-in-time copy of the customId → unit-key map for inclusion
+        /// in durable recovery metadata.
+        /// </summary>
+        /// <returns>Map snapshot keyed by custom id.</returns>
+        public Dictionary<string, string> GetCustomIdMapSnapshot()
+        {
+            lock (this._gate)
+            {
+                return new Dictionary<string, string>(this._customIdToUnitKey, StringComparer.Ordinal);
+            }
+        }
+
+        /// <summary>
         /// Serializes the customId → unitKey map for in-flight batch persistence.
         /// </summary>
         public JObject SerializeCustomIdMap()
