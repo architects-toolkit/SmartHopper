@@ -381,6 +381,7 @@ namespace SmartHopper.ProviderSdk.Tests.Providers.Gemini
         {
             var response = JObject.Parse(@"{
                 'candidates': [ { 'content': { 'role': 'model', 'parts': [ { 'text': 'ok' } ] }, 'finishReason': 'STOP' } ],
+                'modelVersion': 'gemini-test',
                 'usageMetadata': { 'promptTokenCount': 100, 'candidatesTokenCount': 10, 'cachedContentTokenCount': 40 }
             }");
 
@@ -393,6 +394,8 @@ namespace SmartHopper.ProviderSdk.Tests.Providers.Gemini
             Assert.Equal(40, metrics.Quantity(AIQuantityKey.CacheRead, AIPriceUnit.Token));
             Assert.Equal(60, metrics.Quantity(AIQuantityKey.TextInput, AIPriceUnit.Token));
             Assert.Equal(10, metrics.Quantity(AIQuantityKey.TextOutput, AIPriceUnit.Token));
+            Assert.Equal(GeminiProvider.Instance.Name, metrics.Provider);
+            Assert.Equal("gemini-test", metrics.Model);
         }
 
         /// <summary>

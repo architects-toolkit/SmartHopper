@@ -40,6 +40,7 @@ namespace SmartHopper.ProviderSdk.Tests.AIProviders
             var provider = new FakeOpenAICompatibleProvider();
             var response = new JObject
             {
+                ["model"] = "gpt-test",
                 ["choices"] = new JArray(new JObject { ["finish_reason"] = "stop" }),
                 ["usage"] = new JObject
                 {
@@ -57,6 +58,8 @@ namespace SmartHopper.ProviderSdk.Tests.AIProviders
             Assert.Equal(25, metrics.OutputTokensGeneration);
             Assert.Equal(15, metrics.OutputTokensReasoning);
             Assert.Equal(40, metrics.OutputTokens);
+            Assert.Equal(FakeOpenAICompatibleProvider.ProviderName, metrics.Provider);
+            Assert.Equal("gpt-test", metrics.Model);
             Assert.Equal("stop", metrics.FinishReason);
         }
 

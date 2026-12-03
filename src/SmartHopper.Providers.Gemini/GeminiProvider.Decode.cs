@@ -334,7 +334,11 @@ namespace SmartHopper.Providers.Gemini
                     return;
                 }
 
-                var metrics = new AIMetrics();
+                var metrics = new AIMetrics
+                {
+                    Provider = this.Name,
+                    Model = jObject["modelVersion"]?.ToString() ?? jObject["model"]?.ToString(),
+                };
 
                 var promptTokenCount = usageMetadata["promptTokenCount"]?.Value<int>() ?? 0;
                 if (promptTokenCount > 0)
