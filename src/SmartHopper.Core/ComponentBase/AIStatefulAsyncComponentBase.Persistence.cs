@@ -581,11 +581,13 @@ namespace SmartHopper.Core.ComponentBase
             // Add batch-related menu items
             Menu_AppendSeparator(menu);
 
-            // Always available: Load results from file
-            Menu_AppendItem(menu, "Load results from file", (s, e) =>
+            // Keep actions in execution order: inspect the active batch, preserve
+            // its manifest, restore a missing manifest, then import result payloads.
+            var checkBatchItem = Menu_AppendItem(menu, "Check batch status", (s, e) =>
             {
-                this.LoadResultsFromFile();
+                this.CheckBatchStatus();
             });
+            checkBatchItem.Enabled = this._batchState.Submission != null;
 
             var downloadManifestItem = Menu_AppendItem(menu, "Download batch manifest", (s, e) =>
             {
@@ -599,12 +601,11 @@ namespace SmartHopper.Core.ComponentBase
             });
             loadManifestItem.Enabled = this._batchState.Manifest == null;
 
-            // Only available when in processing batch state
-            var checkBatchItem = Menu_AppendItem(menu, "Check batch status", (s, e) =>
+            // Always available: Load results from file
+            Menu_AppendItem(menu, "Load results from file", (s, e) =>
             {
-                this.CheckBatchStatus();
+                this.LoadResultsFromFile();
             });
-            checkBatchItem.Enabled = this._batchState.Submission != null;
         }
 
         /// <summary>
