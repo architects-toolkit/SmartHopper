@@ -77,36 +77,73 @@ runs:
           
           echo "Creating release section for version $VERSION ($DATE)"
           
-          # Extract Unreleased content
-          UNRELEASED_CONTENT=$(sed -n '/## \[Unreleased\]/,/## \[/p' "$CHANGELOG_PATH" | sed '1d;$d')
-          
-          # Check if there's any content to move
-          if [[ -z "$UNRELEASED_CONTENT" ]]; then
-            echo "No unreleased content found to create a release"
-            echo "updated=false" >> $GITHUB_OUTPUT
-            echo "unreleased-content=" >> $GITHUB_OUTPUT
-            exit 0
-          fi
-          
-          # Escape special characters for GitHub output
-          ESCAPED_CONTENT="${UNRELEASED_CONTENT//'%'/'%25'}"
-          ESCAPED_CONTENT="${ESCAPED_CONTENT//$'\n'/'%0A'}"
-          ESCAPED_CONTENT="${ESCAPED_CONTENT//$'\r'/'%0D'}"
-          
-          echo "unreleased-content=$ESCAPED_CONTENT" >> $GITHUB_OUTPUT
-          
-          # Create new release section
-          if [[ "$VERSION" == "Unreleased" ]]; then
-            # Special case: Re-create the Unreleased section
-            sed -i '/## \[Unreleased\]/,/## \[/d' "$CHANGELOG_PATH"
-            sed -i "s/# Changelog/# Changelog\n\n## [Unreleased]\n\n/" "$CHANGELOG_PATH"
-          else
-            # Normal case: Create a new version section
-            sed -i "s/## \[Unreleased\]/## [Unreleased]\n\n## [$VERSION] - $DATE/" "$CHANGELOG_PATH"
-          fi
-          
-          echo "Release section created for version $VERSION"
-          echo "updated=true" >> $GITHUB_OUTPUT
+          # Extract and move the Unreleased content with a real parser boundary.
+          # The previous sed range stopped at any level-2 heading. When a malformed
+          # AI rewrite embedded a duplicate "## [Unreleased]" heading, extraction
+          # stopped there, looked empty, and the release heading was never created.
+          VERSION="$VERSION" DATE="$DATE" CHANGELOG_PATH="$CHANGELOG_PATH" GITHUB_OUTPUT="$GITHUB_OUTPUT" python3 - <<'PY'
+        import os
+        import re
+        import sys
+
+        changelog_path = os.environ["CHANGELOG_PATH"]
+        version = os.environ["VERSION"]
+        date = os.environ["DATE"]
+        output_path = os.environ["GITHUB_OUTPUT"]
+
+        with open(changelog_path, encoding="utf-8") as changelog_file:
+            changelog = changelog_file.read()
+
+        unreleased_match = re.search(r"^## \[Unreleased\][ \t]*$", changelog, re.MULTILINE)
+        if not unreleased_match:
+            print("Error: Unreleased section not found in CHANGELOG.md", file=sys.stderr)
+            raise SystemExit(1)
+
+        # Only a numbered release heading terminates the section. Another malformed
+        # Unreleased heading is content corruption to remove, not a boundary.
+        release_match = re.search(r"^## \[\d+\.\d+[^\]\n]*\][ \t]*(?:-[ \t]*\d{4}-\d{2}-\d{2})?[ \t]*$", changelog[unreleased_match.end():], re.MULTILINE)
+        section_end = unreleased_match.end() + release_match.start() if release_match else len(changelog)
+        raw_content = changelog[unreleased_match.end():section_end]
+
+        content_lines = []
+        for line in raw_content.splitlines():
+            if re.fullmatch(r"## \[Unreleased\]\s*", line.strip()):
+                continue
+            content_lines.append(line)
+
+        content = "\n".join(content_lines).strip("\n")
+        content = re.sub(r"\n{3,}", "\n\n", content).strip("\n")
+
+        if not content.strip():
+            print("No unreleased content found to create a release")
+            with open(output_path, "a", encoding="utf-8") as output:
+                output.write("updated=false\n")
+                output.write("unreleased-content=\n")
+            raise SystemExit(0)
+
+        # Preserve the existing single-line output-command escaping contract.
+        escaped_content = content.replace("%", "%25").replace("\n", "%0A").replace("\r", "%0D")
+        with open(output_path, "a", encoding="utf-8") as output:
+            output.write(f"unreleased-content={escaped_content}\n")
+
+        if version == "Unreleased":
+            # Historical special case: recreate an empty Unreleased section.
+            replacement = "## [Unreleased]\n\n"
+        else:
+            replacement = (
+                "## [Unreleased]\n\n"
+                f"## [{version}] - {date}\n\n"
+                f"{content}\n\n"
+            )
+
+        updated_changelog = changelog[:unreleased_match.start()] + replacement + changelog[section_end:]
+        with open(changelog_path, "w", encoding="utf-8") as changelog_file:
+            changelog_file.write(updated_changelog)
+
+        print(f"Release section created for version {version}")
+        with open(output_path, "a", encoding="utf-8") as output:
+            output.write("updated=true\n")
+        PY
           
         elif [[ "$ACTION" == "add-line" ]]; then
           if [[ -z "${{ inputs.section }}" ]]; then
@@ -138,9 +175,10 @@ runs:
             exit 1
           fi
           
-          # Check if the section exists in Unreleased
+          # Check if the section exists in Unreleased. Like release creation,
+          # only a numbered release heading terminates the section.
           SECTION_PATTERN="### $SECTION"
-          UNRELEASED_CONTENT=$(sed -n '/## \[Unreleased\]/,/## \[/p' "$CHANGELOG_PATH")
+          UNRELEASED_CONTENT=$(awk '/^## \[Unreleased\]/{found=1; next} /^## \[[0-9]+\.[0-9]+/{if(found) exit} found{print}' "$CHANGELOG_PATH")
           
           if echo "$UNRELEASED_CONTENT" | grep -q "$SECTION_PATTERN"; then
             # Section exists, append the line

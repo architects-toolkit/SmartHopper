@@ -62,7 +62,9 @@ runs:
           exit 0
         fi
 
-        UNRELEASED=$(awk '/^## \[Unreleased\]/{found=1; next} /^## \[/{if(found) exit} found{print}' "$CHANGELOG_PATH")
+        # Only a numbered release heading terminates the section. A malformed
+        # duplicate Unreleased heading must not make the content look empty.
+        UNRELEASED=$(awk '/^## \[Unreleased\]/{found=1; next} /^## \[[0-9]+\.[0-9]+/{if(found) exit} found{print}' "$CHANGELOG_PATH")
         if [[ -z "$UNRELEASED" ]]; then
           echo "::notice::No [Unreleased] section found or it is empty"
           echo "empty=true" >> "$GITHUB_OUTPUT"
@@ -219,6 +221,29 @@ runs:
         if not simplified or not simplified.strip():
             with open(output_path, "a", encoding="utf-8") as output:
                 output.write("skipped-reason=no simplifications needed\n")
+            raise SystemExit(0)
+
+        # Models sometimes include the section heading even though the prompt asks
+        # only for the content between headings. Accept that single leading heading,
+        # but reject any remaining level-2 changelog heading: inserting one here
+        # would corrupt the release boundary and make later release extraction empty.
+        simplified_lines = simplified.strip().splitlines()
+        if simplified_lines and re.fullmatch(r"## \[Unreleased\]\s*", simplified_lines[0].strip()):
+            simplified_lines = simplified_lines[1:]
+            while simplified_lines and not simplified_lines[0].strip():
+                simplified_lines.pop(0)
+            simplified = "\n".join(simplified_lines).strip()
+
+        if not simplified:
+            print("::warning::AI simplified section was empty after removing its duplicate heading; leaving the changelog untouched.", file=sys.stderr)
+            with open(output_path, "a", encoding="utf-8") as output:
+                output.write("skipped-reason=empty AI simplified section\n")
+            raise SystemExit(0)
+
+        if re.search(r"^## \[", simplified, re.MULTILINE):
+            print("::warning::AI simplified section contains an unexpected level-2 changelog heading; leaving the changelog untouched.", file=sys.stderr)
+            with open(output_path, "a", encoding="utf-8") as output:
+                output.write("skipped-reason=AI response contained changelog headings\n")
             raise SystemExit(0)
 
         with open(changelog_path, encoding="utf-8") as changelog_file:
