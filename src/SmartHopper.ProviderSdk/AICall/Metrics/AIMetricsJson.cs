@@ -130,6 +130,7 @@ namespace SmartHopper.ProviderSdk.AICall.Metrics
                 {
                     Provider = obj["ai_provider"]?.ToString(),
                     Model = obj["ai_model"]?.ToString(),
+                    IsBatch = obj["batch"]?.Value<bool>() == true ? true : (bool?)null,
                     Quantities = quantities,
                     EstimatedCosts = estimated,
                     ReportedCosts = reported,
@@ -137,7 +138,6 @@ namespace SmartHopper.ProviderSdk.AICall.Metrics
                     CompletionTime = obj["completion_time"]?.Value<double>() ?? 0.0,
                     CompletedAt = completedAt,
                     ExecutionId = obj["execution_id"]?.ToString(),
-                    IsBatch = obj["batch"]?.Value<bool>() == true ? true : (bool?)null,
                     DataCount = obj["data_count"]?.Value<int>(),
                     IterationsCount = obj["iterations_count"]?.Value<int>(),
                     Role = obj["role"]?.ToString(),

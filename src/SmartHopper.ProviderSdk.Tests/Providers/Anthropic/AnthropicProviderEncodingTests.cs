@@ -311,6 +311,7 @@ namespace SmartHopper.ProviderSdk.Tests.Providers.Anthropic
                     { 'type': 'redacted_thinking', 'data': 'opaque-blob' },
                     { 'type': 'text', 'text': 'Final answer.' }
                 ],
+                'model': 'claude-sonnet-5-5',
                 'stop_reason': 'end_turn',
                 'usage': { 'input_tokens': 10, 'output_tokens': 50, 'output_tokens_details': { 'thinking_tokens': 30 } }
             }");
@@ -327,6 +328,8 @@ namespace SmartHopper.ProviderSdk.Tests.Providers.Anthropic
             Assert.Equal(2, thinking.Count);
             Assert.Equal("sig-abc", thinking[0]?["signature"]?.ToString());
             Assert.Equal("opaque-blob", thinking[1]?["data"]?.ToString());
+            Assert.Equal("Anthropic", text.Metrics.Provider);
+            Assert.Equal("claude-sonnet-5-5", text.Metrics.Model);
             Assert.Equal(30, text.Metrics.Quantity(AIQuantityKey.InternalReasoning, AIPriceUnit.Token));
         }
 

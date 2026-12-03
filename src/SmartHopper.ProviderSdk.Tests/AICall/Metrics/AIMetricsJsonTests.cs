@@ -165,9 +165,15 @@ namespace SmartHopper.ProviderSdk.Tests.AICall.Metrics
         [Fact(DisplayName = "batch flag emitted only for batch metrics and round-trips")]
         public void BatchFlag_RoundTrip()
         {
-            var batch = AIMetricsJson.ToJson(SampleMetrics() with { IsBatch = true });
+            var batch = AIMetricsJson.ToJson(SampleMetrics() with
+            {
+                IsBatch = true,
+                EstimatedCosts = new Dictionary<string, decimal> { ["USD"] = 0.01m },
+            });
             Assert.True(batch["batch"]!.Value<bool>());
-            Assert.True(AIMetricsJson.FromJson(batch)!.IsBatch);
+            var parsedBatch = AIMetricsJson.FromJson(batch)!;
+            Assert.True(parsedBatch.IsBatch);
+            Assert.Equal(0.01m, parsedBatch.EstimatedCosts["USD"]);
 
             var sync = AIMetricsJson.ToJson(SampleMetrics());
             Assert.Null(sync["batch"]);

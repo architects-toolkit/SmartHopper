@@ -30,6 +30,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Removed pre-manifest scattered batch-state persistence and migration. Older files do not resume or migrate legacy batch keys; users can explicitly rerun the component or import provider batch results through the safe recovery path.
 
 ### Fixed
+- Fixed imported Anthropic batch metrics losing estimated cost: catalogue-derived cost caches are now recomputed when immutable metrics are stamped with batch identity, and Anthropic decoding preserves the provider and response-reported model needed to select the correct batch pricing tier.
 - Fixed active batch save/reopen recovery: batch submission and manual recovery now dirty the owning Grasshopper document so close prompts for a save, document close detaches zombie polling without discarding the durable manifest, and a restored in-flight batch remains in `Processing` instead of being demoted to `NeedsRun` merely because its paid outputs do not exist locally yet.
 - Added short component instance identifiers to AI batch/state lifecycle logs so events from multiple components of the same type can be correlated reliably.
 - Fixed Anthropic debug request-shape diagnostics being emitted at Error severity; they are now trace-only diagnostics and no longer appear as false provider errors in the Rhino command line.

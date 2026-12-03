@@ -1131,6 +1131,8 @@ namespace SmartHopper.Providers.Anthropic
 
                 return new AIMetrics
                 {
+                    Provider = this.Name,
+                    Model = response["model"]?.ToString(),
                     Quantities = quantities,
                     FinishReason = response["stop_reason"]?.ToString() ?? string.Empty,
                 };
