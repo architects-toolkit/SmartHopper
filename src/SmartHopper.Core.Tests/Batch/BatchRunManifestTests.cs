@@ -41,7 +41,6 @@ namespace SmartHopper.Core.Tests.Batch
             {
                 BatchId = "batch-1",
                 ProviderName = "MistralAI",
-                SerializedRequest = "{\"request\":true}",
                 SubmittedAt = new DateTimeOffset(2026, 12, 3, 10, 30, 0, TimeSpan.Zero),
                 ProviderSelection = "MistralAI",
                 InputHashes = new Dictionary<string, int> { ["Input"] = 123, ["Run"] = 456 },

@@ -8,7 +8,7 @@ Versioned recovery contract for one submitted batch run. The manifest is capture
 
 Batch recovery must not recreate a processing run just to discover which results belong where. The manifest preserves the submission-time facts independently of current component inputs:
 
-- provider, batch id, serialized request, and submission timestamp;
+- provider, batch id, and submission timestamp;
 - submitted custom ids in order, with model, metrics role, and unit key when known;
 - sentinel output topology: output parameter → branches → sentinel items;
 - input hash/branch-count snapshot and provider selection;

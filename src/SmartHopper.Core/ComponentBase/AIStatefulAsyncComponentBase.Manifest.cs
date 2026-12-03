@@ -64,7 +64,6 @@ namespace SmartHopper.Core.ComponentBase
             {
                 BatchId = submission?.BatchId,
                 ProviderName = submission?.ProviderName ?? this._batchState.SubmittedProviderName,
-                SerializedRequest = submission?.SerializedRequest,
                 SubmittedAt = this._batchState.SubmissionTimestamp ?? submission?.SubmittedAt,
                 ProviderSelection = this._batchState.RunProviderSelection ?? this.SelectedProviderName,
                 InputHashes = this._batchState.RunInputHashes != null

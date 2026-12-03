@@ -560,27 +560,25 @@ namespace SmartHopper.Core.ComponentBase
                 var sentinelTrees = this.DeriveSentinelTreesFromCollectedOutputs();
                 if (sentinelTrees.Count == 0)
                 {
-                    Logger.For<AIStatefulAsyncComponentBase>().Error("[AIStatefulAsync] OnWorkerCompleted: batch queue is populated but no sentinel-bearing output was collected — run cannot be submitted");
+                    Logger.For<AIStatefulAsyncComponentBase>().Warning("[AIStatefulAsync] OnWorkerCompleted: batch queue is populated but no sentinel-bearing output was collected — submitting with plain-list recovery semantics");
                     this.SetPersistentRuntimeMessage(
-                        "batch_orphaned_queue",
-                        GH_RuntimeMessageLevel.Error,
-                        "Deferred batch work was collected but could not be mapped to any output; the run cannot be submitted.",
+                        "batch_topology_missing",
+                        GH_RuntimeMessageLevel.Warning,
+                        "Batch output topology could not be captured. Results will be placed in a final plain-list recovery branch; they will not be discarded.",
                         false);
                 }
-                else
-                {
-                    Logger.For<AIStatefulAsyncComponentBase>().Trace($"[AIStatefulAsync] OnWorkerCompleted: submitting {this._batchState.Queue.Count} queued request(s) via parent-owned handoff ({sentinelTrees.Count} sentinel tree(s))");
 
-                    // Mark the submission in flight SYNCHRONOUSLY, before the
-                    // provider HTTP call begins: every lifecycle guard keys off
-                    // BatchInFlight, so the window between queue consumption and
-                    // Submission assignment can no longer spawn phantom workers
-                    // or race the run to Completed. The epoch is captured here on
-                    // the UI thread — inside the pooled task it could already be
-                    // stale.
-                    var submitEpoch = this._batchState.BeginPendingSubmission();
-                    _ = Task.Run(() => this.SubmitCollectedBatchAsync(sentinelTrees, submitEpoch));
-                }
+                Logger.For<AIStatefulAsyncComponentBase>().Trace($"[AIStatefulAsync] OnWorkerCompleted: submitting {this._batchState.Queue.Count} queued request(s) via parent-owned handoff ({sentinelTrees.Count} sentinel tree(s))");
+
+                // Mark the submission in flight SYNCHRONOUSLY, before the
+                // provider HTTP call begins: every lifecycle guard keys off
+                // BatchInFlight, so the window between queue consumption and
+                // Submission assignment can no longer spawn phantom workers
+                // or race the run to Completed. The epoch is captured here on
+                // the UI thread — inside the pooled task it could already be
+                // stale.
+                var submitEpoch = this._batchState.BeginPendingSubmission();
+                _ = Task.Run(() => this.SubmitCollectedBatchAsync(sentinelTrees, submitEpoch));
 
                 // Either way do NOT fall through to normal completion: a failed
                 // submission transitions to Error via FailDeferredSubmission /

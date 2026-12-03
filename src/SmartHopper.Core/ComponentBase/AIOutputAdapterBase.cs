@@ -517,8 +517,23 @@ namespace SmartHopper.Core.ComponentBase
         {
             var dict = new Dictionary<string, IReadOnlyList<IGH_Goo>>(mappings?.Count ?? 0);
             if (mappings == null) return dict;
+
+            // Batch collection receives a transport placeholder rather than real
+            // domain output. It must bypass validating/transforming extractors:
+            // those extractors own real provider responses, but parsing the sentinel
+            // as JSON/text/etc. can drop it and destroy the submission topology.
+            // The placeholder is never published; it only preserves positions until
+            // batch completion replaces it with decoded output.
+            var sentinelText = aiReturn?.Body?.GetLastAssistantText();
+            var isBatchSentinel = BatchSentinel.TryExtract(sentinelText, out _);
             foreach (var m in mappings)
             {
+                if (isBatchSentinel)
+                {
+                    dict[m.ParamName] = new IGH_Goo[] { new GH_String(sentinelText) };
+                    continue;
+                }
+
                 var items = aiReturn != null ? m.Extractor?.Invoke(aiReturn) : null;
                 dict[m.ParamName] = items?.Where(i => i != null).ToList()
                     ?? (IReadOnlyList<IGH_Goo>)Array.Empty<IGH_Goo>();
@@ -886,13 +901,11 @@ namespace SmartHopper.Core.ComponentBase
                         }
                     }
 
-                    // Submit to batch or finalize synchronously
-                    var batchSubmitted = await this._parent.TrySubmitBatchAsync(
-                        primaryMapping.ParamName,
-                        new Dictionary<string, GH_Structure<IGH_Goo>> { [primaryMapping.ParamName] = primaryTree },
-                        token).ConfigureAwait(false);
-
-                    if (!batchSubmitted)
+                    // Batch submission is owned by the parent completion boundary:
+                    // it derives topology for every output channel from the captured
+                    // processing trees and submits after the worker finishes. Only
+                    // finalize here when no deferred provider work was queued.
+                    if (!this._parent.HasBatchQueue)
                     {
                         this._parent.FinishResults(primaryMapping.ParamName, primaryTree, additionalOutputs.ToArray());
                     }

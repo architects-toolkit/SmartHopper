@@ -51,9 +51,6 @@ namespace SmartHopper.Core.ComponentBase.Batch
         /// <summary>Gets or sets the provider that submitted the batch.</summary>
         public string ProviderName { get; set; }
 
-        /// <summary>Gets or sets the serialized provider request payload.</summary>
-        public string SerializedRequest { get; set; }
-
         /// <summary>Gets or sets the original submission timestamp.</summary>
         public DateTimeOffset? SubmittedAt { get; set; }
 
