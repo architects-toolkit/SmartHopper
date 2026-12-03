@@ -160,6 +160,14 @@ namespace SmartHopper.Core.ComponentBase
         protected virtual bool AutoRestorePersistentOutputs => true;
 
         /// <summary>
+        /// Gets a value indicating whether restoration revived asynchronous work that is still
+        /// in flight even though it has not produced persistent outputs yet. Batch components
+        /// override this so the first post-open solve does not demote a restored remote run
+        /// merely because completion data is still upstream.
+        /// </summary>
+        protected virtual bool HasRestoredAsyncWorkInFlight => false;
+
+        /// <summary>
         /// Gets the default processing options used for data tree processing.
         /// </summary>
         protected virtual ProcessingOptions ComponentProcessingOptions => new ProcessingOptions
@@ -414,9 +422,14 @@ namespace SmartHopper.Core.ComponentBase
                         return;
                     }
                 }
-                else
+                else if (!RestoredStatePolicy.ShouldPreserveProcessingWithoutOutputs(
+                    this.persistentOutputs.Count,
+                    this.StateManager.CurrentState,
+                    this.HasRestoredAsyncWorkInFlight))
                 {
-                    // No outputs restored, transition to NeedsRun
+                    // No outputs restored and no resumable async work: transition to NeedsRun.
+                    // A restored in-flight batch is the exception — its outputs only exist
+                    // upstream until the resumed poll downloads them.
                     this.StateManager.RequestTransition(ComponentState.NeedsRun, TransitionReason.FileRestoration);
                     return;
                 }
