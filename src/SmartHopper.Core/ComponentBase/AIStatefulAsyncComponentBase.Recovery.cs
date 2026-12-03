@@ -40,73 +40,23 @@ namespace SmartHopper.Core.ComponentBase
         /// <returns>Recovery topology and matching statistics.</returns>
         private BatchRecoveryTopology BuildRecoveryTopology(IReadOnlyList<string> resultIds)
         {
-            var manifest = this._batchState.Manifest;
-            var sourceOutputs = manifest?.HasTopology == true
-                ? manifest.Outputs
-                : CaptureManifestOutputs(this._batchState.SentinelTrees);
-            var outputs = CloneManifestOutputs(sourceOutputs);
+            var componentOutputNames = this.Params?.Output?
+                .Where(p => p != null)
+                .Select(p => p.Name) ?? Enumerable.Empty<string>();
+            var plan = BatchRecoveryPlanner.Plan(
+                this._batchState.Manifest,
+                resultIds,
+                componentOutputNames,
+                this.GetFallbackPrimaryOutputName());
+            var topologyManifest = new BatchRunManifest { Outputs = plan.Outputs };
 
-            // A manifest imported onto an incompatible component is not usable
-            // positional topology: its primary channel does not exist here. Treat
-            // it as absent rather than hiding every result inside an output tree
-            // the component can never publish; the artifact still degrades to the
-            // required plain-list recovery branch.
-            var componentOutputNames = new HashSet<string>(
-                this.Params?.Output?
-                    .Where(p => p != null)
-                    .Select(p => p.Name) ?? Enumerable.Empty<string>(),
-                StringComparer.Ordinal);
-            if (!outputs.Any(o => o.Branches.Count > 0 && componentOutputNames.Contains(o.ParamName)))
-            {
-                outputs = new List<BatchRunManifestOutput>();
-            }
-
-            var topologyIds = outputs
-                .SelectMany(o => o.Branches)
-                .SelectMany(b => b.Items)
-                .Select(i => BatchSentinel.TryExtract(i, out var id) ? id : null)
-                .Where(id => !string.IsNullOrEmpty(id))
-                .Distinct(StringComparer.Ordinal)
-                .ToList();
-            var topologyIdSet = new HashSet<string>(topologyIds, StringComparer.Ordinal);
-            var unmatched = (resultIds ?? new List<string>())
-                .Where(id => !string.IsNullOrEmpty(id) && !topologyIdSet.Contains(id))
-                .Distinct(StringComparer.Ordinal)
-                .ToList();
-
-            var primaryOutputName = outputs.FirstOrDefault(o => o.Branches.Count > 0)?.ParamName
-                ?? this.GetFallbackPrimaryOutputName();
-            var primary = outputs.FirstOrDefault(o => string.Equals(o.ParamName, primaryOutputName, StringComparison.Ordinal));
-            if (primary == null)
-            {
-                primary = new BatchRunManifestOutput { ParamName = primaryOutputName };
-                outputs.Insert(0, primary);
-            }
-
-            if (unmatched.Count > 0)
-            {
-                var recoveryPath = GetRecoveryBranchPath(primary);
-                var branch = primary.Branches.FirstOrDefault(b => (b.Path ?? Array.Empty<int>()).SequenceEqual(recoveryPath));
-                if (branch == null)
-                {
-                    branch = new BatchRunManifestBranch { Path = recoveryPath };
-                    primary.Branches.Add(branch);
-                }
-
-                foreach (var id in unmatched)
-                {
-                    branch.Items.Add(BatchSentinel.Wrap(id));
-                }
-            }
-
-            var topologyManifest = new BatchRunManifest { Outputs = outputs };
             return new BatchRecoveryTopology
             {
                 SentinelTrees = MaterializeManifestOutputs(topologyManifest),
-                PrimaryOutputName = primaryOutputName,
-                OriginalTopologyIds = topologyIds,
-                UnmatchedIds = unmatched,
-                HadTopology = topologyIds.Count > 0,
+                PrimaryOutputName = plan.PrimaryOutputName,
+                OriginalTopologyIds = plan.OriginalTopologyIds,
+                UnmatchedIds = plan.UnmatchedIds,
+                HadTopology = plan.HadTopology,
             };
         }
 
@@ -119,42 +69,14 @@ namespace SmartHopper.Core.ComponentBase
             return output?.Name ?? "Result";
         }
 
-        private static List<BatchRunManifestOutput> CloneManifestOutputs(List<BatchRunManifestOutput> source)
-        {
-            return (source ?? new List<BatchRunManifestOutput>()).Select(output => new BatchRunManifestOutput
-            {
-                ParamName = output.ParamName,
-                Branches = (output.Branches ?? new List<BatchRunManifestBranch>()).Select(branch => new BatchRunManifestBranch
-                {
-                    Path = (branch.Path ?? Array.Empty<int>()).ToArray(),
-                    Items = new List<string>(branch.Items ?? new List<string>()),
-                }).ToList(),
-            }).ToList();
-        }
-
-        private static int[] GetRecoveryBranchPath(BatchRunManifestOutput primary)
-        {
-            var maxRoot = -1;
-            foreach (var branch in primary.Branches)
-            {
-                var indices = branch.Path ?? Array.Empty<int>();
-                if (indices.Length > 0)
-                {
-                    maxRoot = Math.Max(maxRoot, indices[0]);
-                }
-            }
-
-            return new[] { maxRoot + 1 };
-        }
-
         /// <summary>Recovery topology plus artifact matching facts.</summary>
         private sealed class BatchRecoveryTopology
         {
             /// <summary>Gets or sets runtime sentinel trees.</summary>
-            public Dictionary<string, object> SentinelTrees { get; set; }
+            public Dictionary<string, object> SentinelTrees { get; set; } = new Dictionary<string, object>(StringComparer.Ordinal);
 
             /// <summary>Gets or sets the primary output name.</summary>
-            public string PrimaryOutputName { get; set; }
+            public string PrimaryOutputName { get; set; } = string.Empty;
 
             /// <summary>Gets or sets ids already represented by durable topology.</summary>
             public List<string> OriginalTopologyIds { get; set; } = new List<string>();

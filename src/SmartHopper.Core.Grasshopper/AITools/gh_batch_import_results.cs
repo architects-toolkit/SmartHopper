@@ -49,7 +49,7 @@ namespace SmartHopper.Core.Grasshopper.AITools
     ///   <item>Reads files on the Rhino host — annotated <c>openWorldHint</c>.</item>
     ///   <item>Never guesses the target: an explicit component instance GUID is required.</item>
     ///   <item>Identity-based import: payloads are matched by <c>custom_id</c>; the
-    ///   component decides direct vs collect-only fallback — the tool never
+    ///   component decides manifest-topology vs plain-list recovery — the tool never
     ///   performs positional mapping itself.</item>
     ///   <item>No implicit remote side effects: importing detaches the local poll
     ///   but never cancels or resubmits the remote job.</item>
@@ -65,7 +65,7 @@ namespace SmartHopper.Core.Grasshopper.AITools
         {
             yield return new AIMutatingTool(
                 name: "gh_batch_import_results",
-                description: "Import locally saved provider batch-result files (*.jsonl/*.json) into a stateful SmartHopper AI component that ran a batch (Batch tier). Results are matched by custom_id: when the component's expected sentinel ids match the file contents the run finalizes immediately; otherwise a collect-only recollection run rebuilds the mapping. Returns per-import statistics; result bodies are delivered as component outputs, never in the tool response. Requires the component instance GUID (from gh_get) and absolute file paths on the Rhino host.",
+                description: "Import locally saved provider batch-result files (*.jsonl/*.json) into a stateful SmartHopper AI component that ran a batch (Batch tier). Results are matched by custom_id: ids present in the batch manifest return to their original output positions, while unmatched ids — or all results when no topology exists — are materialized in a final plain-list recovery branch. No inputs are recollected and no paid work is resubmitted. Returns per-import statistics; result bodies are delivered as component outputs, never in the tool response. Requires the component instance GUID (from gh_get) and absolute file paths on the Rhino host.",
                 category: "Canvas.ComponentControl",
                 parametersSchema: @"{
                     ""type"": ""object"",

@@ -635,7 +635,7 @@ namespace SmartHopper.Core.ComponentBase
                         SHRuntimeMessageSeverity.Warning,
                         SHRuntimeMessageOrigin.Worker,
                         SHMessageCode.ConversionFailed,
-                        $"{missingCount} expected batch result(s) are missing from the loaded file(s); those branch(es) will remain empty. Missing work is not resubmitted automatically."));
+                        $"{missingCount} expected batch result(s) are missing from the loaded file(s); their output position(s) will remain unresolved. Missing work is not resubmitted automatically."));
                 }
 
                 // Single completion owner: the import supersedes local polling. The

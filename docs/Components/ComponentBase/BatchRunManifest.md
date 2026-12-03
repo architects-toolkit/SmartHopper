@@ -42,10 +42,10 @@ Manual result import never recollects inputs and never submits new paid work.
 | Partial match | Matched ids use original positions; unmatched ids are appended in one final plain-list branch |
 | Unknown ids | All unknown ids are appended in that final plain-list branch |
 | No manifest/topology or zero matches | Every imported result is emitted in one plain-list branch |
-| Missing expected ids | Their branches remain empty; missing work is not resubmitted automatically |
+| Missing expected ids | Their output positions remain unresolved; missing work is not resubmitted automatically |
 | Provider selection changed | Recovery still uses the manifest/submission provider for parsing, decoding, and metrics identity |
 
-The recovery branch is a normal branch in the primary output tree. Results are decoded through the same component batch pipeline as provider-polled completions whenever possible, so users receive usable typed outputs rather than an internal artifact they cannot access.
+The recovery branch is a normal branch in the primary output tree. Results are decoded through the same component batch pipeline as provider-polled completions whenever possible, so users receive usable typed outputs rather than an internal artifact they cannot access. The manifest is the only original-topology authority: a synthetic plain-list branch created by one recovery pass is runtime reconstruction state, not original topology, and is never promoted into manifest-matched positions on a later pass.
 
 ## Persistence and schema
 

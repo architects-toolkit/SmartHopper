@@ -140,25 +140,16 @@ remote job) is unreachable by construction:
   *Load results from file* menu entry and the `gh_batch_import_results` AI
   tool — detaches the local poll (including a still-pending submit), keeps
   the submitted provider for decode, invalidates in-flight callbacks and
-  passes the known expected ids to the completion accounting, so a
-  partially matching import counts its missing items correctly. The remote
-  job is left running upstream untouched. Ownership is only taken when the
-  import can proceed: an unparseable file (`loaded = 0`) or a fallback
-  without active batch mode returns an error without mutating run state.
-  The direct path additionally requires every matched id to be freshly
-  resolvable (`UnitResultStore.CanResolveSentinel` →
-  `SentinelResolution.CanResolve`: live customId→unitKey map AND pending
-  fragment AND not-already-resolved) — the map and fragments only persist
-  while a submission is in flight, so a sentinel id surviving on a
-  completed component is stale bookkeeping that would classify unresolved
-  and resubmit paid work. Unresolvable matches take the collect-only
-  fallback, whose armed run bypasses the committed result cache
-  (`BypassCommittedResultReuse` + `TryGetFragment(includeCommitted)`) so
-  units re-collect and emit fresh sentinels instead of letting the queue
-  run empty on cache hits. The collect-only arm is bounded to one
-  collection cycle — `ClearCollectOnlyArm` runs on
-  Completed/Error/Cancelled/cache-clear so a stale arm can never re-key
-  old results into an unrelated batch.
+  reconstructs outputs from the durable manifest topology. Ids present in
+  the topology return to their original positions; unmatched ids — or all
+  results when no topology exists — are appended to a final plain-list
+  recovery branch. The remote job is left running upstream untouched, live
+  inputs are never recollected, and no paid work is resubmitted. Ownership
+  is only taken when the import can proceed: an unparseable file
+  (`loaded = 0`) returns an error without mutating run state. The manifest
+  is the only topology authority; synthetic recovery branches produced by
+  an earlier import are not promoted into original topology on a later
+  import.
 - Submission failure transitions to `Error` and expires the solution; workers
   no longer decide publication from an ambiguous submission boolean.
 - `SetPersistentOutput` is the resolved-output boundary: sentinels resolvable

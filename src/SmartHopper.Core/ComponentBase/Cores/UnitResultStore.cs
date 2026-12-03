@@ -251,10 +251,9 @@ namespace SmartHopper.Core.ComponentBase.Cores
 
         /// <summary>
         /// Attempts to retrieve a stored fragment for a unit key, optionally
-        /// skipping the committed snapshot. A run that must re-collect live
-        /// units — the collect-only import arm — passes
+        /// skipping the committed snapshot. Cache-bypassing runs pass
         /// <paramref name="includeCommitted"/> = false so previously committed
-        /// results cannot satisfy the recollection, while within-run sharing
+        /// results cannot satisfy the execution, while within-run sharing
         /// between identical units keeps working through the run store.
         /// </summary>
         /// <param name="unitKey">The unit key.</param>
@@ -711,30 +710,6 @@ namespace SmartHopper.Core.ComponentBase.Cores
             lock (this._gate)
             {
                 return customId != null && this._resolvedSentinelIds.Contains(customId);
-            }
-        }
-
-        /// <summary>
-        /// Returns true when <see cref="ResolveSentinel"/> could write a decoded
-        /// result for the given customId into a live fragment right now: the
-        /// live customId → unitKey map and the unit's pending fragment both
-        /// exist and the id has not resolved yet. Already-resolved ids report
-        /// false — re-resolution is a dedup no-op — and the map plus pending
-        /// fragments are only persisted while a submission is in flight, so a
-        /// sentinel id surviving on a completed component is stale
-        /// bookkeeping. Callers must probe this before trusting an
-        /// expected-id match as finalizable in place.
-        /// </summary>
-        /// <param name="customId">Batch custom identifier.</param>
-        public bool CanResolveSentinel(string customId)
-        {
-            lock (this._gate)
-            {
-                return SentinelResolution.CanResolve(
-                    customId,
-                    this._customIdToUnitKey,
-                    this._resolvedSentinelIds,
-                    unitKey => this._run.ContainsKey(unitKey));
             }
         }
 

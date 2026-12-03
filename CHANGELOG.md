@@ -28,8 +28,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Removed the legacy worker-owned batch submission helper; all AI batch submission now uses the parent-owned completion boundary that captures topology for every output channel.
 - Removed serialized provider-request retention from `AIBatchSubmission`, batch persistence, and manifest recovery metadata. Provider request payloads are transport data only and are no longer stored in `.gh` files or exported manifests.
 - Removed pre-manifest scattered batch-state persistence and migration. Older files do not resume or migrate legacy batch keys; users can explicitly rerun the component or import provider batch results through the safe recovery path.
+- Removed the unused collect-only sentinel resolvability probe (`SentinelResolution`/`UnitResultStore.CanResolveSentinel`). Batch recovery now uses the durable manifest directly and no longer exposes the obsolete import machinery.
 
 ### Fixed
+- Fixed repeated topology-less batch-result imports being reclassified as manifest-matched imports: synthetic plain-list recovery branches are no longer promoted into original topology, so recovery warnings and import statistics remain accurate across repeated passes.
+- Fixed misleading batch recovery warning copy: missing or undecodable results now say their output positions remain unresolved instead of claiming entire branches are necessarily empty.
 - Fixed response-model provenance for OpenAI-compatible and Gemini providers: decoded metrics now preserve the provider and response-reported model, allowing exact server-resolved model attribution instead of relying only on the requested model.
 - Fixed imported Anthropic batch metrics losing estimated cost: catalogue-derived cost caches are now recomputed when immutable metrics are stamped with batch identity, and Anthropic decoding preserves the provider and response-reported model needed to select the correct batch pricing tier.
 - Fixed active batch save/reopen recovery: batch submission and manual recovery now dirty the owning Grasshopper document so close prompts for a save, document close detaches zombie polling without discarding the durable manifest, and a restored in-flight batch remains in `Processing` instead of being demoted to `NeedsRun` merely because its paid outputs do not exist locally yet.

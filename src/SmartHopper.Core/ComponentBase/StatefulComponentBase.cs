@@ -788,11 +788,7 @@ namespace SmartHopper.Core.ComponentBase
         /// <summary>
         /// Gets a value indicating whether the current run bypasses the
         /// committed result snapshot so every unit re-executes its function.
-        /// Within-run sharing between identical units is unaffected. The
-        /// collect-only batch import overrides this: its forced recollection
-        /// must queue fresh sentinel work instead of serving the cache the
-        /// import is meant to replace — otherwise nothing queues, the arm is
-        /// never consumed, and the staged results silently evaporate.
+        /// Within-run sharing between identical units is unaffected.
         /// </summary>
         protected virtual bool BypassCommittedResultReuse => false;
 

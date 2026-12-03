@@ -18,7 +18,6 @@
 
 namespace SmartHopper.Core.Tests.ComponentBase
 {
-    using System;
     using System.Collections.Generic;
     using System.Linq;
     using SmartHopper.Core.ComponentBase.Cores;
@@ -203,53 +202,5 @@ namespace SmartHopper.Core.Tests.ComponentBase
             Assert.Equal(42.5, orphans[0].Metrics.CompletionTime);
         }
 
-        [Fact(DisplayName = "SentinelResolution: pending map and fragment both required for resolvability")]
-        public void CanResolve_RequiresMapAndPendingFragment()
-        {
-            // The import pipeline gates its direct path on this probe: a matched
-            // sentinel id is only finalizable in place when the live customId →
-            // unitKey map AND the unit's pending fragment both exist. A sentinel
-            // id surviving on a completed component is stale bookkeeping — the
-            // pending fragment is not persisted once the run committed.
-            var map = new Dictionary<string, string>(StringComparer.Ordinal);
-            var resolved = new HashSet<string>(StringComparer.Ordinal);
-            var pendingUnits = new HashSet<string>(StringComparer.Ordinal);
-
-            bool CanResolve(string id) => SentinelResolution.CanResolve(id, map, resolved, pendingUnits.Contains);
-
-            Assert.False(CanResolve(null));
-            Assert.False(CanResolve("sh-x"));
-
-            // Mapped but no pending fragment — the restored-completed state that
-            // previously demoted the component to NeedsRun and resubmitted.
-            map["sh-x"] = "u0";
-            Assert.False(CanResolve("sh-x"));
-
-            // Pending fragment without a map entry — id never queued this run.
-            pendingUnits.Add("u1");
-            Assert.False(CanResolve("sh-x"));
-
-            // Live run: mapped and pending.
-            pendingUnits.Add("u0");
-            Assert.True(CanResolve("sh-x"));
-            Assert.False(CanResolve("sh-other"));
-        }
-
-        [Fact(DisplayName = "SentinelResolution: already-resolved is not freshly resolvable")]
-        public void CanResolve_AlreadyResolved_NotResolvable()
-        {
-            // Re-resolution is a dedup no-op that keeps the first result, so an
-            // import targeting an already-resolved id cannot place its data in
-            // place — it must take the collect-only path which rebuilds a fresh
-            // mapping. This keeps same-session re-imports consistent with the
-            // post-restart path instead of reporting success while ignoring
-            // the new data.
-            var map = new Dictionary<string, string>(StringComparer.Ordinal) { ["sh-x"] = "u0" };
-            var resolved = new HashSet<string>(StringComparer.Ordinal) { "sh-x" };
-            var pendingUnits = new HashSet<string>(StringComparer.Ordinal) { "u0" };
-
-            Assert.False(SentinelResolution.CanResolve("sh-x", map, resolved, pendingUnits.Contains));
-            Assert.False(SentinelResolution.CanResolve("sh-y", map, resolved, pendingUnits.Contains));
-        }
     }
 }
