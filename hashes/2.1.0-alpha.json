@@ -1,0 +1,34 @@
+{
+  "metadata": {
+    "platforms": [
+      "net7.0-windows",
+      "net7.0"
+    ],
+    "repository": "architects-toolkit/SmartHopper",
+    "buildNumber": "5",
+    "commitSha": "8d4f979805b2b91e8371af266dfbbd2d27ab0765"
+  },
+  "generated": "2026-12-03T16:50:29Z",
+  "version": "2.1.0-alpha",
+  "algorithm": "SHA-256",
+  "providers": {
+    "SmartHopper.Providers.Ollama.dll-net7.0": "753a53eff1782ea06402ec12904851c976ba43272a8cd14a03d0ba2adfc91d98",
+    "SmartHopper.Providers.OpenAI.dll-net7.0-windows": "22c781b0a9c4512372e1f0746c62d3d5cbf974ef5943f66e5e04a579e715716f",
+    "SmartHopper.Providers.Anthropic.dll-net7.0": "8f5f5f5b57866cfa53f47c610a406a44e40028db789fd76e9c966e054da8da0a",
+    "SmartHopper.Providers.LocalAI.dll-net7.0-windows": "addb0ad3e15bb6ff5ac803a5ba24ea2012064a18a392c0f4a553bcb2fd899aea",
+    "SmartHopper.DocumentRendering.dll-net7.0": "e2f502aa43eb8e6c40778ee32c2eacdef0b476fdd6f83ea4fba7c283d2581ea4",
+    "SmartHopper.Providers.DeepSeek.dll-net7.0-windows": "f3b0ec8e5fa177bb38dda4292ca0f342699d394f2f6b349b7cf306d92d3b05f4",
+    "SmartHopper.Providers.Anthropic.dll-net7.0-windows": "de2f76abd864fb44d4e5e7179b688f6f2cbd14537e54b8d2b3a63980c83abf94",
+    "SmartHopper.Providers.MistralAI.dll-net7.0": "a321e8f0f41f9aa34c47dd367e4834722177eb54b5abad9e1eab9d32eb10ed89",
+    "SmartHopper.Providers.LocalAI.dll-net7.0": "a92add741659c4708de8349afd9e39a70e82d3f85ec5911e34994df4a5fc29bf",
+    "SmartHopper.Providers.OpenRouter.dll-net7.0-windows": "3e1739b11e3ddd009ad05d2e1556262d9c58e6742890078044748423b7e99c20",
+    "SmartHopper.Providers.OpenAI.dll-net7.0": "81ce303f1cf73a9b5863fb04ee52c4e369c399703ce14c24d05c083ddb8d0a9b",
+    "SmartHopper.Providers.Gemini.dll-net7.0": "ffefe75788f7670ad934eff7b5669f5e6a7866f4bba65f9505ef1896989aba70",
+    "SmartHopper.Providers.MistralAI.dll-net7.0-windows": "6586362cf10d0ea277eddc3725e3a688d1c936632c973fc16d33f86fbca55cf1",
+    "SmartHopper.Providers.DeepSeek.dll-net7.0": "387dc9b578771dff5b4939be28ea3f838709ffa6201599cc4cb92b0089887e29",
+    "SmartHopper.DocumentRendering.dll-net7.0-windows": "bcd0a27a9a04e6603f5ab477b8cee8a9eb169ef52f507afe33a59219d5c8abd0",
+    "SmartHopper.Providers.OpenRouter.dll-net7.0": "fade056625bb4d175313448fd7eb4be464edc21c3daaec6fecf3f220d114bfe4",
+    "SmartHopper.Providers.Ollama.dll-net7.0-windows": "6a28fc70ba912bb78b029d439636c450b6e6fdb60ee09338ee57fc21b448816d",
+    "SmartHopper.Providers.Gemini.dll-net7.0-windows": "28b44df40e27257bc2ed3d97acdee2f5db540d81cfffccc57064decfddab6d84"
+  }
+}
