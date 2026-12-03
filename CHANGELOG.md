@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Fixed release-preparation changelog automation so malformed AI simplifications cannot duplicate the `[Unreleased]` heading or prevent the release section from being created.
+
 ## [2.1.0-alpha] - 2026-12-03
 
 Many thanks to the following contributors to this release:
