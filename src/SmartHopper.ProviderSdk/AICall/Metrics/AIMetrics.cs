@@ -101,17 +101,57 @@ namespace SmartHopper.ProviderSdk.AICall.Metrics
         /// serialized before the flag existed) — treated as regular pricing.
         /// </summary>
         [JsonProperty("batch", NullValueHandling = NullValueHandling.Ignore)]
-        public bool? IsBatch { get; init; }
+        public bool? IsBatch
+        {
+            get => this._isBatch;
+            init
+            {
+                if (this._isBatch != value)
+                {
+                    this._estimatedCosts = null;
+                }
+
+                this._isBatch = value;
+            }
+        }
+
+        private bool? _isBatch;
+        private string _provider;
+        private string _model;
 
         /// <summary>
         /// Gets or sets the provider used for the AI call.
         /// </summary>
-        public string Provider { get; init; }
+        public string Provider
+        {
+            get => this._provider;
+            init
+            {
+                if (!string.Equals(this._provider, value, StringComparison.Ordinal))
+                {
+                    this._estimatedCosts = null;
+                }
+
+                this._provider = value;
+            }
+        }
 
         /// <summary>
         /// Gets or sets the model used for the AI call.
         /// </summary>
-        public string Model { get; init; }
+        public string Model
+        {
+            get => this._model;
+            init
+            {
+                if (!string.Equals(this._model, value, StringComparison.Ordinal))
+                {
+                    this._estimatedCosts = null;
+                }
+
+                this._model = value;
+            }
+        }
 
         private Dictionary<string, double> _quantities;
 
@@ -126,9 +166,13 @@ namespace SmartHopper.ProviderSdk.AICall.Metrics
         public IReadOnlyDictionary<string, double> Quantities
         {
             get => this._quantities;
-            init => this._quantities = value != null
-                ? new Dictionary<string, double>(value, StringComparer.Ordinal)
-                : null;
+            init
+            {
+                this._quantities = value != null
+                    ? new Dictionary<string, double>(value, StringComparer.Ordinal)
+                    : null;
+                this._estimatedCosts = null;
+            }
         }
 
         private Dictionary<string, decimal> _reportedCosts;
@@ -160,6 +204,9 @@ namespace SmartHopper.ProviderSdk.AICall.Metrics
         /// <summary>
         /// Copy constructor: clones the quantity and cost dictionaries so
         /// <c>with</c> expressions never share mutable storage with the source.
+        /// Materialized estimated costs are preserved for provenance, but the
+        /// cost-aware init accessors clear them when provider, model, pricing
+        /// tier, or quantities change on the copy.
         /// </summary>
         /// <param name="original">The metrics to copy.</param>
         protected AIMetrics(AIMetrics original)
@@ -171,17 +218,17 @@ namespace SmartHopper.ProviderSdk.AICall.Metrics
             this.CompletionTime = original.CompletionTime;
             this.CompletedAt = original.CompletedAt;
             this.ExecutionId = original.ExecutionId;
-            this.IsBatch = original.IsBatch;
-            this.Provider = original.Provider;
-            this.Model = original.Model;
+            this._isBatch = original._isBatch;
+            this._provider = original._provider;
+            this._model = original._model;
             this._quantities = original._quantities != null
                 ? new Dictionary<string, double>(original._quantities, StringComparer.Ordinal)
                 : null;
-            this._reportedCosts = original._reportedCosts != null
-                ? new Dictionary<string, decimal>(original._reportedCosts, StringComparer.Ordinal)
-                : null;
             this._estimatedCosts = original._estimatedCosts != null
                 ? new Dictionary<string, decimal>(original._estimatedCosts, StringComparer.Ordinal)
+                : null;
+            this._reportedCosts = original._reportedCosts != null
+                ? new Dictionary<string, decimal>(original._reportedCosts, StringComparer.Ordinal)
                 : null;
             this.LastEffectiveTotalTokens = original.LastEffectiveTotalTokens;
         }
@@ -190,7 +237,9 @@ namespace SmartHopper.ProviderSdk.AICall.Metrics
         /// Gets the catalogue-derived estimated cost per currency.
         /// Calculated lazily by <see cref="AICostCalculator"/> from
         /// <see cref="Quantities"/> and the model's <see cref="AIModelPricing"/>
-        /// entries — never merged across currencies.
+        /// entries — never merged across currencies. <c>with</c> copies preserve
+        /// materialized costs for provenance, but changing provider, model,
+        /// pricing tier, or quantities invalidates them for recalculation.
         /// </summary>
         [JsonProperty("estimated_costs", NullValueHandling = NullValueHandling.Ignore)]
         public IReadOnlyDictionary<string, decimal> EstimatedCosts
@@ -257,6 +306,7 @@ namespace SmartHopper.ProviderSdk.AICall.Metrics
         {
             this._quantities ??= new Dictionary<string, double>(StringComparer.Ordinal);
             this._quantities[AIQuantityKey.Key(kind, unit)] = value;
+            this._estimatedCosts = null;
         }
 
         /// <summary>Gets or init-sets the number of cached input tokens (<c>cache_read/token</c>).</summary>
@@ -481,20 +531,24 @@ namespace SmartHopper.ProviderSdk.AICall.Metrics
 
             return this with
             {
-                Quantities = MergeQuantities(this.Quantities, other.Quantities),
-                EstimatedCosts = MergeCosts(this.EstimatedCosts, other.EstimatedCosts),
-                ReportedCosts = MergeCosts(this.ReportedCosts, other.ReportedCosts),
                 Provider = CombineCommaSeparated(this.Provider, other.Provider, "Unknown"),
                 Model = CombineCommaSeparated(this.Model, other.Model),
+
+                // Combined entries keep the batch flag only when both sides
+                // agree — a mixed batch/sync sum has no single pricing tier.
+                IsBatch = this.IsBatch == other.IsBatch ? this.IsBatch : null,
+                Quantities = MergeQuantities(this.Quantities, other.Quantities),
+
+                // Cost inputs must be assigned before explicitly merged costs:
+                // their init accessors invalidate any inherited estimate, then
+                // the combined snapshot re-establishes the merged sum.
+                EstimatedCosts = MergeCosts(this.EstimatedCosts, other.EstimatedCosts),
+                ReportedCosts = MergeCosts(this.ReportedCosts, other.ReportedCosts),
                 Role = CombineCommaSeparated(this.Role, other.Role),
                 FinishReason = other.FinishReason ?? this.FinishReason,
                 CompletionTime = this.CompletionTime + other.CompletionTime,
                 CompletedAt = MaxCompletedAt(this.CompletedAt, other.CompletedAt),
                 ExecutionId = null,
-
-                // Combined entries keep the batch flag only when both sides
-                // agree — a mixed batch/sync sum has no single pricing tier.
-                IsBatch = this.IsBatch == other.IsBatch ? this.IsBatch : null,
                 LastEffectiveTotalTokens = otherLast > 0 ? otherLast : this.LastEffectiveTotalTokens,
                 DataCount = dataCount,
                 IterationsCount = iterationsCount,

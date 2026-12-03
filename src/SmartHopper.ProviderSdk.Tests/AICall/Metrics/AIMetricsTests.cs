@@ -18,6 +18,7 @@
 
 namespace SmartHopper.ProviderSdk.Tests.AICall.Metrics
 {
+    using System.Collections.Generic;
     using SmartHopper.ProviderSdk.AICall.Metrics;
     using SmartHopper.ProviderSdk.AIModels;
     using SmartHopper.ProviderSdk.Tests.TestHelpers;
@@ -265,6 +266,75 @@ namespace SmartHopper.ProviderSdk.Tests.AICall.Metrics
             first = first.WithCombined(second);
 
             Assert.Equal(firstCost + secondCost, first.EstimatedCosts["USD"]);
+        }
+
+#if NET7_WINDOWS
+        [Fact(DisplayName = "EstimatedCost_RecomputesWhenBatchIdentityIsStamped [Windows]")]
+#else
+        [Fact(DisplayName = "EstimatedCost_RecomputesWhenBatchIdentityIsStamped [Core]")]
+#endif
+        public void EstimatedCost_RecomputesWhenBatchIdentityIsStamped()
+        {
+            ProviderSdkTestHelper.ResetCapabilityRegistry();
+            AIModelCapabilityRegistry.Instance.SetCapabilities(new AIModelCapabilities
+            {
+                Provider = "anthropic",
+                Model = "claude-sonnet-5-5",
+                Pricing = new AIModelPricing
+                {
+                    TextInput = 0.000002m,
+                    TextOutput = 0.00001m,
+                },
+                BatchPricing = new AIModelPricing
+                {
+                    TextInput = 0.000001m,
+                    TextOutput = 0.000005m,
+                },
+            });
+
+            // Batch decoding aggregates provider metrics before the batch pipeline
+            // stamps the batch tier. Aggregation legitimately touches EstimatedCosts
+            // while the metrics still look like a regular call; that provisional
+            // regular-tier cache must not survive into the stamped batch copy.
+            var decodedItem = new AIMetrics
+            {
+                Provider = "anthropic",
+                Model = "claude-sonnet-5-5",
+                InputTokensPrompt = 100,
+                OutputTokensGeneration = 50,
+                FinishReason = "end_turn",
+            };
+            var aggregatedBeforeStamping = new AIMetrics().WithCombined(decodedItem);
+            Assert.Equal(0.0007m, aggregatedBeforeStamping.EstimatedCosts["USD"]);
+
+            var stamped = aggregatedBeforeStamping with
+            {
+                Provider = "anthropic",
+                Model = "claude-sonnet-5-5",
+                IsBatch = true,
+            };
+
+            Assert.Equal(0.00035m, stamped.EstimatedCosts["USD"]);
+        }
+
+#if NET7_WINDOWS
+        [Fact(DisplayName = "EstimatedCost_PreservedAcrossNonCostMutations [Windows]")]
+#else
+        [Fact(DisplayName = "EstimatedCost_PreservedAcrossNonCostMutations [Core]")]
+#endif
+        public void EstimatedCost_PreservedAcrossNonCostMutations()
+        {
+            var metrics = new AIMetrics
+            {
+                Provider = "anthropic",
+                Model = "claude-sonnet-5-5",
+                InputTokensPrompt = 100,
+                EstimatedCosts = new Dictionary<string, decimal> { ["USD"] = 0.123m },
+            };
+
+            var replayed = metrics with { DataCount = 0, IterationsCount = 0, CompletionTime = 2.5 };
+
+            Assert.Equal(0.123m, replayed.EstimatedCosts["USD"]);
         }
 
 #if NET7_WINDOWS
