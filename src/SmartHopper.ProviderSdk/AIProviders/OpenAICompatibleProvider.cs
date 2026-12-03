@@ -158,6 +158,8 @@ namespace SmartHopper.ProviderSdk.AIProviders
 
                 return new AIMetrics
                 {
+                    Provider = this.Name,
+                    Model = response["model"]?.ToString(),
                     Quantities = quantities,
                     ReportedCosts = reportedCosts,
                     FinishReason = AIFinishReason.FromOpenAIResponse(response),
