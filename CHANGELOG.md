@@ -5,49 +5,40 @@ All notable changes to SmartHopper will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-# Changelog
-
-All notable changes to SmartHopper will be documented in this file.
-
-The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
-and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
-
 ## [Unreleased]
 
-### Added
+## [2.1.0-alpha] - 2026-12-03
 
-- Added durable, exportable batch manifests for AI batch components: submitted batch identity, custom ids, sentinel output topology, decode context, item attribution, and input provenance are now captured as one versioned JSON contract. The component menu can download the manifest while one exists or load a manifest when none exists; clearing cached outputs clears the manifest as well.
+Many thanks to the following contributors to this release:
+
+- [marc-romu](https://github.com/marc-romu)
+
+----
+
+### Added
+- Added exportable batch manifests for AI batch components: download or load manifests via the component menu to preserve batch data across sessions.
 
 ### Changed
-
-- Release notes and community documentation no longer reference GitHub Discussions, which has been discontinued for this repository; feedback and feature requests now point to GitHub Issues, and community support to the McNeel forum (`smarthopper` tag).
-
-
-### Removed
-
-- Removed the legacy worker-owned batch submission helper; all AI batch submission now uses the parent-owned completion boundary that captures topology for every output channel.
-- Removed serialized provider-request retention from `AIBatchSubmission`, batch persistence, and manifest recovery metadata. Provider request payloads are transport data only and are no longer stored in `.gh` files or exported manifests.
-- Removed pre-manifest scattered batch-state persistence and migration. Older files do not resume or migrate legacy batch keys; users can explicitly rerun the component or import provider batch results through the safe recovery path.
-- Removed the unused collect-only sentinel resolvability probe (`SentinelResolution`/`UnitResultStore.CanResolveSentinel`). Batch recovery now uses the durable manifest directly and no longer exposes the obsolete import machinery.
+- Updated community documentation to point feedback to GitHub Issues and support to the McNeel forum (`smarthopper` tag) instead of GitHub Discussions.
 
 ### Fixed
-- Fixed repeated topology-less batch-result imports being reclassified as manifest-matched imports: synthetic plain-list recovery branches are no longer promoted into original topology, so recovery warnings and import statistics remain accurate across repeated passes.
-- Fixed misleading batch recovery warning copy: missing or undecodable results now say their output positions remain unresolved instead of claiming entire branches are necessarily empty.
-- Fixed response-model provenance for OpenAI-compatible and Gemini providers: decoded metrics now preserve the provider and response-reported model, allowing exact server-resolved model attribution instead of relying only on the requested model.
-- Fixed imported Anthropic batch metrics losing estimated cost: catalogue-derived cost caches are now recomputed when immutable metrics are stamped with batch identity, and Anthropic decoding preserves the provider and response-reported model needed to select the correct batch pricing tier.
-- Fixed active batch save/reopen recovery: batch submission and manual recovery now dirty the owning Grasshopper document so close prompts for a save, document close detaches zombie polling without discarding the durable manifest, and a restored in-flight batch remains in `Processing` instead of being demoted to `NeedsRun` merely because its paid outputs do not exist locally yet.
-- Added short component instance identifiers to AI batch/state lifecycle logs so events from multiple components of the same type can be correlated reliably.
-- Fixed Anthropic debug request-shape diagnostics being emitted at Error severity; they are now trace-only diagnostics and no longer appear as false provider errors in the Rhino command line.
-- Fixed batch output-adapter submission topology: batch sentinel placeholders now bypass domain output extractors during collection, adapter batches use the parent-owned all-output submission handoff, and live completion uses the same plain-list recovery fallback as manual import when topology is absent or incomplete. Batch manifests no longer embed the full serialized provider request payload, avoiding oversized exports and unnecessary prompt/media disclosure.
-- Fixed manual batch-result recovery after reopening or losing local batch state. Imports no longer recollect live inputs or use the fragile collect-only fallback: manifest-matched results decode into their original branches, unmatched results are still emitted in a final plain-list recovery branch, missing work never resubmits automatically, and result metrics keep the provider/model identity carried by the batch file.
-- Fixed the AI Extra Settings component expiring downstream components mid-solution: parameter rebuilds caused by provider switches or file reloads now skip surgery entirely when the existing parameter structure already matches (refreshing metadata in place instead), and genuinely needed rebuilds are deferred via `ScheduleSolution` so they execute outside any running solution instead of unregistering inputs inside it.
+- Fixed batch result imports being misclassified as manifest-matched on repeated passes, keeping recovery warnings accurate.
+- Fixed misleading batch recovery warnings: messages now indicate unresolved output positions instead of claiming branches are empty.
+- Fixed model attribution in batch metrics for OpenAI-compatible and Gemini providers to show the exact server-resolved model.
+- Fixed missing cost estimates in imported Anthropic batch results by using the response-reported model for pricing.
+- Fixed batch state after save/reopen: documents prompt to save after batch operations, and restored in-flight batches stay in Processing state.
+- Added component instance IDs to batch lifecycle logs for easier correlation across multiple components.
+- Fixed false error messages in the Rhino command line: Anthropic debug diagnostics now appear as trace messages instead of errors.
+- Fixed batch output adapters and manifest exports: sentinel placeholders bypass extractors, and manifests no longer embed raw provider requests.
+- Fixed manual batch recovery after reopening files: manifest-matched results decode into original branches and preserve provider/model identity.
+- Fixed AI Extra Settings component expiring downstream components mid-solution: rebuilds now defer until the solution completes.
+- Fixed single-value inputs creating phantom branches: one-item branches now broadcast correctly to all iterations of richer inputs.
+- Fixed crashes on outdated components: incompatible parameter layouts now show an actionable error, and empty Settings inputs trigger warnings.
+- Fixed repeated "object expired during solution" errors when reopening files by deferring expirations until the solution completes.
 
-- Single-value inputs (one branch holding exactly one item, whatever the branch path shape) now broadcast uniformly to every iteration of richer inputs instead of creating phantom processing branches: components receiving structured file paths alongside default-valued settings no longer emit extra null output items, and the spurious branch-mismatch remark no longer fires for this supported one-to-many case.
-
-
-- Components saved by older versions whose parameter layout no longer matches the current code now surface an actionable error telling the user to replace the instance from the component panel, instead of crashing with an internal index error or looping on a misleading "recompute" message. The `AI Settings` component degrades gracefully on stale instances — inputs that do exist still produce settings — and downstream AI components now warn when a wired Settings input arrives empty instead of silently running with provider defaults.
-
-- Fixed repeated "The object expired during a solution" breakpoint dialogs, most visible when reopening files while SmartHopper infrastructure was still initializing. All solution expirations across the component base, settings/chat components, selection machinery, and canvas utilities now go through a central cooperative helper that defers expiration until the current solution finishes instead of crashing into it.
+### Removed
+- Stopped storing raw AI provider request payloads in saved files and exported manifests.
+- Dropped legacy batch-state migration from older files; rerun components or use manual recovery to import existing results.
 
 ## [2.0.1-alpha.2] - 2026-12-02
 
