@@ -36,11 +36,8 @@ namespace SmartHopper.Core.ComponentBase.Cores
             /// <summary>Expected sentinel ids matched loaded ids — the run finalized immediately.</summary>
             Direct,
 
-            /// <summary>
-            /// No usable sentinel mapping — a collect-only re-collection run was triggered;
-            /// the imported results finalize when that run submits its staged payload.
-            /// </summary>
-            CollectOnly,
+            /// <summary>No durable topology existed — every result was materialized in the plain-list recovery branch.</summary>
+            PlainList,
         }
 
         /// <summary>True when the import was accepted and applied (either mode).</summary>

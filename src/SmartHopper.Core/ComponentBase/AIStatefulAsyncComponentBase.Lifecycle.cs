@@ -300,13 +300,13 @@ namespace SmartHopper.Core.ComponentBase
             this._batchState.InvalidateAsyncWork();
 
             base.OnClearResultCache();
-            this.ClearCollectOnlyArm();
             this.StopBatchPollTimer();
             this._batchState.Submission = null;
             this._batchState.SubmittedProviderName = null;
             this._batchState.SubmittedModels = null;
             this._batchState.SubmittedRoles = null;
             this._batchState.SentinelTrees = null;
+            this._batchState.Manifest = null;
             this._batchState.Queue = null;
             this._batchState.SentinelIds = null;
         }
@@ -632,21 +632,15 @@ namespace SmartHopper.Core.ComponentBase
         }
 
         /// <inheritdoc/>
-        /// <remarks>
-        /// Runs ending without reaching <c>SubmitBatchQueueAsync</c> must drop
-        /// an armed collect-only import — see <see cref="ClearCollectOnlyArm"/>.
-        /// </remarks>
         protected override void OnEnteringCompleted()
         {
             base.OnEnteringCompleted();
-            this.ClearCollectOnlyArm();
         }
 
         /// <inheritdoc/>
         protected override void OnEnteringError()
         {
             base.OnEnteringError();
-            this.ClearCollectOnlyArm();
         }
 
         /// <inheritdoc/>
@@ -659,10 +653,6 @@ namespace SmartHopper.Core.ComponentBase
         /// </remarks>
         protected override void OnEnteringCancelled()
         {
-            // A collect-only arm never survives a run end — the run it was
-            // armed for died without consuming it, and a stale arm could
-            // otherwise re-key its loaded results into an unrelated batch.
-            this.ClearCollectOnlyArm();
             if (!this._batchState.BatchInFlight)
             {
                 return;

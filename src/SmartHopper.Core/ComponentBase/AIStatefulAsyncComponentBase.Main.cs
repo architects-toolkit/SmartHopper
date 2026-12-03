@@ -173,35 +173,6 @@ namespace SmartHopper.Core.ComponentBase
         /// </summary>
         private readonly BatchRunState _batchState = new BatchRunState();
 
-        /// <summary>
-        /// When true, <see cref="SubmitBatchQueueAsync"/> collects the batch queue and sentinel
-        /// trees from the component's normal processing, but does NOT submit to the provider.
-        /// Instead, it feeds <see cref="_pendingFileLoadedResults"/> through the normal completion
-        /// pipeline, mapping results to collected custom IDs in order.
-        /// Set by <see cref="ImportBatchResultContents"/> when sentinel trees are missing.
-        /// Bounded to a single collection cycle: cleared by <c>ClearCollectOnlyArm</c>
-        /// on every run end so a stale arm can never hijack an unrelated batch.
-        /// </summary>
-        private bool _batchCollectOnly;
-
-        /// <summary>
-        /// The collect-only import run must re-collect live units so the queue
-        /// and sentinel trees are rebuilt: serving the committed snapshot would
-        /// leave the queue empty, the arm unconsumed, and the staged results
-        /// dropped while the outcome reports success.
-        /// </summary>
-        protected override bool BypassCommittedResultReuse => this._batchCollectOnly;
-
-        /// <summary>
-        /// File-loaded batch results staged for order-based fallback mapping.
-        /// Populated by <see cref="ImportBatchResultContents"/> before triggering the collect-only run.
-        /// Consumed during the collect-only submission path; cleared with the arm on run end.
-        /// </summary>
-        private IReadOnlyDictionary<string, JObject> _pendingFileLoadedResults;
-
-        /// <summary>Messages staged alongside <see cref="_pendingFileLoadedResults"/>.</summary>
-        private List<SHRuntimeMessage> _pendingFileLoadMessages;
-
         /// <summary>Timer that fires batch status polls.</summary>
         private System.Threading.Timer _batchPollTimer;
 

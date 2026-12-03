@@ -254,25 +254,32 @@ namespace SmartHopper.Core.Tests.Batch
         }
 
 #if NET7_WINDOWS
-        [Fact(DisplayName = "BatchRunState.ResetForNextRun clears staged import state [Windows]")]
+        [Fact(DisplayName = "BatchRunState.ResetForNextRun preserves the durable manifest [Windows]")]
 #else
-        [Fact(DisplayName = "BatchRunState.ResetForNextRun clears staged import state [Core]")]
+        [Fact(DisplayName = "BatchRunState.ResetForNextRun preserves the durable manifest [Core]")]
 #endif
-        public void ResetForNextRun_ClearsStagedImportState()
+        public void ResetForNextRun_PreservesManifest()
         {
-            var state = new BatchRunState
-            {
-                StagedImportResults = new Dictionary<string, Newtonsoft.Json.Linq.JObject>
-                {
-                    ["c1"] = new Newtonsoft.Json.Linq.JObject(),
-                },
-                StagedImportMessages = new List<ProviderSdk.Diagnostics.SHRuntimeMessage>(),
-            };
+            var manifest = new global::SmartHopper.Core.ComponentBase.Batch.BatchRunManifest { BatchId = "batch-1" };
+            var state = new BatchRunState { Manifest = manifest };
 
             state.ResetForNextRun();
 
-            Assert.Null(state.StagedImportResults);
-            Assert.Null(state.StagedImportMessages);
+            Assert.Same(manifest, state.Manifest);
+        }
+
+#if NET7_WINDOWS
+        [Fact(DisplayName = "BatchRunState.ResetForRestoration clears the durable manifest [Windows]")]
+#else
+        [Fact(DisplayName = "BatchRunState.ResetForRestoration clears the durable manifest [Core]")]
+#endif
+        public void ResetForRestoration_ClearsManifest()
+        {
+            var state = new BatchRunState { Manifest = new global::SmartHopper.Core.ComponentBase.Batch.BatchRunManifest() };
+
+            state.ResetForRestoration();
+
+            Assert.Null(state.Manifest);
         }
     }
 }

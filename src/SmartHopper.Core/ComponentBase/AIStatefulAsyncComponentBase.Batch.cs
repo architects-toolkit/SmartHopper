@@ -363,6 +363,7 @@ namespace SmartHopper.Core.ComponentBase
             Logger.For<AIStatefulAsyncComponentBase>().Trace($"[AIStatefulAsync] ClearSentinelState: clearing _sentinelTrees (was {(this._batchState.SentinelTrees == null ? "null" : $"count={this._batchState.SentinelTrees.Count}")}) and _batchSentinelIds (was {(this._batchState.SentinelIds == null ? "null" : $"count={this._batchState.SentinelIds.Count}")})");
             this._batchState.SentinelTrees = null;
             this._batchState.SentinelIds = null;
+            this._batchState.Manifest = null;
             this._batchState.Queue = null;
             this._batchState.SubmittedProviderName = null;
             this._batchState.SubmittedModels = null;
@@ -489,67 +490,6 @@ namespace SmartHopper.Core.ComponentBase
 
             var queue = this._batchState.Queue;
             if (queue == null || queue.Count == 0) return false;
-
-            // Collect-only mode: LoadResultsFromFile fallback.
-            // We took the component's normal processing path to build fresh sentinel trees
-            // (stored via TrySubmitBatchAsync → StoreSentinelTree after we return true),
-            // but we do NOT submit to the provider. Instead, we re-key the pending file-loaded
-            // results to the freshly collected custom IDs (in order) and stage them so the
-            // caller finalizes through CompleteSubmissionSetup AFTER the sentinel trees are
-            // installed — finalization can never observe an empty reconstruction map.
-            if (this._batchCollectOnly)
-            {
-                Logger.For<AIStatefulAsyncComponentBase>().Trace($"[AIStatefulAsync] SubmitBatchQueueAsync: collect-only mode, queue has {queue.Count} items");
-
-                var collectedCustomIds = queue.Select(q => q.CustomId).ToList();
-                this._batchState.SentinelIds = new HashSet<string>(collectedCustomIds);
-                this.CaptureSubmittedRequestInfo(queue, this.GetActualAIProviderName());
-                this._batchState.Queue = null;
-
-                var pending = this._pendingFileLoadedResults;
-                var messages = this._pendingFileLoadMessages ?? new List<SHRuntimeMessage>();
-
-                // Re-key loaded results to collected custom IDs (order-based fallback).
-                var rekeyed = new Dictionary<string, JObject>();
-                var loadedList = pending?.Values.ToList() ?? new List<JObject>();
-                int pairCount = Math.Min(collectedCustomIds.Count, loadedList.Count);
-                for (int i = 0; i < pairCount; i++)
-                {
-                    rekeyed[collectedCustomIds[i]] = loadedList[i];
-                }
-
-                Logger.For<AIStatefulAsyncComponentBase>().Trace($"[AIStatefulAsync] SubmitBatchQueueAsync: collect-only rekeyed {rekeyed.Count} result(s); collected={collectedCustomIds.Count}, loaded={loadedList.Count}");
-
-                if (loadedList.Count < collectedCustomIds.Count)
-                {
-                    messages.Add(new SHRuntimeMessage(
-                        SHRuntimeMessageSeverity.Warning,
-                        SHRuntimeMessageOrigin.Worker,
-                        SHMessageCode.ConversionFailed,
-                        $"Only {loadedList.Count} of {collectedCustomIds.Count} input branch(es) have loaded results; the remaining branch(es) will stay empty."));
-                }
-                else if (loadedList.Count > collectedCustomIds.Count)
-                {
-                    messages.Add(new SHRuntimeMessage(
-                        SHRuntimeMessageSeverity.Warning,
-                        SHRuntimeMessageOrigin.Worker,
-                        SHMessageCode.ConversionFailed,
-                        $"Loaded {loadedList.Count} result(s) but only {collectedCustomIds.Count} branch(es) were collected; {loadedList.Count - collectedCustomIds.Count} result(s) were ignored."));
-                }
-
-                // Stage the import for CompleteSubmissionSetup — dispatched only after
-                // the caller installs the sentinel trees. Expected ids are the freshly
-                // collected ones, so missing/undecodable items count correctly.
-                this._batchState.StagedImportResults = rekeyed;
-                this._batchState.StagedImportMessages = messages;
-                this._batchCollectOnly = false;
-                this._pendingFileLoadedResults = null;
-                this._pendingFileLoadMessages = null;
-
-                // Return true so TrySubmitBatchAsync proceeds to call StoreSentinelTree,
-                // populating _sentinelTrees for the staged-import reconstruction.
-                return true;
-            }
 
             // Single submission owner: the pending marker must cover the whole
             // prepare+submit window regardless of which path submitted. The
@@ -739,64 +679,11 @@ namespace SmartHopper.Core.ComponentBase
         /// <param name="cancellationToken">Token to link with the polling CTS.</param>
         private void CompleteSubmissionSetup(CancellationToken cancellationToken = default)
         {
-            this.FinalizeStagedImportIfAny();
             if (this._batchState.Submission != null)
             {
+                this._batchState.Manifest = this.CaptureBatchRunManifest();
                 this.StartBatchPollTimer(cancellationToken: cancellationToken);
             }
-        }
-
-        /// <summary>
-        /// Drops an armed-but-never-consumed collect-only import. The arm is a
-        /// component field (not <see cref="BatchRunState"/>) so it survives the
-        /// forced run's own per-run reset — but that also means a run ending
-        /// without reaching <c>SubmitBatchQueueAsync</c> leaves a stale arm
-        /// that could hijack a later batch. Run-end hooks call this to bound
-        /// the arm to a single collection cycle.
-        /// </summary>
-        private void ClearCollectOnlyArm()
-        {
-            this._batchCollectOnly = false;
-            this._pendingFileLoadedResults = null;
-            this._pendingFileLoadMessages = null;
-        }
-
-        /// <summary>
-        /// Drains results staged by the collect-only branch of
-        /// <c>SubmitBatchQueueAsync</c>: runs the same completion pipeline as a
-        /// poll completion, with the freshly collected sentinel ids as the
-        /// expectation so missing or undecodable items classify correctly.
-        /// </summary>
-        private void FinalizeStagedImportIfAny()
-        {
-            var staged = this._batchState.StagedImportResults;
-            if (staged == null)
-            {
-                return;
-            }
-
-            var messages = this._batchState.StagedImportMessages ?? new List<SHRuntimeMessage>();
-            this._batchState.StagedImportResults = null;
-            this._batchState.StagedImportMessages = null;
-            var expectedIds = this._batchState.SentinelIds;
-
-            Rhino.RhinoApp.InvokeOnUiThread(() =>
-            {
-                try
-                {
-                    this.ClearPersistentRuntimeMessages();
-                    this._batchState.CompletionTime ??= 0.0;
-                    this.CompleteBatchAndTransition(staged, messages, expectedIds, forceState: true);
-                    this.CommitRunInputSnapshot();
-                }
-                catch (Exception ex)
-                {
-                    Logger.For<AIStatefulAsyncComponentBase>().Exception(ex, $"[AIStatefulAsync] collect-only finalization failed: {ex.Message}");
-                    this.SetPersistentRuntimeMessage("load_results_error", GH_RuntimeMessageLevel.Error, $"Error finalizing loaded results: {ex.Message}", false);
-                    this.StateManager.ForceState(ComponentState.Error);
-                    this.ExpireSolutionCooperative();
-                }
-            });
         }
 
         /// <summary>
@@ -1180,7 +1067,7 @@ namespace SmartHopper.Core.ComponentBase
         /// Shared batch-completion flow used by both live polling (<see cref="PollBatchStatusAsync"/>)
         /// and manual file load (<c>LoadResultsFromFile</c>): invokes <see cref="OnBatchFinalized"/>
         /// in the <see cref="AIBatchState.Completed"/> branch, then requests the appropriate state
-        /// transition (Error / NeedsRun / Completed) based on message severity and sentinel coverage,
+        /// transition (Error or Completed) based on message severity and terminal sentinel coverage,
         /// and finally expires the solution on the UI thread.
         /// </summary>
         /// <param name="results">Decoded result bodies keyed by <c>customId</c>.</param>
@@ -1190,8 +1077,8 @@ namespace SmartHopper.Core.ComponentBase
         /// Completion is judged per expected id — delivered bodies are not enough:
         /// an id counts as done only when <c>ResolveSentinel</c> wrote its decoded
         /// output into the unit fragment. Pass <c>null</c> when the expectation is
-        /// unknown (manual file load / collect-only) to keep the legacy
-        /// delivered-body semantics for that path.
+        /// unknown (manual file recovery) to use terminal delivered-body
+        /// accounting for that path.
         /// </param>
         /// <param name="forceState">
         /// When <c>true</c>, uses <see cref="ComponentStateManager.ForceState"/> instead of
@@ -1253,10 +1140,9 @@ namespace SmartHopper.Core.ComponentBase
 
             // Per-outcome accounting is delegated to the pure assessor: resolved
             // = expected ids whose sentinel was actually replaced inside its
-            // unit fragment; unresolved-but-retryable = ids with no result or a
-            // local decode failure (they re-execute). Provider-failed ids are
-            // terminal — surfaced as warnings, never auto-resubmitted. Falls
-            // back to delivered-body counting when no expectation exists.
+            // unit fragment; unresolved = ids with no result or a local decode
+            // failure. Missing work is terminal for this batch — it is surfaced
+            // as a warning and never re-executes paid work implicitly.
             var assessment = Cores.BatchCompletionAssessor.Assess(
                 expectedSentinelIds,
                 id => this.ResultStore.IsSentinelResolved(id),
@@ -1268,7 +1154,7 @@ namespace SmartHopper.Core.ComponentBase
 
             var allFailed = assessment.AllFailed;
             var hasUnresolvedSentinels = assessment.HasUnresolvedSentinels;
-            var unresolvedRetryableCount = assessment.UnresolvedRetryableCount;
+            var unresolvedCount = assessment.UnresolvedCount;
             var resolvedCount = assessment.ResolvedCount;
 
             // Surface decode/finalization failures — loud on total failure,
@@ -1287,6 +1173,15 @@ namespace SmartHopper.Core.ComponentBase
                 }
             }
 
+            if (hasUnresolvedSentinels)
+            {
+                this.SetPersistentRuntimeMessage(
+                    "batch_missing_results",
+                    GH_RuntimeMessageLevel.Warning,
+                    $"{unresolvedCount} expected batch result(s) are missing or could not be decoded; their branch(es) remain empty. Run the component again explicitly if you want to purchase replacement work.",
+                    false);
+            }
+
             ComponentState targetState;
             TransitionReason targetReason;
             switch (assessment.Target)
@@ -1295,14 +1190,6 @@ namespace SmartHopper.Core.ComponentBase
                     Logger.For<AIStatefulAsyncComponentBase>().Warning("[AIStatefulAsync] Batch produced no successful results; transitioning to Error");
                     targetState = ComponentState.Error;
                     targetReason = TransitionReason.Error;
-                    break;
-
-                case Cores.BatchCompletionTarget.NeedsRun:
-                    // Missing or locally undecodable results → leave room for
-                    // re-execution. Provider-failed items were already excluded.
-                    Logger.For<AIStatefulAsyncComponentBase>().Trace($"[AIStatefulAsync] Batch completed but {unresolvedRetryableCount}/{expectedSentinelIds?.Count ?? 0} sentinel(s) unresolved, transitioning to NeedsRun");
-                    targetState = ComponentState.NeedsRun;
-                    targetReason = TransitionReason.ResultsIncomplete;
                     break;
 
                 default:

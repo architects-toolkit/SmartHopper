@@ -45,17 +45,17 @@ namespace SmartHopper.Core.Tests.Batch
                 resultCount: 3, hasProviderErrors: false, decodeErrorCount: 0, completionFailed: false);
 
             Assert.Equal(3, result.ResolvedCount);
-            Assert.Equal(0, result.UnresolvedRetryableCount);
+            Assert.Equal(0, result.UnresolvedCount);
             Assert.False(result.AllFailed);
             Assert.Equal(BatchCompletionTarget.Completed, result.Target);
         }
 
 #if NET7_WINDOWS
-        [Fact(DisplayName = "Assessor returns NeedsRun for missing ids [Windows]")]
+        [Fact(DisplayName = "Assessor completes missing ids without implicit retry [Windows]")]
 #else
-        [Fact(DisplayName = "Assessor returns NeedsRun for missing ids [Core]")]
+        [Fact(DisplayName = "Assessor completes missing ids without implicit retry [Core]")]
 #endif
-        public void Assess_MissingIds_NeedsRun()
+        public void Assess_MissingIds_CompletedTerminalPartial()
         {
             var resolved = new HashSet<string> { "a", "b" };
 
@@ -64,9 +64,9 @@ namespace SmartHopper.Core.Tests.Batch
                 resultCount: 2, hasProviderErrors: false, decodeErrorCount: 0, completionFailed: false);
 
             Assert.Equal(2, result.ResolvedCount);
-            Assert.Equal(1, result.UnresolvedRetryableCount);
+            Assert.Equal(1, result.UnresolvedCount);
             Assert.True(result.HasUnresolvedSentinels);
-            Assert.Equal(BatchCompletionTarget.NeedsRun, result.Target);
+            Assert.Equal(BatchCompletionTarget.Completed, result.Target);
         }
 
 #if NET7_WINDOWS
@@ -84,7 +84,7 @@ namespace SmartHopper.Core.Tests.Batch
                 resultCount: 2, hasProviderErrors: true, decodeErrorCount: 0, completionFailed: false);
 
             Assert.Equal(2, result.ResolvedCount);
-            Assert.Equal(0, result.UnresolvedRetryableCount);
+            Assert.Equal(0, result.UnresolvedCount);
             Assert.False(result.AllFailed);
             Assert.Equal(BatchCompletionTarget.Completed, result.Target);
         }
@@ -156,17 +156,17 @@ namespace SmartHopper.Core.Tests.Batch
                 resultCount: 3, hasProviderErrors: false, decodeErrorCount: 1, completionFailed: false);
 
             Assert.Equal(2, result.ResolvedCount);
-            Assert.Equal(0, result.UnresolvedRetryableCount);
+            Assert.Equal(0, result.UnresolvedCount);
             Assert.False(result.AllFailed);
             Assert.Equal(BatchCompletionTarget.Completed, result.Target);
         }
 
 #if NET7_WINDOWS
-        [Fact(DisplayName = "Assessor retries an empty batch with no errors [Windows]")]
+        [Fact(DisplayName = "Assessor completes an empty batch without implicit retry [Windows]")]
 #else
-        [Fact(DisplayName = "Assessor retries an empty batch with no errors [Core]")]
+        [Fact(DisplayName = "Assessor completes an empty batch without implicit retry [Core]")]
 #endif
-        public void Assess_EmptyBatchNoErrors_NeedsRun()
+        public void Assess_EmptyBatchNoErrors_CompletedWithoutRetry()
         {
             var result = BatchCompletionAssessor.Assess(
                 Expected,
@@ -178,10 +178,27 @@ namespace SmartHopper.Core.Tests.Batch
                 completionFailed: false);
 
             // expected>0, resolved==0 but NO errors → not all-failed; the
-            // unresolved items are retryable → NeedsRun, not Completed.
+            // unresolved items are terminal for this artifact — never an implicit paid retry.
             Assert.False(result.AllFailed);
-            Assert.Equal(3, result.UnresolvedRetryableCount);
-            Assert.Equal(BatchCompletionTarget.NeedsRun, result.Target);
+            Assert.Equal(3, result.UnresolvedCount);
+            Assert.Equal(BatchCompletionTarget.Completed, result.Target);
+        }
+
+#if NET7_WINDOWS
+        [Fact(DisplayName = "Assessor errors when recovery results all fail decode [Windows]")]
+#else
+        [Fact(DisplayName = "Assessor errors when recovery results all fail decode [Core]")]
+#endif
+        public void Assess_UnknownExpectationAllDecodeFailed_Error()
+        {
+            var result = BatchCompletionAssessor.Assess(
+                null, _ => false, new HashSet<string>(),
+                resultCount: 2, hasProviderErrors: false, decodeErrorCount: 2, completionFailed: false);
+
+            Assert.Equal(0, result.ResolvedCount);
+            Assert.Equal(0, result.UnresolvedCount);
+            Assert.True(result.AllFailed);
+            Assert.Equal(BatchCompletionTarget.Error, result.Target);
         }
     }
 }

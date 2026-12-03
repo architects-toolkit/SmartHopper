@@ -373,7 +373,9 @@ namespace SmartHopper.Core.ComponentBase
             var rebuiltTrees = this.ResultStore.BuildRunTrees(this.ComponentProcessingOptions.Topology);
             if (rebuiltTrees != null)
             {
+                var sentinelReconstructedTree = reconstructedTree;
                 reconstructedTree = DataTree.DataTreeProcessor.ExtractTypedTree<T>(rebuiltTrees, outputParamName);
+                BatchTreeMerge.AppendMissingBranches(reconstructedTree, sentinelReconstructedTree);
                 foreach (var kvp in rebuiltTrees)
                 {
                     if (kvp.Key == outputParamName)

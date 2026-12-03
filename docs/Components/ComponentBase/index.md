@@ -9,7 +9,7 @@ GH_Component
 ├── AsyncComponentBase                  ← async lifecycle (workers, tasks, cancellation)
 │   └── StatefulComponentBase           ← + state machine, persistence, debounce, run/toggle
 │       ├── AIProviderComponentBase     ← + AI provider selection menu and persistence
-│       │   └── AIStatefulAsyncComponentBase  (partial, 7 files)
+│       │   └── AIStatefulAsyncComponentBase  (partial, 9 files)
 │       │       ├── AISelectingStatefulAsyncComponentBase  ← + canvas Select button
 │       │       └── AIOutputAdapterBase ← AIInputPayload → AIReturn → typed outputs
 │       └── SelectingStatefulComponentBase  ← + canvas Select button (no AI)
@@ -49,6 +49,7 @@ GH_Component
   - [AIOutputAdapterBase](./AIOutputAdapterBase.md) – AI components driven by `AIInputPayload` trees.
 - **Batch helpers**
   - [BatchSentinel](./BatchSentinel.md) – `##SH_BATCH:{customId}##` placeholder protocol.
+  - [BatchRunManifest](./BatchRunManifest.md) – durable batch identity, topology, and recovery contract.
 - **Data tree processing**
   - [Data tree processing schema](./DataTreeProcessingSchema.md)
   - [Incremental unit-result reuse](./UnitResultReuse.md) — per-unit result cache keyed by logical work identity.
