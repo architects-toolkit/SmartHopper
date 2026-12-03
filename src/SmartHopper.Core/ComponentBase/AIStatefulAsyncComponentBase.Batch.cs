@@ -647,10 +647,10 @@ namespace SmartHopper.Core.ComponentBase
 
         /// <summary>
         /// Completes the submission boundary after the sentinel trees have been
-        /// installed by the caller: drains a staged file import (collect-only
-        /// path) and starts the poll timer for a live remote submission. MUST
-        /// run after <c>StoreSentinelTree</c> — never before — so neither
-        /// completion nor polling can observe an empty reconstruction map.
+        /// installed by the caller: captures the durable manifest and starts the
+        /// poll timer for a live remote submission. MUST run after
+        /// <c>StoreSentinelTree</c> — never before — so neither completion nor
+        /// polling can observe an empty reconstruction map.
         /// </summary>
         /// <param name="cancellationToken">Token to link with the polling CTS.</param>
         private void CompleteSubmissionSetup(CancellationToken cancellationToken = default)
@@ -903,8 +903,8 @@ namespace SmartHopper.Core.ComponentBase
                             this._batchState.StartTime = null;
                         }
 
-                        // Finalization writes component outputs — marshal to the UI thread,
-                        // same as the collect-only path, instead of mutating from the poll timer.
+                        // Finalization writes component outputs — marshal to the UI thread
+                        // instead of mutating component state from the poll timer.
                         // The epoch re-check inside the lambda discards the callback when a
                         // destructive event ran while it was queued on the dispatcher.
                         Rhino.RhinoApp.InvokeOnUiThread(() =>
@@ -1208,7 +1208,7 @@ namespace SmartHopper.Core.ComponentBase
                 this.SetPersistentRuntimeMessage(
                     "batch_missing_results",
                     GH_RuntimeMessageLevel.Warning,
-                    $"{unresolvedCount} expected batch result(s) are missing or could not be decoded; their branch(es) remain empty. Run the component again explicitly if you want to purchase replacement work.",
+                    $"{unresolvedCount} expected batch result(s) are missing or could not be decoded; their output position(s) remain unresolved. Run the component again explicitly if you want to purchase replacement work.",
                     false);
             }
 
