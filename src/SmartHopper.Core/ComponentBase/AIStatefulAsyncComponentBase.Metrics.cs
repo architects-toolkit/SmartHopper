@@ -73,7 +73,7 @@ namespace SmartHopper.Core.ComponentBase
         /// <param name="dA">The data access object.</param>
         protected void SetMetricsOutput(IGH_DataAccess dA)
         {
-            Logger.For<AIStatefulAsyncComponentBase>().Trace("[AIStatefulComponentBase] SetMetricsOutput - Start");
+            this.LogTrace("[AIStatefulComponentBase] SetMetricsOutput - Start");
 
             // Canonical assembly: rebuild the metrics tree from recorded unit
             // placements so entries align with output positions regardless of
@@ -83,7 +83,7 @@ namespace SmartHopper.Core.ComponentBase
             if (this._metricsTree != null && this._metricsTree.DataCount > 0)
             {
                 this.SetPersistentOutput(WellKnownInputs.Metrics, this._metricsTree, dA);
-                Logger.For<AIStatefulAsyncComponentBase>().Trace($"[AIStatefulComponentBase] SetMetricsOutput - Set metrics tree. Paths: {string.Join(", ", this._metricsTree.Paths.Select(p => p.ToString()))}");
+                this.LogTrace($"[AIStatefulComponentBase] SetMetricsOutput - Set metrics tree. Paths: {string.Join(", ", this._metricsTree.Paths.Select(p => p.ToString()))}");
                 return;
             }
 
@@ -93,7 +93,7 @@ namespace SmartHopper.Core.ComponentBase
 
             if (metricsList == null && fallbackMetrics == null)
             {
-                Logger.For<AIStatefulAsyncComponentBase>().Warning("[AIStatefulComponentBase] Empty metrics, skipping");
+                this.LogWarning("[AIStatefulComponentBase] Empty metrics, skipping");
                 // Clear metrics persisted by a previous run so runs without AI calls emit nothing
                 this.SetPersistentOutput(WellKnownInputs.Metrics, null, dA);
                 return;
@@ -130,7 +130,7 @@ namespace SmartHopper.Core.ComponentBase
             var ghString = new GH_String(metricsJsonString);
             this.SetPersistentOutput(WellKnownInputs.Metrics, ghString, dA);
 
-            Logger.For<AIStatefulAsyncComponentBase>().Trace($"[AIStatefulComponentBase] SetMetricsOutput - Set metrics output. JSON: {metricsToken}");
+            this.LogTrace($"[AIStatefulComponentBase] SetMetricsOutput - Set metrics output. JSON: {metricsToken}");
         }
 
         private JObject SerializeMetricsEntry(AIMetrics metrics, bool reused = false)
@@ -281,7 +281,7 @@ namespace SmartHopper.Core.ComponentBase
 
             if (strippedCount > 0)
             {
-                Logger.For<AIStatefulAsyncComponentBase>().Warning($"[AIStatefulAsync] FinishResults: stripped {strippedCount} unresolved batch sentinel(s) from published output");
+                this.LogWarning($"[AIStatefulAsync] FinishResults: stripped {strippedCount} unresolved batch sentinel(s) from published output");
                 this.SetPersistentRuntimeMessage(
                     "batch_unresolved_placeholders",
                     GH_RuntimeMessageLevel.Warning,
@@ -306,7 +306,7 @@ namespace SmartHopper.Core.ComponentBase
 
                     this._batchState.PersistedMetricsList = newList;
 
-                    Logger.For<AIStatefulAsyncComponentBase>().Trace($"[AIStatefulAsync] FinishResults: stamped CompletionTime={completionTime:F2}s into {newList.Entries.Count} metric(s)");
+                    this.LogTrace($"[AIStatefulAsync] FinishResults: stamped CompletionTime={completionTime:F2}s into {newList.Entries.Count} metric(s)");
                 }
 
                 // Also stamp the stored unit provenance — freshly executed units

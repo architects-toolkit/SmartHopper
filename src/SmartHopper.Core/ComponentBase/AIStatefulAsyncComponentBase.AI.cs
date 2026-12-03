@@ -110,7 +110,7 @@ namespace SmartHopper.Core.ComponentBase
 
                 if (capabilities?.SupportsBatch == false)
                 {
-                    Logger.For<AIStatefulAsyncComponentBase>().Trace($"[AIStatefulAsync] Batch disabled for model '{request.Model}' (SupportsBatch=false)");
+                    this.LogTrace($"[AIStatefulAsync] Batch disabled for model '{request.Model}' (SupportsBatch=false)");
                     return default(T);
                 }
             }
@@ -136,12 +136,12 @@ namespace SmartHopper.Core.ComponentBase
                     this.ResultStore.RegisterSentinel(customId, this.CurrentUnitKey);
                 }
 
-                Logger.For<AIStatefulAsyncComponentBase>().Trace($"[AIStatefulAsync] Queued batch item #{index}: customId={customId}, identifier={identifier}");
+                this.LogTrace($"[AIStatefulAsync] Queued batch item #{index}: customId={customId}, identifier={identifier}");
                 return sentinelFactory(customId);
             }
             catch (Exception ex)
             {
-                Logger.For<AIStatefulAsyncComponentBase>().Exception(ex, $"[AIStatefulAsync] Batch queuing failed for '{identifier}': {ex.Message}, falling back to sync");
+                this.LogException(ex, $"[AIStatefulAsync] Batch queuing failed for '{identifier}': {ex.Message}, falling back to sync");
                 return default(T);
             }
         }
@@ -221,7 +221,7 @@ namespace SmartHopper.Core.ComponentBase
 
             var json = this.SerializeMetricsEntry(metrics).ToString();
             this._metricsTree.Append(new GH_String(json), path);
-            Logger.For<AIStatefulAsyncComponentBase>().Trace($"[AIStatefulAsync] Appended metric to tree at {path}");
+            this.LogTrace($"[AIStatefulAsync] Appended metric to tree at {path}");
         }
 
         /// <summary>
@@ -235,7 +235,7 @@ namespace SmartHopper.Core.ComponentBase
             this._metricsTree ??= new GH_Structure<GH_String>();
             var json = this.SerializeMetricsEntry(metrics).ToString();
             this._metricsTree.Append(new GH_String(json), path);
-            Logger.For<AIStatefulAsyncComponentBase>().Trace($"[AIStatefulAsync] Appended metric to tree at {path}");
+            this.LogTrace($"[AIStatefulAsync] Appended metric to tree at {path}");
         }
 
         /// <summary>
@@ -261,7 +261,7 @@ namespace SmartHopper.Core.ComponentBase
 
             // Debug log parameters
             var requestParams = this.GetParameters();
-            Logger.For<AIStatefulAsyncComponentBase>().Trace($"[CallAIToolAsync] Tool: {toolName}, Provider: {providerName}, Model: {model}, MaxTokens: {requestParams?.MaxTokens}, Temperature: {requestParams?.Temperature}, TimeoutSeconds: {requestParams?.TimeoutSeconds}");
+            this.LogTrace($"[CallAIToolAsync] Tool: {toolName}, Provider: {providerName}, Model: {model}, MaxTokens: {requestParams?.MaxTokens}, Temperature: {requestParams?.Temperature}, TimeoutSeconds: {requestParams?.TimeoutSeconds}");
 
             // Create the tool call interaction with proper structure
             var toolCallInteraction = new AIInteractionToolCall
@@ -340,14 +340,14 @@ namespace SmartHopper.Core.ComponentBase
                                     false);
                             }
 
-                            Logger.For<AIStatefulAsyncComponentBase>().Trace($"[AIStatefulAsync] Surfaced {warnings.Count()} validation warnings for batch request");
+                            this.LogTrace($"[AIStatefulAsync] Surfaced {warnings.Count()} validation warnings for batch request");
                         }
 
                         // Only log errors, do not surface. Call will fail if errors are relevant
                         var errors = validationMessages.Where(m => m.Severity == SHRuntimeMessageSeverity.Error);
                         if (errors.Any())
                         {
-                            Logger.For<AIStatefulAsyncComponentBase>().Trace($"[AIStatefulAsync] Batch request has {errors.Count()} validation errors - proceeding with queuing anyway");
+                            this.LogTrace($"[AIStatefulAsync] Batch request has {errors.Count()} validation errors - proceeding with queuing anyway");
                         }
                     }
 

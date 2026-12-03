@@ -268,7 +268,7 @@ namespace SmartHopper.Core.ComponentBase
                     // or letting the unit complete with a phantom empty output.
                     // CompleteBatchAndTransition counts these toward the
                     // unresolved/all-failed decision.
-                    Logger.For<AIStatefulAsyncComponentBase>().Exception(ex, $"[AIStatefulAsync] Batch decode error for {customId}: {ex.Message}");
+                    this.LogException(ex, $"[AIStatefulAsync] Batch decode error for {customId}: {ex.Message}");
                     this.RecordBatchItemDecodeError(customId, ex);
                     return new List<T>();
                 }
@@ -333,7 +333,7 @@ namespace SmartHopper.Core.ComponentBase
                 }
 
                 var firstEntry = this.PersistedMetricsList.Entries.Count > 0 ? this.PersistedMetricsList.Entries[0] : null;
-                Logger.For<AIStatefulAsyncComponentBase>().Trace($"[AIStatefulAsync] Aggregated batch metrics: {allMetrics.Count} items");
+                this.LogTrace($"[AIStatefulAsync] Aggregated batch metrics: {allMetrics.Count} items");
 
                 // Build AIReturn for body/interactions (used by CurrentAIReturnSnapshot consumers)
                 var batchReturn = new AIReturn();
