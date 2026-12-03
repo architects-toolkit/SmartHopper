@@ -635,7 +635,7 @@ namespace SmartHopper.Providers.Anthropic
                     var role = msg?["role"]?.ToString() ?? "?";
                     var content = msg?["content"] as JArray;
                     var blockTypes = content?.Select(b => (b as JObject)?["type"]?.ToString()).Where(t => !string.IsNullOrEmpty(t)).ToList();
-                    Logger.For<AnthropicProvider>().Error($"  [{idx}] role={role}, blocks=[{string.Join(", ", blockTypes ?? new List<string>())}]");
+                    Logger.For<AnthropicProvider>().Trace($"  [{idx}] role={role}, blocks=[{string.Join(", ", blockTypes ?? new List<string>())}]");
                 }
             }
             catch
