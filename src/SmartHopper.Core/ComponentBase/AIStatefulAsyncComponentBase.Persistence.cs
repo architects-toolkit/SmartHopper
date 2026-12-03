@@ -846,23 +846,6 @@ namespace SmartHopper.Core.ComponentBase
 
                 Logger.For<AIStatefulAsyncComponentBase>().Trace($"[AIStatefulAsync] ImportBatchResultContents: provider={providerName}, results={resultIds.Count}, topology={recovery.OriginalTopologyIds.Count}, matched={outcome.MatchedCount}, recoveryBranch={recovery.UnmatchedIds.Count}");
 
-                if (!recovery.HadTopology)
-                {
-                    messages.Add(new SHRuntimeMessage(
-                        SHRuntimeMessageSeverity.Warning,
-                        SHRuntimeMessageOrigin.Worker,
-                        SHMessageCode.ReturnInvalid,
-                        $"No batch manifest topology is available; all {resultIds.Count} result(s) were placed in the final plain-list recovery branch."));
-                }
-                else if (recovery.UnmatchedIds.Count > 0)
-                {
-                    messages.Add(new SHRuntimeMessage(
-                        SHRuntimeMessageSeverity.Warning,
-                        SHRuntimeMessageOrigin.Worker,
-                        SHMessageCode.ReturnInvalid,
-                        $"{recovery.UnmatchedIds.Count} result(s) did not match the batch topology and were placed in the final plain-list recovery branch."));
-                }
-
                 var missingCount = recovery.OriginalTopologyIds.Count(id => !status.Results.ContainsKey(id));
                 if (missingCount > 0)
                 {

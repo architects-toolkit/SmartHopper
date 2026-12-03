@@ -1129,6 +1129,46 @@ namespace SmartHopper.Core.ComponentBase
                     .ToList();
             }
 
+            // Recovery is a completion invariant, not a manual-import special case.
+            // Rebuild the effective topology before decoding: durable topology is
+            // authoritative when present, unmatched ids are appended to a final
+            // plain-list branch, and missing topology still materializes every paid
+            // result instead of silently swallowing it.
+            var completionResultIds = results?.Keys.ToList() ?? new List<string>();
+            if (completionResultIds.Count > 0)
+            {
+                var recovery = this.BuildRecoveryTopology(completionResultIds);
+                if (!recovery.HadTopology || recovery.UnmatchedIds.Count > 0)
+                {
+                    this._batchState.SentinelTrees = recovery.SentinelTrees;
+                    this._batchState.SentinelIds = new HashSet<string>(
+                        this.ExtractTopologyCustomIds(recovery.SentinelTrees),
+                        StringComparer.Ordinal);
+
+                    var topologyMessages = new List<SHRuntimeMessage>();
+                    if (!recovery.HadTopology)
+                    {
+                        topologyMessages.Add(new SHRuntimeMessage(
+                            SHRuntimeMessageSeverity.Warning,
+                            SHRuntimeMessageOrigin.Worker,
+                            SHMessageCode.ReturnInvalid,
+                            $"No batch output topology is available; all {completionResultIds.Count} result(s) were placed in the final plain-list recovery branch."));
+                    }
+                    else if (recovery.UnmatchedIds.Count > 0)
+                    {
+                        topologyMessages.Add(new SHRuntimeMessage(
+                            SHRuntimeMessageSeverity.Warning,
+                            SHRuntimeMessageOrigin.Worker,
+                            SHMessageCode.ReturnInvalid,
+                            $"{recovery.UnmatchedIds.Count} result(s) did not match the batch topology and were placed in the final plain-list recovery branch."));
+                    }
+
+                    outgoingMessages = (outgoingMessages ?? Array.Empty<SHRuntimeMessage>())
+                        .Concat(topologyMessages)
+                        .ToList();
+                }
+            }
+
             // Centralized batch finalization for success case. Runs the component's
             // decode pipeline; locally recorded decode/finalization failures are
             // evaluated AFTER it, since only then are they known.
