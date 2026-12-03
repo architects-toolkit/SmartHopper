@@ -55,38 +55,8 @@ namespace SmartHopper.Core.ComponentBase.Contracts
         /// <summary>Versioned durable batch-run manifest JSON.</summary>
         public const string BatchRunManifest = "BatchRunManifest";
 
-        /// <summary>Provider-assigned batch identifier.</summary>
-        public const string BatchId = "BatchId";
-
-        /// <summary>Name of the provider that owns the batch.</summary>
-        public const string BatchProvider = "BatchProvider";
-
-        /// <summary>Serialized request payload used to submit the batch.</summary>
-        public const string BatchRequest = "BatchRequest";
-
-        /// <summary>ISO-8601 timestamp of batch submission.</summary>
-        public const string BatchSubmittedAt = "BatchSubmittedAt";
-
-        /// <summary>JSON array of custom IDs included in the batch.</summary>
-        public const string BatchCustomIds = "BatchCustomIds";
-
-        /// <summary>Legacy single-custom-ID entry (pre-multi-item batch support).</summary>
-        public const string LegacyBatchCustomId = "BatchCustomId";
-
-        /// <summary>JSON array of sentinel IDs for result reconstruction.</summary>
-        public const string BatchSentinelIds = "BatchSentinelIds";
-
-        /// <summary>JSON object mapping output name → serialized sentinel tree.</summary>
-        public const string BatchSentinelTrees = "BatchSentinelTrees";
-
-        /// <summary>JSON object mapping batch custom ID → metrics role label ("main" or "tool:{name}").</summary>
-        public const string BatchSubmittedRoles = "BatchSubmittedRoles";
-
-        /// <summary>JSON object mapping batch custom ID → requested model name.</summary>
-        public const string BatchSubmittedModels = "BatchSubmittedModels";
-
-        /// <summary>JSON object with component-specific decode context for an in-flight batch.</summary>
-        public const string BatchDecodeContext = "BatchDecodeContext";
+        /// <summary>True while the manifest represents an active provider submission that must resume polling.</summary>
+        public const string BatchActive = "BatchActive";
 
         // ----- Incremental unit-result cache -----
 

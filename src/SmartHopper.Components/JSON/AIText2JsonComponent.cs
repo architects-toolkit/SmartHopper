@@ -207,15 +207,9 @@ namespace SmartHopper.Components.JSON
                         this.processingOptions,
                         token).ConfigureAwait(false);
 
-                    // After all items processed: if batch mode, submit the collected queue
-                    var batchSubmitted = await this.parent.TrySubmitBatchAsync("JSON", this.result, token).ConfigureAwait(false);
-                    if (batchSubmitted)
+                    if (!this.parent.HasBatchQueue && this.result.TryGetValue("JSON", out var resultTree))
                     {
-                        Logger.For<AIText2JsonWorker>().Trace("[AIText2Json] Sentinel tree stored, batch submitted");
-                    }
-                    else if (this.result.TryGetValue("JSON", out var resultTree))
-                    {
-                        // Non-batch: persist output and emit metrics via FinishResults
+                        // Non-batch: persist output and emit metrics via FinishResults.
                         this.parent.FinishResults("JSON", resultTree);
                     }
 

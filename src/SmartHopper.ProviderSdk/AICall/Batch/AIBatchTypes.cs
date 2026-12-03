@@ -63,9 +63,6 @@ namespace SmartHopper.ProviderSdk.AICall.Batch
         /// <summary>Gets the UTC timestamp when the batch was submitted.</summary>
         public DateTimeOffset SubmittedAt { get; }
 
-        /// <summary>Gets the serialized request body that was submitted (for persistence/diagnostics).</summary>
-        public string? SerializedRequest { get; }
-
         /// <summary>
         /// Gets all SmartHopper-generated custom IDs for the items in this batch.
         /// Format: <c>sh-{yyyyMMddHHmmss}-{endpoint}-{NN}-{random8}</c>.
@@ -82,20 +79,19 @@ namespace SmartHopper.ProviderSdk.AICall.Batch
         /// Initializes a new multi-item <see cref="AIBatchSubmission"/>.
         /// </summary>
         /// <param name="submittedAt">Original submission clock when reconstructing a persisted submission; defaults to now for fresh submissions.</param>
-        public AIBatchSubmission(string batchId, string providerName, string? serializedRequest, IReadOnlyList<string> customIds, DateTimeOffset? submittedAt = null)
+        public AIBatchSubmission(string batchId, string providerName, IReadOnlyList<string> customIds, DateTimeOffset? submittedAt = null)
         {
             this.BatchId = batchId ?? throw new ArgumentNullException(nameof(batchId));
             this.ProviderName = providerName ?? throw new ArgumentNullException(nameof(providerName));
             this.SubmittedAt = submittedAt ?? DateTimeOffset.UtcNow;
-            this.SerializedRequest = serializedRequest;
             this.CustomIds = customIds ?? new List<string>().AsReadOnly();
         }
 
         /// <summary>
         /// Initializes a new single-item <see cref="AIBatchSubmission"/> (used during file reload).
         /// </summary>
-        public AIBatchSubmission(string batchId, string providerName, string? serializedRequest, string customId)
-            : this(batchId, providerName, serializedRequest, string.IsNullOrEmpty(customId) ? (IReadOnlyList<string>)new List<string>().AsReadOnly() : new ReadOnlyCollection<string>(new[] { customId }))
+        public AIBatchSubmission(string batchId, string providerName, string customId)
+            : this(batchId, providerName, string.IsNullOrEmpty(customId) ? (IReadOnlyList<string>)new List<string>().AsReadOnly() : new ReadOnlyCollection<string>(new[] { customId }))
         {
         }
 

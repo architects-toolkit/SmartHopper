@@ -1828,17 +1828,11 @@ namespace SmartHopper.Providers.Anthropic
             // Anthropic Batch API: POST /v1/messages/batches
             // Each request: { "custom_id": "...", "params": { ...Messages API params... } }
             var requestsArray = new JArray();
-            string firstEncodedBody = null;
             var customIds = new List<string>();
 
             foreach (var (customId, request) in items)
             {
                 var (preparedRequest, paramsObj) = await this.EncodeBatchItemAsync(request, cancellationToken).ConfigureAwait(false);
-                if (firstEncodedBody == null)
-                {
-                    firstEncodedBody = paramsObj.ToString();
-                }
-
                 requestsArray.Add(new JObject
                 {
                     ["custom_id"] = customId,
@@ -1871,7 +1865,7 @@ namespace SmartHopper.Providers.Anthropic
                 ?? throw new InvalidOperationException("[Anthropic] Batch creation response missing 'id'");
 
             Logger.For<AnthropicStreamingAdapter>().Trace($"[Anthropic] Batch submitted: id={batchId}, count={items.Count}");
-            return new AIBatchSubmission(batchId, this.Name, firstEncodedBody, (IReadOnlyList<string>)customIds.AsReadOnly());
+            return new AIBatchSubmission(batchId, this.Name, (IReadOnlyList<string>)customIds.AsReadOnly());
         }
 
         /// <inheritdoc/>

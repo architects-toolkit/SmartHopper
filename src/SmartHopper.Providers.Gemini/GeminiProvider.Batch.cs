@@ -120,7 +120,7 @@ namespace SmartHopper.Providers.Gemini
 
                 Logger.For<GeminiProvider>().Trace($"[{this.Name}] Batch submitted: {operationName}");
 
-                return new AIBatchSubmission(operationName, this.Name, serializedRequest, customIds);
+                return new AIBatchSubmission(operationName, this.Name, customIds);
             }
             catch (Exception ex)
             {

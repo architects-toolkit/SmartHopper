@@ -30,7 +30,7 @@ namespace SmartHopper.Infrastructure.Tests.AICall
         public void Constructor_MultiItem_SetsAllProperties()
         {
             var customIds = new List<string> { "id1", "id2", "id3" };
-            var submission = new AIBatchSubmission("batch-123", "openai", "serialized", customIds);
+            var submission = new AIBatchSubmission("batch-123", "openai", customIds);
             Assert.Equal("batch-123", submission.BatchId);
             Assert.Equal("openai", submission.ProviderName);
             Assert.Equal(customIds, submission.CustomIds);
@@ -40,7 +40,7 @@ namespace SmartHopper.Infrastructure.Tests.AICall
         [Fact(DisplayName = "Constructor_SingleItem_WrapsToReadOnlyList")]
         public void Constructor_SingleItem_WrapsToReadOnlyList()
         {
-            var submission = new AIBatchSubmission("batch-123", "openai", "serialized", "single-id");
+            var submission = new AIBatchSubmission("batch-123", "openai", "single-id");
             Assert.Single(submission.CustomIds);
             Assert.Equal("single-id", submission.CustomId);
         }
@@ -50,7 +50,7 @@ namespace SmartHopper.Infrastructure.Tests.AICall
         {
             var customIds = new List<string> { "id1" };
             Assert.Throws<ArgumentNullException>(() =>
-                new AIBatchSubmission(null, "openai", "serialized", customIds));
+                new AIBatchSubmission(null, "openai", customIds));
         }
 
         [Fact(DisplayName = "Constructor_NullProviderName_ThrowsArgumentNull")]
@@ -58,13 +58,13 @@ namespace SmartHopper.Infrastructure.Tests.AICall
         {
             var customIds = new List<string> { "id1" };
             Assert.Throws<ArgumentNullException>(() =>
-                new AIBatchSubmission("batch-123", null, "serialized", customIds));
+                new AIBatchSubmission("batch-123", null, customIds));
         }
 
         [Fact(DisplayName = "Constructor_NullCustomId_EmptyCustomIds")]
         public void Constructor_NullCustomId_EmptyCustomIds()
         {
-            var submission = new AIBatchSubmission("batch-123", "openai", "serialized", (string)null);
+            var submission = new AIBatchSubmission("batch-123", "openai", (string)null);
             Assert.Empty(submission.CustomIds);
             Assert.Null(submission.CustomId);
         }
@@ -73,14 +73,14 @@ namespace SmartHopper.Infrastructure.Tests.AICall
         public void CustomId_ReturnsFirstFromList()
         {
             var customIds = new List<string> { "first", "second", "third" };
-            var submission = new AIBatchSubmission("batch-123", "openai", "serialized", customIds);
+            var submission = new AIBatchSubmission("batch-123", "openai", customIds);
             Assert.Equal("first", submission.CustomId);
         }
 
         [Fact(DisplayName = "CustomId_WhenEmpty_ReturnsNull")]
         public void CustomId_WhenEmpty_ReturnsNull()
         {
-            var submission = new AIBatchSubmission("batch-123", "openai", "serialized", new List<string>());
+            var submission = new AIBatchSubmission("batch-123", "openai", new List<string>());
             Assert.Null(submission.CustomId);
         }
 
@@ -126,7 +126,7 @@ namespace SmartHopper.Infrastructure.Tests.AICall
         public void SubmittedAt_IsUtcNow()
         {
             var before = DateTimeOffset.UtcNow;
-            var submission = new AIBatchSubmission("batch-123", "openai", "serialized", "id1");
+            var submission = new AIBatchSubmission("batch-123", "openai", "id1");
             var after = DateTimeOffset.UtcNow;
             Assert.InRange(submission.SubmittedAt, before, after);
         }

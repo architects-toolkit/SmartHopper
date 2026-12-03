@@ -22,6 +22,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Release notes and community documentation no longer reference GitHub Discussions, which has been discontinued for this repository; feedback and feature requests now point to GitHub Issues, and community support to the McNeel forum (`smarthopper` tag).
 
+
+### Removed
+
+- Removed the legacy worker-owned batch submission helper; all AI batch submission now uses the parent-owned completion boundary that captures topology for every output channel.
+- Removed serialized provider-request retention from `AIBatchSubmission`, batch persistence, and manifest recovery metadata. Provider request payloads are transport data only and are no longer stored in `.gh` files or exported manifests.
+- Removed pre-manifest scattered batch-state persistence and migration. Older files do not resume or migrate legacy batch keys; users can explicitly rerun the component or import provider batch results through the safe recovery path.
+
 ### Fixed
 - Added short component instance identifiers to AI batch/state lifecycle logs so events from multiple components of the same type can be correlated reliably.
 - Fixed Anthropic debug request-shape diagnostics being emitted at Error severity; they are now trace-only diagnostics and no longer appear as false provider errors in the Rhino command line.

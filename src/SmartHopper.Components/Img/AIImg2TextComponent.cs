@@ -399,9 +399,9 @@ namespace SmartHopper.Components.Img
                         this.resultDescriptions = descTree;
                     }
 
-                    var batchSubmitted = await this.parent.TrySubmitBatchAsync("Description", resultTrees, token).ConfigureAwait(false);
-                    if (batchSubmitted)
+                    if (this.parent.HasBatchQueue)
                     {
+                        // Deferred batch work is submitted by the parent-owned completion boundary.
                         this.resultDescriptions = null;
                     }
                     else

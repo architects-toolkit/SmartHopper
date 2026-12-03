@@ -302,7 +302,7 @@ namespace SmartHopper.Core.ComponentBase
         /// save/reopen restores everything needed to interpret provider results —
         /// e.g. the source list items behind a <c>list_filter</c> index response,
         /// or the submitted Fallback value for Boolean components. Returned JSON
-        /// is persisted under <see cref="Contracts.PersistenceKeys.BatchDecodeContext"/>.
+        /// is captured in the durable batch manifest.
         /// </summary>
         /// <returns>A JSON object to persist, or <c>null</c> when nothing is needed.</returns>
         protected virtual JObject CaptureBatchDecodeContext() => null;
@@ -409,45 +409,6 @@ namespace SmartHopper.Core.ComponentBase
             this.LogTrace($"[AIStatefulAsync] GetSentinelTree('{paramName}'): {(result == null ? "NOT FOUND" : $"found, {result.PathCount} path(s), {result.DataCount} item(s)")}");
             return result;
         }
-
-        /// <summary>
-        /// Convenience helper for workers: after <c>RunProcessingAsync</c> finishes in batch mode,
-        /// stores the sentinel tree for the given output parameter name and submits the batch queue.
-        /// </summary>
-        /// <typeparam name="T">The output goo type of the result dictionary.</typeparam>
-        /// <param name="outputParamName">Output parameter name (e.g., "Result").</param>
-        /// <param name="result">The result dictionary produced by <c>RunProcessingAsync</c>.</param>
-        /// <param name="ct">Cancellation token.</param>
-        /// <returns>
-        /// <c>true</c> if batch was successfully submitted; <c>false</c> if not in batch mode
-        /// or the provider does not support batch processing.
-        /// </returns>
-        protected async Task<bool> TrySubmitBatchAsync<T>(
-            string outputParamName,
-            Dictionary<string, GH_Structure<T>> result,
-            CancellationToken ct)
-            where T : IGH_Goo
-        {
-            if (!this.IsCurrentlyBatchMode()) return false;
-            var submitted = await this.SubmitBatchQueueAsync(ct).ConfigureAwait(false);
-            if (submitted && result != null && result.TryGetValue(outputParamName, out var sentinelTree))
-            {
-                this.StoreSentinelTree(outputParamName, sentinelTree);
-            }
-
-            if (submitted)
-            {
-                // Sentinels are installed — safe to drain a staged import and
-                // begin polling. Ordering matters: a poll completing now can
-                // only run against a fully prepared reconstruction map.
-                this.CompleteSubmissionSetup(ct);
-            }
-
-            return submitted;
-        }
-
-        /// <summary>Returns true when batch mode is active and items have been collected.</summary>
-        private bool IsCurrentlyBatchMode() => this.IsBatchRequest() && this.HasBatchQueue;
 
         /// <summary>
         /// Gets a value indicating whether a batch job has been submitted and is currently being polled.

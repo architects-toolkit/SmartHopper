@@ -170,7 +170,6 @@ namespace SmartHopper.Providers.OpenRouter
             string? batchModel = null;
             var requestArray = new JArray();
             var customIds = new List<string>();
-            string? firstEncodedBody = null;
 
             foreach (var (customId, request) in items)
             {
@@ -178,11 +177,6 @@ namespace SmartHopper.Providers.OpenRouter
                 request.Model = StripBatchSuffix(request.Model);
 
                 var (preparedRequest, bodyObj) = await this.EncodeBatchItemAsync(request, cancellationToken).ConfigureAwait(false);
-                if (firstEncodedBody == null)
-                {
-                    firstEncodedBody = bodyObj.ToString();
-                }
-
                 // OpenRouter batch is text-only and uses one endpoint/model for the whole batch.
                 ValidateBatchTextOnly(bodyObj);
 
@@ -246,7 +240,7 @@ namespace SmartHopper.Providers.OpenRouter
 
             Logger.For<OpenRouterProvider>().Trace($"[OpenRouter] Batch submitted: batchId={batchId}, count={items.Count}");
 
-            return new AIBatchSubmission(batchId, this.Name, firstEncodedBody ?? string.Empty, (IReadOnlyList<string>)customIds.AsReadOnly());
+            return new AIBatchSubmission(batchId, this.Name, (IReadOnlyList<string>)customIds.AsReadOnly());
         }
 
         /// <inheritdoc/>

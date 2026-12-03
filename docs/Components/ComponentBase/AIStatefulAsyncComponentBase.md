@@ -98,13 +98,11 @@ remote job) is unreachable by construction:
 
 - A populated queue with no sentinel-bearing output transitions to `Error`,
   never `Completed` (orphaned queue cannot silently pass).
-- Single submission owner: `PendingSubmission` + `BatchInFlight` cover the
-  whole submit window on **both** submission paths. The parent handoff marks
-  it synchronously on the UI thread; `SubmitBatchQueueAsync` itself claims the
-  marker for direct worker submissions (`TrySubmitBatchAsync`), so the
-  provider HTTP call is always covered while `Submission` is still null —
-  the processing watchdog can no longer spawn a phantom worker that replays
-  pending fragments as reused units and races the run to `Completed`.
+- Single submission owner: the parent-owned worker-completion boundary is
+  the only submission path. `PendingSubmission` + `BatchInFlight` cover the
+  whole provider submit window while `Submission` is still null, so the
+  processing watchdog cannot spawn a phantom worker that replays pending
+  fragments as reused units and races the run to `Completed`.
 - Sentinel-install before poll: `SubmitBatchQueueAsync` never starts the poll
   timer. Every submission path calls `CompleteSubmissionSetup()` only after
   `StoreSentinelTree` — it drains a staged file import (collect-only path)
@@ -152,8 +150,8 @@ remote job) is unreachable by construction:
   collection cycle — `ClearCollectOnlyArm` runs on
   Completed/Error/Cancelled/cache-clear so a stale arm can never re-key
   old results into an unrelated batch.
-- Submission failure transitions to `Error` and expires the solution — the
-  ambiguous `TrySubmitBatchAsync` bool no longer gates output publication.
+- Submission failure transitions to `Error` and expires the solution; workers
+  no longer decide publication from an ambiguous submission boolean.
 - `SetPersistentOutput` is the resolved-output boundary: sentinels resolvable
   from the committed snapshot (customId → unit key → committed fragment) are
   republished in place at their original paths; unresolvable ones are stripped,
@@ -264,10 +262,10 @@ Each entry carries an optional `role` identifying which call produced the usage:
 ## Batch features
 
 - `IsBatchRequest()` — true when `Settings.BatchTier == true` **and** the provider implements `IAIBatchProvider`. Surfaces a one-shot remark when batch is requested but unsupported.
-- `TrySubmitBatchAsync<T>(outputName, resultDict, ct)` — optional early-submit convenience: submits the queue during `DoWorkAsync`, stores the sentinel tree, then runs `CompleteSubmissionSetup()` (capture the durable manifest + start polling). Workers may omit it — `OnWorkerCompleted` submits any collected queue automatically and completes the same boundary.
+- Parent-owned submission — workers only publish synchronously when `HasBatchQueue` is false. `OnWorkerCompleted` submits any populated queue, derives sentinel topology for every collected output channel, captures the durable manifest, and starts polling at one boundary.
 - `CaptureBatchDecodeContext()` / `RestoreBatchDecodeContext(JObject)` — component-specific data needed to interpret results (list-filter source items, Boolean fallback value) is persisted with the in-flight batch so the batch manifest can decode against submission-time inputs after save/reopen or file-based recovery.
 - Batch decode uses `GetSubmittedProviderName()` — the provider that ran the job, not the live selection — so mid-flight provider switches cannot misdirect decoding.
-- `_sentinelTrees`, `_batchSentinelIds`, `_batchQueue`, `_batchSubmission` — runtime lifecycle state, see XML docs in `Main.cs`. Active-batch compatibility keys are still persisted so polling resumes after file save/load; `BatchSubmittedAt` keeps the original polling/completion clock across reopens.
+- `_sentinelTrees`, `_batchSentinelIds`, `_batchQueue`, `_batchSubmission` — runtime lifecycle state, see XML docs in `Main.cs`. Active polling is restored from the compact manifest plus the `BatchActive` marker; no legacy scattered batch keys or serialized provider requests are persisted.
 - `BatchRunManifest` — durable versioned recovery contract captured once submission and sentinel installation complete. It records provider/batch identity, ordered custom ids, output topology, decode context, item attribution, and submission-time input provenance. It is persisted in the document, can be exported/imported as JSON from the context menu, and is cleared together with cached outputs. See [BatchRunManifest](./BatchRunManifest.md).
 - `BatchRunState` bundles all batch fields plus run generations: `Epoch` (run identity — bumped on reset/invalidate), `FinalizeEpoch` (destructive-event generation), `PendingSubmissionEpoch` (in-flight submit marker backing `BatchInFlight`), `DecodeErrors`/`CompletionFailed` (completion accounting).
 - Cancellation: `OnTasksCancelDetected` immediately surfaces *"Cancelling batch …"*, invalidates async work, calls `IAIBatchProvider.CancelBatchAsync`, then updates the message with success/failure. Because that continuation only fires while worker tasks exist, `OnEnteringCancelled` performs the same teardown on **any** `Cancelled` entry — during the poll phase it is the only reachable cancel path (invalidate epochs → remote-cancel or stop the timer for a pending-only submit). `CancelRemoteBatchAsync` claims `Submission` synchronously so duplicate cancel paths cannot double-cancel, and provider `CancelBatchAsync` implementations propagate non-success so the message reports the real outcome instead of a false success.
@@ -279,10 +277,9 @@ Each entry carries an optional `role` identifying which call produced the usage:
 ```csharp
 // Worker.DoWorkAsync — run processing; then publish on the synchronous
 // path only. Batch submission needs NO worker call: the base submits any
-// populated queue at OnWorkerCompleted (TrySubmitBatchAsync remains as an
-// optional early-submit convenience that also doubles as the mode check).
+// populated queue at OnWorkerCompleted.
 this.result = await parent.RunProcessingAsync(inputTree, function, processingOptions, token);
-if (!parent.IsBatchRequest())
+if (!parent.HasBatchQueue)
     parent.FinishResults("Result", this.result["Result"]);
 
 // Worker.SetOutput — must be a no-op:
