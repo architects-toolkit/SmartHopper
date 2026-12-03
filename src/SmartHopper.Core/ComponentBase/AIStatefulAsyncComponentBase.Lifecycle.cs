@@ -76,7 +76,40 @@ namespace SmartHopper.Core.ComponentBase
                 }
 
                 Logger.For<AIStatefulAsyncComponentBase>().Trace($"[AIStatefulAsync] Document {doc.DocumentID} removed - shutdown detected for that document");
+
+                // Grasshopper does not reliably call RemovedFromDocument on every object
+                // while a document is being torn down. Detach poll ownership here as well;
+                // otherwise a timer can keep completing paid work inside a zombie document
+                // after the canvas has closed.
+                foreach (var component in doc.Objects.OfType<AIStatefulAsyncComponentBase>())
+                {
+                    try
+                    {
+                        component.DetachBatchPollingForClosedDocument();
+                    }
+                    catch (Exception ex)
+                    {
+                        Logger.For<AIStatefulAsyncComponentBase>().Exception(ex, "[AIStatefulAsync] Failed to detach batch polling while closing a document");
+                    }
+                }
             };
+        }
+
+        /// <summary>
+        /// Detaches local polling/finalization ownership when the owning document closes.
+        /// The submission and manifest intentionally survive because they are the durable
+        /// recovery contract; only callbacks that would mutate the dead document are invalidated.
+        /// </summary>
+        private void DetachBatchPollingForClosedDocument()
+        {
+            if (!this._batchState.BatchInFlight && this._batchPollTimer == null)
+            {
+                return;
+            }
+
+            this.LogTrace($"[AIStatefulAsync] Document closing: detaching local poll for batch {this._batchState.Submission?.BatchId ?? "(pending)"}");
+            this._batchState.InvalidateAsyncWork();
+            this.StopBatchPollTimer();
         }
 
         /// <summary>
@@ -256,6 +289,9 @@ namespace SmartHopper.Core.ComponentBase
                 this._runParameters = this._requestParameters;
             }
         }
+
+        /// <inheritdoc/>
+        protected override bool HasRestoredAsyncWorkInFlight => this._batchState.BatchInFlight;
 
         /// <inheritdoc/>
         protected override bool SupportsResultReuse => true;
@@ -502,8 +538,7 @@ namespace SmartHopper.Core.ComponentBase
                     // A still-pending submit cannot be persisted anyway — invalidate
                     // it so the late provider response is dropped, not installed.
                     this.LogTrace($"[AIStatefulAsync] RemovedFromDocument (shutdown): Preserving batch {this._batchState.Submission?.BatchId ?? "(pending)"}");
-                    this.StopBatchPollTimer();
-                    this._batchState.PendingSubmissionEpoch = -1;
+                    this.DetachBatchPollingForClosedDocument();
                 }
                 else
                 {

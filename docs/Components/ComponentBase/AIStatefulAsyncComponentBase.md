@@ -105,9 +105,18 @@ remote job) is unreachable by construction:
   fragments as reused units and races the run to `Completed`.
 - Sentinel-install before poll: `SubmitBatchQueueAsync` never starts the poll
   timer. Every submission path calls `CompleteSubmissionSetup()` only after
-  `StoreSentinelTree` — it drains a staged file import (collect-only path)
-  and starts polling, so neither completion nor polling can observe an empty
-  reconstruction map.
+  sentinel topology for every collected output channel has been installed —
+  it captures the durable manifest, marks the document modified, and starts
+  polling, so neither completion nor polling can observe an empty
+  reconstruction map and closing the document prompts for the state to be saved.
+- Close-detached polling: document close invalidates poll/finalize epochs and
+  stops local timers without clearing the durable submission or manifest.
+  Paid results are therefore not consumed into a closed zombie canvas; after a
+  save/reopen they remain available to the restored polling owner.
+- Outputless active restoration: an active batch restored from `BatchActive`
+  has no persistent outputs yet by design. The first post-open solve preserves
+  `Processing` while `BatchInFlight` is true instead of applying the normal
+  empty-output `NeedsRun` restoration demotion before polling can resume.
 - Ownership-gated callbacks: a poll or remote-cancel callback may only mutate
   shared state while its captured submission is still installed and
   `FinalizeEpoch` is unchanged — the guard runs before timer teardown,

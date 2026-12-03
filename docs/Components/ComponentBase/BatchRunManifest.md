@@ -61,6 +61,8 @@ For save/reopen during an active batch, `.gh` persistence stores only:
 
 On load, polling is reconstructed from the manifest only when `BatchActive` is true and the manifest has a valid batch id and provider. Completed manifests remain available for manual recovery without restarting provider polling. The full serialized provider request is never persisted or exported.
 
+Batch state is internal serialized state rather than normal output data, so submission and manual manifest/result recovery explicitly mark the owning `GH_Document` modified. This makes Grasshopper offer the close-time save instead of silently discarding the active recovery contract. Document close detaches local polling and invalidates callbacks that would mutate the closed canvas, but intentionally preserves the submission identity and manifest so the file can resume polling after it is saved and reopened. A restored active batch legitimately has no persistent outputs yet; the first post-open solve therefore keeps the restored `Processing` state instead of demoting it to `NeedsRun` before the first poll can download paid results.
+
 ## Cost-safety rule
 
 Batch completion and result-file import are terminal recovery boundaries, never hidden retry triggers. Partial, missing, mismatched, or decode-failed items surface warnings/errors, but SmartHopper does not resubmit them automatically. The user must explicitly run the component again to purchase new provider work.

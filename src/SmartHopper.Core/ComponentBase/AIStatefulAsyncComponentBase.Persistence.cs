@@ -197,13 +197,16 @@ namespace SmartHopper.Core.ComponentBase
             if (!base.Read(reader)) return false;
 
             var restoredActiveSubmission = false;
+            BatchRunManifest? restoredManifest = null;
             try
             {
                 if (reader.ItemExists(PersistenceKeys.BatchRunManifest))
                 {
                     try
                     {
-                        this.InstallBatchManifest(BatchRunManifest.FromJson(reader.GetString(PersistenceKeys.BatchRunManifest)));
+                        restoredManifest = BatchRunManifest.FromJson(reader.GetString(PersistenceKeys.BatchRunManifest));
+                        this.InstallBatchManifest(restoredManifest);
+                        this.LogTrace($"[AIStatefulAsync] Read: restored batch manifest, batchId={restoredManifest.BatchId}, submitted={restoredManifest.GetSubmittedCustomIds().Count}, topology={restoredManifest.GetTopologyCustomIds().Count}");
                     }
                     catch (Exception manifestEx)
                     {
@@ -269,6 +272,10 @@ namespace SmartHopper.Core.ComponentBase
                             "The persisted batch manifest is incomplete, so the batch cannot resume automatically. Load the provider results from file or run the component explicitly.",
                             false);
                     }
+                }
+                else if (restoredManifest != null)
+                {
+                    this.LogTrace($"[AIStatefulAsync] Read: batch manifest is recovery-only (no active marker), batchId={restoredManifest.BatchId}");
                 }
             }
             catch (Exception ex)
@@ -455,6 +462,7 @@ namespace SmartHopper.Core.ComponentBase
                     GH_RuntimeMessageLevel.Remark,
                     $"Batch manifest loaded ({manifest.GetSubmittedCustomIds().Count} submitted item(s), {manifest.GetTopologyCustomIds().Count} topology item(s)).",
                     false);
+                this.MarkDocumentModified();
                 this.ExpireSolutionCooperative();
             }
             catch (Exception ex)
@@ -695,6 +703,7 @@ namespace SmartHopper.Core.ComponentBase
                     return outcome;
                 }
 
+                this.MarkDocumentModified();
                 outcome.Success = true;
                 outcome.Mode = recovery.HadTopology
                     ? Cores.BatchImportOutcome.ImportMode.Direct

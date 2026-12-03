@@ -658,8 +658,22 @@ namespace SmartHopper.Core.ComponentBase
             if (this._batchState.Submission != null)
             {
                 this._batchState.Manifest = this.CaptureBatchRunManifest();
+                this.MarkDocumentModified();
                 this.StartBatchPollTimer(cancellationToken: cancellationToken);
             }
+        }
+
+        /// <summary>
+        /// Marks the owning Grasshopper document as modified when batch recovery metadata
+        /// changes. Batch manifests are internal serialized state, so Grasshopper does not
+        /// otherwise know that closing the document would lose them.
+        /// </summary>
+        private void MarkDocumentModified()
+        {
+            Rhino.RhinoApp.InvokeOnUiThread(() =>
+            {
+                this.OnPingDocument()?.Modified();
+            });
         }
 
         /// <summary>
