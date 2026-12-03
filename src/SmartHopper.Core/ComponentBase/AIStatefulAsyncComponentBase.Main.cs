@@ -89,7 +89,7 @@ namespace SmartHopper.Core.ComponentBase
     ///                     1. PrepareInputs(inputs, context)    ← virtual hook
     ///                     2. CallAIToolAsync(...)
     ///                        → returns ##SH_BATCH:{customId}## sentinel
-    ///         └── TrySubmitBatchAsync()           → submits queue to provider
+    ///         └── parent completion boundary   → submits queue to provider
     ///   └── Worker.SetOutput() → no-op
     ///         |
     /// [Stay in Processing State]
@@ -130,8 +130,7 @@ namespace SmartHopper.Core.ComponentBase
     /// <para><b>COMPONENT IMPLEMENTATION REQUIREMENTS (standard AI component):</b></para>
     /// <code>
     /// // Worker.DoWorkAsync — non-batch branch must call FinishResults:
-    /// var batchSubmitted = await parent.TrySubmitBatchAsync("Result", result, token);
-    /// if (!batchSubmitted)
+    /// if (!parent.HasBatchQueue)
     ///     parent.FinishResults("Result", result["Result"]);
     ///
     /// // Worker.SetOutput — must be a no-op:

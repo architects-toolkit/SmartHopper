@@ -49,7 +49,17 @@ The recovery branch is a normal branch in the primary output tree. Results are d
 
 ## Persistence and schema
 
-Schema version `1` is stored as camel-case JSON. The same JSON representation is used for `.gh` persistence and user-exported manifest files. Files written before the manifest contract are migrated in memory from the legacy scattered batch keys on read; new saves write the manifest as the canonical recovery metadata while active-polling compatibility keys remain during the migration period.
+Schema version `1` is stored as camel-case JSON. The same JSON representation is used for `.gh` persistence and user-exported manifest files.
+
+The manifest is the single canonical batch-state contract. SmartHopper no longer writes or migrates the legacy scattered batch-id/provider/request/sentinel keys. Files saved before the manifest contract therefore do not resume polling automatically; users can explicitly run the component again or import the provider batch-results file through the cost-safe recovery path.
+
+For save/reopen during an active batch, `.gh` persistence stores only:
+
+- the compact manifest;
+- a boolean `BatchActive` marker distinguishing an in-flight provider submission from a retained completed manifest;
+- optional pending-result cache metadata used only for provenance repair.
+
+On load, polling is reconstructed from the manifest only when `BatchActive` is true and the manifest has a valid batch id and provider. Completed manifests remain available for manual recovery without restarting provider polling. The full serialized provider request is never persisted or exported.
 
 ## Cost-safety rule
 

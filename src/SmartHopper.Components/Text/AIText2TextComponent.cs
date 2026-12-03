@@ -187,15 +187,9 @@ namespace SmartHopper.Components.Text
                         this.processingOptions,
                         token).ConfigureAwait(false);
 
-                    // After all items processed: if batch mode, submit the collected queue
-                    var batchSubmitted = await this.parent.TrySubmitBatchAsync("Result", this.result, token).ConfigureAwait(false);
-                    if (batchSubmitted)
+                    if (!this.parent.HasBatchQueue && this.result.TryGetValue("Result", out var resultTree))
                     {
-                        Logger.For<AIText2TextWorker>().Trace($"[Worker] Sentinel tree stored, batch submitted");
-                    }
-                    else if (this.result.TryGetValue("Result", out var resultTree))
-                    {
-                        // Non-batch: persist output and emit metrics via FinishResults
+                        // Non-batch: persist output and emit metrics via FinishResults.
                         this.parent.FinishResults("Result", resultTree);
                     }
 

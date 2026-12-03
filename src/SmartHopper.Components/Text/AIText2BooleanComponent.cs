@@ -261,17 +261,7 @@ namespace SmartHopper.Components.Text
                         this.processingOptions,
                         token).ConfigureAwait(false);
 
-                    // Extract typed tree from the heterogeneous result.Outputs dictionary
-                    var resultTree = DataTreeProcessor.ExtractTypedTree<GH_String>(this.result.Outputs, "Result");
-
-                    // Wrap in dictionary for batch submission
-                    var resultDict = new Dictionary<string, GH_Structure<GH_String>> { { "Result", resultTree } };
-                    var batchSubmitted = await this.parent.TrySubmitBatchAsync("Result", resultDict, token).ConfigureAwait(false);
-                    if (batchSubmitted)
-                    {
-                        Logger.For<AIText2BooleanWorker>().Trace($"[Worker] Sentinel tree stored, batch submitted");
-                    }
-                    else
+                    if (!this.parent.HasBatchQueue)
                     {
                         // Result and Used Fallback are outputs of the same branch
                         // operation — finalize them atomically so outputs and

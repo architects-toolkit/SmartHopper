@@ -71,7 +71,7 @@ namespace SmartHopper.Core.Tests.Batch
 #endif
         public void ResetForNextRun_PreservesCrossRunSurvivors()
         {
-            var submission = new ProviderSdk.AICall.Batch.AIBatchSubmission("batch-1", "prov", null, new List<string> { "c1" }.AsReadOnly());
+            var submission = new ProviderSdk.AICall.Batch.AIBatchSubmission("batch-1", "prov", new List<string> { "c1" }.AsReadOnly());
             var sentinelTrees = new Dictionary<string, object> { { "Result", new object() } };
             var submittedModels = new Dictionary<string, string> { { "c1", "model-x" } };
             var state = new BatchRunState
@@ -99,7 +99,7 @@ namespace SmartHopper.Core.Tests.Batch
         {
             var state = new BatchRunState
             {
-                Submission = new ProviderSdk.AICall.Batch.AIBatchSubmission("b", "p", null, new List<string>().AsReadOnly()),
+                Submission = new ProviderSdk.AICall.Batch.AIBatchSubmission("b", "p", new List<string>().AsReadOnly()),
                 SubmittedProviderName = "p",
                 SubmittedModels = new Dictionary<string, string> { { "c1", "m" } },
                 SentinelTrees = new Dictionary<string, object>(),
@@ -144,7 +144,7 @@ namespace SmartHopper.Core.Tests.Batch
 
             // Once the provider answers, Submission covers the in-flight period.
             state.PendingSubmissionEpoch = -1;
-            state.Submission = new ProviderSdk.AICall.Batch.AIBatchSubmission("b", "p", null, new List<string>().AsReadOnly());
+            state.Submission = new ProviderSdk.AICall.Batch.AIBatchSubmission("b", "p", new List<string>().AsReadOnly());
 
             Assert.True(state.BatchInFlight);
         }
@@ -209,7 +209,7 @@ namespace SmartHopper.Core.Tests.Batch
             // elapsed duration on every successive reopen.
             var original = System.DateTime.UtcNow.AddHours(-12);
             var reconstructedSubmission = new ProviderSdk.AICall.Batch.AIBatchSubmission(
-                "b", "p", null, new List<string> { "c1" }.AsReadOnly());
+                "b", "p", new List<string> { "c1" }.AsReadOnly());
             var state = new BatchRunState
             {
                 StartTime = original,
@@ -230,7 +230,7 @@ namespace SmartHopper.Core.Tests.Batch
         public void SubmissionTimestamp_FallsBackToLiveSubmission()
         {
             var submission = new ProviderSdk.AICall.Batch.AIBatchSubmission(
-                "b", "p", null, new List<string> { "c1" }.AsReadOnly());
+                "b", "p", new List<string> { "c1" }.AsReadOnly());
             var state = new BatchRunState { Submission = submission };
 
             Assert.Equal(submission.SubmittedAt, state.SubmissionTimestamp);

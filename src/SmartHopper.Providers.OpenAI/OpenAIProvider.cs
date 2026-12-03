@@ -2597,7 +2597,6 @@ namespace SmartHopper.Providers.OpenAI
 
             // Build multi-line JSONL: one line per request
             var jsonlBuilder = new System.Text.StringBuilder();
-            string firstEncodedBody = null;
             var customIds = new List<string>();
 
             string batchEndpoint = null;
@@ -2612,7 +2611,6 @@ namespace SmartHopper.Providers.OpenAI
                 batchRequest.ResolvedCredentialTag = ApiKeyCredentialTag;
                 var (preparedRequest, bodyObj) = await this.EncodeBatchItemAsync(batchRequest, cancellationToken).ConfigureAwait(false);
 
-                if (firstEncodedBody == null) firstEncodedBody = bodyObj.ToString();
 
                 // Derive the endpoint from the prepared request (e.g. /responses or /chat/completions).
                 // OpenAI batch requires all lines to target the same endpoint.
@@ -2695,7 +2693,7 @@ namespace SmartHopper.Providers.OpenAI
                 ?? throw new InvalidOperationException("[OpenAI] Batch creation response missing 'id'");
 
             Logger.For<OpenAIStreamingAdapter>().Trace($"[OpenAI] Batch submitted: batchId={batchId}, count={items.Count}");
-            return new AIBatchSubmission(batchId, this.Name, firstEncodedBody, (IReadOnlyList<string>)customIds.AsReadOnly());
+            return new AIBatchSubmission(batchId, this.Name, (IReadOnlyList<string>)customIds.AsReadOnly());
         }
 
         /// <inheritdoc/>

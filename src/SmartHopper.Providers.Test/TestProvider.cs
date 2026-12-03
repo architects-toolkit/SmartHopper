@@ -123,7 +123,6 @@ namespace SmartHopper.Providers.Test
             var submission = new AIBatchSubmission(
                 batchId,
                 this.Name,
-                "{\"stub\":true}",
                 ids.AsReadOnly());
 
             TestBatchControl.Record($"SUBMITTED {batchId} customIds=[{string.Join(", ", ids)}]");

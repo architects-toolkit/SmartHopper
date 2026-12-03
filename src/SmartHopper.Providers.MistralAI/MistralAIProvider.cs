@@ -1473,14 +1473,12 @@ namespace SmartHopper.Providers.MistralAI
             // 2. Create batch job with input_files array containing file ID
             // JSONL format: {"custom_id": "...", "body": {...chat params without model...}}
             var jsonlBuilder = new StringBuilder();
-            string firstEncodedBody = null;
             string jobModel = null;
             var customIds = new List<string>();
 
             foreach (var (customId, request) in items)
             {
                 var (preparedRequest, bodyObj) = await this.EncodeBatchItemAsync(request, cancellationToken).ConfigureAwait(false);
-                if (firstEncodedBody == null) firstEncodedBody = bodyObj.ToString();
 
                 // Extract model from first item for job-level field
                 if (jobModel == null) jobModel = bodyObj["model"]?.ToString() ?? preparedRequest.Model;
@@ -1550,7 +1548,7 @@ namespace SmartHopper.Providers.MistralAI
                 ?? throw new InvalidOperationException("[MistralAI] Batch creation response missing 'id'");
 
             Logger.For<MistralAIStreamingAdapter>().Trace($"[MistralAI] Batch submitted: batchId={batchId}, count={items.Count}");
-            return new AIBatchSubmission(batchId, this.Name, firstEncodedBody, (IReadOnlyList<string>)customIds.AsReadOnly());
+            return new AIBatchSubmission(batchId, this.Name, (IReadOnlyList<string>)customIds.AsReadOnly());
         }
 
         /// <inheritdoc/>

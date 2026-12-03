@@ -153,109 +153,21 @@ namespace SmartHopper.Core.ComponentBase
 
             try
             {
-                // Persist the durable recovery manifest independently of whether the
-                // provider batch is still active. It is the authoritative topology and
-                // identity contract for manual result recovery after reopening.
+                // The durable manifest is the single canonical batch recovery contract.
+                // It intentionally replaces the legacy scattered batch-id/request/sentinel keys.
                 if (this._batchState.Manifest != null)
                 {
                     writer.SetString(PersistenceKeys.BatchRunManifest, this._batchState.Manifest.ToCompactJson());
                 }
 
-                // Persist batch state so polling can resume after file close/reopen
                 if (this._batchState.Submission != null)
                 {
-                    writer.SetString(PersistenceKeys.BatchId, this._batchState.Submission.BatchId);
-                    writer.SetString(PersistenceKeys.BatchProvider, this._batchState.Submission.ProviderName);
-                    writer.SetString(PersistenceKeys.BatchRequest, this._batchState.Submission.SerializedRequest ?? string.Empty);
+                    // The manifest alone does not imply an active submission: completed batches
+                    // retain it for manual recovery. This boolean is the only active-run marker.
+                    writer.SetBoolean(PersistenceKeys.BatchActive, true);
 
-                    // Persist the authoritative submission clock (StartTime when
-                    // installed/restored), never the reconstructed submission's
-                    // construction timestamp — writing SubmittedAt directly made
-                    // every successive save/reopen lose the real elapsed time and
-                    // re-extend the polling deadline from the previous reopen.
-                    writer.SetString(PersistenceKeys.BatchSubmittedAt, this._batchState.SubmissionTimestamp?.ToString("O") ?? this._batchState.Submission.SubmittedAt.ToString("O"));
-
-                    if (this._batchState.Submission.CustomIds != null && this._batchState.Submission.CustomIds.Count > 0)
-                    {
-                        writer.SetString(PersistenceKeys.BatchCustomIds, new JArray(this._batchState.Submission.CustomIds.ToArray()).ToString(Newtonsoft.Json.Formatting.None));
-                    }
-
-                    // Persist per-item metrics attribution so a saved-and-reopened
-                    // in-flight batch stamps decoded metrics with the role recorded
-                    // at queue time ("main" or "tool:{name}").
-                    if (this._batchState.SubmittedRoles != null && this._batchState.SubmittedRoles.Count > 0)
-                    {
-                        writer.SetString(PersistenceKeys.BatchSubmittedRoles, JObject.FromObject(this._batchState.SubmittedRoles).ToString(Newtonsoft.Json.Formatting.None));
-                    }
-
-                    // Persist per-item model identity so a saved-and-reopened batch
-                    // stamps decoded metrics with the model that actually ran, even
-                    // when the live selection changed mid-flight.
-                    if (this._batchState.SubmittedModels != null && this._batchState.SubmittedModels.Count > 0)
-                    {
-                        writer.SetString(PersistenceKeys.BatchSubmittedModels, JObject.FromObject(this._batchState.SubmittedModels).ToString(Newtonsoft.Json.Formatting.None));
-                    }
-
-                    // Persist component-specific decode context (e.g. the source
-                    // items behind a list_filter index response, or the submitted
-                    // Fallback value) so a saved-and-reopened in-flight batch
-                    // decodes against the same data it was submitted with.
-                    var decodeContext = this.CaptureBatchDecodeContext();
-                    if (decodeContext != null)
-                    {
-                        writer.SetString(PersistenceKeys.BatchDecodeContext, decodeContext.ToString(Newtonsoft.Json.Formatting.None));
-                    }
-
-                    this.LogTrace($"[AIStatefulAsync] Write: persisted batch state, batchId={this._batchState.Submission.BatchId}, items={this._batchState.Submission.CustomIds?.Count ?? 0}");
-                }
-
-                // Persist sentinel IDs so OnBatchCompleted can reconstruct trees after reload
-                if (this._batchState.SentinelIds != null && this._batchState.SentinelIds.Count > 0)
-                {
-                    writer.SetString(PersistenceKeys.BatchSentinelIds, new JArray(this._batchState.SentinelIds.ToArray()).ToString(Newtonsoft.Json.Formatting.None));
-                }
-
-                // Persist sentinel trees (path layout + sentinel strings) so OnBatchCompleted
-                // can reconstruct output trees correctly after file close/reopen.
-                // Without this, GetSentinelTree() returns null on reload and no output is produced.
-                if (this._batchState.SentinelTrees != null && this._batchState.SentinelTrees.Count > 0)
-                {
-                    var sentinelTreesJson = new JObject();
-                    foreach (var kvp in this._batchState.SentinelTrees)
-                    {
-                        if (kvp.Value is GH_Structure<GH_String> tree)
-                        {
-                            var treeJson = new JArray();
-                            foreach (var path in tree.Paths)
-                            {
-                                var pathIndices = new JArray(path.Indices.Cast<object>().ToArray());
-                                var items = tree.get_Branch(path);
-                                var itemsJson = new JArray();
-                                foreach (GH_String item in items)
-                                {
-                                    itemsJson.Add(item?.Value ?? string.Empty);
-                                }
-
-                                treeJson.Add(new JObject
-                                {
-                                    ["path"] = pathIndices,
-                                    ["items"] = itemsJson,
-                                });
-                            }
-
-                            sentinelTreesJson[kvp.Key] = treeJson;
-                        }
-                    }
-
-                    writer.SetString(PersistenceKeys.BatchSentinelTrees, sentinelTreesJson.ToString(Newtonsoft.Json.Formatting.None));
-                    this.LogTrace($"[AIStatefulAsync] Write: persisted {this._batchState.SentinelTrees.Count} sentinel tree(s)");
-                }
-
-                // Persist pending unit fragments (which still contain sentinels) and the
-                // customId → unit-key map so decoded results can resolve cached fragments
-                // after a save/reopen while the batch is in flight.
-                if (this._batchState.Submission != null)
-                {
+                    // Runtime cache metadata is not manifest content; it exists only to repair
+                    // result-reuse provenance if an active batch is reopened before completion.
                     var pendingJson = this.ResultStore.SerializePending();
                     if (pendingJson != null)
                     {
@@ -267,6 +179,8 @@ namespace SmartHopper.Core.ComponentBase
                     {
                         writer.SetString(PersistenceKeys.UnitCustomIdMap, mapJson.ToString(Newtonsoft.Json.Formatting.None));
                     }
+
+                    this.LogTrace($"[AIStatefulAsync] Write: persisted active batch manifest, batchId={this._batchState.Submission.BatchId}, items={this._batchState.Submission.CustomIds?.Count ?? 0}");
                 }
             }
             catch (Exception ex)
@@ -298,131 +212,8 @@ namespace SmartHopper.Core.ComponentBase
                     }
                 }
 
-                if (reader.ItemExists(PersistenceKeys.BatchId))
-                {
-                    var batchId = reader.GetString(PersistenceKeys.BatchId);
-                    var providerName = reader.ItemExists(PersistenceKeys.BatchProvider) ? reader.GetString(PersistenceKeys.BatchProvider) : string.Empty;
-                    var serializedReq = reader.ItemExists(PersistenceKeys.BatchRequest) ? reader.GetString(PersistenceKeys.BatchRequest) : string.Empty;
-
-                    // Restore the original submission clock so a resumed poll keeps the
-                    // real elapsed-time deadline and completion-time metric instead of
-                    // restarting from the reopen moment.
-                    DateTimeOffset? submittedAt = null;
-                    if (reader.ItemExists(PersistenceKeys.BatchSubmittedAt))
-                    {
-                        var submittedAtJson = reader.GetString(PersistenceKeys.BatchSubmittedAt);
-                        if (!string.IsNullOrEmpty(submittedAtJson)
-                            && DateTimeOffset.TryParse(submittedAtJson, null, System.Globalization.DateTimeStyles.RoundtripKind, out var parsedSubmittedAt))
-                        {
-                            submittedAt = parsedSubmittedAt;
-                            this._batchState.StartTime = parsedSubmittedAt.UtcDateTime;
-                            this.LogTrace($"[AIStatefulAsync] Read: restored batch submission clock, submittedAt={parsedSubmittedAt:O}");
-                        }
-                    }
-
-                    IReadOnlyList<string> customIds = null;
-                    if (reader.ItemExists(PersistenceKeys.BatchCustomIds))
-                    {
-                        var idsJson = reader.GetString(PersistenceKeys.BatchCustomIds);
-                        if (!string.IsNullOrEmpty(idsJson))
-                        {
-                            try
-                            {
-                                customIds = JArray.Parse(idsJson).Values<string>().ToList().AsReadOnly();
-                            }
-                            catch (Exception parseEx)
-                            {
-                                this.LogError($"[AIStatefulAsync] Failed to parse batch custom IDs: {parseEx.Message}");
-                            }
-                        }
-                    }
-                    else if (reader.ItemExists(PersistenceKeys.LegacyBatchCustomId))
-                    {
-                        // Legacy single-ID format
-                        var singleId = reader.GetString(PersistenceKeys.LegacyBatchCustomId);
-                        if (!string.IsNullOrEmpty(singleId))
-                            customIds = new List<string> { singleId }.AsReadOnly();
-                    }
-
-                    if (!string.IsNullOrEmpty(batchId) && !string.IsNullOrEmpty(providerName))
-                    {
-                        this._batchState.Submission = new SmartHopper.ProviderSdk.AICall.Batch.AIBatchSubmission(batchId, providerName, serializedReq, customIds ?? new List<string>().AsReadOnly(), submittedAt);
-                        restoredActiveSubmission = true;
-                        this.LogTrace($"[AIStatefulAsync] Read: restored batch state, batchId={batchId}, items={customIds?.Count ?? 0}");
-
-                        // Restore component to Processing state so sentinel values aren't output
-                        this.StateManager.ForceState(ComponentState.Processing);
-                        this.LogTrace($"[AIStatefulAsync] Read: restored state to Processing for active batch");
-                    }
-                }
-
-                if (reader.ItemExists(PersistenceKeys.BatchSentinelIds))
-                {
-                    var sentinelJson = reader.GetString(PersistenceKeys.BatchSentinelIds);
-                    if (!string.IsNullOrEmpty(sentinelJson))
-                    {
-                        try
-                        {
-                            this._batchState.SentinelIds = new HashSet<string>(JArray.Parse(sentinelJson).Values<string>());
-                            this.LogTrace($"[AIStatefulAsync] Read: restored {this._batchState.SentinelIds.Count} sentinel IDs");
-                        }
-                        catch (Exception parseEx)
-                        {
-                            this.LogError($"[AIStatefulAsync] Failed to parse batch sentinel IDs: {parseEx.Message}");
-                        }
-                    }
-                }
-
-                if (reader.ItemExists(PersistenceKeys.BatchSubmittedRoles))
-                {
-                    var rolesJson = reader.GetString(PersistenceKeys.BatchSubmittedRoles);
-                    if (!string.IsNullOrEmpty(rolesJson))
-                    {
-                        try
-                        {
-                            this._batchState.SubmittedRoles = JObject.Parse(rolesJson).ToObject<Dictionary<string, string>>();
-                            this.LogTrace($"[AIStatefulAsync] Read: restored {this._batchState.SubmittedRoles?.Count ?? 0} submitted metrics role(s)");
-                        }
-                        catch (Exception parseEx)
-                        {
-                            this.LogError($"[AIStatefulAsync] Failed to parse batch submitted roles: {parseEx.Message}");
-                        }
-                    }
-                }
-
-                if (reader.ItemExists(PersistenceKeys.BatchSubmittedModels))
-                {
-                    var modelsJson = reader.GetString(PersistenceKeys.BatchSubmittedModels);
-                    if (!string.IsNullOrEmpty(modelsJson))
-                    {
-                        try
-                        {
-                            this._batchState.SubmittedModels = JObject.Parse(modelsJson).ToObject<Dictionary<string, string>>();
-                            this.LogTrace($"[AIStatefulAsync] Read: restored {this._batchState.SubmittedModels?.Count ?? 0} submitted model name(s)");
-                        }
-                        catch (Exception parseEx)
-                        {
-                            this.LogError($"[AIStatefulAsync] Failed to parse batch submitted models: {parseEx.Message}");
-                        }
-                    }
-                }
-
-                // Restore component-specific decode context (source items, fallback
-                // values) before resumed polling can deliver results for decode.
-                if (reader.ItemExists(PersistenceKeys.BatchDecodeContext))
-                {
-                    try
-                    {
-                        this.RestoreBatchDecodeContext(JObject.Parse(reader.GetString(PersistenceKeys.BatchDecodeContext)));
-                    }
-                    catch (Exception parseEx)
-                    {
-                        this.LogError($"[AIStatefulAsync] Failed to restore batch decode context: {parseEx.Message}");
-                    }
-                }
-
-                // Restore pending unit fragments and the customId → unit-key map so a
-                // resumed batch can resolve decoded results inside cached fragments.
+                // Runtime cache metadata is optional provenance repair state, never a
+                // precondition for materializing paid provider results.
                 if (reader.ItemExists(PersistenceKeys.PendingResultCache))
                 {
                     try
@@ -447,38 +238,36 @@ namespace SmartHopper.Core.ComponentBase
                     }
                 }
 
-                if (reader.ItemExists(PersistenceKeys.BatchSentinelTrees))
+                // A retained completed manifest is recovery metadata, not an active submission.
+                // Only the explicit active marker reconstructs provider polling state.
+                var isActiveSubmission = reader.ItemExists(PersistenceKeys.BatchActive) && reader.GetBoolean(PersistenceKeys.BatchActive);
+                if (isActiveSubmission)
                 {
-                    var treesJson = reader.GetString(PersistenceKeys.BatchSentinelTrees);
-                    if (!string.IsNullOrEmpty(treesJson))
+                    var manifest = this._batchState.Manifest;
+                    var customIds = manifest?.GetSubmittedCustomIds() ?? new List<string>().AsReadOnly();
+                    if (manifest != null
+                        && !string.IsNullOrWhiteSpace(manifest.BatchId)
+                        && !string.IsNullOrWhiteSpace(manifest.ProviderName))
                     {
-                        try
-                        {
-                            var treesObj = JObject.Parse(treesJson);
-                            this._batchState.SentinelTrees = new Dictionary<string, object>();
-                            foreach (var prop in treesObj.Properties())
-                            {
-                                var tree = new GH_Structure<GH_String>();
-                                foreach (var branchToken in prop.Value as JArray ?? new JArray())
-                                {
-                                    var pathIndices = (branchToken["path"] as JArray)?.Values<int>().ToArray() ?? Array.Empty<int>();
-                                    var ghPath = new Grasshopper.Kernel.Data.GH_Path(pathIndices);
-                                    var items = (branchToken["items"] as JArray) ?? new JArray();
-                                    foreach (var itemToken in items)
-                                    {
-                                        tree.Append(new GH_String(itemToken.ToString()), ghPath);
-                                    }
-                                }
+                        this._batchState.Submission = new SmartHopper.ProviderSdk.AICall.Batch.AIBatchSubmission(
+                            manifest.BatchId,
+                            manifest.ProviderName,
+                            customIds,
+                            manifest.SubmittedAt);
+                        this._batchState.StartTime = (manifest.SubmittedAt ?? this._batchState.Submission.SubmittedAt).UtcDateTime;
+                        restoredActiveSubmission = true;
+                        this.LogTrace($"[AIStatefulAsync] Read: restored active batch from manifest, batchId={manifest.BatchId}, items={customIds.Count}");
 
-                                this._batchState.SentinelTrees[prop.Name] = tree;
-                            }
-
-                            this.LogTrace($"[AIStatefulAsync] Read: restored {this._batchState.SentinelTrees.Count} sentinel tree(s)");
-                        }
-                        catch (Exception parseEx)
-                        {
-                            this.LogError($"[AIStatefulAsync] Failed to parse batch sentinel trees: {parseEx.Message}");
-                        }
+                        this.StateManager.ForceState(ComponentState.Processing);
+                        this.LogTrace("[AIStatefulAsync] Read: restored state to Processing for active batch");
+                    }
+                    else
+                    {
+                        this.SetPersistentRuntimeMessage(
+                            "batch_manifest_incomplete",
+                            GH_RuntimeMessageLevel.Warning,
+                            "The persisted batch manifest is incomplete, so the batch cannot resume automatically. Load the provider results from file or run the component explicitly.",
+                            false);
                     }
                 }
             }
@@ -488,30 +277,15 @@ namespace SmartHopper.Core.ComponentBase
                 this.SetPersistentRuntimeMessage("batch_read_error", GH_RuntimeMessageLevel.Error, $"Error restoring batch state: {ex.Message}", false);
             }
 
-            // Legacy migration: files written before the manifest contract carry the
-            // same facts as scattered keys. Capture them once into the durable model;
-            // new saves write the manifest as the canonical recovery representation.
-            if (this._batchState.Manifest == null)
-            {
-                this._batchState.Manifest = this.CaptureBatchRunManifest();
-            }
-
             this.MarkNeedsRunForOrphanedSentinels();
 
-            // Restore-before-resume invariant: polling resumes only after ALL
-            // reconstruction state above was installed (submission clock, decode
-            // context, pending fragments, customId map, sentinel trees). A poll
-            // completing early can now only see a fully restored run.
             if (restoredActiveSubmission)
             {
                 Rhino.RhinoApp.InvokeOnUiThread(() =>
                 {
                     if (this._batchState.Submission != null)
                     {
-                        // Start timer with immediate first poll to check if batch already complete
                         this.StartBatchPollTimer(immediateFirstPoll: true);
-
-                        // Expire solution to trigger recompute with Processing state
                         this.ExpireSolutionCooperative();
                     }
                 });
