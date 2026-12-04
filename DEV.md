@@ -253,7 +253,7 @@ Notes:
 | Gemini | `gemini-3.8-flash` | - | - | - | Text2Text, Text2Json, ReasoningChat, ToolReasoningChat | TextInput, ImageInput, AudioInput, SpeechInput, VideoInput, TextOutput, FunctionCalling, JsonOutput, Reasoning |
 | Gemini | `gemini-3.1-flash-lite-image` | - | - | - | Text2Image, Image2Image, Image2Text | TextInput, ImageInput, TextOutput, ImageOutput, JsonOutput, Reasoning |
 | Gemini | `gemini-2.5-flash-image` | ⭐ | ✅ | - | - | TextInput, ImageInput, TextOutput, ImageOutput, JsonOutput |
-| MistralAI | `mistral-large-4-0` | - | ✅ | - | Text2Text, ToolChat, Text2Json, Image2Text | TextInput, ImageInput, TextOutput, FunctionCalling, JsonOutput, Reasoning |
+| MistralAI | `mistral-large-4-0` | ⭐ | ✅ | - | Text2Text, ToolChat, Text2Json, Image2Text | TextInput, ImageInput, TextOutput, FunctionCalling, JsonOutput, Reasoning |
 | MistralAI | `mistral-small-2603` | ⭐ | ✅ | - | Text2Text, ToolChat, Image2Text | TextInput, ImageInput, TextOutput, JsonOutput, FunctionCalling, Reasoning |
 | MistralAI | `codestral-embed-2505` | - | - | - | EmbedOutput | TextInput, EmbedOutput |
 | MistralAI | `mistral-embed-2312` | - | - | - | EmbedOutput | TextInput, EmbedOutput |
@@ -267,6 +267,7 @@ Notes:
 | OpenAI | `gpt-image-2.6-sunburst` | - | ✅ | - | Text2Image, Image2Image | TextInput, ImageInput, ImageOutput |
 | OpenAI | `text-embedding-3-large` | - | - | - | EmbedOutput | TextInput, EmbedOutput |
 | OpenAI | `text-embedding-3-small` | - | - | - | EmbedOutput | TextInput, EmbedOutput |
+| OpenRouter | `mistralai/mistral-large-4-0` | ⭐ | - | - | - | TextInput, ImageInput, TextOutput, FunctionCalling, JsonOutput, Reasoning |
 | OpenRouter | `openai/gpt-5.6-luna` | - | - | - | Text2Text, Text2Json, ToolChat, ReasoningChat, ToolReasoningChat | TextInput, ImageInput, TextOutput, FunctionCalling, JsonOutput, Reasoning |
 | OpenRouter | `google/gemini-3.1-flash-lite-image` | - | - | - | Text2Image, Image2Image, Image2Text | TextInput, ImageInput, TextOutput, ImageOutput, JsonOutput, Reasoning |
 | OpenRouter | `google/lyria-3-pro-preview` | - | ✅ | - | Text2Audio | TextInput, ImageInput, TextOutput, AudioOutput, JsonOutput |
