@@ -1279,7 +1279,7 @@ namespace SmartHopper.Providers.OpenRouter
                     Model = "mistralai/mistral-large-4-0",
                     Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
                     SupportsBatch = false,
-                    Verified = false,
+                    Verified = true,
                     Rank = 9715,
                     ContextLimit = 1048576,
                     Created = new DateTime(2026, 10, 6),
