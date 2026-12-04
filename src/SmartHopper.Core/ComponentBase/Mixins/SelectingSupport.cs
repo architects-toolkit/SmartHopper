@@ -52,6 +52,7 @@ namespace SmartHopper.Core.ComponentBase.Mixins
         private readonly SelectingComponentCore core;
         private string committedFingerprint;
         private string runFingerprint;
+        private bool runSelectionActive;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="SelectingSupport"/> class
@@ -111,19 +112,81 @@ namespace SmartHopper.Core.ComponentBase.Mixins
         }
 
         /// <summary>
+        /// Gets a value indicating whether an unsettled run selection snapshot exists.
+        /// </summary>
+        public bool HasActiveRunSelection => this.runSelectionActive;
+
+        /// <summary>
+        /// Gets a value indicating whether the current selection differs from the
+        /// selection captured for the active run. Returns <c>false</c> when no active
+        /// run selection snapshot exists.
+        /// </summary>
+        public bool PendingSelectionDiffersFromRunSnapshot =>
+            this.runSelectionActive && this.Fingerprint() != this.runFingerprint;
+
+        /// <summary>
+        /// Gets the selection fingerprint captured for the active run, or <c>null</c>
+        /// when no unsettled selection snapshot exists.
+        /// </summary>
+        /// <returns>The active run selection fingerprint, if any.</returns>
+        public string GetRunSelectionSnapshot() => this.runSelectionActive ? this.runFingerprint : null;
+
+        /// <summary>
+        /// Restores the selection half of a persisted active run snapshot.
+        /// </summary>
+        /// <param name="selectionFingerprint">The persisted gather-time selection fingerprint.</param>
+        public void RestoreRunSelection(string selectionFingerprint)
+        {
+            if (selectionFingerprint == null)
+            {
+                return;
+            }
+
+            this.runFingerprint = selectionFingerprint;
+            this.runSelectionActive = true;
+        }
+
+        /// <summary>
         /// Captures the selection the incoming run is about to consume. Called
         /// when the host enters Processing so a selection change made while work
         /// is in flight stays pending for the next solve.
         /// </summary>
-        public void CaptureRunSelection() => this.runFingerprint = this.Fingerprint();
+        public void CaptureRunSelection()
+        {
+            this.runFingerprint = this.Fingerprint();
+            this.runSelectionActive = true;
+        }
+
+        /// <summary>
+        /// Settles the captured run selection exactly once. Commit acknowledges the
+        /// selection consumed by the run while later selection edits stay pending;
+        /// discard leaves the run selection unacknowledged for invalidated work.
+        /// </summary>
+        /// <param name="settlement">How the run selection snapshot is settled.</param>
+        /// <returns><c>true</c> when this call settled an active snapshot.</returns>
+        public bool SettleRunSelection(RunInputSettlement settlement)
+        {
+            if (!this.runSelectionActive)
+            {
+                return false;
+            }
+
+            if (settlement == RunInputSettlement.Commit)
+            {
+                this.committedFingerprint = this.runFingerprint;
+            }
+
+            this.runFingerprint = null;
+            this.runSelectionActive = false;
+            return true;
+        }
 
         /// <summary>
         /// Acknowledges the captured run selection after the run finishes,
-        /// is cancelled, or errors. Selection changes made mid-run remain
-        /// pending because only the run-time fingerprint is committed.
+        /// is cancelled, or errors. Kept as a convenience wrapper around
+        /// <see cref="SettleRunSelection"/>; it is a no-op when no active snapshot exists.
         /// </summary>
-        public void CommitRunSelection() =>
-            this.committedFingerprint = this.runFingerprint ?? this.Fingerprint();
+        public void CommitRunSelection() => this.SettleRunSelection(RunInputSettlement.Commit);
 
         /// <summary>
         /// Restores the selection from the given reader and schedules a deferred
