@@ -226,7 +226,7 @@ namespace SmartHopper.Providers.OpenAI
                     {
                         UseSlider = false, // keep the NumericStepper
                         Min = 0,
-                        Max = 100000,
+                        Max = int.MaxValue,
                         Step = 1,
                     },
                 },

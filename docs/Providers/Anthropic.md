@@ -62,7 +62,7 @@ In the settings dialog, connection and endpoint options are grouped under **API*
 - **API Key**: Your Anthropic API key (required)
 - **Model**: Select from available Claude models (default resolved from registry)
 - **Enable Streaming**: Allow streaming responses (default: enabled)
-- **Max Tokens**: Maximum output tokens (default: 2000, range: 1–100000 — the API requires a value, so 0 is not allowed)
+- **Max Tokens**: Maximum output tokens (default: 2000, minimum: 1 — the API requires a value, so 0 is not allowed; model-specific API limits still apply)
 - **Temperature**: Controls randomness (0.0–2.0, default: 0.5)
 
 ### JSON Schema Support

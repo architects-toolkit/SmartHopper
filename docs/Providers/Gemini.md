@@ -61,7 +61,7 @@ In the settings dialog, connection and endpoint options are grouped under **API*
 - **API Key**: Your Google AI API key (required)
 - **Model**: Select from available Gemini models (default: `gemini-2.5-flash`)
 - **Enable Streaming**: Allow streaming responses (default: enabled)
-- **Max Tokens**: Maximum output tokens (default: 2000, range: 0–100000 — 0 means unlimited)
+- **Max Tokens**: Maximum output tokens (default: 2000, minimum: 0 — 0 means unlimited; model-specific API limits still apply)
 - **Temperature**: Controls randomness (0.0–2.0, default: 1.0)
 
 #### Extra Parameters

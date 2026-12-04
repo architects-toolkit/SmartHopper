@@ -89,7 +89,7 @@ namespace SmartHopper.Providers.MistralAI
                     {
                         UseSlider = false,
                         Min = 0,
-                        Max = 100000,
+                        Max = int.MaxValue,
                         Step = 1,
                     },
                 },
