@@ -278,16 +278,36 @@ namespace SmartHopper.Core.ComponentBase
                 this.LogTrace("[AIStatefulAsyncComponentBase] OnEnteringProcessing: no in-flight batch, resetting per-run state");
                 this.OnEnteringNeedsRun();
 
-                // Snapshot the inputs this run was gathered with, so batch submission
-                // can acknowledge exactly those values instead of whatever the pending
-                // baselines happen to be once the (async) submit call returns.
-                this.CaptureRunInputSnapshot();
-
                 // Freeze the request parameters alongside the input snapshot: a
                 // Settings edit made mid-run stays pending and cannot leak into
                 // the run's remaining units or its reuse/metrics context.
                 this._runParameters = this._requestParameters;
             }
+        }
+
+        /// <inheritdoc/>
+        /// <remarks>
+        /// A restored or otherwise in-flight batch is a continuation of the run that
+        /// gathered its inputs, not a new ownership boundary. Its snapshot is rehydrated
+        /// from the batch manifest during restore and must survive the Processing re-entry.
+        /// </remarks>
+        protected override bool ShouldCaptureRunInputsOnEnteringProcessing => !this._batchState.BatchInFlight;
+
+        /// <summary>
+        /// Captures additional synthetic run-input dimensions for durable batch recovery.
+        /// Keys are stable input-dimension names (for example <c>Selection</c>); values are
+        /// opaque fingerprints owned by the contributing base class.
+        /// </summary>
+        /// <returns>Additional active run-input snapshots, or <c>null</c> when none exist.</returns>
+        protected virtual IReadOnlyDictionary<string, string> CaptureRunInputSnapshotExtensions() => null;
+
+        /// <summary>
+        /// Restores additional synthetic run-input dimensions from durable batch recovery.
+        /// Implementations must treat missing keys as legacy/absent data without failing.
+        /// </summary>
+        /// <param name="extensions">Persisted synthetic run-input snapshots.</param>
+        protected virtual void RestoreRunInputSnapshotExtensions(IReadOnlyDictionary<string, string> extensions)
+        {
         }
 
         /// <inheritdoc/>
@@ -574,11 +594,8 @@ namespace SmartHopper.Core.ComponentBase
             {
                 this.LogTrace($"[AIStatefulAsync] OnWorkerCompleted: Batch in flight ({this._batchState.Submission?.BatchId ?? "pending submission"}), staying in Processing state");
 
-                // Stay in Processing state - batch polling will transition to Completed
-                // Still commit hashes so we don't re-trigger processing — commit the
-                // gather-time snapshot, not the live pending values, so mid-batch edits
-                // stay pending and surface via the re-request prompt.
-                this.CommitRunInputSnapshot();
+                // Stay in Processing state — batch polling owns the terminal transition,
+                // and that transition settles the gather-time input snapshot exactly once.
                 this.StateManager.CancelDebounce();
 
                 // Don't call base.OnWorkerCompleted() which would transition to Completed

@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Centralized run-input ownership so every component run settles its gather-time input, provider-selection, and synthetic-input snapshot exactly once on success, failure, cancellation, partial completion, invalidation, or supersession; batch runs now use the same lifecycle instead of a parallel snapshot implementation.
+
 ### Fixed
 
 - Fixed batch submission failures immediately demoting components back to Needs Run: the failed run now acknowledges its gathered inputs, so terminal provider errors remain visible while later input edits still request a rerun.

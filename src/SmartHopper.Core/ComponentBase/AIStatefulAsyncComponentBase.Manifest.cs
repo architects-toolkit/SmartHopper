@@ -33,6 +33,32 @@ namespace SmartHopper.Core.ComponentBase
     public abstract partial class AIStatefulAsyncComponentBase
     {
         /// <summary>
+        /// Normalizes synthetic run-input extension snapshots for durable serialization.
+        /// Null keys and values are omitted; empty strings are meaningful fingerprints and
+        /// are preserved.
+        /// </summary>
+        /// <param name="extensions">Captured extension snapshots, if any.</param>
+        /// <returns>A normalized ordinal dictionary of extension snapshots.</returns>
+        private static Dictionary<string, string> NormalizeRunInputExtensions(IReadOnlyDictionary<string, string> extensions)
+        {
+            var normalized = new Dictionary<string, string>(StringComparer.Ordinal);
+            if (extensions == null)
+            {
+                return normalized;
+            }
+
+            foreach (var pair in extensions)
+            {
+                if (!string.IsNullOrEmpty(pair.Key) && pair.Value != null)
+                {
+                    normalized[pair.Key] = pair.Value;
+                }
+            }
+
+            return normalized;
+        }
+
+        /// <summary>
         /// Captures the durable recovery manifest for the current submission boundary.
         /// The manifest intentionally uses submission-time data only; live inputs are not consulted.
         /// </summary>
@@ -60,22 +86,54 @@ namespace SmartHopper.Core.ComponentBase
                 UnitKey = unitMap != null && unitMap.TryGetValue(id, out var unitKey) ? unitKey : null,
             }).ToList();
 
+            var runInputHashes = this.StateManager.GetRunSnapshotHashes();
+            var runBranchCounts = this.StateManager.GetRunSnapshotBranchCounts();
+
             return new BatchRunManifest
             {
                 BatchId = submission?.BatchId,
                 ProviderName = submission?.ProviderName ?? this._batchState.SubmittedProviderName,
                 SubmittedAt = this._batchState.SubmissionTimestamp ?? submission?.SubmittedAt,
-                ProviderSelection = this._batchState.RunProviderSelection ?? this.SelectedProviderName,
-                InputHashes = this._batchState.RunInputHashes != null
-                    ? new Dictionary<string, int>(this._batchState.RunInputHashes, StringComparer.Ordinal)
+                ProviderSelection = this.GetRunProviderSelectionSnapshot() ?? this.SelectedProviderName,
+                InputHashes = runInputHashes != null
+                    ? new Dictionary<string, int>(runInputHashes, StringComparer.Ordinal)
                     : new Dictionary<string, int>(StringComparer.Ordinal),
-                InputBranchCounts = this._batchState.RunBranchCounts != null
-                    ? new Dictionary<string, int>(this._batchState.RunBranchCounts, StringComparer.Ordinal)
+                InputBranchCounts = runBranchCounts != null
+                    ? new Dictionary<string, int>(runBranchCounts, StringComparer.Ordinal)
                     : new Dictionary<string, int>(StringComparer.Ordinal),
+                RunInputExtensions = NormalizeRunInputExtensions(this.CaptureRunInputSnapshotExtensions()),
                 Items = items,
                 Outputs = CaptureManifestOutputs(this._batchState.SentinelTrees),
                 DecodeContext = this.CaptureBatchDecodeContext()?.DeepClone() as JObject,
             };
+        }
+
+        /// <summary>
+        /// Updates only the settlement-provenance fields of the durable manifest after an
+        /// explicit user override rebases the active run input snapshot. Submission-time
+        /// topology, item identity, timestamps, and decode context intentionally remain
+        /// immutable because they describe the provider work already in flight.
+        /// </summary>
+        private void UpdateBatchManifestRunInputSnapshot()
+        {
+            var manifest = this._batchState.Manifest;
+            if (manifest == null)
+            {
+                return;
+            }
+
+            var runInputHashes = this.StateManager.GetRunSnapshotHashes();
+            var runBranchCounts = this.StateManager.GetRunSnapshotBranchCounts();
+
+            manifest.ProviderSelection = this.GetRunProviderSelectionSnapshot() ?? this.SelectedProviderName;
+            manifest.InputHashes = runInputHashes != null
+                ? new Dictionary<string, int>(runInputHashes, StringComparer.Ordinal)
+                : new Dictionary<string, int>(StringComparer.Ordinal);
+            manifest.InputBranchCounts = runBranchCounts != null
+                ? new Dictionary<string, int>(runBranchCounts, StringComparer.Ordinal)
+                : new Dictionary<string, int>(StringComparer.Ordinal);
+            manifest.RunInputExtensions = NormalizeRunInputExtensions(this.CaptureRunInputSnapshotExtensions());
+            this.MarkDocumentModified();
         }
 
         /// <summary>Converts runtime sentinel trees into manifest topology DTOs.</summary>
@@ -208,14 +266,6 @@ namespace SmartHopper.Core.ComponentBase
                 .Where(i => !string.IsNullOrEmpty(i.CustomId) && !string.IsNullOrEmpty(i.Role))
                 .GroupBy(i => i.CustomId, StringComparer.Ordinal)
                 .ToDictionary(g => g.Key, g => g.First().Role, StringComparer.Ordinal);
-            this._batchState.RunInputHashes = manifest.InputHashes.Count > 0
-                ? new Dictionary<string, int>(manifest.InputHashes, StringComparer.Ordinal)
-                : null;
-            this._batchState.RunBranchCounts = manifest.InputBranchCounts.Count > 0
-                ? new Dictionary<string, int>(manifest.InputBranchCounts, StringComparer.Ordinal)
-                : null;
-            this._batchState.RunProviderSelection = manifest.ProviderSelection;
-
             if (manifest.DecodeContext != null)
             {
                 this.RestoreBatchDecodeContext(manifest.DecodeContext.DeepClone() as JObject);

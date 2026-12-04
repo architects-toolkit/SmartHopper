@@ -52,9 +52,8 @@ namespace SmartHopper.Core.ComponentBase.Cores
     ///     <b>Per-run scratch</b>: <see cref="Queue"/>,
     ///     <see cref="SentinelIds"/>, <see cref="ProgressCompleted"/>,
     ///     <see cref="UnsupportedChecked"/>, <see cref="BatchSupported"/>,
-    ///     <see cref="RunInputHashes"/>, <see cref="RunBranchCounts"/>,
-    ///     <see cref="RunProviderSelection"/>, <see cref="StartTime"/>,
-    ///     <see cref="CompletionTime"/>, <see cref="PersistedMetricsList"/>. All
+    ///     <see cref="StartTime"/>, <see cref="CompletionTime"/>,
+    ///     <see cref="PersistedMetricsList"/>. All
     ///     are wiped at the entry of <c>NeedsRun</c> so each new run begins from a
     ///     clean baseline.
     ///   </item>
@@ -238,27 +237,6 @@ namespace SmartHopper.Core.ComponentBase.Cores
         public bool BatchSupported { get; set; }
 
         /// <summary>
-        /// Immutable snapshot of the pending input hashes captured when the run
-        /// gathered its inputs. Batch submission commits this snapshot instead of
-        /// the mutable pending baselines, so input edits made while the batch is
-        /// collecting or submitting remain pending and trigger recalculation
-        /// after completion. Per-run scratch.
-        /// </summary>
-        public Dictionary<string, int> RunInputHashes { get; set; }
-
-        /// <summary>
-        /// Branch-count companion to <see cref="RunInputHashes"/>. Per-run scratch.
-        /// </summary>
-        public Dictionary<string, int> RunBranchCounts { get; set; }
-
-        /// <summary>
-        /// Provider selection captured with <see cref="RunInputHashes"/>, so batch
-        /// submission acknowledges exactly the selection the batch was built with.
-        /// Per-run scratch.
-        /// </summary>
-        public string RunProviderSelection { get; set; }
-
-        /// <summary>
         /// Wall-clock timestamp (UTC) when the batch was submitted to the provider,
         /// or <c>null</c> until submission. Doubles as the polling deadline clock
         /// and, across save/reopen, carries the <b>original</b> submission time —
@@ -337,9 +315,6 @@ namespace SmartHopper.Core.ComponentBase.Cores
             this.ProgressReported = false;
             this.UnsupportedChecked = false;
             this.BatchSupported = false;
-            this.RunInputHashes = null;
-            this.RunBranchCounts = null;
-            this.RunProviderSelection = null;
             this.StartTime = null;
             this.CompletionTime = null;
             this.PersistedMetricsList = null;

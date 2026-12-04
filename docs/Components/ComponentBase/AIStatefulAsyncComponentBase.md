@@ -173,12 +173,13 @@ remote job) is unreachable by construction:
   the pending input hashes plus the effective `AIRequestParameters` for the
   run (`_runParameters`), so every unit in one run observes the same
   inputs/settings. Edits arriving mid-run are *not* mixed into the in-flight
-  work — completion commits the captured snapshot (`CommitRunSnapshot`),
-  leaving the newer edits pending for exactly one follow-up run. The
-  mid-batch input-edit check (`PendingInputsDifferFromRunSnapshot`) diffs
-  pending hashes against that same run snapshot and ignores `Run?`, so a
-  momentary button releasing back to false is not mistaken for changed work
-  content.
+  work — the terminal `Processing` exit commits the captured snapshot exactly
+  once, leaving the newer edits pending for exactly one follow-up run. Batch
+  submission is not terminal and therefore does not commit the snapshot early;
+  the mid-batch input-edit check (`PendingInputsDifferFromRunSnapshot`) diffs
+  pending hashes against that same centrally owned run snapshot and ignores
+  `Run?`, so a momentary button releasing back to false is not mistaken for
+  changed work content.
 
 ## Virtual hooks
 
