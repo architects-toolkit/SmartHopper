@@ -292,6 +292,13 @@ namespace SmartHopper.Core.ComponentBase
                     GH_RuntimeMessageLevel.Error,
                     detail,
                     transitionToError: false);
+
+                // The failed submission still accounts for the inputs gathered for this run.
+                // Commit the gather-time snapshot — not live pending values — so those inputs
+                // are not redetected as a new change on the error-display solve, while edits
+                // made after gathering remain pending. Without this acknowledgement the
+                // terminal error immediately demotes itself to NeedsRun and becomes hard to inspect.
+                this.CommitRunInputSnapshot();
                 this.StateManager.RequestTransition(ComponentState.Error, TransitionReason.Error);
                 this.ExpireSolutionCooperative();
             });
