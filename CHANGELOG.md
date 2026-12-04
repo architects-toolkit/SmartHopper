@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Fixed batch submission failures immediately demoting components back to Needs Run: the failed run now acknowledges its gathered inputs, so terminal provider errors remain visible while later input edits still request a rerun.
 - Fixed provider Max Tokens settings being silently reset after settings saves: numeric values now keep their declared integer type, persisted numeric values use invariant-culture conversion, and provider settings no longer impose obsolete static upper caps that discard valid model-specific values.
 - Fixed release-preparation changelog automation so malformed AI simplifications cannot duplicate the `[Unreleased]` heading or prevent the release section from being created.
 
