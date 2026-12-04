@@ -86,6 +86,47 @@ namespace SmartHopper.Core.ComponentBase.Cores
     }
 
     /// <summary>
+    /// Specifies how a run-scoped input snapshot is settled when its run reaches
+    /// a terminal outcome.
+    /// </summary>
+    public enum RunInputSettlement
+    {
+        /// <summary>
+        /// Acknowledge the gather-time snapshot as the committed baseline. Used for
+        /// terminal outcomes that account for the run (success, failure, cancellation,
+        /// or partial completion) while preserving later edits as pending changes.
+        /// </summary>
+        Commit,
+
+        /// <summary>
+        /// Discard the gather-time snapshot without acknowledging it. Used when the
+        /// run is invalidated or superseded before it can account for those inputs.
+        /// </summary>
+        Discard,
+    }
+
+    /// <summary>
+    /// Transition reasons that represent terminal accounting for a run input snapshot.
+    /// Other Processing exits are ambiguous/non-terminal and must not infer settlement
+    /// from the target state alone.
+    /// </summary>
+    internal static class RunInputSettlementPolicy
+    {
+        /// <summary>
+        /// Returns whether a transition reason represents terminal accounting for a run.
+        /// </summary>
+        /// <param name="reason">The transition reason.</param>
+        /// <returns><c>true</c> for terminal run-accounting reasons.</returns>
+        internal static bool IsTerminalRunSettlementReason(TransitionReason reason)
+        {
+            return reason == TransitionReason.ProcessingComplete
+                || reason == TransitionReason.Error
+                || reason == TransitionReason.Cancelled
+                || reason == TransitionReason.ResultsIncomplete;
+        }
+    }
+
+    /// <summary>
     /// Represents a request to transition to a new state.
     /// </summary>
     public sealed class StateTransitionRequest
@@ -156,6 +197,7 @@ namespace SmartHopper.Core.ComponentBase.Cores
         // was in flight stay pending and surface as input changes afterwards.
         private Dictionary<string, int> runInputHashes;
         private Dictionary<string, int> runBranchCounts;
+        private bool runSnapshotActive;
 
         // Component name for logging
         private readonly string componentName;
@@ -169,6 +211,14 @@ namespace SmartHopper.Core.ComponentBase.Cores
         /// Parameters: (oldState, newState).
         /// </summary>
         public event Action<ComponentState, ComponentState> StateChanged;
+
+        /// <summary>
+        /// Occurs when the state changes from one state to another, including the
+        /// transition reason. Consumers that make lifecycle decisions must use this
+        /// reason-aware event rather than inferring intent from the target state alone.
+        /// Parameters: (oldState, newState, reason).
+        /// </summary>
+        public event Action<ComponentState, ComponentState, TransitionReason> StateTransitioned;
 
         /// <summary>
         /// Occurs when entering a new state.
@@ -366,7 +416,7 @@ namespace SmartHopper.Core.ComponentBase.Cores
             this.isTransitioning = true;
 
             // Collect all transition results inside the lock in one pass
-            var pendingEvents = new List<(ComponentState oldState, ComponentState newState, bool isRejection, string rejectionMessage)>();
+            var pendingEvents = new List<(ComponentState oldState, ComponentState newState, TransitionReason reason, bool isRejection, string rejectionMessage)>();
 
             try
             {
@@ -397,7 +447,7 @@ namespace SmartHopper.Core.ComponentBase.Cores
                             }
                             else
                             {
-                                this.FireTransitionEvents(evt.oldState, evt.newState);
+                                this.FireTransitionEvents(evt.oldState, evt.newState, evt.reason);
                             }
                         }
                     }
@@ -421,7 +471,7 @@ namespace SmartHopper.Core.ComponentBase.Cores
         /// </summary>
         /// <param name="request">The transition request to execute.</param>
         /// <returns>Transition info tuple, or null if skipped/rejected.</returns>
-        private (ComponentState oldState, ComponentState newState, bool isRejection, string rejectionMessage)? ExecuteTransitionCore(StateTransitionRequest request)
+        private (ComponentState oldState, ComponentState newState, TransitionReason reason, bool isRejection, string rejectionMessage)? ExecuteTransitionCore(StateTransitionRequest request)
         {
             // Already holding stateLock from caller
             var oldState = this.currentState;
@@ -439,7 +489,7 @@ namespace SmartHopper.Core.ComponentBase.Cores
             {
                 var message = $"Transition from {oldState} to {newState} no longer valid";
                 Logger.For<ComponentStateManager>().Trace($"[{this.componentName}] {message}");
-                return (oldState, newState, isRejection: true, rejectionMessage: message);
+                return (oldState, newState, request.Reason, isRejection: true, rejectionMessage: message);
             }
 
             Logger.For<ComponentStateManager>().Trace($"[{this.componentName}] Transitioning: {oldState} -> {newState} (reason: {request.Reason})");
@@ -447,7 +497,7 @@ namespace SmartHopper.Core.ComponentBase.Cores
             // Update state (events fired by caller outside the lock)
             this.currentState = newState;
 
-            return (oldState, newState, isRejection: false, rejectionMessage: null);
+            return (oldState, newState, request.Reason, isRejection: false, rejectionMessage: null);
         }
 
         /// <summary>
@@ -455,11 +505,13 @@ namespace SmartHopper.Core.ComponentBase.Cores
         /// </summary>
         /// <param name="oldState">The previous state.</param>
         /// <param name="newState">The new state.</param>
-        private void FireTransitionEvents(ComponentState oldState, ComponentState newState)
+        /// <param name="reason">The reason recorded for the transition.</param>
+        private void FireTransitionEvents(ComponentState oldState, ComponentState newState, TransitionReason reason)
         {
             this.StateExited?.Invoke(oldState);
             this.StateEntered?.Invoke(newState);
             this.StateChanged?.Invoke(oldState, newState);
+            this.StateTransitioned?.Invoke(oldState, newState, reason);
         }
 
         /// <summary>
@@ -567,7 +619,7 @@ namespace SmartHopper.Core.ComponentBase.Cores
             }
 
             // Fire events outside the lock to prevent re-entrant deadlocks
-            this.FireTransitionEvents(oldState, newState);
+            this.FireTransitionEvents(oldState, newState, TransitionReason.Initial);
         }
 
         /// <summary>
@@ -748,8 +800,10 @@ namespace SmartHopper.Core.ComponentBase.Cores
 
         /// <summary>
         /// Captures the current pending input revision as the run snapshot. Call
-        /// when a run starts processing so completion can acknowledge exactly the
-        /// inputs that were gathered — even if the user edits inputs mid-run.
+        /// when a run starts processing so terminal settlement can acknowledge exactly
+        /// the inputs that were gathered — even if the user edits inputs mid-run.
+        /// Capturing a new snapshot while one is still active invalidates the older
+        /// snapshot without committing it; the older run has been superseded.
         /// </summary>
         public void CaptureRunSnapshot()
         {
@@ -757,37 +811,124 @@ namespace SmartHopper.Core.ComponentBase.Cores
 
             lock (this.hashLock)
             {
+                if (this.runSnapshotActive)
+                {
+                    Logger.For<ComponentStateManager>().Trace($"[{this.componentName}] Discarding superseded run input snapshot");
+                }
+
                 this.runInputHashes = new Dictionary<string, int>(this.pendingInputHashes);
                 this.runBranchCounts = new Dictionary<string, int>(this.pendingBranchCounts);
+                this.runSnapshotActive = true;
+            }
+        }
+
+        /// <summary>
+        /// Replaces the active run snapshot with the current pending input revision
+        /// without settling it. This is an explicit user-override path (for example,
+        /// omitting mid-batch edits); normal terminal outcomes must use
+        /// <see cref="SettleRunSnapshot"/> instead.
+        /// </summary>
+        public void RebaseRunSnapshotToPending()
+        {
+            this.ThrowIfDisposed();
+
+            lock (this.hashLock)
+            {
+                this.runInputHashes = new Dictionary<string, int>(this.pendingInputHashes);
+                this.runBranchCounts = new Dictionary<string, int>(this.pendingBranchCounts);
+                this.runSnapshotActive = true;
+            }
+        }
+
+        /// <summary>
+        /// Restores a run snapshot persisted with recoverable in-flight work. The
+        /// restored snapshot is active and must still be settled exactly once when
+        /// that work reaches a terminal outcome.
+        /// </summary>
+        /// <param name="hashes">The gather-time input hash snapshot.</param>
+        /// <param name="branchCounts">The gather-time branch-count snapshot.</param>
+        public void RestoreRunSnapshot(Dictionary<string, int> hashes, Dictionary<string, int> branchCounts)
+        {
+            this.ThrowIfDisposed();
+
+            lock (this.hashLock)
+            {
+                this.runInputHashes = hashes != null
+                    ? new Dictionary<string, int>(hashes)
+                    : new Dictionary<string, int>();
+                this.runBranchCounts = branchCounts != null
+                    ? new Dictionary<string, int>(branchCounts)
+                    : new Dictionary<string, int>();
+                this.runSnapshotActive = true;
+            }
+        }
+
+        /// <summary>
+        /// Gets a value indicating whether an unsettled run input snapshot exists.
+        /// </summary>
+        public bool HasActiveRunSnapshot
+        {
+            get
+            {
+                lock (this.hashLock)
+                {
+                    return this.runSnapshotActive;
+                }
+            }
+        }
+
+        /// <summary>
+        /// Settles the active run snapshot exactly once. The first call either commits
+        /// the gather-time snapshot or discards it, clears the active snapshot, and
+        /// returns <c>true</c>; subsequent calls are no-ops and return <c>false</c>.
+        /// No pending-value fallback exists here: restored runs must rehydrate their
+        /// snapshot through <see cref="RestoreRunSnapshot"/> so terminal settlement
+        /// always uses gather-time provenance.
+        /// </summary>
+        /// <param name="settlement">How the snapshot is settled.</param>
+        /// <returns><c>true</c> when this call settled the active snapshot.</returns>
+        public bool SettleRunSnapshot(RunInputSettlement settlement)
+        {
+            this.ThrowIfDisposed();
+
+            lock (this.hashLock)
+            {
+                if (!this.runSnapshotActive)
+                {
+                    return false;
+                }
+
+                if (settlement == RunInputSettlement.Commit)
+                {
+                    Logger.For<ComponentStateManager>().Trace($"[{this.componentName}] Committing {this.runInputHashes?.Count ?? 0} run snapshot hashes");
+                    this.committedInputHashes = this.runInputHashes != null
+                        ? new Dictionary<string, int>(this.runInputHashes)
+                        : new Dictionary<string, int>();
+                    this.committedBranchCounts = this.runBranchCounts != null
+                        ? new Dictionary<string, int>(this.runBranchCounts)
+                        : new Dictionary<string, int>();
+                }
+                else
+                {
+                    Logger.For<ComponentStateManager>().Trace($"[{this.componentName}] Discarding invalidated run input snapshot");
+                }
+
+                this.runInputHashes = null;
+                this.runBranchCounts = null;
+                this.runSnapshotActive = false;
+                return true;
             }
         }
 
         /// <summary>
         /// Commits the captured run snapshot as the acknowledged baseline. Edits
         /// that arrived after the snapshot stay pending and are reported by
-        /// <see cref="GetChangedInputs"/>. Falls back to committing the pending
-        /// values when no snapshot exists (e.g. a run resumed from file).
+        /// <see cref="GetChangedInputs"/>. This is a convenience wrapper around
+        /// <see cref="SettleRunSnapshot"/> and is a no-op when no active snapshot exists.
         /// </summary>
         public void CommitRunSnapshot()
         {
-            this.ThrowIfDisposed();
-
-            Dictionary<string, int> hashes;
-            Dictionary<string, int> branchCounts;
-            lock (this.hashLock)
-            {
-                hashes = this.runInputHashes;
-                branchCounts = this.runBranchCounts;
-            }
-
-            if (hashes != null)
-            {
-                this.CommitHashes(hashes, branchCounts);
-            }
-            else
-            {
-                this.CommitHashes();
-            }
+            this.SettleRunSnapshot(RunInputSettlement.Commit);
         }
 
         /// <summary>
@@ -958,6 +1099,7 @@ namespace SmartHopper.Core.ComponentBase.Cores
                 this.pendingBranchCounts.Clear();
                 this.runInputHashes = null;
                 this.runBranchCounts = null;
+                this.runSnapshotActive = false;
             }
         }
 

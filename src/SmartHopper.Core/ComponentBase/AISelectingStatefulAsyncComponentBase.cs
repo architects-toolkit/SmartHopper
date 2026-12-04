@@ -16,6 +16,7 @@
  * along with this library; if not, see <https://www.gnu.org/licenses/lgpl-3.0.html>.
  */
 
+using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Windows.Forms;
@@ -24,6 +25,7 @@ using Grasshopper.GUI.Canvas;
 using Grasshopper.Kernel;
 using SmartHopper.Core.ComponentBase.Attributes;
 using SmartHopper.Core.ComponentBase.Contracts;
+using SmartHopper.Core.ComponentBase.Cores;
 using SmartHopper.Core.ComponentBase.Mixins;
 
 namespace SmartHopper.Core.ComponentBase
@@ -95,44 +97,80 @@ namespace SmartHopper.Core.ComponentBase
             return changedInputs;
         }
 
-        /// <summary>
-        /// Captures the selection this run is about to consume, alongside the
-        /// input-hash snapshot in the base implementation.
-        /// </summary>
+        /// <inheritdoc/>
+        /// <remarks>
+        /// Batch continuations deliberately do not capture a new parameter/provider
+        /// snapshot. Legacy batch manifests do not carry selection provenance, so a
+        /// restored selecting batch uses the current selection as the compatibility
+        /// fallback rather than losing selection settlement entirely.
+        /// </remarks>
         protected override void OnEnteringProcessing()
         {
             base.OnEnteringProcessing();
+            if (!this.ShouldCaptureRunInputsOnEnteringProcessing && !this.selection.HasActiveRunSelection)
+            {
+                this.selection.CaptureRunSelection();
+            }
+        }
+
+        /// <inheritdoc/>
+        protected override bool PendingInputsDifferFromRunSnapshot()
+        {
+            return base.PendingInputsDifferFromRunSnapshot() || this.selection.PendingSelectionDiffersFromRunSnapshot;
+        }
+
+        /// <inheritdoc/>
+        protected override IReadOnlyDictionary<string, string> CaptureRunInputSnapshotExtensions()
+        {
+            var captured = base.CaptureRunInputSnapshotExtensions();
+            var extensions = new Dictionary<string, string>(StringComparer.Ordinal);
+            if (captured != null)
+            {
+                foreach (var pair in captured)
+                {
+                    extensions[pair.Key] = pair.Value;
+                }
+            }
+
+            var selectionSnapshot = this.selection.GetRunSelectionSnapshot();
+            if (selectionSnapshot != null)
+            {
+                extensions[WellKnownInputs.Selection] = selectionSnapshot;
+            }
+
+            return extensions;
+        }
+
+        /// <inheritdoc/>
+        protected override void RestoreRunInputSnapshotExtensions(IReadOnlyDictionary<string, string> extensions)
+        {
+            base.RestoreRunInputSnapshotExtensions(extensions);
+            if (extensions != null && extensions.TryGetValue(WellKnownInputs.Selection, out var selectionSnapshot))
+            {
+                this.selection.RestoreRunSelection(selectionSnapshot);
+            }
+        }
+
+        /// <summary>
+        /// Captures the selection together with the parameter input snapshot owned by
+        /// <see cref="StatefulComponentBase"/>, so selection changes made while work is
+        /// in flight stay pending instead of being silently acknowledged.
+        /// </summary>
+        protected override void OnRunInputsCaptured()
+        {
+            base.OnRunInputsCaptured();
             this.selection.CaptureRunSelection();
         }
 
         /// <summary>
-        /// Commits the run-time selection after a successful run so a selection
-        /// change made while work was in flight stays pending for the next solve.
+        /// Settles the run-time selection through the same exactly-once terminal
+        /// lifecycle as parameter inputs and provider selection.
         /// </summary>
-        protected override void OnWorkerCompleted()
+        /// <param name="settlement">How the run input snapshot is settled.</param>
+        protected override void OnRunInputsSettled(RunInputSettlement settlement)
         {
-            base.OnWorkerCompleted();
-            this.selection.CommitRunSelection();
-        }
-
-        /// <summary>
-        /// Commits the run-time selection on cancellation — a change made mid-run
-        /// was never consumed and must stay pending.
-        /// </summary>
-        protected override void OnTasksCancelDetected()
-        {
-            base.OnTasksCancelDetected();
-            this.selection.CommitRunSelection();
-        }
-
-        /// <summary>
-        /// Commits the run-time selection on error for the same reason as
-        /// <see cref="OnTasksCancelDetected"/>.
-        /// </summary>
-        protected override void OnEnteringError()
-        {
-            base.OnEnteringError();
-            this.selection.CommitRunSelection();
+            base.OnRunInputsSettled(settlement);
+            this.selection.SettleRunSelection(settlement);
         }
 
         /// <inheritdoc/>

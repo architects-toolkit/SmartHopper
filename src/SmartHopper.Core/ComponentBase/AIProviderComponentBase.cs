@@ -54,6 +54,14 @@ namespace SmartHopper.Core.ComponentBase
         private string runProviderSelection;
 
         /// <summary>
+        /// Whether <see cref="runProviderSelection"/> belongs to a run that has not yet
+        /// reached terminal settlement. This flag is what makes provider settlement
+        /// exactly-once even though the selection string itself may legitimately be null.
+        /// </summary>
+        private bool runProviderSelectionActive;
+        private string runExecutionProviderName;
+
+        /// <summary>
         /// Initializes a new instance of the <see cref="AIProviderComponentBase"/> class.
         /// </summary>
         /// <param name="name">The name of the component.</param>
@@ -134,7 +142,7 @@ namespace SmartHopper.Core.ComponentBase
         /// Injects the synthetic <see cref="WellKnownInputs.AIProvider"/> entry when the
         /// user picked a new provider since the last solve. Idempotent: calling this
         /// method multiple times per solve returns the same result. The pending change
-        /// is acknowledged from <see cref="OnWorkerCompleted"/>.
+        /// is acknowledged by the centralized terminal run-input settlement path.
         /// </summary>
         protected override List<string> InputsChanged()
         {
@@ -149,62 +157,91 @@ namespace SmartHopper.Core.ComponentBase
         }
 
         /// <summary>
-        /// Captures the provider selection this run starts with, alongside the
-        /// input-hash snapshot in the base implementation.
+        /// Captures the provider selection together with the parameter input snapshot
+        /// owned by <see cref="StatefulComponentBase"/>. If a previous snapshot was never
+        /// settled, replacing it here is its invalidation settlement: the old run was
+        /// superseded and must not consume the new run's terminal acknowledgement.
         /// </summary>
-        protected override void OnEnteringProcessing()
+        protected override void OnRunInputsCaptured()
         {
-            base.OnEnteringProcessing();
+            base.OnRunInputsCaptured();
             this.runProviderSelection = this.providerCore.CurrentProvider;
+            this.runExecutionProviderName = this.providerCore.GetActualProviderName();
+            this.runProviderSelectionActive = true;
         }
 
         /// <summary>
-        /// Commits the run-time provider selection after a successful run so a
-        /// switch made while work was in flight stays pending for the next solve.
+        /// Settles the captured provider selection with the same exactly-once lifecycle
+        /// as the parameter input snapshot. Commit acknowledges the selection the run was
+        /// gathered with; discard leaves it unacknowledged so invalidated work can be
+        /// requested again. Later provider switches remain pending either way.
         /// </summary>
-        protected override void OnWorkerCompleted()
+        /// <param name="settlement">How the run input snapshot is settled.</param>
+        protected override void OnRunInputsSettled(RunInputSettlement settlement)
         {
-            base.OnWorkerCompleted();
-            this.CommitRunProviderChange();
+            base.OnRunInputsSettled(settlement);
+            if (!this.runProviderSelectionActive)
+            {
+                return;
+            }
+
+            if (settlement == RunInputSettlement.Commit)
+            {
+                this.providerCore.CommitChange(this.runProviderSelection);
+            }
+
+            this.runProviderSelection = null;
+            this.runExecutionProviderName = null;
+            this.runProviderSelectionActive = false;
         }
 
         /// <summary>
-        /// Commits the run-time provider selection when processing is cancelled —
-        /// a switch made mid-run was never consumed by the cancelled work and must
-        /// stay pending so <see cref="InputsChanged"/> keeps reporting it.
+        /// Gets the provider selection captured for the active run, or <c>null</c> when
+        /// no unsettled run snapshot exists.
         /// </summary>
-        protected override void OnTasksCancelDetected()
+        /// <returns>The active run provider selection snapshot, if any.</returns>
+        protected string GetRunProviderSelectionSnapshot()
         {
-            base.OnTasksCancelDetected();
-            this.CommitRunProviderChange();
+            return this.runProviderSelectionActive ? this.runProviderSelection : null;
         }
 
         /// <summary>
-        /// Commits the run-time provider selection on error for the same reason as
-        /// <see cref="OnTasksCancelDetected"/>.
+        /// Gets the concrete provider frozen for the active run, or resolves the live
+        /// selection when no run is in flight. Execution paths must use this method so
+        /// a mid-run provider switch cannot mix providers inside one run.
         /// </summary>
-        protected override void OnEnteringError()
+        /// <returns>The provider execution should use.</returns>
+        protected string GetExecutionProviderName()
         {
-            base.OnEnteringError();
-            this.CommitRunProviderChange();
+            return this.runProviderSelectionActive && !string.IsNullOrWhiteSpace(this.runExecutionProviderName)
+                ? this.runExecutionProviderName
+                : this.GetActualAIProviderName();
         }
 
         /// <summary>
-        /// Acknowledges the provider selection captured at Processing entry. Falls
-        /// back to the current selection when no run snapshot exists (e.g. a run
-        /// resumed from file).
+        /// Restores the provider-selection half of a persisted active run snapshot.
+        /// Used when recoverable in-flight work (for example a batch) is rehydrated
+        /// from durable state before terminal settlement.
         /// </summary>
-        private void CommitRunProviderChange()
+        /// <param name="providerSelection">The persisted gather-time provider selection.</param>
+        protected void RestoreRunProviderSelection(string providerSelection, string executionProviderName = null)
         {
-            this.providerCore.CommitChange(this.runProviderSelection ?? this.SelectedProviderName);
+            this.runProviderSelection = string.IsNullOrWhiteSpace(providerSelection)
+                ? this.providerCore.CurrentProvider
+                : providerSelection;
+            this.runExecutionProviderName = !string.IsNullOrWhiteSpace(executionProviderName)
+                ? executionProviderName
+                : this.runProviderSelection == ProviderSelectionCore.DEFAULT_PROVIDER
+                    ? ProviderManager.Instance.GetDefaultAIProvider()
+                    : this.runProviderSelection;
+            this.runProviderSelectionActive = true;
         }
 
         /// <summary>
-        /// Commits the pending provider change outside the worker-completion path.
-        /// Batch runs never reach <see cref="OnWorkerCompleted"/>, so callers that
-        /// consume the current provider selection without completing a worker (e.g.
-        /// batch submission) must commit here to stop <see cref="InputsChanged"/>
-        /// from reporting <see cref="WellKnownInputs.AIProvider"/> forever.
+        /// Commits the pending provider change for explicit user-override paths such
+        /// as manual result recovery or omitted mid-batch edits. Normal terminal run
+        /// outcomes do not call this method directly; they settle the gather-time
+        /// provider snapshot through the centralized run-input settlement lifecycle.
         /// </summary>
         protected void CommitProviderChange()
         {

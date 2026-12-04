@@ -29,6 +29,7 @@ using Newtonsoft.Json.Linq;
 using SmartHopper.Core.ComponentBase;
 using SmartHopper.Core.ComponentBase.Batch;
 using SmartHopper.Core.ComponentBase.Contracts;
+using SmartHopper.Core.ComponentBase.Cores;
 using SmartHopper.Core.ComponentBase.State;
 using SmartHopper.Infrastructure.AIProviders;
 using SmartHopper.ProviderSdk.AICall.Batch;
@@ -82,20 +83,24 @@ namespace SmartHopper.Core.ComponentBase
         /// <returns>The model name to use, or empty string for provider default.</returns>
         protected string GetModel()
         {
-            var modelFromParams = this._requestParameters?.Model;
-            var provider = this.GetActualAIProvider();
-            if (provider == null)
+            if (this.runExecutionContextActive)
             {
-                return modelFromParams ?? string.Empty;
+                return this.runExecutionModelName ?? string.Empty;
             }
 
+            return this.ResolveModelForProvider(this.GetExecutionProviderName());
+        }
+
+        private string ResolveModelForProvider(string providerName)
+        {
+            var modelFromParams = this._requestParameters?.Model;
             if (!string.IsNullOrWhiteSpace(modelFromParams))
             {
                 return modelFromParams;
             }
 
-            var selected = provider.GetDefaultModel(this.RequiredCapability, useSettings: true);
-            return selected ?? string.Empty;
+            var provider = ProviderManager.Instance.GetProvider(providerName) as AIProvider;
+            return provider?.GetDefaultModel(this.RequiredCapability, useSettings: true) ?? string.Empty;
         }
 
         /// <summary>
@@ -260,6 +265,26 @@ namespace SmartHopper.Core.ComponentBase
                         this._batchState.StartTime = (manifest.SubmittedAt ?? this._batchState.Submission.SubmittedAt).UtcDateTime;
                         restoredActiveSubmission = true;
                         this.LogTrace($"[AIStatefulAsync] Read: restored active batch from manifest, batchId={manifest.BatchId}, items={customIds.Count}");
+
+                        // Rehydrate the gather-time run-input snapshot owned by this
+                        // in-flight batch. Terminal settlement must use the submission-time
+                        // provenance even when the process restarted; without this restore the
+                        // first completion could not distinguish post-reopen edits from the
+                        // inputs the provider job was built with.
+                        if (manifest.InputHashes != null && manifest.InputHashes.Count > 0)
+                        {
+                            this.StateManager.RestoreRunSnapshot(manifest.InputHashes, manifest.InputBranchCounts);
+                            this.RestoreRunProviderSelection(manifest.ProviderSelection, manifest.ProviderName);
+                            this.RestoreRunInputSnapshotExtensions(manifest.RunInputExtensions);
+                        }
+                        else
+                        {
+                            // Every stateful component has at least the synthetic Run input, so an
+                            // empty snapshot is legacy/corrupt provenance rather than a valid empty
+                            // run. Treat it as absent instead of fabricating an acknowledged baseline
+                            // or prompting for phantom mid-batch edits after reopening.
+                            this.LogTrace($"[AIStatefulAsync] Read: active batch manifest has no usable input snapshot; settlement provenance unavailable, batchId={manifest.BatchId}");
+                        }
 
                         this.StateManager.ForceState(ComponentState.Processing);
                         this.LogTrace("[AIStatefulAsync] Read: restored state to Processing for active batch");
@@ -683,12 +708,16 @@ namespace SmartHopper.Core.ComponentBase
                     this.ClearPersistentRuntimeMessages();
                     this.CompleteBatchAndTransition(status.Results, messages, null, forceState: true);
 
-                    // Manual recovery is an explicit override: publish the artifact for
-                    // the component as it exists now without recollecting or re-running
-                    // live inputs. Acknowledge the current input revision so the next
-                    // solve does not silently turn recovery into a paid rerun.
-                    this.StateManager.CommitHashes();
-                    this.CommitProviderChange();
+                    // Manual recovery is a terminal completion boundary for any run it
+                    // superseded. Settlement is normally already handled by the Processing
+                    // exit above; this exactly-once call also covers forced same-state
+                    // recovery paths. Afterwards, acknowledge the current input revision
+                    // because import is an explicit override that must not silently turn
+                    // into a paid rerun on the next solve. Rebase + settle acknowledges
+                    // current parameter hashes, provider selection, and selection together.
+                    this.SettleRunInputs(RunInputSettlement.Commit);
+                    this.RebaseRunInputsToPending();
+                    this.SettleRunInputs(RunInputSettlement.Commit);
                 }
                 catch (Exception ex)
                 {
@@ -697,6 +726,7 @@ namespace SmartHopper.Core.ComponentBase
                         GH_RuntimeMessageLevel.Error,
                         $"Error processing loaded results: {ex.Message}",
                         false);
+                    this.SettleRunInputs(RunInputSettlement.Commit);
                     this.StateManager.ForceState(ComponentState.Error);
                     this.ExpireSolutionCooperative();
                     outcome.Error = ex.Message;

@@ -11,7 +11,7 @@ Batch recovery must not recreate a processing run just to discover which results
 - provider, batch id, and submission timestamp;
 - submitted custom ids in order, with model, metrics role, and unit key when known;
 - sentinel output topology: output parameter → branches → sentinel items;
-- input hash/branch-count snapshot and provider selection;
+- input hash/branch-count snapshot, provider selection, and additional synthetic input dimensions such as selection fingerprints;
 - component-specific decode context required to interpret results.
 
 Polling, save/reopen, exported manifests, and manual provider-result imports all use this same conceptual artifact.
@@ -30,7 +30,7 @@ batch accepted + sentinel trees installed
 - **Download batch manifest** is visible on AI batch components and enabled only while a local manifest exists.
 - **Load batch manifest from file** is visible too, but enabled only when no local manifest exists.
 - **Clear cached outputs** also clears the manifest. This is the explicit destructive action required before loading a different manifest.
-- Loading a manifest restores topology, decode context, item attribution, and input provenance. It does not inspect live inputs and does not start provider polling by itself.
+- Loading a manifest restores topology, decode context, item attribution, and input provenance. It does not inspect live inputs and does not start provider polling by itself. When the manifest represents an active persisted batch, its input hash/branch-count snapshot, provider selection, and synthetic input extensions are rehydrated into the centralized run-input settlement lifecycle so terminal completion still acknowledges gather-time inputs exactly once. The explicit "omit mid-batch edits" user override amends that durable settlement snapshot as well, so acknowledged omissions do not reappear after save/reopen.
 
 ## Result-file recovery contract
 

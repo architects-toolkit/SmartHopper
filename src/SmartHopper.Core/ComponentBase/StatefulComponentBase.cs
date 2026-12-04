@@ -221,11 +221,28 @@ namespace SmartHopper.Core.ComponentBase
             // truth for component-level reactions (message + per-state hooks);
             // StateEntered is intentionally not used to avoid duplicate Message writes.
             this.StateManager.StateChanged += this.OnStateManagerStateChanged;
+            this.StateManager.StateTransitioned += this.OnStateManagerStateTransitioned;
         }
 
         #endregion
 
         #region State Manager Event Handlers
+
+        /// <summary>
+        /// Handles reasoned state transitions from the ComponentStateManager.
+        /// </summary>
+        /// <param name="oldState">The previous state.</param>
+        /// <param name="newState">The new state.</param>
+        /// <param name="reason">The reason recorded for the transition.</param>
+        private void OnStateManagerStateTransitioned(ComponentState oldState, ComponentState newState, TransitionReason reason)
+        {
+            if (oldState == ComponentState.Processing
+                && newState != ComponentState.Processing
+                && RunInputSettlementPolicy.IsTerminalRunSettlementReason(reason))
+            {
+                this.SettleRunInputs(RunInputSettlement.Commit);
+            }
+        }
 
         /// <summary>
         /// Handles state changes from the ComponentStateManager.
@@ -572,11 +589,6 @@ namespace SmartHopper.Core.ComponentBase
         /// </summary>
         protected override void OnWorkerCompleted()
         {
-            // Commit the run's own input snapshot — not the live pending values —
-            // so edits that arrived while work was in flight stay pending and
-            // retrigger on the next solve instead of being silently acknowledged.
-            this.StateManager.CommitRunSnapshot();
-
             // Commit produced unit results (unresolved sentinel fragments are dropped).
             // While caching is disabled nothing was stored this run; skipping the
             // commit also preserves the previously committed snapshot instead of
@@ -756,10 +768,79 @@ namespace SmartHopper.Core.ComponentBase
         /// </summary>
         protected virtual void OnEnteringProcessing()
         {
-            // Snapshot the input revision this run is gathered with. Completion
-            // commits this snapshot, keeping later edits pending for a follow-up run.
-            this.StateManager.CaptureRunSnapshot();
+            if (this.ShouldCaptureRunInputsOnEnteringProcessing)
+            {
+                this.CaptureRunInputs();
+            }
+
             this.ResetRunResults();
+        }
+
+        /// <summary>
+        /// Gets whether entering <see cref="ComponentState.Processing"/> starts a new run-input
+        /// ownership boundary. Restored asynchronous continuations override this to preserve the
+        /// gather-time snapshot rehydrated from durable state instead of replacing it with the
+        /// first post-restore pending revision.
+        /// </summary>
+        protected virtual bool ShouldCaptureRunInputsOnEnteringProcessing => true;
+
+        /// <summary>
+        /// Captures the input revision owned by the run that is starting. Implementations
+        /// that add synthetic input dimensions (for example provider selection) participate
+        /// through <see cref="OnRunInputsCaptured"/> so the whole run input snapshot has one
+        /// lifecycle owner.
+        /// </summary>
+        protected void CaptureRunInputs()
+        {
+            // A still-active snapshot at a new run boundary belongs to a superseded run.
+            // Settle every dimension as discarded before ownership moves to the replacement
+            // run. When no prior snapshot exists this exactly-once settlement is a no-op.
+            this.SettleRunInputs(RunInputSettlement.Discard);
+            this.StateManager.CaptureRunSnapshot();
+            this.OnRunInputsCaptured();
+        }
+
+        /// <summary>
+        /// Settles the active run input snapshot exactly once. Terminal component states
+        /// call this with <see cref="RunInputSettlement.Commit"/>; explicit invalidation
+        /// paths call it with <see cref="RunInputSettlement.Discard"/>. Derived classes receive
+        /// the same settlement through <see cref="OnRunInputsSettled"/> even when they own
+        /// additional synthetic input dimensions.
+        /// </summary>
+        /// <param name="settlement">How the run input snapshot is settled.</param>
+        /// <returns><c>true</c> when the state manager had an active input snapshot to settle.</returns>
+        protected bool SettleRunInputs(RunInputSettlement settlement)
+        {
+            var settled = this.StateManager.SettleRunSnapshot(settlement);
+            this.OnRunInputsSettled(settlement);
+            return settled;
+        }
+
+        /// <summary>
+        /// Replaces the active run input snapshot with the currently pending revision without
+        /// settling it. Reserved for explicit user overrides such as omitting mid-batch edits.
+        /// </summary>
+        protected void RebaseRunInputsToPending()
+        {
+            this.StateManager.RebaseRunSnapshotToPending();
+            this.OnRunInputsCaptured();
+        }
+
+        /// <summary>
+        /// Called when a run input snapshot is captured or explicitly rebased. Override to
+        /// capture synthetic input dimensions owned by a derived base class.
+        /// </summary>
+        protected virtual void OnRunInputsCaptured()
+        {
+        }
+
+        /// <summary>
+        /// Called when the active run input snapshot is settled. Override to settle synthetic
+        /// input dimensions with the same exactly-once semantics as parameter hashes.
+        /// </summary>
+        /// <param name="settlement">How the run input snapshot is settled.</param>
+        protected virtual void OnRunInputsSettled(RunInputSettlement settlement)
+        {
         }
 
         /// <summary>
@@ -2085,6 +2166,11 @@ namespace SmartHopper.Core.ComponentBase
         /// </summary>
         public void ClearResultCache()
         {
+            // Clearing cached results invalidates the active run rather than accounting
+            // for it: its gather-time inputs must stay unacknowledged so the requested
+            // re-execution is not suppressed. Terminal Processing-exit settlement then
+            // observes no active snapshot and remains a no-op.
+            this.SettleRunInputs(RunInputSettlement.Discard);
             this.RequestTaskCancellation();
             this.unitResultStore.ClearAll();
             this.persistentOutputs.Clear();

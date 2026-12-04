@@ -111,7 +111,7 @@ namespace SmartHopper.Core.ComponentBase
         /// <returns><c>true</c> when the provider and model support batch.</returns>
         private bool CheckBatchSupport()
         {
-            var providerName = this.GetActualAIProviderName();
+            var providerName = this.GetExecutionProviderName();
             var provider = ProviderManager.Instance.GetProvider(providerName);
 
             if (provider is not IAIBatchProvider)
@@ -293,12 +293,6 @@ namespace SmartHopper.Core.ComponentBase
                     detail,
                     transitionToError: false);
 
-                // The failed submission still accounts for the inputs gathered for this run.
-                // Commit the gather-time snapshot — not live pending values — so those inputs
-                // are not redetected as a new change on the error-display solve, while edits
-                // made after gathering remain pending. Without this acknowledgement the
-                // terminal error immediately demotes itself to NeedsRun and becomes hard to inspect.
-                this.CommitRunInputSnapshot();
                 this.StateManager.RequestTransition(ComponentState.Error, TransitionReason.Error);
                 this.ExpireSolutionCooperative();
             });
@@ -489,7 +483,7 @@ namespace SmartHopper.Core.ComponentBase
             // This ensures a fresh batch starts with clean state.
             this.ClearSentinelState();
 
-            var providerName = this.GetActualAIProviderName();
+            var providerName = this.GetExecutionProviderName();
             var provider = ProviderManager.Instance.GetProvider(providerName);
 
             if (provider is not IAIBatchProvider batchProvider)
@@ -610,17 +604,6 @@ namespace SmartHopper.Core.ComponentBase
                 // Store the sentinel IDs from the submission for later result mapping
                 this.StoreBatchSentinelIds(submission.CustomIds);
 
-                // Commit the input-hash and provider-selection baselines at submission.
-                // The batch was collected from exactly the snapshot captured at gather
-                // time, but the state machine stays in Processing until poll completion
-                // and never reaches OnWorkerCompleted — without this commit the
-                // post-completion solve sees every input as changed and resubmits the
-                // batch in an endless loop. Committing the snapshot (rather than the
-                // mutable pending values) keeps edits made while the batch was
-                // collecting or submitting pending, so they still trigger the
-                // mid-batch re-request prompt and post-completion recalculation.
-                this.CommitRunInputSnapshot();
-                
                 this._batchState.ProgressCompleted = 0;
                 this._batchState.StartTime = DateTime.UtcNow;
                 this.Message = $"Batch 0/{submission.CustomIds?.Count ?? 0}...";
@@ -1260,63 +1243,25 @@ namespace SmartHopper.Core.ComponentBase
         }
 
         /// <summary>
-        /// Captures the pending input hashes, branch counts and provider selection as the
-        /// immutable baseline for the run about to start. Called when entering Processing
-        /// so batch submission acknowledges exactly the inputs it was built with — edits
-        /// made while the batch is collecting or submitting stay pending instead of being
-        /// silently committed.
-        /// </summary>
-        private void CaptureRunInputSnapshot()
-        {
-            this._batchState.RunInputHashes = this.StateManager.GetPendingHashes();
-            this._batchState.RunBranchCounts = this.StateManager.GetPendingBranchCounts();
-            this._batchState.RunProviderSelection = this.SelectedProviderName;
-        }
-
-        /// <summary>
-        /// Commits the run-input snapshot as the acknowledged baseline (hashes, branch
-        /// counts and provider selection). Falls back to committing the current pending
-        /// values when no snapshot exists (e.g. batch state restored from file).
-        /// </summary>
-        private void CommitRunInputSnapshot()
-        {
-            if (this._batchState.RunInputHashes != null)
-            {
-                this.StateManager.CommitHashes(this._batchState.RunInputHashes, this._batchState.RunBranchCounts);
-            }
-            else
-            {
-                this.StateManager.CommitHashes();
-            }
-
-            if (this._batchState.RunProviderSelection != null)
-            {
-                this.CommitProviderChange(this._batchState.RunProviderSelection);
-            }
-            else
-            {
-                this.CommitProviderChange();
-            }
-        }
-
-        /// <summary>
         /// True when the pending inputs differ from the snapshot captured at gather
         /// time — i.e. the user edited an input (or switched provider) after the
         /// current run collected its data. Comparing against the snapshot instead of
         /// the committed baseline avoids treating the run's own gathered inputs as a
         /// "change" in the window between Processing entry and submission.
         /// </summary>
-        private bool PendingInputsDifferFromRunSnapshot()
+        protected virtual bool PendingInputsDifferFromRunSnapshot()
         {
-            var snapshotHashes = this._batchState.RunInputHashes;
+            var snapshotHashes = this.StateManager.GetRunSnapshotHashes();
+            var snapshotBranchCounts = this.StateManager.GetRunSnapshotBranchCounts();
             if (snapshotHashes == null)
             {
-                // No snapshot (e.g. batch restored from file): cannot tell whether the
-                // pending values were gathered for this run, so do not flag them as edits.
+                // No snapshot (e.g. legacy batch state): cannot tell whether the pending
+                // values were gathered for this run, so do not flag them as edits.
                 return false;
             }
 
-            if (this.SelectedProviderName != this._batchState.RunProviderSelection)
+            var snapshotProviderSelection = this.GetRunProviderSelectionSnapshot();
+            if (snapshotProviderSelection != null && this.SelectedProviderName != snapshotProviderSelection)
             {
                 return true;
             }
@@ -1325,7 +1270,7 @@ namespace SmartHopper.Core.ComponentBase
             var pendingBranchCounts = this.StateManager.GetPendingBranchCounts();
 
             return !DictionariesEqual(pendingHashes, snapshotHashes, WellKnownInputs.Run)
-                || !DictionariesEqual(pendingBranchCounts, this._batchState.RunBranchCounts, WellKnownInputs.Run);
+                || !DictionariesEqual(pendingBranchCounts, snapshotBranchCounts, WellKnownInputs.Run);
         }
 
         private static bool DictionariesEqual(Dictionary<string, int> a, Dictionary<string, int> b, string ignoredKey = null)
@@ -1402,9 +1347,16 @@ namespace SmartHopper.Core.ComponentBase
             // batch completes.
             this.StateManager.CommitHashes();
             this.CommitProviderChange();
-            this._batchState.RunInputHashes = this.StateManager.GetPendingHashes();
-            this._batchState.RunBranchCounts = this.StateManager.GetPendingBranchCounts();
-            this._batchState.RunProviderSelection = this.SelectedProviderName;
+            this.RebaseRunInputsToPending();
+
+            // Preserve the explicit omission across save/reopen: the durable manifest
+            // must restore the same amended settlement snapshot, not the pre-omission
+            // revision that would make the already-acknowledged edit reappear.
+            if (this._batchState.Manifest != null)
+            {
+                this.UpdateBatchManifestRunInputSnapshot();
+            }
+
             this.SetPersistentRuntimeMessage(
                 "batch_inputs_omitted",
                 GH_RuntimeMessageLevel.Remark,
