@@ -111,7 +111,7 @@ namespace SmartHopper.Core.ComponentBase
         /// <returns><c>true</c> when the provider and model support batch.</returns>
         private bool CheckBatchSupport()
         {
-            var providerName = this.GetActualAIProviderName();
+            var providerName = this.GetExecutionProviderName();
             var provider = ProviderManager.Instance.GetProvider(providerName);
 
             if (provider is not IAIBatchProvider)
@@ -483,7 +483,7 @@ namespace SmartHopper.Core.ComponentBase
             // This ensures a fresh batch starts with clean state.
             this.ClearSentinelState();
 
-            var providerName = this.GetActualAIProviderName();
+            var providerName = this.GetExecutionProviderName();
             var provider = ProviderManager.Instance.GetProvider(providerName);
 
             if (provider is not IAIBatchProvider batchProvider)

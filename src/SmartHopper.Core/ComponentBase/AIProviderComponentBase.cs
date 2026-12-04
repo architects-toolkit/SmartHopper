@@ -59,6 +59,7 @@ namespace SmartHopper.Core.ComponentBase
         /// exactly-once even though the selection string itself may legitimately be null.
         /// </summary>
         private bool runProviderSelectionActive;
+        private string runExecutionProviderName;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="AIProviderComponentBase"/> class.
@@ -165,6 +166,7 @@ namespace SmartHopper.Core.ComponentBase
         {
             base.OnRunInputsCaptured();
             this.runProviderSelection = this.providerCore.CurrentProvider;
+            this.runExecutionProviderName = this.providerCore.GetActualProviderName();
             this.runProviderSelectionActive = true;
         }
 
@@ -189,6 +191,7 @@ namespace SmartHopper.Core.ComponentBase
             }
 
             this.runProviderSelection = null;
+            this.runExecutionProviderName = null;
             this.runProviderSelectionActive = false;
         }
 
@@ -203,16 +206,34 @@ namespace SmartHopper.Core.ComponentBase
         }
 
         /// <summary>
+        /// Gets the concrete provider frozen for the active run, or resolves the live
+        /// selection when no run is in flight. Execution paths must use this method so
+        /// a mid-run provider switch cannot mix providers inside one run.
+        /// </summary>
+        /// <returns>The provider execution should use.</returns>
+        protected string GetExecutionProviderName()
+        {
+            return this.runProviderSelectionActive && !string.IsNullOrWhiteSpace(this.runExecutionProviderName)
+                ? this.runExecutionProviderName
+                : this.GetActualAIProviderName();
+        }
+
+        /// <summary>
         /// Restores the provider-selection half of a persisted active run snapshot.
         /// Used when recoverable in-flight work (for example a batch) is rehydrated
         /// from durable state before terminal settlement.
         /// </summary>
         /// <param name="providerSelection">The persisted gather-time provider selection.</param>
-        protected void RestoreRunProviderSelection(string providerSelection)
+        protected void RestoreRunProviderSelection(string providerSelection, string executionProviderName = null)
         {
             this.runProviderSelection = string.IsNullOrWhiteSpace(providerSelection)
                 ? this.providerCore.CurrentProvider
                 : providerSelection;
+            this.runExecutionProviderName = !string.IsNullOrWhiteSpace(executionProviderName)
+                ? executionProviderName
+                : this.runProviderSelection == ProviderSelectionCore.DEFAULT_PROVIDER
+                    ? ProviderManager.Instance.GetDefaultAIProvider()
+                    : this.runProviderSelection;
             this.runProviderSelectionActive = true;
         }
 
