@@ -64,7 +64,7 @@ namespace SmartHopper.Providers.MistralAI
                     Default = AICapability.Text2Text | AICapability.ToolChat | AICapability.Text2Json | AICapability.Image2Text,
                     SupportsStreaming = true,
                     SupportsBatch = true,
-                    Verified = false,
+                    Verified = true,
                     Rank = 10000,
                     ContextLimit = 1048576,
                     Created = new DateTime(2026, 10, 6),
