@@ -270,7 +270,7 @@ namespace SmartHopper.Core.ComponentBase
                         if (manifest.InputHashes != null && manifest.InputHashes.Count > 0)
                         {
                             this.StateManager.RestoreRunSnapshot(manifest.InputHashes, manifest.InputBranchCounts);
-                            this.RestoreRunProviderSelection(manifest.ProviderSelection);
+                            this.RestoreRunProviderSelection(manifest.ProviderSelection, manifest.ProviderName);
                             this.RestoreRunInputSnapshotExtensions(manifest.RunInputExtensions);
                         }
                         else
@@ -709,10 +709,11 @@ namespace SmartHopper.Core.ComponentBase
                     // exit above; this exactly-once call also covers forced same-state
                     // recovery paths. Afterwards, acknowledge the current input revision
                     // because import is an explicit override that must not silently turn
-                    // into a paid rerun on the next solve.
+                    // into a paid rerun on the next solve. Rebase + settle acknowledges
+                    // current parameter hashes, provider selection, and selection together.
                     this.SettleRunInputs(RunInputSettlement.Commit);
-                    this.StateManager.CommitHashes();
-                    this.CommitProviderChange();
+                    this.RebaseRunInputsToPending();
+                    this.SettleRunInputs(RunInputSettlement.Commit);
                 }
                 catch (Exception ex)
                 {

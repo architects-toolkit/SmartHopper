@@ -742,6 +742,23 @@ namespace SmartHopper.Core.Tests.ComponentBase
             Assert.False(this.manager.SettleRunSnapshot(RunInputSettlement.Commit));
         }
 
+#if NET7_WINDOWS
+        [Fact(DisplayName = "ComponentStateManager: Terminal settlement reasons are explicit [Windows]")]
+#else
+        [Fact(DisplayName = "ComponentStateManager: Terminal settlement reasons are explicit [Core]")]
+#endif
+        public void TerminalRunSettlementReasons_AreExplicit()
+        {
+            Assert.True(RunInputSettlementPolicy.IsTerminalRunSettlementReason(TransitionReason.ProcessingComplete));
+            Assert.True(RunInputSettlementPolicy.IsTerminalRunSettlementReason(TransitionReason.Error));
+            Assert.True(RunInputSettlementPolicy.IsTerminalRunSettlementReason(TransitionReason.Cancelled));
+            Assert.True(RunInputSettlementPolicy.IsTerminalRunSettlementReason(TransitionReason.ResultsIncomplete));
+            Assert.False(RunInputSettlementPolicy.IsTerminalRunSettlementReason(TransitionReason.InputChanged));
+            Assert.False(RunInputSettlementPolicy.IsTerminalRunSettlementReason(TransitionReason.DebounceComplete));
+            Assert.False(RunInputSettlementPolicy.IsTerminalRunSettlementReason(TransitionReason.FileRestoration));
+            Assert.False(RunInputSettlementPolicy.IsTerminalRunSettlementReason(TransitionReason.Initial));
+        }
+
         #endregion
 
         #region File Restoration Tests
