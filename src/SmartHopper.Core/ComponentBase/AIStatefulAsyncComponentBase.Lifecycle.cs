@@ -293,13 +293,38 @@ namespace SmartHopper.Core.ComponentBase
         /// </remarks>
         protected override bool ShouldCaptureRunInputsOnEnteringProcessing => !this._batchState.BatchInFlight;
 
+        /// <inheritdoc/>
+        protected override void OnRunInputsCaptured()
+        {
+            base.OnRunInputsCaptured();
+            this.runExecutionModelName = this.ResolveModelForProvider(this.GetExecutionProviderName());
+            this.runExecutionContextActive = true;
+        }
+
+        /// <inheritdoc/>
+        protected override void OnRunInputsSettled(RunInputSettlement settlement)
+        {
+            base.OnRunInputsSettled(settlement);
+            this.runExecutionModelName = null;
+            this.runExecutionContextActive = false;
+        }
+
         /// <summary>
         /// Captures additional synthetic run-input dimensions for durable batch recovery.
         /// Keys are stable input-dimension names (for example <c>Selection</c>); values are
         /// opaque fingerprints owned by the contributing base class.
         /// </summary>
         /// <returns>Additional active run-input snapshots, or <c>null</c> when none exist.</returns>
-        protected virtual IReadOnlyDictionary<string, string> CaptureRunInputSnapshotExtensions() => null;
+        protected virtual IReadOnlyDictionary<string, string> CaptureRunInputSnapshotExtensions()
+        {
+            var extensions = new Dictionary<string, string>(StringComparer.Ordinal);
+            if (this.runExecutionContextActive && !string.IsNullOrWhiteSpace(this.runExecutionModelName))
+            {
+                extensions["ExecutionModel"] = this.runExecutionModelName;
+            }
+
+            return extensions;
+        }
 
         /// <summary>
         /// Restores additional synthetic run-input dimensions from durable batch recovery.
@@ -308,6 +333,11 @@ namespace SmartHopper.Core.ComponentBase
         /// <param name="extensions">Persisted synthetic run-input snapshots.</param>
         protected virtual void RestoreRunInputSnapshotExtensions(IReadOnlyDictionary<string, string> extensions)
         {
+            if (extensions != null && extensions.TryGetValue("ExecutionModel", out var model))
+            {
+                this.runExecutionModelName = model;
+                this.runExecutionContextActive = true;
+            }
         }
 
         /// <inheritdoc/>
@@ -329,7 +359,7 @@ namespace SmartHopper.Core.ComponentBase
         protected override string GetResultReuseContext()
         {
             return SemanticFingerprint.ComputeShortHash(
-                $"{this.GetType().FullName}|{this.GetActualAIProviderName()}|{this.GetModel()}|" +
+                $"{this.GetType().FullName}|{this.GetExecutionProviderName()}|{this.GetModel()}|" +
                 SemanticFingerprint.CanonicalParameters(this.GetParameters(), executionFieldsOnly: true));
         }
 
