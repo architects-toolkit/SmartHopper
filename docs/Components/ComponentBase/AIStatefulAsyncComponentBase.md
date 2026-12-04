@@ -172,7 +172,7 @@ remote job) is unreachable by construction:
 - Runs execute against an immutable snapshot: entering `Processing` captures
   the pending input hashes plus the effective `AIRequestParameters` for the
   run (`_runParameters`), so every unit in one run observes the same
-  inputs/settings. Edits arriving mid-run are *not* mixed into the in-flight
+  inputs/settings, and the concrete execution provider is frozen for the run. Edits arriving mid-run are *not* mixed into the in-flight
   work — the terminal `Processing` exit commits the captured snapshot exactly
   once, leaving the newer edits pending for exactly one follow-up run. Batch
   submission is not terminal and therefore does not commit the snapshot early;

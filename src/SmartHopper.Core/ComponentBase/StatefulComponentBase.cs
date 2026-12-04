@@ -221,11 +221,28 @@ namespace SmartHopper.Core.ComponentBase
             // truth for component-level reactions (message + per-state hooks);
             // StateEntered is intentionally not used to avoid duplicate Message writes.
             this.StateManager.StateChanged += this.OnStateManagerStateChanged;
+            this.StateManager.StateTransitioned += this.OnStateManagerStateTransitioned;
         }
 
         #endregion
 
         #region State Manager Event Handlers
+
+        /// <summary>
+        /// Handles reasoned state transitions from the ComponentStateManager.
+        /// </summary>
+        /// <param name="oldState">The previous state.</param>
+        /// <param name="newState">The new state.</param>
+        /// <param name="reason">The reason recorded for the transition.</param>
+        private void OnStateManagerStateTransitioned(ComponentState oldState, ComponentState newState, TransitionReason reason)
+        {
+            if (oldState == ComponentState.Processing
+                && newState != ComponentState.Processing
+                && RunInputSettlementPolicy.IsTerminalRunSettlementReason(reason))
+            {
+                this.SettleRunInputs(RunInputSettlement.Commit);
+            }
+        }
 
         /// <summary>
         /// Handles state changes from the ComponentStateManager.
@@ -235,16 +252,6 @@ namespace SmartHopper.Core.ComponentBase
         private void OnStateManagerStateChanged(ComponentState oldState, ComponentState newState)
         {
             Logger.For<StatefulComponentBase>().Trace($"[{this.ComponentLogTag}] StateManager: {oldState} -> {newState}");
-
-            // Terminal outcomes are funneled through the state machine: the first exit
-            // from Processing settles the run's gather-time input snapshot exactly once.
-            // Success, failure, cancellation and partial completion all account for the
-            // gathered inputs; explicit invalidation paths settle with Discard before
-            // forcing their target state, making this centralized commit a no-op there.
-            if (oldState == ComponentState.Processing && newState != ComponentState.Processing)
-            {
-                this.SettleRunInputs(RunInputSettlement.Commit);
-            }
 
             // Update component message
             this.Message = this.GetStateMessage();

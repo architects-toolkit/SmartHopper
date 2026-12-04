@@ -106,6 +106,27 @@ namespace SmartHopper.Core.ComponentBase.Cores
     }
 
     /// <summary>
+    /// Transition reasons that represent terminal accounting for a run input snapshot.
+    /// Other Processing exits are ambiguous/non-terminal and must not infer settlement
+    /// from the target state alone.
+    /// </summary>
+    internal static class RunInputSettlementPolicy
+    {
+        /// <summary>
+        /// Returns whether a transition reason represents terminal accounting for a run.
+        /// </summary>
+        /// <param name="reason">The transition reason.</param>
+        /// <returns><c>true</c> for terminal run-accounting reasons.</returns>
+        internal static bool IsTerminalRunSettlementReason(TransitionReason reason)
+        {
+            return reason == TransitionReason.ProcessingComplete
+                || reason == TransitionReason.Error
+                || reason == TransitionReason.Cancelled
+                || reason == TransitionReason.ResultsIncomplete;
+        }
+    }
+
+    /// <summary>
     /// Represents a request to transition to a new state.
     /// </summary>
     public sealed class StateTransitionRequest
@@ -190,6 +211,14 @@ namespace SmartHopper.Core.ComponentBase.Cores
         /// Parameters: (oldState, newState).
         /// </summary>
         public event Action<ComponentState, ComponentState> StateChanged;
+
+        /// <summary>
+        /// Occurs when the state changes from one state to another, including the
+        /// transition reason. Consumers that make lifecycle decisions must use this
+        /// reason-aware event rather than inferring intent from the target state alone.
+        /// Parameters: (oldState, newState, reason).
+        /// </summary>
+        public event Action<ComponentState, ComponentState, TransitionReason> StateTransitioned;
 
         /// <summary>
         /// Occurs when entering a new state.
@@ -387,7 +416,7 @@ namespace SmartHopper.Core.ComponentBase.Cores
             this.isTransitioning = true;
 
             // Collect all transition results inside the lock in one pass
-            var pendingEvents = new List<(ComponentState oldState, ComponentState newState, bool isRejection, string rejectionMessage)>();
+            var pendingEvents = new List<(ComponentState oldState, ComponentState newState, TransitionReason reason, bool isRejection, string rejectionMessage)>();
 
             try
             {
@@ -418,7 +447,7 @@ namespace SmartHopper.Core.ComponentBase.Cores
                             }
                             else
                             {
-                                this.FireTransitionEvents(evt.oldState, evt.newState);
+                                this.FireTransitionEvents(evt.oldState, evt.newState, evt.reason);
                             }
                         }
                     }
@@ -442,7 +471,7 @@ namespace SmartHopper.Core.ComponentBase.Cores
         /// </summary>
         /// <param name="request">The transition request to execute.</param>
         /// <returns>Transition info tuple, or null if skipped/rejected.</returns>
-        private (ComponentState oldState, ComponentState newState, bool isRejection, string rejectionMessage)? ExecuteTransitionCore(StateTransitionRequest request)
+        private (ComponentState oldState, ComponentState newState, TransitionReason reason, bool isRejection, string rejectionMessage)? ExecuteTransitionCore(StateTransitionRequest request)
         {
             // Already holding stateLock from caller
             var oldState = this.currentState;
@@ -460,7 +489,7 @@ namespace SmartHopper.Core.ComponentBase.Cores
             {
                 var message = $"Transition from {oldState} to {newState} no longer valid";
                 Logger.For<ComponentStateManager>().Trace($"[{this.componentName}] {message}");
-                return (oldState, newState, isRejection: true, rejectionMessage: message);
+                return (oldState, newState, request.Reason, isRejection: true, rejectionMessage: message);
             }
 
             Logger.For<ComponentStateManager>().Trace($"[{this.componentName}] Transitioning: {oldState} -> {newState} (reason: {request.Reason})");
@@ -468,7 +497,7 @@ namespace SmartHopper.Core.ComponentBase.Cores
             // Update state (events fired by caller outside the lock)
             this.currentState = newState;
 
-            return (oldState, newState, isRejection: false, rejectionMessage: null);
+            return (oldState, newState, request.Reason, isRejection: false, rejectionMessage: null);
         }
 
         /// <summary>
@@ -476,11 +505,13 @@ namespace SmartHopper.Core.ComponentBase.Cores
         /// </summary>
         /// <param name="oldState">The previous state.</param>
         /// <param name="newState">The new state.</param>
-        private void FireTransitionEvents(ComponentState oldState, ComponentState newState)
+        /// <param name="reason">The reason recorded for the transition.</param>
+        private void FireTransitionEvents(ComponentState oldState, ComponentState newState, TransitionReason reason)
         {
             this.StateExited?.Invoke(oldState);
             this.StateEntered?.Invoke(newState);
             this.StateChanged?.Invoke(oldState, newState);
+            this.StateTransitioned?.Invoke(oldState, newState, reason);
         }
 
         /// <summary>
@@ -588,7 +619,7 @@ namespace SmartHopper.Core.ComponentBase.Cores
             }
 
             // Fire events outside the lock to prevent re-entrant deadlocks
-            this.FireTransitionEvents(oldState, newState);
+            this.FireTransitionEvents(oldState, newState, TransitionReason.Initial);
         }
 
         /// <summary>

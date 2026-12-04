@@ -105,7 +105,7 @@ namespace SmartHopper.Core.ComponentBase
             if (!string.IsNullOrWhiteSpace(request?.Model))
             {
                 var capabilities = AIModelCapabilityRegistry.Instance.GetCapabilities(
-                    this.GetActualAIProviderName(),
+                    this.GetExecutionProviderName(),
                     request.Model);
 
                 if (capabilities?.SupportsBatch == false)
@@ -256,7 +256,7 @@ namespace SmartHopper.Core.ComponentBase
             parameters ??= new JObject();
 
             // Provider and model
-            var providerName = this.GetActualAIProviderName();
+            var providerName = this.GetExecutionProviderName();
             var model = this.GetModel();
 
             // Debug log parameters
@@ -448,7 +448,7 @@ namespace SmartHopper.Core.ComponentBase
             body ??= AIBody.Empty;
 
             // Provider and model
-            var providerName = this.GetActualAIProviderName();
+            var providerName = this.GetExecutionProviderName();
             var model = this.GetModel();
 
             // Build the request
