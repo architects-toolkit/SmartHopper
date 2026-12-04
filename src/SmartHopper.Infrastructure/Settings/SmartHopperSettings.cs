@@ -19,6 +19,7 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Runtime.InteropServices;
@@ -326,8 +327,9 @@ namespace SmartHopper.Infrastructure.Settings
                         return this.Decrypt(encrypted);
                     }
 
-                    Logger.For<SmartHopperSettings>().Trace($"[Settings] Found {providerName}.{settingName} in storage = {value}");
-                    return value;
+                    var canonicalValue = CanonicalizeValue(value, descriptor);
+                    Logger.For<SmartHopperSettings>().Trace($"[Settings] Found {providerName}.{settingName} in storage = {canonicalValue}");
+                    return canonicalValue;
                 }
 
                 // If setting doesn't exist, try to get default value from descriptor
@@ -387,7 +389,8 @@ namespace SmartHopper.Infrastructure.Settings
             }
             else
             {
-                Logger.For<SmartHopperSettings>().Trace($"[Settings] Storing value for {providerName}.{settingName} = {value}");
+                storedValue = CanonicalizeValue(value, descriptor);
+                Logger.For<SmartHopperSettings>().Trace($"[Settings] Storing value for {providerName}.{settingName} = {storedValue}");
             }
 
             lock (this._providerSettingsLock)
@@ -616,6 +619,121 @@ namespace SmartHopper.Infrastructure.Settings
             {
                 Logger.For<SmartHopperSettings>().Exception(ex, $"Error refreshing provider settings: {ex.Message}");
             }
+        }
+
+        /// <summary>
+        /// Converts a persisted provider setting to the type declared by its descriptor.
+        /// Persisted settings are an invariant-culture data contract: legacy floating-point
+        /// representations of integer values must not be reinterpreted using the user's locale.
+        /// Invalid or non-canonical values are returned unchanged so validation can report them.
+        /// </summary>
+        /// <param name="value">The stored or incoming value.</param>
+        /// <param name="descriptor">The descriptor declaring the setting type.</param>
+        /// <returns>The canonical typed value, or the original value when conversion is impossible.</returns>
+        private static object? CanonicalizeValue(object? value, SettingDescriptor? descriptor)
+        {
+            if (value == null || descriptor?.Type == null || descriptor.Type.IsInstanceOfType(value))
+            {
+                return value;
+            }
+
+            if (descriptor.Type == typeof(int) && TryConvertToInt32(value, out var intValue))
+            {
+                return intValue;
+            }
+
+            if (descriptor.Type == typeof(double) && TryConvertToDouble(value, out var doubleValue))
+            {
+                return doubleValue;
+            }
+
+            if (descriptor.Type == typeof(bool))
+            {
+                if (value is string boolText && bool.TryParse(boolText, out var boolValue))
+                {
+                    return boolValue;
+                }
+            }
+
+            if (descriptor.Type == typeof(string))
+            {
+                return value.ToString();
+            }
+
+            return value;
+        }
+
+        /// <summary>
+        /// Converts a value to an integer when it is numerically integral and in range.
+        /// Strings use invariant culture because they belong to the persisted JSON contract.
+        /// </summary>
+        private static bool TryConvertToInt32(object value, out int result)
+        {
+            result = 0;
+            switch (value)
+            {
+                case int intValue:
+                    result = intValue;
+                    return true;
+                case long longValue when longValue >= int.MinValue && longValue <= int.MaxValue:
+                    result = (int)longValue;
+                    return true;
+                case double doubleValue when IsIntegralInt32(doubleValue):
+                    result = (int)doubleValue;
+                    return true;
+                case float floatValue when IsIntegralInt32(floatValue):
+                    result = (int)floatValue;
+                    return true;
+                case decimal decimalValue when decimalValue == Math.Truncate(decimalValue) && decimalValue >= int.MinValue && decimalValue <= int.MaxValue:
+                    result = (int)decimalValue;
+                    return true;
+                case string text:
+                    if (int.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture, out var parsedInt))
+                    {
+                        result = parsedInt;
+                        return true;
+                    }
+
+                    if (double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out var parsedDouble) && IsIntegralInt32(parsedDouble))
+                    {
+                        result = (int)parsedDouble;
+                        return true;
+                    }
+
+                    return false;
+                default:
+                    return false;
+            }
+        }
+
+        /// <summary>
+        /// Converts a value to a double using invariant-culture parsing for strings.
+        /// </summary>
+        private static bool TryConvertToDouble(object value, out double result)
+        {
+            result = 0;
+            if (value is string text)
+            {
+                return double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out result);
+            }
+
+            try
+            {
+                result = Convert.ToDouble(value, CultureInfo.InvariantCulture);
+                return !double.IsNaN(result) && !double.IsInfinity(result);
+            }
+            catch (Exception ex) when (ex is InvalidCastException || ex is FormatException || ex is OverflowException)
+            {
+                return false;
+            }
+        }
+
+        /// <summary>
+        /// Returns whether a floating-point value is finite, integral, and representable as an integer.
+        /// </summary>
+        private static bool IsIntegralInt32(double value)
+        {
+            return !double.IsNaN(value) && !double.IsInfinity(value) && Math.Truncate(value) == value && value >= int.MinValue && value <= int.MaxValue;
         }
 
         /// <summary>

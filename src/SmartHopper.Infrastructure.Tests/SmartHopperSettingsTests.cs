@@ -81,6 +81,96 @@ namespace SmartHopper.Infrastructure.Tests
         }
 
         /// <summary>
+        /// Verifies that integer provider settings are stored with their declared integer type
+        /// even when callers submit a floating-point value representing a whole number.
+        /// </summary>
+#if NET7_WINDOWS
+        [Fact(DisplayName = "SmartHopperSettings_IntSettingsAreCanonicalizedOnWrite [Windows]")]
+#else
+        [Fact(DisplayName = "SmartHopperSettings_IntSettingsAreCanonicalizedOnWrite [Core]")]
+#endif
+        public void IntSettingsAreCanonicalizedOnWrite()
+        {
+            var descriptors = new[]
+            {
+                new SettingDescriptor { Name = "MaxTokens", Type = typeof(int), DefaultValue = 2000 },
+            };
+            var settings = new SmartHopperSettings
+            {
+                DescriptorSource = _ => descriptors,
+                EncryptionKeySource = () => null,
+            };
+
+            settings.SetSetting("Provider", "MaxTokens", 20000.0);
+
+            Assert.IsType<int>(settings.ProviderSettings["Provider"]["MaxTokens"]);
+            Assert.Equal(20000, settings.ProviderSettings["Provider"]["MaxTokens"]);
+        }
+
+        /// <summary>
+        /// Verifies that legacy floating-point values already present in storage are exposed
+        /// through the declared integer type, so downstream consumers do not depend on
+        /// culture-sensitive string parsing.
+        /// </summary>
+#if NET7_WINDOWS
+        [Fact(DisplayName = "SmartHopperSettings_IntSettingsAreCanonicalizedOnRead [Windows]")]
+#else
+        [Fact(DisplayName = "SmartHopperSettings_IntSettingsAreCanonicalizedOnRead [Core]")]
+#endif
+        public void IntSettingsAreCanonicalizedOnRead()
+        {
+            var descriptors = new[]
+            {
+                new SettingDescriptor { Name = "MaxTokens", Type = typeof(int), DefaultValue = 2000 },
+            };
+            var settings = new SmartHopperSettings
+            {
+                DescriptorSource = _ => descriptors,
+                EncryptionKeySource = () => null,
+            };
+            settings.ProviderSettings["Provider"] = new System.Collections.Generic.Dictionary<string, object>
+            {
+                ["MaxTokens"] = 20000.0,
+            };
+
+            var value = settings.GetSetting("Provider", "MaxTokens");
+
+            Assert.IsType<int>(value);
+            Assert.Equal(20000, value);
+        }
+
+        /// <summary>
+        /// Verifies that numeric strings persisted in JSON's invariant format are parsed as
+        /// invariant numbers rather than as culture-specific group-separated text.
+        /// </summary>
+#if NET7_WINDOWS
+        [Fact(DisplayName = "SmartHopperSettings_NumericStringsUseInvariantCulture [Windows]")]
+#else
+        [Fact(DisplayName = "SmartHopperSettings_NumericStringsUseInvariantCulture [Core]")]
+#endif
+        public void NumericStringsUseInvariantCulture()
+        {
+            var descriptors = new[]
+            {
+                new SettingDescriptor { Name = "MaxTokens", Type = typeof(int), DefaultValue = 2000 },
+                new SettingDescriptor { Name = "Temperature", Type = typeof(double), DefaultValue = 0.5 },
+            };
+            var settings = new SmartHopperSettings
+            {
+                DescriptorSource = _ => descriptors,
+                EncryptionKeySource = () => null,
+            };
+            settings.ProviderSettings["Provider"] = new System.Collections.Generic.Dictionary<string, object>
+            {
+                ["MaxTokens"] = "20000.0",
+                ["Temperature"] = "0.5",
+            };
+
+            Assert.Equal(20000, settings.GetSetting("Provider", "MaxTokens"));
+            Assert.Equal(0.5, settings.GetSetting("Provider", "Temperature"));
+        }
+
+        /// <summary>
         /// Verifies that when the settings file does not exist, Load() returns a new instance with default values.
         /// Safety: Does not modify real user data. If the file exists on the machine, the test exits early.
         /// </summary>

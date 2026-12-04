@@ -862,7 +862,15 @@ namespace SmartHopper.Menu.Dialogs.SettingsTabs
 
                         break;
                     case NumericStepper numericStepper:
-                        newValue = descriptor.Type == typeof(int) ? (int)numericStepper.Value : numericStepper.Value;
+                        if (descriptor.Type == typeof(int))
+                        {
+                            newValue = (int)numericStepper.Value;
+                        }
+                        else
+                        {
+                            newValue = numericStepper.Value;
+                        }
+
                         break;
                     case CheckBox checkBox:
                         newValue = checkBox.Checked ?? false;

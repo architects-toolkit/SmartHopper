@@ -144,3 +144,5 @@ This design means:
 - Secrets are marked at the descriptor level so `SmartHopperSettings` knows to encrypt them.
 - Validation lives next to the descriptors, keeping provider-specific rules in the provider assembly.
 - The `EnableStreaming` property is promoted to the base class because streaming is a cross-cutting concern used by multiple UI components and the call pipeline.
+
+Persisted provider settings are an invariant-culture, typed data contract. `SmartHopperSettings` canonicalizes stored and incoming values to each descriptor's declared type before exposing or saving them, so legacy JSON values such as `20000.0` are treated as numeric values rather than locale-formatted text. Numeric descriptor bounds should represent true provider-level input validation only: output-token limits are model-specific, so `MaxTokens` descriptors constrain only the provider-required minimum and leave upper-limit enforcement to the provider API.
