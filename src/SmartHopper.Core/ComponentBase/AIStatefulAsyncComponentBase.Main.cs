@@ -171,6 +171,8 @@ namespace SmartHopper.Core.ComponentBase
         /// <see cref="OnEnteringNeedsRun"/> shrinks to a single call.
         /// </summary>
         private readonly BatchRunState _batchState = new BatchRunState();
+        private string runExecutionModelName;
+        private bool runExecutionContextActive;
 
         /// <summary>Timer that fires batch status polls.</summary>
         private System.Threading.Timer _batchPollTimer;

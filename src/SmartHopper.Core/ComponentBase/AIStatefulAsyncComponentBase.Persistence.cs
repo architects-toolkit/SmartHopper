@@ -83,20 +83,24 @@ namespace SmartHopper.Core.ComponentBase
         /// <returns>The model name to use, or empty string for provider default.</returns>
         protected string GetModel()
         {
-            var modelFromParams = this._requestParameters?.Model;
-            var provider = this.GetActualAIProvider();
-            if (provider == null)
+            if (this.runExecutionContextActive)
             {
-                return modelFromParams ?? string.Empty;
+                return this.runExecutionModelName ?? string.Empty;
             }
 
+            return this.ResolveModelForProvider(this.GetExecutionProviderName());
+        }
+
+        private string ResolveModelForProvider(string providerName)
+        {
+            var modelFromParams = this._requestParameters?.Model;
             if (!string.IsNullOrWhiteSpace(modelFromParams))
             {
                 return modelFromParams;
             }
 
-            var selected = provider.GetDefaultModel(this.RequiredCapability, useSettings: true);
-            return selected ?? string.Empty;
+            var provider = ProviderManager.Instance.GetProvider(providerName) as AIProvider;
+            return provider?.GetDefaultModel(this.RequiredCapability, useSettings: true) ?? string.Empty;
         }
 
         /// <summary>
@@ -722,6 +726,7 @@ namespace SmartHopper.Core.ComponentBase
                         GH_RuntimeMessageLevel.Error,
                         $"Error processing loaded results: {ex.Message}",
                         false);
+                    this.SettleRunInputs(RunInputSettlement.Commit);
                     this.StateManager.ForceState(ComponentState.Error);
                     this.ExpireSolutionCooperative();
                     outcome.Error = ex.Message;
