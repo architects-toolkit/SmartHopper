@@ -59,7 +59,7 @@ In the settings dialog, connection and endpoint options are grouped under **API*
 - **API Key**: Your MistralAI API key (required)
 - **Model**: Select from available MistralAI models (default resolved from registry)
 - **Enable Streaming**: Allow streaming responses (default: enabled)
-- **Max Tokens**: Maximum output tokens (default: 2000, range: 0–100000 — 0 means unlimited)
+- **Max Tokens**: Maximum output tokens (default: 2000, minimum: 0 — 0 means unlimited; model-specific API limits still apply)
 - **Temperature**: Controls randomness (0.0–1.5, default: 0.5)
 
 ### JSON Schema Support

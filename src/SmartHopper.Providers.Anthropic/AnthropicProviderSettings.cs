@@ -85,7 +85,7 @@ namespace SmartHopper.Providers.Anthropic
                     {
                         UseSlider = false,
                         Min = 1,
-                        Max = 100000,
+                        Max = int.MaxValue,
                         Step = 1,
                     },
                 },

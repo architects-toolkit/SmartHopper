@@ -101,7 +101,7 @@ namespace SmartHopper.Providers.DeepSeek
                     {
                         UseSlider = false, // keep the NumericStepper
                         Min = 0,
-                        Max = 400000,
+                        Max = int.MaxValue,
                         Step = 1,
                     },
                 },
