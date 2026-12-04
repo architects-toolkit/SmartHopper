@@ -29,6 +29,7 @@ Many thanks to the following contributors to this release:
 - Documentation, release archives, and Yak packages now reflect support for Rhino 8 and Rhino 9, with `rh8` and `rh9` distributions available in Package Manager.
 - Mistral Large 4 is now verified for MistralAI and OpenRouter, preferred in automatic model selection with a verified badge.
 
+- Centralized run-input ownership so every component run settles its gather-time input, provider-selection, and synthetic-input snapshot exactly once on success, failure, cancellation, partial completion, invalidation, or supersession; batch runs now use the same lifecycle instead of a parallel snapshot implementation.
 ### Fixed
 
 - Fixed model pricing data so standard rates are no longer incorrectly derived from batch pricing variants.

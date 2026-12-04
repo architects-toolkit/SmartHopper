@@ -41,9 +41,6 @@ namespace SmartHopper.Core.Tests.Batch
                 ProgressCompleted = 3,
                 UnsupportedChecked = true,
                 BatchSupported = true,
-                RunInputHashes = new Dictionary<string, int> { { "In", 1 } },
-                RunBranchCounts = new Dictionary<string, int> { { "In", 2 } },
-                RunProviderSelection = "Prov",
                 StartTime = System.DateTime.UtcNow,
                 CompletionTime = 1.5,
                 PersistedMetricsList = new ProviderSdk.AICall.Metrics.AIMetricsList(),
@@ -56,9 +53,6 @@ namespace SmartHopper.Core.Tests.Batch
             Assert.Equal(0, state.ProgressCompleted);
             Assert.False(state.UnsupportedChecked);
             Assert.False(state.BatchSupported);
-            Assert.Null(state.RunInputHashes);
-            Assert.Null(state.RunBranchCounts);
-            Assert.Null(state.RunProviderSelection);
             Assert.Null(state.StartTime);
             Assert.Null(state.CompletionTime);
             Assert.Null(state.PersistedMetricsList);
@@ -105,9 +99,6 @@ namespace SmartHopper.Core.Tests.Batch
                 SentinelTrees = new Dictionary<string, object>(),
                 UnsupportedChecked = true,
                 BatchSupported = true,
-                RunInputHashes = new Dictionary<string, int>(),
-                RunBranchCounts = new Dictionary<string, int>(),
-                RunProviderSelection = "Prov",
             };
 
             state.ResetForRestoration();
@@ -118,9 +109,6 @@ namespace SmartHopper.Core.Tests.Batch
             Assert.Null(state.SentinelTrees);
             Assert.False(state.UnsupportedChecked);
             Assert.False(state.BatchSupported);
-            Assert.Null(state.RunInputHashes);
-            Assert.Null(state.RunBranchCounts);
-            Assert.Null(state.RunProviderSelection);
         }
 
 #if NET7_WINDOWS

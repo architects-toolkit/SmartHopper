@@ -551,20 +551,21 @@ namespace SmartHopper.Core.Tests.ComponentBase
         }
 
 #if NET7_WINDOWS
-        [Fact(DisplayName = "ComponentStateManager: Run snapshot falls back to pending when none captured [Windows]")]
+        [Fact(DisplayName = "ComponentStateManager: Run snapshot is a no-op when none captured [Windows]")]
 #else
-        [Fact(DisplayName = "ComponentStateManager: Run snapshot falls back to pending when none captured [Core]")]
+        [Fact(DisplayName = "ComponentStateManager: Run snapshot is a no-op when none captured [Core]")]
 #endif
-        public void CommitRunSnapshot_WithoutCapture_CommitsPending()
+        public void CommitRunSnapshot_WithoutCapture_IsNoOp()
         {
-            // Restored runs have no snapshot: completion acknowledges pending
-            // inputs exactly like the pre-snapshot behavior.
+            // Terminal settlement must not silently fabricate gather-time provenance.
+            // Restored in-flight work rehydrates its snapshot explicitly instead.
             var hashes = new Dictionary<string, int> { { "Prompt", 111 } };
             this.manager.UpdatePendingHashes(hashes);
 
             this.manager.CommitRunSnapshot();
 
-            Assert.Empty(this.manager.GetChangedInputs());
+            Assert.Empty(this.manager.GetCommittedHashes());
+            Assert.Contains("Prompt", this.manager.GetChangedInputs());
         }
 
 #if NET7_WINDOWS
@@ -628,6 +629,117 @@ namespace SmartHopper.Core.Tests.ComponentBase
             Assert.Equal(2, pending.Count);
             Assert.Equal(222, pending["Input1"]);
             Assert.Equal(7, pending["Input2"]);
+        }
+
+#if NET7_WINDOWS
+        [Fact(DisplayName = "ComponentStateManager: Run snapshot settlement is exactly once [Windows]")]
+#else
+        [Fact(DisplayName = "ComponentStateManager: Run snapshot settlement is exactly once [Core]")]
+#endif
+        public void SettleRunSnapshot_Commit_IsExactlyOnce()
+        {
+            this.manager.UpdatePendingHashes(new Dictionary<string, int> { { "Input1", 111 } });
+            this.manager.CommitHashes();
+
+            this.manager.UpdatePendingHashes(new Dictionary<string, int> { { "Input1", 222 } });
+            this.manager.CaptureRunSnapshot();
+            this.manager.UpdatePendingHashes(new Dictionary<string, int> { { "Input1", 333 } });
+
+            Assert.True(this.manager.SettleRunSnapshot(RunInputSettlement.Commit));
+            Assert.Equal(222, this.manager.GetCommittedHashes()["Input1"]);
+
+            // A repeated terminal path must not acknowledge the later edit accidentally.
+            Assert.False(this.manager.SettleRunSnapshot(RunInputSettlement.Commit));
+            Assert.Equal(222, this.manager.GetCommittedHashes()["Input1"]);
+            Assert.Equal(333, this.manager.GetPendingHashes()["Input1"]);
+            Assert.Contains("Input1", this.manager.GetChangedInputs());
+        }
+
+#if NET7_WINDOWS
+        [Fact(DisplayName = "ComponentStateManager: Discarded run snapshot leaves inputs unacknowledged [Windows]")]
+#else
+        [Fact(DisplayName = "ComponentStateManager: Discarded run snapshot leaves inputs unacknowledged [Core]")]
+#endif
+        public void SettleRunSnapshot_Discard_LeavesInputsUnacknowledged()
+        {
+            this.manager.UpdatePendingHashes(new Dictionary<string, int> { { "Input1", 111 } });
+            this.manager.CommitHashes();
+
+            this.manager.UpdatePendingHashes(new Dictionary<string, int> { { "Input1", 222 } });
+            this.manager.CaptureRunSnapshot();
+
+            Assert.True(this.manager.SettleRunSnapshot(RunInputSettlement.Discard));
+            Assert.False(this.manager.SettleRunSnapshot(RunInputSettlement.Commit));
+            Assert.Equal(111, this.manager.GetCommittedHashes()["Input1"]);
+            Assert.Contains("Input1", this.manager.GetChangedInputs());
+        }
+
+#if NET7_WINDOWS
+        [Fact(DisplayName = "ComponentStateManager: Restored run snapshot settles gather-time inputs [Windows]")]
+#else
+        [Fact(DisplayName = "ComponentStateManager: Restored run snapshot settles gather-time inputs [Core]")]
+#endif
+        public void RestoreRunSnapshot_SettlesGatherTimeInputs()
+        {
+            this.manager.UpdatePendingHashes(new Dictionary<string, int> { { "Input1", 111 } });
+            this.manager.CommitHashes();
+
+            var gathered = new Dictionary<string, int> { { "Input1", 222 } };
+            var gatheredCounts = new Dictionary<string, int> { { "Input1", 1 } };
+            this.manager.RestoreRunSnapshot(gathered, gatheredCounts);
+
+            // A post-reopen edit must remain pending when the restored run completes.
+            this.manager.UpdatePendingHashes(new Dictionary<string, int> { { "Input1", 333 } });
+            Assert.True(this.manager.SettleRunSnapshot(RunInputSettlement.Commit));
+
+            Assert.Equal(222, this.manager.GetCommittedHashes()["Input1"]);
+            Assert.Equal(333, this.manager.GetPendingHashes()["Input1"]);
+            Assert.Contains("Input1", this.manager.GetChangedInputs());
+        }
+
+#if NET7_WINDOWS
+        [Fact(DisplayName = "ComponentStateManager: Rebased run snapshot acknowledges omitted edits once [Windows]")]
+#else
+        [Fact(DisplayName = "ComponentStateManager: Rebased run snapshot acknowledges omitted edits once [Core]")]
+#endif
+        public void RebaseRunSnapshotToPending_CommitsOmittedEditsOnce()
+        {
+            this.manager.UpdatePendingHashes(new Dictionary<string, int> { { "Input1", 111 } });
+            this.manager.CommitHashes();
+            this.manager.UpdatePendingHashes(new Dictionary<string, int> { { "Input1", 222 } });
+            this.manager.CaptureRunSnapshot();
+
+            // Explicit user override: omit the mid-run edit and redefine it as part of
+            // the input revision acknowledged for this run.
+            this.manager.UpdatePendingHashes(new Dictionary<string, int> { { "Input1", 333 } });
+            this.manager.RebaseRunSnapshotToPending();
+            Assert.True(this.manager.SettleRunSnapshot(RunInputSettlement.Commit));
+
+            Assert.Equal(333, this.manager.GetCommittedHashes()["Input1"]);
+            Assert.Empty(this.manager.GetChangedInputs());
+            Assert.False(this.manager.SettleRunSnapshot(RunInputSettlement.Commit));
+        }
+
+#if NET7_WINDOWS
+        [Fact(DisplayName = "ComponentStateManager: Capturing a new run invalidates the previous snapshot [Windows]")]
+#else
+        [Fact(DisplayName = "ComponentStateManager: Capturing a new run invalidates the previous snapshot [Core]")]
+#endif
+        public void CaptureRunSnapshot_InvalidatesPreviousUnsettledSnapshot()
+        {
+            this.manager.UpdatePendingHashes(new Dictionary<string, int> { { "Input1", 111 } });
+            this.manager.CommitHashes();
+            this.manager.UpdatePendingHashes(new Dictionary<string, int> { { "Input1", 222 } });
+            this.manager.CaptureRunSnapshot();
+
+            // The first run is superseded before terminal settlement. Its snapshot is
+            // invalidated, not committed; only the replacement run can settle now.
+            this.manager.UpdatePendingHashes(new Dictionary<string, int> { { "Input1", 333 } });
+            this.manager.CaptureRunSnapshot();
+            Assert.True(this.manager.SettleRunSnapshot(RunInputSettlement.Commit));
+
+            Assert.Equal(333, this.manager.GetCommittedHashes()["Input1"]);
+            Assert.False(this.manager.SettleRunSnapshot(RunInputSettlement.Commit));
         }
 
         #endregion

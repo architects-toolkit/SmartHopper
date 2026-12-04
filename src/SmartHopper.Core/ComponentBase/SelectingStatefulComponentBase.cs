@@ -21,6 +21,7 @@ using System.Windows.Forms;
 using GH_IO.Serialization;
 using Grasshopper.Kernel;
 using SmartHopper.Core.ComponentBase.Contracts;
+using SmartHopper.Core.ComponentBase.Cores;
 using SmartHopper.Core.ComponentBase.Mixins;
 
 namespace SmartHopper.Core.ComponentBase
@@ -92,43 +93,25 @@ namespace SmartHopper.Core.ComponentBase
         }
 
         /// <summary>
-        /// Captures the selection this run is about to consume, alongside the
-        /// input-hash snapshot in the base implementation.
+        /// Captures the selection together with the parameter input snapshot owned by
+        /// <see cref="StatefulComponentBase"/>, so selection changes made while work is
+        /// in flight stay pending instead of being silently acknowledged.
         /// </summary>
-        protected override void OnEnteringProcessing()
+        protected override void OnRunInputsCaptured()
         {
-            base.OnEnteringProcessing();
+            base.OnRunInputsCaptured();
             this.selection.CaptureRunSelection();
         }
 
         /// <summary>
-        /// Commits the run-time selection after a successful run so a selection
-        /// change made while work was in flight stays pending for the next solve.
+        /// Settles the run-time selection through the same exactly-once terminal
+        /// lifecycle as parameter inputs and provider selection.
         /// </summary>
-        protected override void OnWorkerCompleted()
+        /// <param name="settlement">How the run input snapshot is settled.</param>
+        protected override void OnRunInputsSettled(RunInputSettlement settlement)
         {
-            base.OnWorkerCompleted();
-            this.selection.CommitRunSelection();
-        }
-
-        /// <summary>
-        /// Commits the run-time selection on cancellation — a change made mid-run
-        /// was never consumed and must stay pending.
-        /// </summary>
-        protected override void OnTasksCancelDetected()
-        {
-            base.OnTasksCancelDetected();
-            this.selection.CommitRunSelection();
-        }
-
-        /// <summary>
-        /// Commits the run-time selection on error for the same reason as
-        /// <see cref="OnTasksCancelDetected"/>.
-        /// </summary>
-        protected override void OnEnteringError()
-        {
-            base.OnEnteringError();
-            this.selection.CommitRunSelection();
+            base.OnRunInputsSettled(settlement);
+            this.selection.SettleRunSelection(settlement);
         }
 
         /// <inheritdoc/>

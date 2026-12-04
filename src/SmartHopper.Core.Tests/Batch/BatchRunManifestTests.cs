@@ -45,6 +45,7 @@ namespace SmartHopper.Core.Tests.Batch
                 ProviderSelection = "MistralAI",
                 InputHashes = new Dictionary<string, int> { ["Input"] = 123, ["Run"] = 456 },
                 InputBranchCounts = new Dictionary<string, int> { ["Input"] = 2 },
+                RunInputExtensions = new Dictionary<string, string> { ["Selection"] = "fingerprint-1" },
                 Items = new List<BatchRunManifestItem>
                 {
                     new BatchRunManifestItem { CustomId = "a", Model = "model-a", Role = "main", UnitKey = "unit-a" },
@@ -75,6 +76,7 @@ namespace SmartHopper.Core.Tests.Batch
             Assert.Equal(manifest.SubmittedAt, restored.SubmittedAt);
             Assert.Equal(123, restored.InputHashes["Input"]);
             Assert.Equal(2, restored.InputBranchCounts["Input"]);
+            Assert.Equal("fingerprint-1", restored.RunInputExtensions["Selection"]);
             Assert.Equal("model-b", restored.Items[1].Model);
             Assert.Equal("unit-a", restored.Items[0].UnitKey);
             Assert.Equal("Result", restored.PrimaryOutputName);

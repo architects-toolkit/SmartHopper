@@ -63,6 +63,14 @@ namespace SmartHopper.Core.ComponentBase.Batch
         /// <summary>Gets or sets input branch counts captured for the submitted run.</summary>
         public Dictionary<string, int> InputBranchCounts { get; set; } = new Dictionary<string, int>(StringComparer.Ordinal);
 
+        /// <summary>
+        /// Gets or sets additional synthetic run-input snapshots keyed by input dimension
+        /// (for example <c>Selection</c>). Values are opaque fingerprints owned by the
+        /// component base that contributes the dimension. Missing entries mean the dimension
+        /// is absent or comes from a legacy manifest.
+        /// </summary>
+        public Dictionary<string, string> RunInputExtensions { get; set; } = new Dictionary<string, string>(StringComparer.Ordinal);
+
         /// <summary>Gets or sets the submitted batch items in submission order.</summary>
         public List<BatchRunManifestItem> Items { get; set; } = new List<BatchRunManifestItem>();
 
@@ -157,6 +165,9 @@ namespace SmartHopper.Core.ComponentBase.Batch
             this.InputBranchCounts = this.InputBranchCounts == null
                 ? new Dictionary<string, int>(StringComparer.Ordinal)
                 : new Dictionary<string, int>(this.InputBranchCounts, StringComparer.Ordinal);
+            this.RunInputExtensions = this.RunInputExtensions == null
+                ? new Dictionary<string, string>(StringComparer.Ordinal)
+                : new Dictionary<string, string>(this.RunInputExtensions, StringComparer.Ordinal);
             this.Items = (this.Items ?? new List<BatchRunManifestItem>()).Where(i => i != null).ToList();
             this.Outputs = (this.Outputs ?? new List<BatchRunManifestOutput>())
                 .Where(o => o != null && !string.IsNullOrEmpty(o.ParamName))
