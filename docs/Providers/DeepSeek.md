@@ -60,7 +60,7 @@ In the settings dialog, connection and endpoint options are grouped under **API*
 - **API Key**: Your DeepSeek API key (required)
 - **Model**: Select from available DeepSeek models (default resolved from registry)
 - **Enable Streaming**: Allow streaming responses (default: enabled)
-- **Max Tokens**: Maximum output tokens (default: 2000, range: 0–400000 — 0 means unlimited)
+- **Max Tokens**: Maximum output tokens (default: 2000, minimum: 0 — 0 means unlimited; model-specific API limits still apply)
 - **Temperature**: Controls randomness (default: 0.5)
 
 ### JSON Schema Support

@@ -98,7 +98,7 @@ namespace SmartHopper.Providers.LocalAI
                     {
                         UseSlider = false,
                         Min = 0,
-                        Max = 32768,
+                        Max = int.MaxValue,
                         Step = 1,
                     },
                 },
