@@ -2,7 +2,7 @@
 
 **Version**: 1.0
 **Status**: Draft
-**Last Updated**: 2026-05-13
+**Last Updated**: 2026-11-29
 
 ---
 
@@ -34,7 +34,7 @@ GhPatch enables:
 ### 1.2 Design principles
 
 1. **Semantic identity, not paths.** Components, connections, and groups are identified by their GhJSON identity (`instanceGuid`, `id`), not by array index or JSON pointer. Reordering the components array does not invalidate a patch.
-2. **No move operations.** Component/connection/group order in the GhJSON arrays has no semantic meaning, so patches never need `move`.
+2. **No move operations.** Component and group order in the GhJSON arrays has no semantic meaning, so patches never need `move`. `connections` order does carry wire-order semantics (see specification §4.6), but operations address connections by endpoint identity rather than array index, so reordering still does not invalidate a patch.
 3. **Structured grammar.** Each entity has a small, fixed grammar (`add` / `remove` / `modify` with nested `set` / `remove` / sub-grammars), all derived from the GhJSON schema.
 4. **Conflicts at apply time, not in the patch.** A patch is a pure description of intent; the apply step is responsible for surfacing conflicts.
 5. **Schema-versioned.** A patch is tied to a specific GhJSON schema version. Cross-version patching is out of scope for `1.x`.
@@ -104,7 +104,7 @@ The normalised form for checksum purposes:
 
 1. Apply the default `Fix` operations (assign missing IDs, regenerate metadata counters, etc.) without regenerating instance GUIDs.
 2. Drop volatile fields (`metadata.modified`, `metadata.componentCount`, `metadata.connectionCount`, `metadata.groupCount`, `components[].warnings`, `components[].errors`, `components[].remarks`, `components[].inputSettings[].runtimeData`, `components[].outputSettings[].runtimeData`).
-3. Sort each array deterministically (`components` by `id`, `connections` by `(from.id, to.id, from.paramName, to.paramName)`, `groups` by `id`).
+3. Sort each array deterministically (`components` by `id`, `connections` by `(from.id, to.id)` then by each endpoint's parameter key — `paramIndex` when present, otherwise `paramName`; index keys compare numerically and sort before name keys — `groups` by `id`).
 4. Serialise as canonical JSON (sorted object keys, no insignificant whitespace).
 5. Hash with the chosen algorithm.
 
@@ -128,9 +128,11 @@ If multiple base components match a single match block, the operation MUST be re
 
 ### 3.2 Connection identity
 
-Connections are identified by their full `(from, to)` endpoint pair. Within an endpoint, `paramName` is the canonical parameter identifier; `paramIndex` is a fall-back when names are localised or have been renamed.
+Connections are identified by their full `(from, to)` endpoint pair. Each endpoint resolves against the referenced component's parameter list using the rules in the GhJSON specification §4.4: an explicit `paramIndex` is authoritative — when present it selects the parameter at that position, and a `paramName` supplied alongside it MUST agree with that parameter's name or nickname (a disagreement is a conflict, never silently re-resolved by name); a `paramName`-only endpoint must resolve uniquely by exact name or nickname match (case-insensitive), with no positional or fuzzy fallback.
 
-When diffing, implementations SHOULD canonicalise every endpoint to use `paramName` (resolving `paramIndex` against the component's parameter list if needed). Patches emitted by diff tools SHOULD always include `paramName`.
+Two connections are the same connection when their `from` and `to` endpoints resolve to the same `(component, parameter)` pairs — regardless of whether a given endpoint was expressed by index, by name, or by both.
+
+When diffing, implementations SHOULD canonicalise every endpoint to `paramIndex` (resolving `paramName` against the component's parameter list if needed) and MAY also emit the resolved `paramName` as a review aid. Patches emitted by diff tools SHOULD always include `paramIndex`.
 
 When a patch references a connection that does not exist on the base (for `remove`) or that already exists (for `add`), the operation MUST be reported as a conflict.
 
@@ -222,10 +224,12 @@ Implementations MAY support adding/removing entire entries to `inputSettings` / 
 
 ```json
 "connections": {
-  "add":    [ { "from": { "id": 1, "paramName": "Number" }, "to": { "id": 2, "paramName": "A" } } ],
-  "remove": [ { "from": { "id": 1, "paramName": "Number" }, "to": { "id": 2, "paramName": "B" } } ]
+  "add":    [ { "from": { "id": 1, "paramIndex": 0 }, "to": { "id": 2, "paramIndex": 0 } } ],
+  "remove": [ { "from": { "id": 1, "paramIndex": 0 }, "to": { "id": 2, "paramIndex": 1, "paramName": "B" } } ]
 }
 ```
+
+Endpoints use the same shape and resolution rules as `ghjson.schema.json` connections (specification §4.3–§4.4): `paramIndex` is authoritative, `paramName` may accompany it for readability, and name-only endpoints are legal when they resolve uniquely.
 
 Connections are immutable in this format: there is no `modify`. To change a connection, `remove` it and `add` the new one.
 
@@ -303,6 +307,10 @@ Applying the same patch twice on the same base document SHOULD produce:
 - The same result document on the first apply.
 - Either the same result document with all operations reported as conflicts on the second apply, or an "already applied" outcome — implementations are free to choose, but the behaviour MUST be deterministic.
 
+### 5.5 Result document ordering
+
+The result document MUST emit `connections` ordered per specification §4.6: by destination endpoint (`to.id`, then `to.paramIndex`) and, within each destination parameter, in that parameter's wire order. A `connections.remove` op drops the wire from the destination parameter's source list; a `connections.add` op appends to it — the surviving relative order of unpatched wires is preserved.
+
 ---
 
 ## 6. Example
@@ -352,7 +360,7 @@ The following patch, applied to a base document containing a Number Slider (id 1
     },
     "connections": {
       "add": [
-        { "from": { "id": 2, "paramName": "Result" }, "to": { "id": 3, "paramName": "Input" } }
+        { "from": { "id": 2, "paramIndex": 0, "paramName": "Result" }, "to": { "id": 3, "paramIndex": 0 } }
       ]
     }
   }
@@ -368,7 +376,7 @@ GhPatch is **not** [RFC 6902 JSON Patch](https://datatracker.ietf.org/doc/html/r
 | Aspect | JSON Patch (RFC 6902) | GhPatch |
 |--------|-----------------------|---------|
 | Identity | JSON Pointer (`/components/3`) | GhJSON identity (`instanceGuid`, `id`, …) |
-| Move support | Yes (`move` op) | No (array order is non-semantic) |
+| Move support | Yes (`move` op) | No — component/group order is non-semantic; wire order is rebuilt from apply order (§5.5) |
 | Extension awareness | None — pure JSON tree edits | Aware of `componentState.extensions` opaque values |
 | Apply order | Sequential per-op | Deterministic phase order (§5.1) |
 | Conflicts | Single failure ("test" op) | Structured conflict list |
