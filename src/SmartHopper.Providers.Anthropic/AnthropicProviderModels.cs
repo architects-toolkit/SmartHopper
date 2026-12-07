@@ -134,7 +134,7 @@ namespace SmartHopper.Providers.Anthropic
                     Verified = true,
                     Rank = 9990,
                     ContextLimit = 1000000,
-                    Created = new DateTime(2026, 9, 21),
+                    Created = new DateTime(2026, 9, 22),
                     Pricing = new AIModelPricing
                     {
                         Entries =
@@ -198,7 +198,7 @@ namespace SmartHopper.Providers.Anthropic
                     Verified = false,
                     Rank = 9980,
                     ContextLimit = 1000000,
-                    Created = new DateTime(2026, 6, 29),
+                    Created = new DateTime(2026, 6, 30),
                     Pricing = new AIModelPricing
                     {
                         Entries =
@@ -270,7 +270,7 @@ namespace SmartHopper.Providers.Anthropic
                     Verified = false,
                     Rank = 9970,
                     ContextLimit = 1000000,
-                    Created = new DateTime(2026, 8, 28),
+                    Created = new DateTime(2026, 9, 1),
                     Pricing = new AIModelPricing
                     {
                         Entries =
@@ -306,7 +306,7 @@ namespace SmartHopper.Providers.Anthropic
                     Verified = false,
                     Rank = 9965,
                     ContextLimit = 1000000,
-                    Created = new DateTime(2026, 6, 7),
+                    Created = new DateTime(2026, 6, 9),
                     Pricing = new AIModelPricing
                     {
                         Entries =
@@ -382,7 +382,7 @@ namespace SmartHopper.Providers.Anthropic
                     Verified = false,
                     Rank = 9955,
                     ContextLimit = 1000000,
-                    Created = new DateTime(2026, 4, 14),
+                    Created = new DateTime(2026, 4, 16),
                     Pricing = new AIModelPricing
                     {
                         Entries =
