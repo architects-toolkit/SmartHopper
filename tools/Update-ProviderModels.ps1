@@ -1794,11 +1794,14 @@ if ($providerApiQueried) {
                 $existing.ContextLimit = $enrichRefresh.ContextLimit
             }
 
-            if ($providerEnrichment -and $providerEnrichment.Created) {
-                $existing | Add-Member -NotePropertyName 'Created' -NotePropertyValue $providerEnrichment.Created -Force
-            }
-            elseif ($enrichRefresh -and $enrichRefresh.Created) {
-                $existing | Add-Member -NotePropertyName 'Created' -NotePropertyValue $enrichRefresh.Created -Force
+            $hasSeededCreated = $existing.Created -and $existing.Created -ne [DateTime]::MinValue
+            if (-not $hasSeededCreated) {
+                if ($providerEnrichment -and $providerEnrichment.Created) {
+                    $existing | Add-Member -NotePropertyName 'Created' -NotePropertyValue $providerEnrichment.Created -Force
+                }
+                elseif ($enrichRefresh -and $enrichRefresh.Created) {
+                    $existing | Add-Member -NotePropertyName 'Created' -NotePropertyValue $enrichRefresh.Created -Force
+                }
             }
 
             if ($providerEnrichment -and $providerEnrichment.SupportsStreaming) {
@@ -1901,7 +1904,8 @@ else {
             }
             if ($null -ne $enrichment.ContextLimit) { $existing.ContextLimit = $enrichment.ContextLimit }
             if ($enrichment.Deprecated -or $existing.Deprecated -eq 'true') { $existing.Deprecated = 'true' }
-            if ($enrichment.Created) { $existing | Add-Member -NotePropertyName 'Created' -NotePropertyValue $enrichment.Created -Force }
+            $hasSeededCreated = $existing.Created -and $existing.Created -ne [DateTime]::MinValue
+            if (-not $hasSeededCreated -and $enrichment.Created) { $existing | Add-Member -NotePropertyName 'Created' -NotePropertyValue $enrichment.Created -Force }
             if ($enrichment.Pricing) {
                 $mergedPricing = Merge-Pricing $existing.Pricing $enrichment.Pricing
                 $existing | Add-Member -NotePropertyName 'Pricing' -NotePropertyValue $mergedPricing -Force
