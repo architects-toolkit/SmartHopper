@@ -352,10 +352,20 @@ namespace SmartHopper.Providers.MistralAI
                     Model = "deepseek-v4-1-flash-1017",
                     Capabilities = AICapability.TextInput | AICapability.TextOutput | AICapability.ImageInput | AICapability.FunctionCalling | AICapability.Reasoning | AICapability.JsonOutput,
                     SupportsStreaming = true,
+                    SupportsBatch = true,
                     Verified = false,
                     Rank = 9955,
                     ContextLimit = 1048576,
-                    Created = new DateTime(2026, 12, 6),
+                    Created = new DateTime(2026, 10, 28),
+                    Pricing = new AIModelPricing
+                    {
+                        Entries =
+                        {
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.0000003m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.0000012m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.000000007m),
+                        },
+                    },
                 },
 
                 new AIModelCapabilities
@@ -496,11 +506,22 @@ namespace SmartHopper.Providers.MistralAI
                 {
                     Provider = provider,
                     Model = "zai-glm-5-4",
-                    Capabilities = AICapability.TextInput | AICapability.TextOutput | AICapability.ImageInput | AICapability.FunctionCalling | AICapability.Reasoning,
+                    Capabilities = AICapability.TextInput | AICapability.TextOutput | AICapability.ImageInput | AICapability.FunctionCalling | AICapability.Reasoning | AICapability.JsonOutput,
+                    SupportsStreaming = true,
+                    SupportsBatch = true,
                     Verified = false,
                     Rank = 9920,
                     ContextLimit = 1048576,
-                    Created = new DateTime(2026, 12, 6),
+                    Created = new DateTime(2026, 12, 2),
+                    Pricing = new AIModelPricing
+                    {
+                        Entries =
+                        {
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.0000014m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.0000044m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.00000014m),
+                        },
+                    },
                 },
 
 
