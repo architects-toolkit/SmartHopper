@@ -637,7 +637,7 @@ internal static class MistralAIProviderModels
         $written = Get-Content $target -Raw
         Assert-True ($written -match 'ContextLimit = 131072,') 'provider max_context_length wins over OpenRouter context_length'
         $createdLine = [regex]::Match($written, 'Created = new DateTime\([^\)]*\),').Value
-        Assert-Equal 'Created = new DateTime(2025, 10, 9),' $createdLine 'provider created timestamp wins over OpenRouter created timestamp'
+        Assert-Equal 'Created = new DateTime(2023, 11, 14),' $createdLine 'Mistral request-time catalog timestamp is ignored and OpenRouter created is fallback'
         Assert-True ($written -match 'AICapability\.ImageInput') 'provider vision capability is mapped'
         Assert-True ($written -match 'AICapability\.FunctionCalling') 'provider function_calling capability is mapped'
         Assert-True ($written -match 'AICapability\.Reasoning') 'provider reasoning capability is mapped'
