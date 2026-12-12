@@ -728,6 +728,9 @@ function Merge-ProviderApiCapabilities($providerModel, $openRouterExpression) {
 }
 
 function Get-ProviderApiCreated($providerModel) {
+    # Mistral's /v1/models created value is the request time on every row, not a release date.
+    if ($Provider -eq 'MistralAI') { return $null }
+
     foreach ($propertyName in @('created', 'created_at', 'createTime')) {
         $property = $providerModel.PSObject.Properties[$propertyName]
         if (-not $property -or $null -eq $property.Value) { continue }
@@ -1379,8 +1382,9 @@ if ($providerApiQueried) {
         }
 
         # Mistral ids encode releases as -YYMM (e.g. voxtral-mini-tts-2603).
+        # Rolling ids can carry -latest as an interior segment too (e.g. glm-5-latest-short).
         $mistralDateRx   = [regex]::new('-(\d{4})$')
-        $mistralLatestRx = [regex]::new('-latest$')
+        $mistralLatestRx = [regex]::new('(?:^|-)latest(?:-|$)')
 
         foreach ($kvp in $groups.GetEnumerator()) {
             $grpName = $kvp.Key
