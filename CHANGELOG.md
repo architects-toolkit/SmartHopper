@@ -15,6 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Fixed provider-model seeding so existing release dates are preserved instead of being overwritten by provider catalog timestamps; catalog dates now only fill missing values.
 - Fixed Mistral model seeding so rolling IDs with `-latest` in the middle (such as `glm-5-latest-short`) cannot become canonical model entries ahead of stable provider API IDs.
+- Fixed provider-model seeding so existing release dates are preserved instead of being overwritten by provider catalog timestamps; catalog dates now only fill missing values, and Mistral request-time catalog timestamps are not treated as release dates.
 - Fixed release-preparation changelog automation so malformed AI simplifications cannot duplicate the `[Unreleased]` heading or prevent the release section from being created.
 
 ## [2.1.0-alpha] - 2026-12-03
