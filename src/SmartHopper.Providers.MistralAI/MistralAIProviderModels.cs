@@ -59,15 +59,178 @@ namespace SmartHopper.Providers.MistralAI
                 new AIModelCapabilities
                 {
                     Provider = provider,
+                    Model = "mistral-large-4-0",
+                    Capabilities = AICapability.TextInput | AICapability.TextOutput | AICapability.ImageInput | AICapability.FunctionCalling | AICapability.Reasoning | AICapability.JsonOutput,
+                    Default = AICapability.Text2Text | AICapability.ToolChat | AICapability.Text2Json | AICapability.Image2Text,
+                    SupportsStreaming = true,
+                    SupportsBatch = true,
+                    Verified = true,
+                    Rank = 10000,
+                    ContextLimit = 1048576,
+                    Created = new DateTime(2026, 10, 6),
+                    Pricing = new AIModelPricing
+                    {
+                        Entries =
+                        {
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.0000007m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.0000021m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.00000007m),
+                        },
+                    },
+                    BatchPricing = new AIModelPricing
+                    {
+                        Entries =
+                        {
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.00000035m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.00000105m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.000000035m),
+                        },
+                    },
+                    Aliases = new List<string> { "mistral-large", "mistral-large-latest", "mistral-large-4", "mistral-large-4.0", "mistral-large-4-0:batch" },
+                },
+
+                new AIModelCapabilities
+                {
+                    Provider = provider,
+                    Model = "zai-glm-5-4",
+                    Capabilities = AICapability.TextInput | AICapability.TextOutput | AICapability.ImageInput | AICapability.FunctionCalling | AICapability.Reasoning | AICapability.JsonOutput,
+                    SupportsStreaming = true,
+                    SupportsBatch = true,
+                    Verified = false,
+                    Rank = 9995,
+                    ContextLimit = 1048576,
+                    Created = new DateTime(2026, 12, 2),
+                    Pricing = new AIModelPricing
+                    {
+                        Entries =
+                        {
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.0000014m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.0000044m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.00000014m),
+                        },
+                    },
+                    BatchPricing = new AIModelPricing
+                    {
+                        Entries =
+                        {
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.0000007m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.0000022m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.00000007m),
+                        },
+                    },
+                },
+
+                new AIModelCapabilities
+                {
+                    Provider = provider,
+                    Model = "deepseek-v4-1-flash-1017",
+                    Capabilities = AICapability.TextInput | AICapability.TextOutput | AICapability.ImageInput | AICapability.FunctionCalling | AICapability.Reasoning | AICapability.JsonOutput,
+                    SupportsStreaming = true,
+                    SupportsBatch = true,
+                    Verified = false,
+                    Rank = 9990,
+                    ContextLimit = 1048576,
+                    Created = new DateTime(2026, 10, 22),
+                    Pricing = new AIModelPricing
+                    {
+                        Entries =
+                        {
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.0000003m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.0000012m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.000000007m),
+                        },
+                    },
+                    BatchPricing = new AIModelPricing
+                    {
+                        Entries =
+                        {
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.00000015m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.0000006m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.0000000035m),
+                        },
+                    },
+                },
+
+                new AIModelCapabilities
+                {
+                    Provider = provider,
+                    Model = "zai-glm-5-3-flash",
+                    Capabilities = AICapability.TextInput | AICapability.TextOutput | AICapability.ImageInput | AICapability.FunctionCalling | AICapability.Reasoning | AICapability.JsonOutput,
+                    SupportsStreaming = true,
+                    SupportsBatch = true,
+                    Verified = false,
+                    Rank = 9985,
+                    ContextLimit = 1048576,
+                    Created = new DateTime(2026, 10, 22),
+                    Pricing = new AIModelPricing
+                    {
+                        Entries =
+                        {
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.00000015m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.0000005m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.00000003m),
+                        },
+                    },
+                    BatchPricing = new AIModelPricing
+                    {
+                        Entries =
+                        {
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.000000075m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.00000025m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.000000015m),
+                        },
+                    },
+                    Aliases = new List<string> { "zai-glm-5-3-flash:batch" },
+                },
+
+                new AIModelCapabilities
+                {
+                    Provider = provider,
+                    Model = "zai-glm-5-3",
+                    Capabilities = AICapability.TextInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.Reasoning | AICapability.JsonOutput,
+                    SupportsStreaming = true,
+                    SupportsBatch = true,
+                    Verified = false,
+                    Rank = 9980,
+                    ContextLimit = 1048576,
+                    Created = new DateTime(2026, 9, 15),
+                    Pricing = new AIModelPricing
+                    {
+                        Entries =
+                        {
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.0000014m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.0000044m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.00000014m),
+                        },
+                    },
+                    BatchPricing = new AIModelPricing
+                    {
+                        Entries =
+                        {
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.0000007m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.0000022m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.00000007m),
+                        },
+                    },
+                    Aliases = new List<string> { "zai-glm-5", "zai-glm-latest", "zai-glm-5-3:batch", "glm-5-latest", "glm-5-latest-short" },
+                },
+
+
+
+                // Released between March 2026 and June 2026
+
+                new AIModelCapabilities
+                {
+                    Provider = provider,
                     Model = "mistral-small-2603",
                     Capabilities = AICapability.TextInput | AICapability.TextOutput | AICapability.ImageInput | AICapability.FunctionCalling | AICapability.Reasoning | AICapability.JsonOutput,
                     Default = AICapability.Text2Text | AICapability.ToolChat | AICapability.Image2Text,
                     SupportsStreaming = true,
                     SupportsBatch = true,
                     Verified = true,
-                    Rank = 10000,
+                    Rank = 9975,
                     ContextLimit = 262144,
-                    Created = new DateTime(2026, 12, 6),
+                    Created = new DateTime(2026, 3, 16),
                     Pricing = new AIModelPricing
                     {
                         Entries =
@@ -93,67 +256,38 @@ namespace SmartHopper.Providers.MistralAI
                 new AIModelCapabilities
                 {
                     Provider = provider,
-                    Model = "mistral-large-4-0",
+                    Model = "mistral-medium-2604",
                     Capabilities = AICapability.TextInput | AICapability.TextOutput | AICapability.ImageInput | AICapability.FunctionCalling | AICapability.Reasoning | AICapability.JsonOutput,
-                    Default = AICapability.Text2Text | AICapability.ToolChat | AICapability.Text2Json | AICapability.Image2Text,
                     SupportsStreaming = true,
                     SupportsBatch = true,
-                    Verified = true,
-                    Rank = 9995,
-                    ContextLimit = 1048576,
-                    Created = new DateTime(2026, 12, 6),
+                    Verified = false,
+                    Rank = 9970,
+                    ContextLimit = 262144,
+                    Created = new DateTime(2026, 4, 30),
                     Pricing = new AIModelPricing
                     {
                         Entries =
                         {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.0000007m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.0000021m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.00000007m),
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.0000015m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.0000075m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.00000015m),
                         },
                     },
                     BatchPricing = new AIModelPricing
                     {
                         Entries =
                         {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.00000035m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.00000105m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.000000035m),
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.00000075m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.00000375m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.000000075m),
                         },
                     },
-                    Aliases = new List<string> { "mistral-large", "mistral-large-latest", "mistral-large-4", "mistral-large-4.0", "mistral-large-4-0:batch" },
+                    Aliases = new List<string> { "mistral-medium-3-5-0", "mistral-medium", "mistral-medium-3-5", "mistral-medium-3.5", "mistral-medium-3", "mistral-vibe-cli-latest", "mistral-vibe-cli-with-tools", "magistral-medium-latest", "mistral-medium-latest", "mistral-medium-2604:batch" },
                 },
 
-                new AIModelCapabilities
-                {
-                    Provider = provider,
-                    Model = "ministral-3b-2512",
-                    Capabilities = AICapability.TextInput | AICapability.TextOutput | AICapability.ImageInput | AICapability.FunctionCalling | AICapability.JsonOutput,
-                    SupportsStreaming = false,
-                    SupportsBatch = true,
-                    Verified = false,
-                    Rank = 9990,
-                    ContextLimit = 131072,
-                    Created = new DateTime(2026, 12, 6),
-                    Pricing = new AIModelPricing
-                    {
-                        Entries =
-                        {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.0000001m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.0000001m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.00000001m),
-                        },
-                    },
-                    BatchPricing = new AIModelPricing
-                    {
-                        Entries =
-                        {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.00000005m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.00000005m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.000000005m),
-                        },
-                    },
-                    Aliases = new List<string> { "ministral-3b-latest", "ministral-3b-2512:batch" },
-                },
+
+
+                // Released between September 2025 and December 2025
 
                 new AIModelCapabilities
                 {
@@ -163,9 +297,9 @@ namespace SmartHopper.Providers.MistralAI
                     SupportsStreaming = false,
                     SupportsBatch = true,
                     Verified = false,
-                    Rank = 9985,
+                    Rank = 9965,
                     ContextLimit = 262144,
-                    Created = new DateTime(2026, 12, 6),
+                    Created = new DateTime(2025, 12, 2),
                     Pricing = new AIModelPricing
                     {
                         Entries =
@@ -190,14 +324,46 @@ namespace SmartHopper.Providers.MistralAI
                 new AIModelCapabilities
                 {
                     Provider = provider,
+                    Model = "ministral-3b-2512",
+                    Capabilities = AICapability.TextInput | AICapability.TextOutput | AICapability.ImageInput | AICapability.FunctionCalling | AICapability.JsonOutput,
+                    SupportsStreaming = false,
+                    SupportsBatch = true,
+                    Verified = false,
+                    Rank = 9960,
+                    ContextLimit = 131072,
+                    Created = new DateTime(2025, 12, 2),
+                    Pricing = new AIModelPricing
+                    {
+                        Entries =
+                        {
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.0000001m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.0000001m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.00000001m),
+                        },
+                    },
+                    BatchPricing = new AIModelPricing
+                    {
+                        Entries =
+                        {
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.00000005m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.00000005m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.000000005m),
+                        },
+                    },
+                    Aliases = new List<string> { "ministral-3b-latest", "ministral-3b-2512:batch" },
+                },
+
+                new AIModelCapabilities
+                {
+                    Provider = provider,
                     Model = "ministral-14b-2512",
                     Capabilities = AICapability.TextInput | AICapability.TextOutput | AICapability.ImageInput | AICapability.FunctionCalling | AICapability.JsonOutput,
                     SupportsStreaming = false,
                     SupportsBatch = true,
                     Verified = false,
-                    Rank = 9980,
+                    Rank = 9955,
                     ContextLimit = 262144,
-                    Created = new DateTime(2026, 12, 6),
+                    Created = new DateTime(2025, 12, 2),
                     Pricing = new AIModelPricing
                     {
                         Entries =
@@ -222,46 +388,14 @@ namespace SmartHopper.Providers.MistralAI
                 new AIModelCapabilities
                 {
                     Provider = provider,
-                    Model = "codestral-2508",
-                    Capabilities = AICapability.TextInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput,
-                    SupportsStreaming = true,
-                    SupportsBatch = true,
-                    Verified = false,
-                    Rank = 9975,
-                    ContextLimit = 256000,
-                    Created = new DateTime(2026, 12, 6),
-                    Pricing = new AIModelPricing
-                    {
-                        Entries =
-                        {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.0000003m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.0000009m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.00000003m),
-                        },
-                    },
-                    BatchPricing = new AIModelPricing
-                    {
-                        Entries =
-                        {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.00000015m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.00000045m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.000000015m),
-                        },
-                    },
-                    Aliases = new List<string> { "codestral-latest", "mistral-code-latest", "mistral-code-fim-latest", "codestral-2508:batch" },
-                },
-
-                new AIModelCapabilities
-                {
-                    Provider = provider,
                     Model = "mistral-large-2512",
                     Capabilities = AICapability.TextInput | AICapability.TextOutput | AICapability.ImageInput | AICapability.FunctionCalling | AICapability.JsonOutput,
                     SupportsStreaming = true,
                     SupportsBatch = true,
                     Verified = false,
-                    Rank = 9970,
+                    Rank = 9950,
                     ContextLimit = 262144,
-                    Created = new DateTime(2026, 12, 6),
+                    Created = new DateTime(2025, 12, 1),
                     Pricing = new AIModelPricing
                     {
                         Entries =
@@ -283,37 +417,45 @@ namespace SmartHopper.Providers.MistralAI
                     Aliases = new List<string> { "mistral-large-veteran-2512", "mistral-large-2512:batch" },
                 },
 
+
+
+                // Released between June 2025 and September 2025
+
                 new AIModelCapabilities
                 {
                     Provider = provider,
-                    Model = "mistral-medium-2604",
-                    Capabilities = AICapability.TextInput | AICapability.TextOutput | AICapability.ImageInput | AICapability.FunctionCalling | AICapability.Reasoning | AICapability.JsonOutput,
+                    Model = "codestral-2508",
+                    Capabilities = AICapability.TextInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput,
                     SupportsStreaming = true,
                     SupportsBatch = true,
                     Verified = false,
-                    Rank = 9965,
-                    ContextLimit = 262144,
-                    Created = new DateTime(2026, 12, 6),
+                    Rank = 9945,
+                    ContextLimit = 256000,
+                    Created = new DateTime(2025, 8, 1),
                     Pricing = new AIModelPricing
                     {
                         Entries =
                         {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.0000015m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.0000075m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.00000015m),
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.0000003m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.0000009m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.00000003m),
                         },
                     },
                     BatchPricing = new AIModelPricing
                     {
                         Entries =
                         {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.00000075m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.00000375m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.000000075m),
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.00000015m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.00000045m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.000000015m),
                         },
                     },
-                    Aliases = new List<string> { "mistral-medium-3-5-0", "mistral-medium", "mistral-medium-3-5", "mistral-medium-3.5", "mistral-medium-3", "mistral-vibe-cli-latest", "mistral-vibe-cli-with-tools", "magistral-medium-latest", "mistral-medium-latest", "mistral-medium-2604:batch" },
+                    Aliases = new List<string> { "codestral-latest", "mistral-code-latest", "mistral-code-fim-latest", "codestral-2508:batch" },
                 },
+
+
+
+                // Released before December 2024 or unknown release date
 
                 new AIModelCapabilities
                 {
@@ -324,9 +466,8 @@ namespace SmartHopper.Providers.MistralAI
                     SupportsStreaming = false,
                     SupportsBatch = true,
                     Verified = false,
-                    Rank = 9960,
+                    Rank = 9940,
                     ContextLimit = 8192,
-                    Created = new DateTime(2026, 12, 6),
                     Pricing = new AIModelPricing
                     {
                         Entries =
@@ -349,69 +490,14 @@ namespace SmartHopper.Providers.MistralAI
                 new AIModelCapabilities
                 {
                     Provider = provider,
-                    Model = "deepseek-v4-1-flash-1017",
-                    Capabilities = AICapability.TextInput | AICapability.TextOutput | AICapability.ImageInput | AICapability.FunctionCalling | AICapability.Reasoning | AICapability.JsonOutput,
-                    SupportsStreaming = true,
-                    SupportsBatch = true,
-                    Verified = false,
-                    Rank = 9955,
-                    ContextLimit = 1048576,
-                    Created = new DateTime(2026, 10, 28),
-                    Pricing = new AIModelPricing
-                    {
-                        Entries =
-                        {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.0000003m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.0000012m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.000000007m),
-                        },
-                    },
-                },
-
-                new AIModelCapabilities
-                {
-                    Provider = provider,
-                    Model = "zai-glm-5-3",
-                    Capabilities = AICapability.TextInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.Reasoning | AICapability.JsonOutput,
-                    SupportsStreaming = true,
-                    SupportsBatch = true,
-                    Verified = false,
-                    Rank = 9950,
-                    ContextLimit = 1048576,
-                    Created = new DateTime(2026, 9, 28),
-                    Pricing = new AIModelPricing
-                    {
-                        Entries =
-                        {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.0000014m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.0000044m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.00000014m),
-                        },
-                    },
-                    BatchPricing = new AIModelPricing
-                    {
-                        Entries =
-                        {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.0000007m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.0000022m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.00000007m),
-                        },
-                    },
-                    Aliases = new List<string> { "zai-glm-5", "zai-glm-latest", "zai-glm-5-3:batch", "glm-5-latest", "glm-5-latest-short" },
-                },
-
-                new AIModelCapabilities
-                {
-                    Provider = provider,
                     Model = "mistral-embed-2312",
                     Capabilities = AICapability.TextInput | AICapability.EmbedOutput,
                     Default = AICapability.EmbedOutput,
                     SupportsStreaming = false,
                     SupportsBatch = true,
                     Verified = false,
-                    Rank = 9945,
+                    Rank = 9935,
                     ContextLimit = 8192,
-                    Created = new DateTime(2026, 12, 6),
                     Pricing = new AIModelPricing
                     {
                         Entries =
@@ -438,9 +524,8 @@ namespace SmartHopper.Providers.MistralAI
                     Capabilities = AICapability.SpeechInput | AICapability.TextOutput,
                     SupportsStreaming = false,
                     Verified = false,
-                    Rank = 9940,
+                    Rank = 9930,
                     ContextLimit = 65536,
-                    Created = new DateTime(2026, 12, 6),
                     Aliases = new List<string> { "voxtral-mini-transcribe-3", "Voxtral Mini Transcribe 3.0" },
                 },
 
@@ -451,9 +536,8 @@ namespace SmartHopper.Providers.MistralAI
                     Capabilities = AICapability.TextInput | AICapability.SpeechOutput,
                     SupportsStreaming = false,
                     Verified = false,
-                    Rank = 9935,
+                    Rank = 9925,
                     ContextLimit = 4096,
-                    Created = new DateTime(2026, 12, 6),
                     Aliases = new List<string> { "voxtral-mini-tts-3", "Voxtral Mini TTS 3.0" },
                 },
 
@@ -464,64 +548,9 @@ namespace SmartHopper.Providers.MistralAI
                     Capabilities = AICapability.SpeechInput | AICapability.TextOutput,
                     SupportsStreaming = false,
                     Verified = false,
-                    Rank = 9930,
-                    ContextLimit = 65536,
-                    Created = new DateTime(2026, 12, 6),
-                    Aliases = new List<string> { "voxtral-small-transcribe-3", "Voxtral Small Transcribe 3.0" },
-                },
-
-                new AIModelCapabilities
-                {
-                    Provider = provider,
-                    Model = "zai-glm-5-3-flash",
-                    Capabilities = AICapability.TextInput | AICapability.TextOutput | AICapability.ImageInput | AICapability.FunctionCalling | AICapability.Reasoning | AICapability.JsonOutput,
-                    SupportsStreaming = true,
-                    SupportsBatch = true,
-                    Verified = false,
-                    Rank = 9925,
-                    ContextLimit = 1048576,
-                    Created = new DateTime(2026, 12, 6),
-                    Pricing = new AIModelPricing
-                    {
-                        Entries =
-                        {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.00000015m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.0000005m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.00000003m),
-                        },
-                    },
-                    BatchPricing = new AIModelPricing
-                    {
-                        Entries =
-                        {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.000000075m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.00000025m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.000000015m),
-                        },
-                    },
-                    Aliases = new List<string> { "zai-glm-5-3-flash:batch" },
-                },
-
-                new AIModelCapabilities
-                {
-                    Provider = provider,
-                    Model = "zai-glm-5-4",
-                    Capabilities = AICapability.TextInput | AICapability.TextOutput | AICapability.ImageInput | AICapability.FunctionCalling | AICapability.Reasoning | AICapability.JsonOutput,
-                    SupportsStreaming = true,
-                    SupportsBatch = true,
-                    Verified = false,
                     Rank = 9920,
-                    ContextLimit = 1048576,
-                    Created = new DateTime(2026, 12, 2),
-                    Pricing = new AIModelPricing
-                    {
-                        Entries =
-                        {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.0000014m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.0000044m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.00000014m),
-                        },
-                    },
+                    ContextLimit = 65536,
+                    Aliases = new List<string> { "voxtral-small-transcribe-3", "Voxtral Small Transcribe 3.0" },
                 },
 
 
@@ -531,96 +560,12 @@ namespace SmartHopper.Providers.MistralAI
                 new AIModelCapabilities
                 {
                     Provider = provider,
-                    Model = "mistral-moderation-2603",
-                    Capabilities = AICapability.TextInput,
-                    SupportsStreaming = false,
-                    Verified = false,
-                    Deprecated = true,
-                    Rank = 0,
-                    ContextLimit = 131072,
-                    Created = new DateTime(2026, 12, 6),
-                },
-
-                new AIModelCapabilities
-                {
-                    Provider = provider,
-                    Model = "mistral-ocr-2512",
-                    Capabilities = AICapability.ImageInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.TextInput | AICapability.ImageOutput,
-                    SupportsStreaming = false,
-                    Verified = false,
-                    Deprecated = true,
-                    Rank = -5,
-                    ContextLimit = 16384,
-                    Created = new DateTime(2026, 12, 6),
-                    Aliases = new List<string> { "mistral-ocr-3-0", "mistral-ocr-3", "Mistral OCR 3.0" },
-                    DiscouragedForTools = new List<string> { "*" },
-                },
-
-                new AIModelCapabilities
-                {
-                    Provider = provider,
-                    Model = "mistral-ocr-4-1",
-                    Capabilities = AICapability.ImageInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.TextInput | AICapability.ImageOutput,
-                    SupportsStreaming = true,
-                    Verified = false,
-                    Deprecated = true,
-                    Rank = -10,
-                    ContextLimit = 16384,
-                    Created = new DateTime(2026, 12, 6),
-                    Aliases = new List<string> { "mistral-ocr-4", "mistral-ocr-latest", "Mistral OCR 4.1" },
-                },
-
-                new AIModelCapabilities
-                {
-                    Provider = provider,
-                    Model = "voxtral-mini-transcribe-2602",
-                    Capabilities = AICapability.SpeechInput | AICapability.TextOutput,
-                    SupportsStreaming = false,
-                    Verified = false,
-                    Deprecated = true,
-                    Rank = -15,
-                    ContextLimit = 16384,
-                    Created = new DateTime(2026, 12, 6),
-                    Aliases = new List<string> { "voxtral-mini-2602", "Voxtral Mini Transcribe" },
-                },
-
-                new AIModelCapabilities
-                {
-                    Provider = provider,
-                    Model = "voxtral-mini-tts-2603",
-                    Capabilities = AICapability.TextInput | AICapability.SpeechOutput | AICapability.FunctionCalling,
-                    SupportsStreaming = false,
-                    Verified = false,
-                    Deprecated = true,
-                    Rank = -20,
-                    ContextLimit = 4096,
-                    Created = new DateTime(2026, 12, 6),
-                    Aliases = new List<string> { "voxtral-mini-tts-latest", "Voxtral Mini TTS" },
-                },
-
-                new AIModelCapabilities
-                {
-                    Provider = provider,
-                    Model = "voxtral-small-2507",
-                    Capabilities = AICapability.TextInput | AICapability.TextOutput | AICapability.AudioInput | AICapability.FunctionCalling,
-                    SupportsStreaming = false,
-                    Verified = false,
-                    Deprecated = true,
-                    Rank = -25,
-                    ContextLimit = 32768,
-                    Created = new DateTime(2026, 12, 6),
-                    Aliases = new List<string> { "voxtral-small-latest", "Voxtral Small Transcribe" },
-                },
-
-                new AIModelCapabilities
-                {
-                    Provider = provider,
                     Model = "devstral-2512",
                     Capabilities = AICapability.TextInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput,
                     SupportsStreaming = true,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -30,
+                    Rank = 0,
                     ContextLimit = 262144,
                     Created = new DateTime(2025, 12, 9),
                     Pricing = new AIModelPricing
@@ -643,7 +588,7 @@ namespace SmartHopper.Providers.MistralAI
                     SupportsStreaming = true,
                     Verified = true,
                     Deprecated = true,
-                    Rank = -35,
+                    Rank = -5,
                     ContextLimit = 131072,
                 },
 
@@ -655,7 +600,7 @@ namespace SmartHopper.Providers.MistralAI
                     SupportsStreaming = true,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -40,
+                    Rank = -10,
                 },
 
                 new AIModelCapabilities
@@ -666,7 +611,7 @@ namespace SmartHopper.Providers.MistralAI
                     SupportsStreaming = true,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -45,
+                    Rank = -15,
                 },
 
                 new AIModelCapabilities
@@ -677,7 +622,7 @@ namespace SmartHopper.Providers.MistralAI
                     SupportsStreaming = true,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -50,
+                    Rank = -20,
                     Aliases = new List<string> { "labs-leanstral-1-5" },
                 },
 
@@ -689,7 +634,7 @@ namespace SmartHopper.Providers.MistralAI
                     SupportsStreaming = true,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -55,
+                    Rank = -25,
                     ContextLimit = 256000,
                 },
 
@@ -701,7 +646,7 @@ namespace SmartHopper.Providers.MistralAI
                     SupportsStreaming = true,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -60,
+                    Rank = -30,
                     ContextLimit = 40000,
                     Aliases = new List<string> { "magistral-medium-latest" },
                 },
@@ -714,7 +659,7 @@ namespace SmartHopper.Providers.MistralAI
                     SupportsStreaming = true,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -65,
+                    Rank = -35,
                 },
 
                 new AIModelCapabilities
@@ -725,7 +670,7 @@ namespace SmartHopper.Providers.MistralAI
                     SupportsStreaming = true,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -70,
+                    Rank = -40,
                     ContextLimit = 131072,
                     Pricing = new AIModelPricing
                     {
@@ -746,7 +691,7 @@ namespace SmartHopper.Providers.MistralAI
                     SupportsStreaming = true,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -75,
+                    Rank = -45,
                     ContextLimit = 128000,
                 },
 
@@ -758,9 +703,21 @@ namespace SmartHopper.Providers.MistralAI
                     SupportsStreaming = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -80,
+                    Rank = -50,
                     ContextLimit = 128000,
                     Aliases = new List<string> { "mistral-moderation-latest" },
+                },
+
+                new AIModelCapabilities
+                {
+                    Provider = provider,
+                    Model = "mistral-moderation-2603",
+                    Capabilities = AICapability.TextInput,
+                    SupportsStreaming = false,
+                    Verified = false,
+                    Deprecated = true,
+                    Rank = -55,
+                    ContextLimit = 131072,
                 },
 
                 new AIModelCapabilities
@@ -771,7 +728,21 @@ namespace SmartHopper.Providers.MistralAI
                     SupportsStreaming = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -85,
+                    Rank = -60,
+                    DiscouragedForTools = new List<string> { "*" },
+                },
+
+                new AIModelCapabilities
+                {
+                    Provider = provider,
+                    Model = "mistral-ocr-2512",
+                    Capabilities = AICapability.ImageInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.TextInput | AICapability.ImageOutput,
+                    SupportsStreaming = false,
+                    Verified = false,
+                    Deprecated = true,
+                    Rank = -65,
+                    ContextLimit = 16384,
+                    Aliases = new List<string> { "mistral-ocr-3-0", "mistral-ocr-3", "Mistral OCR 3.0" },
                     DiscouragedForTools = new List<string> { "*" },
                 },
 
@@ -783,7 +754,20 @@ namespace SmartHopper.Providers.MistralAI
                     SupportsStreaming = true,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -90,
+                    Rank = -70,
+                },
+
+                new AIModelCapabilities
+                {
+                    Provider = provider,
+                    Model = "mistral-ocr-4-1",
+                    Capabilities = AICapability.ImageInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.TextInput | AICapability.ImageOutput,
+                    SupportsStreaming = true,
+                    Verified = false,
+                    Deprecated = true,
+                    Rank = -75,
+                    ContextLimit = 16384,
+                    Aliases = new List<string> { "mistral-ocr-4", "mistral-ocr-latest", "Mistral OCR 4.1" },
                 },
 
                 new AIModelCapabilities
@@ -794,7 +778,7 @@ namespace SmartHopper.Providers.MistralAI
                     SupportsStreaming = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -95,
+                    Rank = -80,
                 },
 
                 new AIModelCapabilities
@@ -805,7 +789,7 @@ namespace SmartHopper.Providers.MistralAI
                     SupportsStreaming = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -100,
+                    Rank = -85,
                     ContextLimit = 128000,
                     Aliases = new List<string> { "open-mistral-nemo-2407", "mistral-tiny-2407", "mistral-tiny-latest" },
                 },
@@ -818,7 +802,7 @@ namespace SmartHopper.Providers.MistralAI
                     SupportsStreaming = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -105,
+                    Rank = -90,
                     ContextLimit = 131072,
                     Pricing = new AIModelPricing
                     {
@@ -840,7 +824,7 @@ namespace SmartHopper.Providers.MistralAI
                     SupportsStreaming = true,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -110,
+                    Rank = -95,
                     Aliases = new List<string> { "voxtral-mini-latest" },
                 },
 
@@ -852,8 +836,34 @@ namespace SmartHopper.Providers.MistralAI
                     SupportsStreaming = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -115,
+                    Rank = -100,
                     Aliases = new List<string> { "voxtral-mini-2507" },
+                },
+
+                new AIModelCapabilities
+                {
+                    Provider = provider,
+                    Model = "voxtral-mini-transcribe-2602",
+                    Capabilities = AICapability.SpeechInput | AICapability.TextOutput,
+                    SupportsStreaming = false,
+                    Verified = false,
+                    Deprecated = true,
+                    Rank = -105,
+                    ContextLimit = 16384,
+                    Aliases = new List<string> { "voxtral-mini-2602", "Voxtral Mini Transcribe" },
+                },
+
+                new AIModelCapabilities
+                {
+                    Provider = provider,
+                    Model = "voxtral-mini-tts-2603",
+                    Capabilities = AICapability.TextInput | AICapability.SpeechOutput | AICapability.FunctionCalling,
+                    SupportsStreaming = false,
+                    Verified = false,
+                    Deprecated = true,
+                    Rank = -110,
+                    ContextLimit = 4096,
+                    Aliases = new List<string> { "voxtral-mini-tts-latest", "Voxtral Mini TTS" },
                 },
 
                 new AIModelCapabilities
@@ -864,7 +874,20 @@ namespace SmartHopper.Providers.MistralAI
                     SupportsStreaming = true,
                     Verified = false,
                     Deprecated = true,
+                    Rank = -115,
+                },
+
+                new AIModelCapabilities
+                {
+                    Provider = provider,
+                    Model = "voxtral-small-2507",
+                    Capabilities = AICapability.TextInput | AICapability.TextOutput | AICapability.AudioInput | AICapability.FunctionCalling,
+                    SupportsStreaming = false,
+                    Verified = false,
+                    Deprecated = true,
                     Rank = -120,
+                    ContextLimit = 32768,
+                    Aliases = new List<string> { "voxtral-small-latest", "Voxtral Small Transcribe" },
                 },
 
                 new AIModelCapabilities

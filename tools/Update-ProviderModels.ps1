@@ -728,6 +728,9 @@ function Merge-ProviderApiCapabilities($providerModel, $openRouterExpression) {
 }
 
 function Get-ProviderApiCreated($providerModel) {
+    # Mistral's /v1/models created value is the request time on every row, not a release date.
+    if ($Provider -eq 'MistralAI') { return $null }
+
     foreach ($propertyName in @('created', 'created_at', 'createTime')) {
         $property = $providerModel.PSObject.Properties[$propertyName]
         if (-not $property -or $null -eq $property.Value) { continue }
