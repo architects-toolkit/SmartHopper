@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+Many thanks to the following contributors to this release:
+
+- [marc-romu](https://github.com/marc-romu)
+
+----
+
 ### Changed
 
 - Mistral Large 4 is now verified for MistralAI (`mistral-large-4-0`) and OpenRouter (`mistralai/mistral-large-4-0`), so it is preferred in automatic model selection and shows the verified badge.
