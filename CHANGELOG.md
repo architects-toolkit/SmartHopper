@@ -20,9 +20,9 @@ Many thanks to the following contributors to this release:
 ### Fixed
 
 - Fixed provider-model seeding so existing release dates are preserved instead of being overwritten by provider catalog timestamps; catalog dates now only fill missing values.
-
 - Fixed batch submission failures immediately demoting components back to Needs Run: the failed run now acknowledges its gathered inputs, so terminal provider errors remain visible while later input edits still request a rerun.
 - Fixed provider Max Tokens settings being silently reset after settings saves: numeric values now keep their declared integer type, persisted numeric values use invariant-culture conversion, and provider settings no longer impose obsolete static upper caps that discard valid model-specific values.
+- Fixed Mistral model seeding so rolling IDs with `-latest` in the middle (such as `glm-5-latest-short`) cannot become canonical model entries ahead of stable provider API IDs.
 - Fixed release-preparation changelog automation so malformed AI simplifications cannot duplicate the `[Unreleased]` heading or prevent the release section from being created.
 
 ## [2.1.0-alpha] - 2026-12-03
