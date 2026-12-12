@@ -1379,8 +1379,9 @@ if ($providerApiQueried) {
         }
 
         # Mistral ids encode releases as -YYMM (e.g. voxtral-mini-tts-2603).
+        # Rolling ids can carry -latest as an interior segment too (e.g. glm-5-latest-short).
         $mistralDateRx   = [regex]::new('-(\d{4})$')
-        $mistralLatestRx = [regex]::new('-latest$')
+        $mistralLatestRx = [regex]::new('(?:^|-)latest(?:-|$)')
 
         foreach ($kvp in $groups.GetEnumerator()) {
             $grpName = $kvp.Key

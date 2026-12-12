@@ -371,14 +371,14 @@ namespace SmartHopper.Providers.MistralAI
                 new AIModelCapabilities
                 {
                     Provider = provider,
-                    Model = "glm-5-latest-short",
+                    Model = "zai-glm-5-3",
                     Capabilities = AICapability.TextInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.Reasoning | AICapability.JsonOutput,
                     SupportsStreaming = true,
                     SupportsBatch = true,
                     Verified = false,
                     Rank = 9950,
                     ContextLimit = 1048576,
-                    Created = new DateTime(2026, 12, 6),
+                    Created = new DateTime(2026, 9, 28),
                     Pricing = new AIModelPricing
                     {
                         Entries =
@@ -397,7 +397,7 @@ namespace SmartHopper.Providers.MistralAI
                             new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.00000007m),
                         },
                     },
-                    Aliases = new List<string> { "zai-glm-5", "zai-glm-latest", "zai-glm-5-3:batch", "glm-5-latest", "zai-glm-5-3" },
+                    Aliases = new List<string> { "zai-glm-5", "zai-glm-latest", "zai-glm-5-3:batch", "glm-5-latest", "glm-5-latest-short" },
                 },
 
                 new AIModelCapabilities
