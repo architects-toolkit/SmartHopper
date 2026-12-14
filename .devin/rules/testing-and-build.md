@@ -4,7 +4,7 @@ trigger: always_on
 
 # Testing and build expectations
 
-- SmartHopper targets Rhino 8 / Grasshopper 1 with .NET 7:
+- SmartHopper supports Rhino 8 and 9 / Grasshopper 1. It builds against the Rhino 8 / .NET 7 baseline:
   - Windows: `net7.0-windows`.
   - macOS: `net7.0`.
 - Do not add unit tests that require Rhino/Grasshopper references.

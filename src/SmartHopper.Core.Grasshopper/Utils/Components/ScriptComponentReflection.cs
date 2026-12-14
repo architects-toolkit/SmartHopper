@@ -70,7 +70,7 @@ namespace SmartHopper.Core.Grasshopper.Utils.Components
             {
                 var type = scriptComp.GetType();
 
-                // Strategy 1: IScriptComponent interface (Rhino 8 Python 3, C#, IronPython)
+                // Strategy 1: IScriptComponent interface (modern Python 3, C#, and IronPython script components)
                 var scriptInterface = type.GetInterfaces().FirstOrDefault(i => i.Name == "IScriptComponent");
                 if (scriptInterface != null)
                 {

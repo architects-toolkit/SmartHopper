@@ -107,7 +107,7 @@ SmartHopper works with the providers you already use. Pick a global default in *
 
 ### Requirements
 
-- **Rhino 8.0 or newer** on Windows or macOS
+- **Rhino 8 or 9** on Windows or macOS
 - An API key for at least one cloud provider, or a local [Ollama](https://ollama.com/) / [LocalAI](https://localai.io/) server
 
 ### Install

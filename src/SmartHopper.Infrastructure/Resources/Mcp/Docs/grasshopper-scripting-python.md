@@ -1,6 +1,6 @@
 # Grasshopper Python Scripting
 
-Rhino environments may contain Rhino 8 Python 3 script components and legacy GhPython/IronPython components. Detect the existing component language and runtime instead of assuming compatibility.
+Rhino environments may contain Python 3 script components and legacy GhPython/IronPython components. Detect the existing component language and runtime instead of assuming compatibility.
 
 - Python 3 and IronPython 2.7 differ in syntax, standard library, package support, and .NET interop behavior.
 - Preserve input/output names, type hints, optionality, and item/list/tree access when editing.

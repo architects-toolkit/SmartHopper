@@ -78,7 +78,7 @@ SmartHopper discovers provider plugins automatically. Each provider must be digi
 | `SmartHopper.Infrastructure` | Settings, Provider/Model managers, Context, AI call pipeline |
 | `SmartHopper.Providers.*` | Provider plugins (external DLLs, loaded securely) |
 
-- **Target platforms**: Rhino 8 (Grasshopper 1)
+- **Supported platforms**: Rhino 8 and 9 (Grasshopper 1)
 - **Frameworks**: .NET 7 (Windows/macOS)
 
 ### Provider Contract

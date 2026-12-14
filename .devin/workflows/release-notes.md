@@ -27,7 +27,7 @@ Repeat features as necessary for the release.
 
 ## 🛠️ Technical Requirements
 
-- Rhino 8.0 or above is required
+- Rhino 8 or 9 is required
 - Windows 10/11 or macOS
 - Valid API keys for MistralAI, OpenAI, DeepSeek, Anthropic, OpenRouter or Gemini
 
