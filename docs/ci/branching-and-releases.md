@@ -97,7 +97,13 @@ The dated `-dev.YYMMDD` suffix is refreshed by `chore-version-sync.yml` when `sr
 ## 2.1 Artifact packaging contract
 
 Release artifacts are collected by `.github/actions/compile-solution` and flow unchanged through
-merge → zip → Yak package. The collection ships:
+merge → zip → Yak package. Platform zip filenames use `Rhino8-9` because the Rhino 8 / .NET 7
+build is the compatibility baseline for both supported Rhino generations. Stable-release Yak
+publishing builds each platform package once with its inferred `rh8` distribution tag, duplicates
+the `.yak` file with the matching `rh9` filename tag, and pushes both distributions. If a future
+Rhino 9 build diverges, replace that copy step with independently built `rh9` packages.
+
+The collection ships:
 
 - every root-level `*.dll` / `*.gha` in each platform output folder (enumerated, so **new managed
   dependencies are picked up automatically** — there is no hard-coded list),
