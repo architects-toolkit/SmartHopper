@@ -16,6 +16,7 @@ param()
 
 $ErrorActionPreference = 'Stop'
 Import-Module (Join-Path $PSScriptRoot '..' 'ProviderModelPricing.psm1') -Force -DisableNameChecking
+Import-Module (Join-Path $PSScriptRoot '..' 'ProviderModelRisk.psm1') -Force -DisableNameChecking
 
 $script:Pass = 0
 $script:Fail = 0
@@ -59,6 +60,80 @@ function Assert-Throws {
 function Find-Entry {
     param($Pricing, [string] $Kind, [string] $Unit)
     return @($Pricing.Entries | Where-Object { $_.Kind -eq $Kind -and $_.Unit -eq $Unit }) | Select-Object -First 1
+}
+
+function Test-Validation {
+    param(
+        [bool] $Success = $true,
+        [string[]] $Errors = @(),
+        [string[]] $Warnings = @(),
+        [string[]] $Pending = @()
+    )
+    return [pscustomobject]@{
+        success = $Success
+        errors = $Errors
+        warnings = $Warnings
+        missingDefaultCapabilities = @()
+        pendingCapabilityModels = $Pending
+        invalidDefaultModels = @()
+        realtimeModels = @()
+        incompleteStaticMetadataModels = @()
+    }
+}
+
+# ---------------------------------------------------------------------------
+# Risk classification: machine-enforceable review tier for generated model PRs.
+# ---------------------------------------------------------------------------
+Test-Case 'risk: unchanged scan is none even when legacy validation warnings exist' {
+    $risk = Get-ProviderModelRisk -Provider OpenAI -ProviderApiQueried $true -FileUpdated $false `
+        -Validation (Test-Validation -Success $false -Warnings @('legacy warning')) -NewModels @() -DeprecatedModels @() -SourceModelCount 20
+    Assert-Equal 'none' $risk.tier 'unchanged scan tier'
+}
+
+Test-Case 'risk: clean small update with provider-native evidence is low' {
+    $risk = Get-ProviderModelRisk -Provider OpenAI -ProviderApiQueried $true -FileUpdated $true `
+        -Validation (Test-Validation) -NewModels @('gpt-new') -DeprecatedModels @() -SourceModelCount 20
+    Assert-Equal 'low' $risk.tier 'clean update tier'
+    Assert-Equal 0 @($risk.reasons).Count 'clean update reason count'
+}
+
+Test-Case 'risk: validation errors are high' {
+    $risk = Get-ProviderModelRisk -Provider OpenAI -ProviderApiQueried $true -FileUpdated $true `
+        -Validation (Test-Validation -Success $false -Errors @('pending capabilities')) -NewModels @('gpt-new') -DeprecatedModels @() -SourceModelCount 20
+    Assert-Equal 'high' $risk.tier 'validation-error tier'
+    Assert-True (@($risk.reasons) -join ' ' -match 'validation error') 'validation-error reason'
+}
+
+Test-Case 'risk: deprecation without provider-native lifecycle evidence is high' {
+    $risk = Get-ProviderModelRisk -Provider OpenAI -ProviderApiQueried $false -FileUpdated $true `
+        -Validation (Test-Validation) -NewModels @() -DeprecatedModels @('gpt-old') -SourceModelCount 20
+    Assert-Equal 'high' $risk.tier 'missing lifecycle evidence tier'
+    Assert-True (@($risk.reasons) -join ' ' -match 'provider-native') 'missing lifecycle evidence reason'
+}
+
+Test-Case 'risk: mass add/deprecate ratio uses both percentage and absolute floor' {
+    $small = Get-ProviderModelRisk -Provider OpenAI -ProviderApiQueried $true -FileUpdated $true `
+        -Validation (Test-Validation) -NewModels @('a','b','c','d') -DeprecatedModels @() -SourceModelCount 10
+    Assert-Equal 'low' $small.tier 'four additions do not hit the absolute mass-change floor'
+
+    $mass = Get-ProviderModelRisk -Provider OpenAI -ProviderApiQueried $true -FileUpdated $true `
+        -Validation (Test-Validation) -NewModels @('a','b','c') -DeprecatedModels @('d','e') -SourceModelCount 20
+    Assert-Equal 'high' $mass.tier 'five changes across twenty models are a mass change'
+    Assert-True (@($mass.reasons) -join ' ' -match 'mass change') 'mass-change reason'
+}
+
+Test-Case 'risk: warnings, inferred speech, or unverified native additions are medium' {
+    $warning = Get-ProviderModelRisk -Provider OpenAI -ProviderApiQueried $true -FileUpdated $true `
+        -Validation (Test-Validation -Warnings @('legacy incomplete metadata')) -NewModels @() -DeprecatedModels @() -SourceModelCount 20
+    Assert-Equal 'medium' $warning.tier 'warning tier'
+
+    $nativeGap = Get-ProviderModelRisk -Provider OpenAI -ProviderApiQueried $false -FileUpdated $true `
+        -Validation (Test-Validation) -NewModels @('gpt-new') -DeprecatedModels @() -SourceModelCount 20
+    Assert-Equal 'medium' $nativeGap.tier 'OpenRouter-only addition tier'
+
+    $speech = Get-ProviderModelRisk -Provider Gemini -ProviderApiQueried $true -FileUpdated $true `
+        -Validation (Test-Validation) -NewModels @() -DeprecatedModels @() -SourceModelCount 20 -InferredSpeechCapabilityModels @('gemini-x')
+    Assert-Equal 'medium' $speech.tier 'inferred speech tier'
 }
 
 # ---------------------------------------------------------------------------
@@ -545,6 +620,7 @@ internal static class DeepSeekProviderModels
         $reportJson = & $scriptPath -Provider DeepSeek -TargetFile $target -UpdateFile | Out-String
         $report = $reportJson.Trim() | ConvertFrom-Json
         Assert-True ($report.fileUpdated -eq $true) 'file should be rewritten'
+        Assert-Equal 'low' $report.risk.tier 'report carries machine-enforceable low-risk classification'
 
         $written = Get-Content $target -Raw
         Assert-True ($written -match 'new AIPriceEntry\("text_input", AIPriceUnit\.Token, 0\.0000005m\)') 'prompt -> text_input/Token'

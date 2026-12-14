@@ -278,7 +278,7 @@ from it, revert the offending change there, and ship a new patch release.
 | `chore-update-ghjson-spec-docs.yml` | pushes and pull requests on protected lines | Updates GhJSON documentation. |
 | `chore-update-model-verification-template.yml` | provider-model pushes / manual | Updates the model-verification issue template. |
 | `chore-update-provider-models-on-push.yml` | provider-model pushes on `main` | Updates the `DEV.md` provider model table. |
-| `chore-update-provider-models.yml` | schedule / manual | Retrieves provider model data and proposes it to `main` and active `release/X.Y` lines. |
+| `chore-update-provider-models.yml` | schedule / manual | Retrieves provider model data, uploads the exact machine-readable scan report as evidence, classifies risk, and proposes changes to `main` and active `release/X.Y` lines. |
 | `chore-version-sync.yml` | source pushes on protected lines | Refreshes development-version dates and badges. |
 | `ci-dotnet-tests.yml` | push, pull request, merge queue | Builds and tests the solution. |
 | `github-issue-label-by-content.yml` | issue events | Applies labels from issue content. |

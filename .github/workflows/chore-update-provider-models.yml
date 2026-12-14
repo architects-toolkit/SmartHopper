@@ -124,6 +124,15 @@ jobs:
           # `check-provider-models.yml` job still enforces validation on the PR.
           fail-on-validation-errors: false
 
+      - name: Upload machine-readable scan evidence
+        if: always() && steps.check.outputs.skipped == 'false'
+        uses: actions/upload-artifact@v4
+        with:
+          name: model-scan-evidence-${{ matrix.provider }}-${{ matrix.target.safe }}
+          path: ${{ steps.models.outputs.report_path }}
+          if-no-files-found: warn
+          retention-days: 30
+
       - name: Build PR body
         if: steps.check.outputs.skipped == 'false' && steps.models.outputs.success == 'true'
         id: pr-body
@@ -136,6 +145,18 @@ jobs:
 
           $lines = [System.Collections.Generic.List[string]]::new()
           $lines.Add("Auto-generated PR from ```.github/workflows/chore-update-provider-models.yml```.")
+          $lines.Add("")
+
+          # --- Machine risk classification ---
+          $riskTier = if ($report.risk -and $report.risk.tier) { [string]$report.risk.tier } else { 'high' }
+          $riskReasons = if ($report.risk -and $report.risk.reasons) { @($report.risk.reasons) } else { @('risk classification unavailable') }
+          $lines.Add("## Machine risk classification")
+          $lines.Add("")
+          $lines.Add("- Tier: ``$riskTier``")
+          foreach ($reason in $riskReasons) {
+            $lines.Add("- $reason")
+          }
+          $lines.Add("- Evidence: the exact scan report JSON is uploaded as the ``model-scan-evidence-${{ matrix.provider }}-${{ matrix.target.safe }}`` workflow artifact.")
           $lines.Add("")
 
           # --- Validation section ---
@@ -351,6 +372,8 @@ jobs:
         run: |
           $report = $env:REPORT_JSON | ConvertFrom-Json
           Write-Output "## ${{ matrix.provider }} → ${{ matrix.target.branch }} model scan" >> $env:GITHUB_STEP_SUMMARY
+          $riskTier = if ($report.risk -and $report.risk.tier) { [string]$report.risk.tier } else { 'high' }
+          Write-Output "- Risk tier: ``$riskTier``" >> $env:GITHUB_STEP_SUMMARY
           Write-Output "- API models: $($report.apiModels.Count)" >> $env:GITHUB_STEP_SUMMARY
           Write-Output "- Source models: $($report.sourceModels.Count)" >> $env:GITHUB_STEP_SUMMARY
           if ($report.newModels.Count -gt 0) {
