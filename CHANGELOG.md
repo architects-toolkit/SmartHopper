@@ -15,10 +15,12 @@ Many thanks to the following contributors to this release:
 
 ### Changed
 
+- Provider-model seeding now prices models from official provider pricing pages (OpenAI, Gemini, Anthropic, DeepSeek, MistralAI), applied to native-provider seeds and, for the OpenRouter provider, to vendored models whose upstream vendor has an official pricing source; OpenRouter catalog rates remain for vendors without one. Google Gemma models, which Google offers only free of charge, are now seeded with explicit zero rates instead of fluctuating aggregator rates, and batch pricing uses the providers' documented batch rates or discounts.
 - Mistral Large 4 is now verified for MistralAI (`mistral-large-4-0`) and OpenRouter (`mistralai/mistral-large-4-0`), so it is preferred in automatic model selection and shows the verified badge.
 
 ### Fixed
 
+- Fixed provider-model seeding so standard pricing can never be derived from OpenRouter `:batch` variant pricing when only the batch SKU is cataloged; synthesized base entries no longer copy batch rates as standard rates.
 - Fixed provider-model seeding so existing release dates are preserved instead of being overwritten by provider catalog timestamps; catalog dates now only fill missing values.
 - Fixed Mistral model seeding so rolling IDs with `-latest` in the middle (such as `glm-5-latest-short`) cannot become canonical model entries ahead of stable provider API IDs.
 - Fixed Mistral model seeding so request-time catalog timestamps are not treated as release dates.
