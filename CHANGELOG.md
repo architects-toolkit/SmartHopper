@@ -17,6 +17,7 @@ Many thanks to the following contributors to this release:
 
 - Provider-model seeding now prices models from official provider pricing pages (OpenAI, Gemini, Anthropic, DeepSeek, MistralAI), applied to native-provider seeds; the OpenRouter provider keeps OpenRouter canonical catalog rates, since OpenRouter is the provider of access there. Google Gemma models, which Google offers only free of charge, are now seeded with explicit zero rates instead of fluctuating aggregator rates, and batch pricing uses the providers' documented batch rates or discounts.
 - Compatibility documentation, release-note templates, Yak package requirements, and embedded assistant guidance now state support for Rhino 8 and Rhino 9.
+- Release archives are now labelled for Rhino 8 and 9, and stable-release Yak publishing uploads matching `rh8` and `rh9` distributions for Windows and macOS so Package Manager can offer SmartHopper in both Rhino generations.
 - Mistral Large 4 is now verified for MistralAI (`mistral-large-4-0`) and OpenRouter (`mistralai/mistral-large-4-0`), so it is preferred in automatic model selection and shows the verified badge.
 
 ### Fixed

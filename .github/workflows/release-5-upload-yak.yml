@@ -123,7 +123,7 @@ jobs:
         with:
           repository: ${{ github.repository }}
           tag: ${{ steps.get_version.outputs.version }}
-          fileName: "SmartHopper-${{ steps.get_version.outputs.version }}-Rhino8-Windows.zip"
+          fileName: "SmartHopper-${{ steps.get_version.outputs.version }}-Rhino8-9-Windows.zip"
           out-file-path: "artifacts"
           token: ${{ secrets.GITHUB_TOKEN }}
       
@@ -133,15 +133,15 @@ jobs:
         with:
           repository: ${{ github.repository }}
           tag: ${{ steps.get_version.outputs.version }}
-          fileName: "SmartHopper-${{ steps.get_version.outputs.version }}-Rhino8-Mac.zip"
+          fileName: "SmartHopper-${{ steps.get_version.outputs.version }}-Rhino8-9-Mac.zip"
           out-file-path: "artifacts"
           token: ${{ secrets.GITHUB_TOKEN }}
       
       - name: Verify downloaded assets
         shell: pwsh
         run: |
-          $windowsFile = "artifacts/SmartHopper-${{ steps.get_version.outputs.version }}-Rhino8-Windows.zip"
-          $macFile = "artifacts/SmartHopper-${{ steps.get_version.outputs.version }}-Rhino8-Mac.zip"
+          $windowsFile = "artifacts/SmartHopper-${{ steps.get_version.outputs.version }}-Rhino8-9-Windows.zip"
+          $macFile = "artifacts/SmartHopper-${{ steps.get_version.outputs.version }}-Rhino8-9-Mac.zip"
           
           if ("${{ inputs.platform }}" -eq 'windows' -or "${{ inputs.platform }}" -eq 'both') {
             if (-not (Test-Path $windowsFile)) {
@@ -192,7 +192,17 @@ jobs:
           Push-Location $pkgDir
           ../yak.exe build --platform win
           $zip = Get-ChildItem -Filter "*.yak" | Select-Object -ExpandProperty FullName
+          $zipName = Split-Path $zip -Leaf
+          $rh9ZipName = $zipName -replace '-rh8(?:_[0-9]+)?-win[.]yak$', '-rh9-win.yak'
+          if ($rh9ZipName -eq $zipName) {
+            Write-Host "::error::Expected a Rhino 8 Windows Yak distribution filename, got: $zipName"
+            exit 1
+          }
+          $pkgParent = Split-Path $zip -Parent
+          $rh9Zip = Join-Path $pkgParent $rh9ZipName
+          Copy-Item -Path $zip -Destination $rh9Zip -Force
           echo "windows_yak_package=$zip" >> $env:GITHUB_OUTPUT
+          echo "windows_yak_package_rh9=$rh9Zip" >> $env:GITHUB_OUTPUT
           Pop-Location
 
       - name: Upload Windows Yak package artifact
@@ -219,7 +229,17 @@ jobs:
           Push-Location $pkgDir
           ../yak.exe build --platform mac
           $zip = Get-ChildItem -Filter "*.yak" | Select-Object -ExpandProperty FullName
+          $zipName = Split-Path $zip -Leaf
+          $rh9ZipName = $zipName -replace '-rh8(?:_[0-9]+)?-mac[.]yak$', '-rh9-mac.yak'
+          if ($rh9ZipName -eq $zipName) {
+            Write-Host "::error::Expected a Rhino 8 macOS Yak distribution filename, got: $zipName"
+            exit 1
+          }
+          $pkgParent = Split-Path $zip -Parent
+          $rh9Zip = Join-Path $pkgParent $rh9ZipName
+          Copy-Item -Path $zip -Destination $rh9Zip -Force
           echo "macos_yak_package=$zip" >> $env:GITHUB_OUTPUT
+          echo "macos_yak_package_rh9=$rh9Zip" >> $env:GITHUB_OUTPUT
           Pop-Location
 
       - name: Upload macOS Yak package artifact
@@ -233,10 +253,15 @@ jobs:
         if: (inputs.platform == 'windows' || inputs.platform == 'both') && inputs.upload_to_yak
         shell: pwsh
         run: |
-          $FilePath = "${{ steps.build_windows.outputs.windows_yak_package }}"
-          if (-not (Test-Path $FilePath)) {
-              Write-Host "::error::Yak package not found at: $FilePath"
-              exit 1
+          $filePaths = @(
+            "${{ steps.build_windows.outputs.windows_yak_package }}"
+            "${{ steps.build_windows.outputs.windows_yak_package_rh9 }}"
+          )
+          foreach ($filePath in $filePaths) {
+            if (-not (Test-Path $filePath)) {
+                Write-Host "::error::Yak package not found at: $filePath"
+                exit 1
+            }
           }
           $sourceFlag = ""
           if ("${{ inputs.testing }}" -eq "true") {
@@ -245,24 +270,25 @@ jobs:
           } else {
               Write-Host "Uploading to production Yak server"
           }
-          Write-Host "Uploading Windows Yak package: $FilePath"
-          Write-Host "File exists: $(Test-Path $FilePath)"
-          Write-Host "File size: $(if (Test-Path $FilePath) { (Get-Item $FilePath).Length } else { 'N/A' }) bytes"
 
-          $exe  = Join-Path $PWD 'yak.exe'
-          $args = @('push')
-          if ($sourceFlag) { $args += $sourceFlag.Split(' ') }
-          $args += $FilePath
+          $exe = Join-Path $PWD 'yak.exe'
+          foreach ($filePath in $filePaths) {
+            Write-Host "Uploading Windows Yak package: $filePath"
+            Write-Host "File size: $((Get-Item $filePath).Length) bytes"
 
-          Write-Host "Running: $exe $($args -join ' ')"
-          & $exe @args
+            $yakArgs = @('push')
+            if ($sourceFlag) { $yakArgs += $sourceFlag.Split(' ') }
+            $yakArgs += $filePath
 
-          if ($LASTEXITCODE -ne 0) {
-            Write-Host "::error::Failed to upload Windows Yak package"
-            exit 1
-          } else {
-            Write-Host "Successfully uploaded Windows Yak package"
+            Write-Host "Running: $exe $($yakArgs -join ' ')"
+            & $exe @yakArgs
+
+            if ($LASTEXITCODE -ne 0) {
+              Write-Host "::error::Failed to upload Windows Yak package: $filePath"
+              exit 1
+            }
           }
+          Write-Host "Successfully uploaded Windows Yak packages for Rhino 8 and Rhino 9"
         env:
           YAK_TOKEN: ${{ secrets.YAK_AUTH_TOKEN }}
 
@@ -270,10 +296,15 @@ jobs:
         if: (inputs.platform == 'macos' || inputs.platform == 'both') && inputs.upload_to_yak
         shell: pwsh
         run: |
-          $FilePath = "${{ steps.build_macos.outputs.macos_yak_package }}"
-          if (-not (Test-Path $FilePath)) {
-              Write-Host "::error::Yak package not found at: $FilePath"
-              exit 1
+          $filePaths = @(
+            "${{ steps.build_macos.outputs.macos_yak_package }}"
+            "${{ steps.build_macos.outputs.macos_yak_package_rh9 }}"
+          )
+          foreach ($filePath in $filePaths) {
+            if (-not (Test-Path $filePath)) {
+                Write-Host "::error::Yak package not found at: $filePath"
+                exit 1
+            }
           }
           $sourceFlag = ""
           if ("${{ inputs.testing }}" -eq "true") {
@@ -282,29 +313,30 @@ jobs:
           } else {
               Write-Host "Uploading to production Yak server"
           }
-          Write-Host "Uploading macOS Yak package: $FilePath"
-          Write-Host "File exists: $(Test-Path $FilePath)"
-          Write-Host "File size: $(if (Test-Path $FilePath) { (Get-Item $FilePath).Length } else { 'N/A' }) bytes"
 
-          $exe  = Join-Path $PWD 'yak.exe'
-          $args = @('push')
-          if ($sourceFlag) { $args += $sourceFlag.Split(' ') }
-          $args += $FilePath
+          $exe = Join-Path $PWD 'yak.exe'
+          foreach ($filePath in $filePaths) {
+            Write-Host "Uploading macOS Yak package: $filePath"
+            Write-Host "File size: $((Get-Item $filePath).Length) bytes"
 
-          Write-Host "Running: $exe $($args -join ' ')"
-          & $exe @args
+            $yakArgs = @('push')
+            if ($sourceFlag) { $yakArgs += $sourceFlag.Split(' ') }
+            $yakArgs += $filePath
 
-          if ($LASTEXITCODE -ne 0) {
-            Write-Host "::error::Failed to upload macOS Yak package"
-            exit 1
-          } else {
-            Write-Host "Successfully uploaded macOS Yak package"
+            Write-Host "Running: $exe $($yakArgs -join ' ')"
+            & $exe @yakArgs
+
+            if ($LASTEXITCODE -ne 0) {
+              Write-Host "::error::Failed to upload macOS Yak package: $filePath"
+              exit 1
+            }
           }
+          Write-Host "Successfully uploaded macOS Yak packages for Rhino 8 and Rhino 9"
         env:
           YAK_TOKEN: ${{ secrets.YAK_AUTH_TOKEN }}
 
-      # Note: Yak supports multiple distributions per version. Uploading Windows and macOS
-      # separately (or at different times) is fully supported. Both packages will appear
-      # as distributions under the same version on the Yak server (e.g., smarthopper-1.0.0-rh8-win.yak
-      # and smarthopper-1.0.0-rh8-mac.yak). Users on each platform will automatically receive
-      # the correct distribution when installing via the Package Manager.
+      # Note: Yak supports multiple distributions per version. The Rhino 8-built binaries are
+      # uploaded once with their inferred rh8 tags and once with rh9 tags because they support
+      # both Rhino generations. Windows and macOS distributions may also be uploaded separately
+      # or at different times. Users automatically receive the distribution matching their Rhino
+      # version and platform when installing via the Package Manager.
