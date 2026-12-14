@@ -376,14 +376,14 @@ jobs:
         
         # Create Windows ZIP
         if (Test-Path "artifacts/net7.0-windows") {
-          $zipName = "SmartHopper-$version-Rhino8-Windows.zip"
+          $zipName = "SmartHopper-$version-Rhino8-9-Windows.zip"
           Compress-Archive -Path "artifacts/net7.0-windows/*" -DestinationPath $zipName -Force
           Write-Host "Created: $zipName"
         }
         
         # Create macOS ZIP
         if (Test-Path "artifacts/net7.0") {
-          $zipName = "SmartHopper-$version-Rhino8-Mac.zip"
+          $zipName = "SmartHopper-$version-Rhino8-9-Mac.zip"
           Compress-Archive -Path "artifacts/net7.0/*" -DestinationPath $zipName -Force
           Write-Host "Created: $zipName"
         }
@@ -510,8 +510,8 @@ jobs:
       with:
         tag_name: ${{ needs.prep.outputs.version }}
         files: |
-          SmartHopper-${{ needs.prep.outputs.version }}-Rhino8-Windows.zip
-          SmartHopper-${{ needs.prep.outputs.version }}-Rhino8-Mac.zip
+          SmartHopper-${{ needs.prep.outputs.version }}-Rhino8-9-Windows.zip
+          SmartHopper-${{ needs.prep.outputs.version }}-Rhino8-9-Mac.zip
           ${{ steps.merge_hashes.outputs.HASH_FILE }}
 
     - name: Workflow Complete
