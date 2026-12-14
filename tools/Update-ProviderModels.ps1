@@ -235,6 +235,7 @@ $ErrorActionPreference = 'Stop'
 
 # Entries-first (smarthopper-models/2) pricing parse/merge/format helpers.
 Import-Module (Join-Path $PSScriptRoot 'ProviderModelPricing.psm1') -Force -DisableNameChecking
+Import-Module (Join-Path $PSScriptRoot 'ProviderOfficialPricing.psm1') -Force -DisableNameChecking
 
 # ---------------------------------------------------------------------------
 # Interactive key prompting
@@ -1178,6 +1179,9 @@ if ($isOpenRouterProvider) {
         if (-not $knownBaseIds.Contains($baseKey)) {
             $synthetic = $kvp.Value | Select-Object *
             $synthetic.id = $baseKey
+            # Invariant: standard pricing is never derived from :batch variants.
+            # The batch rates still land on BatchPricing via the merge loop.
+            $synthetic.pricing = $null
             $openRouterModels.Add($synthetic)
         }
     }
@@ -1989,6 +1993,102 @@ foreach ($m in $mergedModels.Values) {
         if ($seen.Add($a)) { [void]$clean.Add($a) }
     }
     $m.Aliases = if ($clean.Count -gt 0) { $clean.ToArray() } else { $null }
+}
+
+# ---------------------------------------------------------------------------
+# Official provider pricing overlay.
+#
+# Owner decision (2026-12-14): official provider pricing has priority over
+# OpenRouter aggregator pricing for the native providers. OpenRouter remains
+# the fallback/enrichment source for kinds and models the official source does
+# not cover. Batch pricing comes from the provider's own batch rates/tabs or
+# the documented batch discount — standard pricing is never derived from
+# :batch/:tee variants. Models the provider offers only free of charge (e.g.
+# Google Gemma) carry explicit zero rates.
+# ---------------------------------------------------------------------------
+# For the OpenRouter aggregator provider, upstream official pricing applies to
+# vendored models whose vendor has an official parser (owner decision
+# 2026-12-14: pricing source policy is official provider pricing). Models of
+# vendors without a parser keep OpenRouter canonical catalog rates.
+$openRouterVendorMap = @{
+    'google'    = 'Gemini'
+    'openai'    = 'OpenAI'
+    'anthropic' = 'Anthropic'
+    'deepseek'  = 'DeepSeek'
+    'mistralai' = 'MistralAI'
+}
+$officialPricing = @{}
+if ($Provider -in @('OpenAI', 'Gemini', 'Anthropic', 'DeepSeek', 'MistralAI')) {
+    try {
+        $officialPricing = Get-OfficialProviderPricing -Provider $Provider -ModelIds @($mergedModels.Keys)
+    }
+    catch {
+        Write-Host "[$Provider] WARNING: official pricing retrieval failed ($($_.Exception.Message)) — OpenRouter fallback pricing applies."
+    }
+}
+elseif ($isOpenRouterProvider) {
+    $bareIdsByVendor = @{}
+    foreach ($m in $mergedModels.Values) {
+        $mid = [string]$m.Model
+        $slash = $mid.IndexOf('/')
+        if ($slash -le 0) { continue }
+        $vendor = $mid.Substring(0, $slash).ToLowerInvariant()
+        if (-not $openRouterVendorMap.ContainsKey($vendor)) { continue }
+        $bare = $mid.Substring($slash + 1)
+        if (-not $bareIdsByVendor.ContainsKey($vendor)) { $bareIdsByVendor[$vendor] = [System.Collections.Generic.List[string]]::new() }
+        [void]$bareIdsByVendor[$vendor].Add($bare)
+    }
+    foreach ($vendor in $bareIdsByVendor.Keys) {
+        $vendorProvider = $openRouterVendorMap[$vendor]
+        try {
+            $vendorPricing = Get-OfficialProviderPricing -Provider $vendorProvider -ModelIds @($bareIdsByVendor[$vendor])
+            foreach ($bk in $vendorPricing.Keys) {
+                # Key by the full vendored id so the shared application loop below matches.
+                $officialPricing["$vendor/$bk"] = $vendorPricing[$bk]
+                # Also key bare: vendored ids in mergedModels already carry the
+                # prefix, but aliases inside the application loop are bare or
+                # vendored depending on provenance.
+                if (-not $officialPricing.ContainsKey($bk)) { $officialPricing[$bk] = $vendorPricing[$bk] }
+            }
+        }
+        catch {
+            Write-Host "[$Provider] WARNING: official pricing retrieval failed for vendor '$vendor' ($($_.Exception.Message)) — OpenRouter fallback pricing applies."
+        }
+    }
+}
+if ($officialPricing.Count -gt 0) {
+        $appliedOfficial = 0
+        foreach ($m in $mergedModels.Values) {
+            # Match the official entry by canonical id first, then aliases
+            # (dot/hyphen tolerant, matching the OpenRouter cross-reference style).
+            $off = $null
+            $matchKeys = [System.Collections.Generic.List[string]]::new()
+            [void]$matchKeys.Add(([string]$m.Model).ToLowerInvariant())
+            [void]$matchKeys.Add((Get-NormalizedModelName ([string]$m.Model)).ToLowerInvariant())
+            foreach ($a in @($m.Aliases)) {
+                if ([string]::IsNullOrWhiteSpace($a)) { continue }
+                $aliasBase = ([string]$a) -replace ':batch$', ''
+                [void]$matchKeys.Add($aliasBase.ToLowerInvariant())
+                [void]$matchKeys.Add((Get-NormalizedModelName $aliasBase).ToLowerInvariant())
+            }
+            foreach ($mk in $matchKeys) {
+                if ($officialPricing.ContainsKey($mk)) { $off = $officialPricing[$mk]; break }
+            }
+            if ($null -eq $off -or $null -eq $off.Std) { continue }
+
+            # Official entries win per (kind, unit); OpenRouter-derived kinds the
+            # official source does not cover (audio, image token rates, tools) survive.
+            $mergedOfficial = Merge-Pricing $m.Pricing $off.Std
+            $m | Add-Member -NotePropertyName 'Pricing' -NotePropertyValue $mergedOfficial -Force
+
+            if ($off.Batch) {
+                $mergedOfficialBatch = Merge-Pricing $m.BatchPricing $off.Batch
+                $m | Add-Member -NotePropertyName 'BatchPricing' -NotePropertyValue $mergedOfficialBatch -Force
+                $m | Add-Member -NotePropertyName 'SupportsBatch' -NotePropertyValue 'true' -Force
+            }
+            $appliedOfficial++
+        }
+        Write-Host "[$Provider] Official provider pricing applied to $appliedOfficial model(s) (OpenRouter fallback for the rest)."
 }
 
 # ---------------------------------------------------------------------------
