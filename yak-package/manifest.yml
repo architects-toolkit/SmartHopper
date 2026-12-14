@@ -11,7 +11,7 @@ description: >
 
   ----
 
-  REQUIREMENTS: (1) Internet connection (2) Valid API key from a supported AI provider (3) Rhino 8.0 or later
+  REQUIREMENTS: (1) Internet connection (2) Valid API key from a supported AI provider (3) Rhino 8 or 9
 
 authors:
   - Marc Roca Musach

@@ -57,9 +57,9 @@ namespace SmartHopper.Infrastructure.Tests.Mcp
 
             var prompt = AgentKnowledgeCatalog.ComposeGrasshopperSystemPrompt(customInstructions);
 
-            Assert.Contains("Rhino 8", prompt, StringComparison.OrdinalIgnoreCase);
+            Assert.Contains("Rhino 8 or Rhino 9", prompt, StringComparison.OrdinalIgnoreCase);
             Assert.Contains(customInstructions, prompt, StringComparison.Ordinal);
-            Assert.True(prompt.IndexOf("Rhino 8", StringComparison.OrdinalIgnoreCase) < prompt.IndexOf(customInstructions, StringComparison.Ordinal));
+            Assert.True(prompt.IndexOf("Rhino 8 or Rhino 9", StringComparison.OrdinalIgnoreCase) < prompt.IndexOf(customInstructions, StringComparison.Ordinal));
         }
 
         /// <summary>Generation guidance must omit coordinates but preserve imported layouts.</summary>

@@ -1,6 +1,6 @@
 # Getting Started with SmartHopper
 
-SmartHopper is an open-source AI plugin for Grasshopper 3D (Rhino 8) that connects language, vision, audio, and knowledge models to your parametric workflows.
+SmartHopper is an open-source AI plugin for Grasshopper 3D (Rhino 8 and 9) that connects language, vision, audio, and knowledge models to your parametric workflows.
 
 > **Full user and developer documentation:** Visit **[docs.smarthopper.xyz](https://docs.smarthopper.xyz)** for step-by-step installation guides, provider setup walkthroughs, the visual Component Library, the AI Tools Library, and video tutorials.
 

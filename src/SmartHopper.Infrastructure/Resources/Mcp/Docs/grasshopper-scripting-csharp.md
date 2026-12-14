@@ -1,6 +1,6 @@
 # Grasshopper C# Scripting
 
-Target the Rhino 8 Grasshopper C# Script component unless the existing component proves otherwise.
+Target the Grasshopper C# Script component in Rhino 8 or Rhino 9 unless the existing component proves otherwise.
 
 ## Component contract
 

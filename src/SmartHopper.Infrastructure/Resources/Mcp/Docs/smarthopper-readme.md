@@ -11,8 +11,8 @@ SmartHopper provides focused runtime knowledge instead of one oversized prompt. 
 - `debugging`: deterministic diagnosis of component, data, geometry, environment, and performance failures.
 - `performance`: profiling, data growth, preview, recomputation, caching, and concurrency.
 - `canvas`, `selected`, `locks`, `visibility`, or `discovery`: SmartHopper canvas inspection, component discovery, mutation, and verification strategy.
-- `scripting` or `csharp`: Rhino 8 C# script-component guidance.
-- `python`: Rhino 8 Python 3 and legacy IronPython guidance.
+- `scripting` or `csharp`: Rhino 8/9 C# script-component guidance.
+- `python`: Rhino 8/9 Python 3 and legacy IronPython guidance.
 - `vb`: VB script-component guidance.
 - `ghjson`: routes to the authoritative `smarthopper_ghjson_reference` topics.
 - `providers`: provider/model discovery and configuration.

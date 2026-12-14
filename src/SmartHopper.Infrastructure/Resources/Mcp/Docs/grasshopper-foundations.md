@@ -30,5 +30,5 @@ Grasshopper is Rhino's graphical algorithm editor. A definition is a reactive ne
 
 ## Sources
 
-- [Rhino 8 Grasshopper command documentation](https://docs.mcneel.com/rhino/8/help/en-us/commands/grasshopper.htm)
+- Rhino Grasshopper command documentation: [Rhino 8](https://docs.mcneel.com/rhino/8/help/en-us/commands/grasshopper.htm) · [Rhino 9](https://docs.mcneel.com/rhino/9/help/en-us/commands/grasshopper.htm)
 - [Essential Algorithms and Data Structures for Grasshopper](https://developer.rhino3d.com/en/guides/grasshopper/gh-algorithms-and-data-structures/)
