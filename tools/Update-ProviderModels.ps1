@@ -429,6 +429,103 @@ function Resolve-GeminiLifecycleRow {
 }
 
 # ---------------------------------------------------------------------------
+# OpenAI official lifecycle helpers
+#
+# OpenAI's model catalog exposes live availability, but not the deprecation
+# schedule. The deprecations page is published as agent-readable markdown; use
+# it as the authoritative lifecycle overlay for deprecated and shutdown models.
+# ---------------------------------------------------------------------------
+$OpenAILifecycleUrl = 'https://platform.openai.com/docs/deprecations.md'
+
+function ConvertFrom-OpenAILifecycleDate {
+    param([string] $Text)
+
+    if ([string]::IsNullOrWhiteSpace($Text)) { return $null }
+
+    $clean = $Text.Trim() -replace '\*', ''
+    $culture = [System.Globalization.CultureInfo]::GetCultureInfo('en-US')
+    $styles = [System.Globalization.DateTimeStyles]::None
+    $result = [DateTime]::MinValue
+    if ([DateTime]::TryParseExact($clean, 'MMM d, yyyy', $culture, $styles, [ref]$result)) {
+        return $result
+    }
+
+    return $null
+}
+
+function ConvertFrom-OpenAILifecycleMarkdown {
+    param([string] $Markdown)
+
+    $rows = @{}
+    if ([string]::IsNullOrWhiteSpace($Markdown)) { return $rows }
+
+    $section = ''
+    $lines = $Markdown -split "\r?\n"
+    foreach ($line in $lines) {
+        if ($line -match '^##\s+Upcoming deprecations') { $section = 'upcoming'; continue }
+        if ($line -match '^##\s+Feature and endpoint deprecations') { $section = 'feature'; continue }
+        if ($line -match '^##\s+Past deprecations') { $section = 'past'; continue }
+        if ($section -ne 'upcoming' -and $section -ne 'past') { continue }
+        if ($line -notmatch '^\s*\|\s*\*\*') { continue }
+
+        $cells = @($line.Trim().Trim('|').Split('|') | ForEach-Object { $_.Trim() })
+        if ($cells.Count -lt 2) { continue }
+
+        $shutdownText = $cells[0] -replace '\*', ''
+        $affected = $cells[1]
+        $status = if ($section -eq 'upcoming' -and $cells.Count -ge 3) { $cells[2] } else { 'Shutdown' }
+        $affectedWithoutAnchors = [regex]::Replace($affected, '<a\b[^>]*>\s*</a>', '')
+        if (-not $affectedWithoutAnchors.TrimStart().StartsWith('`')) { continue }
+
+        $idMatches = [regex]::Matches($affected, '`([^`]+)`')
+        foreach ($idMatch in $idMatches) {
+            $model = $idMatch.Groups[1].Value.Trim()
+            if ([string]::IsNullOrWhiteSpace($model)) { continue }
+            if ($model.StartsWith('/') -or $model -match '\s') { continue }
+
+            $rows[$model.ToLowerInvariant()] = [pscustomobject]@{
+                Model        = $model
+                ShutdownDate = ConvertFrom-OpenAILifecycleDate $shutdownText
+                ShutdownText = $shutdownText
+                Status       = $status
+                Section      = $section
+            }
+        }
+    }
+
+    return $rows
+}
+
+function Test-OpenAILifecycleDeprecated {
+    param($LifecycleRow)
+
+    if ($null -eq $LifecycleRow) { return $false }
+    if ($LifecycleRow.Section -eq 'past') { return $true }
+    return ([string]$LifecycleRow.Status -match '(?i)\b(deprecated|shutdown)\b')
+}
+
+function Resolve-OpenAILifecycleRow {
+    param($Model, $LifecycleRows)
+
+    if ($null -eq $LifecycleRows -or $LifecycleRows.Count -eq 0) { return $null }
+
+    $candidates = [System.Collections.Generic.List[string]]::new()
+    [void]$candidates.Add(([string]$Model.Model).ToLowerInvariant())
+    foreach ($alias in @($Model.Aliases)) {
+        if (-not [string]::IsNullOrWhiteSpace($alias)) {
+            $aliasBase = ([string]$alias) -replace ':batch$', ''
+            [void]$candidates.Add($aliasBase.ToLowerInvariant())
+        }
+    }
+
+    foreach ($candidate in $candidates) {
+        if ($LifecycleRows.ContainsKey($candidate)) { return $LifecycleRows[$candidate] }
+    }
+
+    return $null
+}
+
+# ---------------------------------------------------------------------------
 # Helper: Resolve target file
 # ---------------------------------------------------------------------------
 $repoRoot = Resolve-Path (Join-Path $PSScriptRoot '..')
@@ -2231,6 +2328,46 @@ if ($ProviderAliasSuffix.ContainsKey($Provider) -and $ProviderAliasSuffix[$Provi
 }
 
 # ---------------------------------------------------------------------------
+# OpenAI healthcare-variant metadata inheritance.
+#
+# OpenAI exposes specialized `-healthcare` ids through the model catalog, but
+# neither OpenRouter nor the public per-model documentation describes them.
+# Existing seeds treat them as the corresponding base model with equivalent
+# request capabilities/context/standard pricing and no batch support unless
+# direct batch evidence appears for the healthcare id itself.
+# ---------------------------------------------------------------------------
+if ($Provider -eq 'OpenAI') {
+    foreach ($m in @($mergedModels.Values)) {
+        if ([string]::IsNullOrWhiteSpace($m.Model) -or $m.Model -notmatch '-healthcare$') { continue }
+
+        $baseModelId = [string]$m.Model -replace '-healthcare$', ''
+        if (-not $mergedModels.Contains($baseModelId)) { continue }
+        $donor = $mergedModels[$baseModelId]
+        if ([System.Object]::ReferenceEquals($m, $donor)) { continue }
+
+        if ([string]::IsNullOrWhiteSpace($m.Capabilities) -or $m.Capabilities -eq 'AICapability.None') {
+            $m.Capabilities = $donor.Capabilities
+        }
+        if ($null -eq $m.ContextLimit -and $null -ne $donor.ContextLimit) {
+            $m.ContextLimit = $donor.ContextLimit
+        }
+        if ([string]::IsNullOrWhiteSpace($m.SupportsStreaming) -and -not [string]::IsNullOrWhiteSpace($donor.SupportsStreaming)) {
+            $m.SupportsStreaming = $donor.SupportsStreaming
+        }
+        if ($null -eq $m.Pricing -and $null -ne $donor.Pricing) {
+            $m | Add-Member -NotePropertyName 'Pricing' -NotePropertyValue $donor.Pricing -Force
+        }
+
+        if ($m.SupportsBatch -ne 'true') {
+            $m | Add-Member -NotePropertyName 'SupportsBatch' -NotePropertyValue 'false' -Force
+            if ($m.PSObject.Properties['BatchPricing']) {
+                $m.PSObject.Properties.Remove('BatchPricing')
+            }
+        }
+    }
+}
+
+# ---------------------------------------------------------------------------
 # Mark models that no longer appear in the authoritative source as deprecated.
 # Authoritative = provider API when queried, otherwise OpenRouter.
 #
@@ -2267,6 +2404,35 @@ foreach ($kvp in $mergedModels.GetEnumerator()) {
             }
         }
         if (-not $stillListed) { $kvp.Value.Deprecated = 'true' }
+    }
+}
+
+# ---------------------------------------------------------------------------
+# OpenAI official lifecycle overlay.
+#
+# OpenAI's catalog API can still list models whose retirement has already been
+# announced or whose shutdown date has passed. Overlay the official deprecation
+# schedule after availability-based deprecation so those models do not remain
+# eligible for automatic selection.
+# ---------------------------------------------------------------------------
+if ($Provider -eq 'OpenAI' -and -not $ValidateOnly) {
+    try {
+        $lifecycleMarkdown = Invoke-RestMethod -Uri $OpenAILifecycleUrl -Headers @{ Accept = 'text/markdown' } -Method GET -TimeoutSec 60
+        $lifecycleRows = ConvertFrom-OpenAILifecycleMarkdown ([string]$lifecycleMarkdown)
+        if ($lifecycleRows.Count -eq 0) {
+            Write-Host "[$Provider] WARNING: OpenAI official lifecycle page returned no parseable rows; availability-based deprecation only applies."
+        }
+        else {
+            foreach ($model in $mergedModels.Values) {
+                $lifecycleRow = Resolve-OpenAILifecycleRow $model $lifecycleRows
+                if ($null -ne $lifecycleRow -and (Test-OpenAILifecycleDeprecated $lifecycleRow)) {
+                    $model.Deprecated = 'true'
+                }
+            }
+        }
+    }
+    catch {
+        Write-Host "[$Provider] WARNING: OpenAI official lifecycle retrieval failed ($($_.Exception.Message)); availability-based deprecation only applies."
     }
 }
 
@@ -2373,8 +2539,23 @@ if ($ProviderAliasSuffix.ContainsKey($Provider) -and $ProviderAliasSuffix[$Provi
                 # Never add an alias that is identical to the model name itself
                 if ([string]::Equals($implied, $m.Model, 'OrdinalIgnoreCase')) { continue }
 
+                # Rolling aliases do not always point at the newest dated snapshot
+                # (for example, OpenAI documents gpt-4o as defaulting to
+                # gpt-4o-2024-08-06 even though a newer dated snapshot exists).
+                # A maintainer-declared alias in the seed is stronger evidence
+                # than the recency heuristic when its owner is still present.
+                $aliasTarget = $winner
+                if ($sourceDeclaredAliases.ContainsKey($implied)) {
+                    $declaredOwner = [string]$sourceDeclaredAliases[$implied]
+                    $declaredSibling = @($siblings | Where-Object {
+                        [string]::Equals($_.Model, $declaredOwner, 'OrdinalIgnoreCase') -or
+                        [string]::Equals((Get-LogicalModelKey $_.Model), (Get-LogicalModelKey $declaredOwner), 'OrdinalIgnoreCase')
+                    } | Select-Object -First 1)
+                    if ($declaredSibling.Count -gt 0) { $aliasTarget = $declaredSibling[0] }
+                }
+
                 $hasImplied = $current | Where-Object { [string]::Equals($_, $implied, 'OrdinalIgnoreCase') }
-                if ([System.Object]::ReferenceEquals($m, $winner)) {
+                if ([System.Object]::ReferenceEquals($m, $aliasTarget)) {
                     if (-not $hasImplied) { [void]$current.Add($implied) }
                 } else {
                     if ($hasImplied) {
