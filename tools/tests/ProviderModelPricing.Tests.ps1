@@ -1075,6 +1075,272 @@ internal static class OpenAIProviderModels
     }
 }
 
+Test-Case 'e2e: OpenAI official lifecycle deprecations mark scheduled and shutdown models deprecated' {
+    $tempDir = Join-Path ([System.IO.Path]::GetTempPath()) ("pmopenlifecycle-" + [guid]::NewGuid().ToString('N'))
+    New-Item -ItemType Directory -Path $tempDir | Out-Null
+    $target = Join-Path $tempDir 'OpenAIProviderModels.cs'
+    @'
+internal static class OpenAIProviderModels
+{
+    private static List<AIModelCapabilities> RetrieveModels()
+    {
+        var provider = this.ProviderName.Name.ToLowerInvariant();
+        var models = new List<AIModelCapabilities>
+        {
+            new AIModelCapabilities
+            {
+                Provider = provider,
+                Model = "gpt-4o-2024-08-06",
+                Capabilities = AICapability.TextInput | AICapability.TextOutput,
+                Verified = false,
+                Rank = 50,
+                Created = new DateTime(2024, 8, 6),
+            },
+
+            new AIModelCapabilities
+            {
+                Provider = provider,
+                Model = "gpt-shutdown-active",
+                Capabilities = AICapability.TextInput | AICapability.TextOutput,
+                Verified = false,
+                Rank = 45,
+                Created = new DateTime(2026, 1, 1),
+            },
+
+            new AIModelCapabilities
+            {
+                Provider = provider,
+                Model = "gpt-feature-active",
+                Capabilities = AICapability.TextInput | AICapability.TextOutput,
+                Verified = false,
+                Rank = 40,
+                Created = new DateTime(2026, 1, 1),
+            },
+        };
+        return models;
+    }
+}
+'@ | Set-Content -Path $target -Encoding utf8NoBOM
+
+    function Invoke-RestMethod {
+        param($Uri, $Headers, $Method, $TimeoutSec)
+        if ($Uri -eq 'https://platform.openai.com/docs/deprecations.md') {
+            return @'
+# Deprecations
+
+## Upcoming deprecations
+
+| Shutdown date    | Affected model | Status     | Recommended replacement | Notice date  |
+| ---------------- | -------------- | ---------- | ----------------------- | ------------ |
+| **Jan 14, 2027** | `gpt-4o`       | Deprecated | `gpt-6-luna`            | Oct 14, 2026 |
+
+## Feature and endpoint deprecations
+
+| Shutdown date    | Affected feature or endpoint | Status     | Recommended replacement | Notice date |
+| ---------------- | ---------------------------- | ---------- | ----------------------- | ----------- |
+| **Feb 26, 2027** | `/v1/audio/translations`     | Deprecated | `/v1/realtime`          | Aug 26, 2026 |
+
+## Past deprecations
+
+| Shutdown date   | Affected model or feature | Listed replacement | Notice date |
+| --------------- | ------------------------- | ------------------ | ----------- |
+| **Dec 1, 2026** | `gpt-shutdown-active`     | `gpt-new`          | Jun 2, 2026 |
+| **Dec 1, 2026** | Fine-tuning on `gpt-feature-active` | `gpt-new` | Jun 2, 2026 |
+'@
+        }
+
+        if ($Uri -eq 'https://api.openai.com/v1/models') {
+            return [pscustomobject]@{
+                data = @(
+                    [pscustomobject]@{ id = 'gpt-4o'; created = 1715367049 },
+                    [pscustomobject]@{ id = 'gpt-4o-2024-08-06'; created = 1722960000 },
+                    [pscustomobject]@{ id = 'gpt-shutdown-active'; created = 1767225600 },
+                    [pscustomobject]@{ id = 'gpt-feature-active'; created = 1767225600 }
+                )
+            }
+        }
+
+        return [pscustomobject]@{ data = @() }
+    }
+
+    try {
+        $scriptPath = Join-Path $PSScriptRoot '..' 'Update-ProviderModels.ps1'
+        $reportJson = & $scriptPath -Provider OpenAI -ProviderApiKey test-key -TargetFile $target -UpdateFile | Out-String
+        $report = $reportJson.Trim() | ConvertFrom-Json
+        Assert-True ($report.fileUpdated -eq $true) 'file should be rewritten'
+
+        $written = Get-Content $target -Raw
+        $dated = [regex]::Match($written, 'Model = "gpt-4o-2024-08-06"(?<body>.*?)(?=new AIModelCapabilities|\z)', 'Singleline')
+        $shutdown = [regex]::Match($written, 'Model = "gpt-shutdown-active"(?<body>.*?)(?=new AIModelCapabilities|\z)', 'Singleline')
+        $feature = [regex]::Match($written, 'Model = "gpt-feature-active"(?<body>.*?)(?=new AIModelCapabilities|\z)', 'Singleline')
+        Assert-True ($dated.Value -match 'Deprecated = true,') 'upcoming lifecycle row marks dated model deprecated through its rolling alias'
+        Assert-True ($shutdown.Value -match 'Deprecated = true,') 'past lifecycle row marks shutdown model deprecated even while the catalog still lists it'
+        Assert-True ($feature.Value -notmatch 'Deprecated = true,') 'feature-specific lifecycle prose must not deprecate the affected model id'
+        Assert-True (@($report.deprecatedModels) -contains 'gpt-4o-2024-08-06') 'gpt-4o-2024-08-06 appears in deprecation report'
+        Assert-True (@($report.deprecatedModels) -contains 'gpt-shutdown-active') 'gpt-shutdown-active appears in deprecation report'
+    }
+    finally {
+        Remove-Item -Path 'function:Invoke-RestMethod' -Force -ErrorAction SilentlyContinue
+        Remove-Item -Path $tempDir -Recurse -Force -ErrorAction SilentlyContinue
+    }
+}
+
+
+Test-Case 'e2e: OpenAI maintainer-declared rolling aliases survive newer dated snapshots' {
+    $tempDir = Join-Path ([System.IO.Path]::GetTempPath()) ("pmopenalias-" + [guid]::NewGuid().ToString('N'))
+    New-Item -ItemType Directory -Path $tempDir | Out-Null
+    $target = Join-Path $tempDir 'OpenAIProviderModels.cs'
+    @'
+internal static class OpenAIProviderModels
+{
+    private static List<AIModelCapabilities> RetrieveModels()
+    {
+        var provider = this.ProviderName.Name.ToLowerInvariant();
+        var models = new List<AIModelCapabilities>
+        {
+            new AIModelCapabilities
+            {
+                Provider = provider,
+                Model = "gpt-test-alpha-2024-08-06",
+                Capabilities = AICapability.TextInput | AICapability.TextOutput,
+                Verified = false,
+                Rank = 50,
+                Created = new DateTime(2024, 8, 6),
+                Aliases = new List<string> { "gpt-test-alpha", "gpt-test-alpha-latest" },
+            },
+
+            new AIModelCapabilities
+            {
+                Provider = provider,
+                Model = "gpt-test-alpha-2024-11-20",
+                Capabilities = AICapability.TextInput | AICapability.TextOutput,
+                Verified = false,
+                Rank = 45,
+                Created = new DateTime(2024, 11, 20),
+            },
+        };
+        return models;
+    }
+}
+'@ | Set-Content -Path $target -Encoding utf8NoBOM
+
+    function Invoke-RestMethod {
+        param($Uri, $Headers, $Method, $TimeoutSec)
+        if ($Uri -eq 'https://api.openai.com/v1/models') {
+            return [pscustomobject]@{
+                data = @(
+                    [pscustomobject]@{ id = 'gpt-test-alpha'; created = 1715367049 },
+                    [pscustomobject]@{ id = 'gpt-test-alpha-2024-08-06'; created = 1722960000 },
+                    [pscustomobject]@{ id = 'gpt-test-alpha-2024-11-20'; created = 1732060800 }
+                )
+            }
+        }
+        if ($Uri -eq 'https://platform.openai.com/docs/deprecations.md') { return '' }
+        return [pscustomobject]@{ data = @() }
+    }
+
+    try {
+        $scriptPath = Join-Path $PSScriptRoot '..' 'Update-ProviderModels.ps1'
+        $reportJson = & $scriptPath -Provider OpenAI -ProviderApiKey test-key -TargetFile $target -UpdateFile | Out-String
+        $report = $reportJson.Trim() | ConvertFrom-Json
+        Assert-True ($report.fileUpdated -eq $true) 'file should be rewritten'
+
+        $written = Get-Content $target -Raw
+        $august = [regex]::Match($written, 'Model = "gpt-test-alpha-2024-08-06"(?<body>.*?)(?=new AIModelCapabilities|\z)', 'Singleline')
+        $november = [regex]::Match($written, 'Model = "gpt-test-alpha-2024-11-20"(?<body>.*?)(?=new AIModelCapabilities|\z)', 'Singleline')
+        Assert-True ($august.Value -match '"gpt-test-alpha"') 'maintainer-declared bare rolling alias remains on the seeded default snapshot'
+        Assert-True ($august.Value -match '"gpt-test-alpha-latest"') 'maintainer-declared latest rolling alias remains on the seeded default snapshot'
+        Assert-True ($november.Value -notmatch '"gpt-test-alpha"') 'newer dated snapshot must not steal the bare rolling alias'
+        Assert-True ($november.Value -notmatch '"gpt-test-alpha-latest"') 'newer dated snapshot must not steal the latest rolling alias'
+    }
+    finally {
+        Remove-Item -Path 'function:Invoke-RestMethod' -Force -ErrorAction SilentlyContinue
+        Remove-Item -Path $tempDir -Recurse -Force -ErrorAction SilentlyContinue
+    }
+}
+
+Test-Case 'e2e: OpenAI healthcare variants inherit base metadata without batch support' {
+    $tempDir = Join-Path ([System.IO.Path]::GetTempPath()) ("pmopenhealthcare-" + [guid]::NewGuid().ToString('N'))
+    New-Item -ItemType Directory -Path $tempDir | Out-Null
+    $target = Join-Path $tempDir 'OpenAIProviderModels.cs'
+    @'
+internal static class OpenAIProviderModels
+{
+    private static List<AIModelCapabilities> RetrieveModels()
+    {
+        var provider = this.ProviderName.Name.ToLowerInvariant();
+        var models = new List<AIModelCapabilities>
+        {
+            new AIModelCapabilities
+            {
+                Provider = provider,
+                Model = "deprecated-fixture",
+                Capabilities = AICapability.TextInput | AICapability.TextOutput,
+                Deprecated = true,
+                Rank = 0,
+            },
+        };
+        return models;
+    }
+}
+'@ | Set-Content -Path $target -Encoding utf8NoBOM
+
+    function Invoke-RestMethod {
+        param($Uri, $Headers, $Method, $TimeoutSec)
+        if ($Uri -eq 'https://api.openai.com/v1/models') {
+            return [pscustomobject]@{
+                data = @(
+                    [pscustomobject]@{ id = 'gpt-test-base'; created = 1791500000 },
+                    [pscustomobject]@{ id = 'gpt-test-base-healthcare'; created = 1791600000 }
+                )
+            }
+        }
+
+        return [pscustomobject]@{
+            data = @(
+                [pscustomobject]@{
+                    id                   = 'openai/gpt-test-base'
+                    context_length       = 128000
+                    created              = 1791500000
+                    architecture         = [pscustomobject]@{ input_modalities = @('text', 'image'); output_modalities = @('text') }
+                    supported_parameters = @('tools', 'response_format', 'reasoning')
+                    pricing              = [pscustomobject]@{ prompt = '0.000001'; completion = '0.000002' }
+                },
+                [pscustomobject]@{
+                    id                   = 'openai/gpt-test-base:batch'
+                    context_length       = 128000
+                    created              = 1791500000
+                    architecture         = [pscustomobject]@{ input_modalities = @('text', 'image'); output_modalities = @('text') }
+                    supported_parameters = @('tools', 'response_format', 'reasoning')
+                    pricing              = [pscustomobject]@{ prompt = '0.0000005'; completion = '0.000001' }
+                }
+            )
+        }
+    }
+
+    try {
+        $scriptPath = Join-Path $PSScriptRoot '..' 'Update-ProviderModels.ps1'
+        $reportJson = & $scriptPath -Provider OpenAI -ProviderApiKey test-key -TargetFile $target -UpdateFile | Out-String
+        $report = $reportJson.Trim() | ConvertFrom-Json
+        Assert-True ($report.fileUpdated -eq $true) 'file should be rewritten'
+
+        $written = Get-Content $target -Raw
+        $healthcare = [regex]::Match($written, 'Model = "gpt-test-base-healthcare"(?<body>.*?)(?=new AIModelCapabilities|\z)', 'Singleline')
+        Assert-True ($healthcare.Value -match 'AICapability\.TextInput') 'healthcare variant inherits text input from its base model'
+        Assert-True ($healthcare.Value -match 'AICapability\.ImageInput') 'healthcare variant inherits image input from its base model'
+        Assert-True ($healthcare.Value -match 'AICapability\.FunctionCalling') 'healthcare variant inherits tool calling from its base model'
+        Assert-True ($healthcare.Value -match 'ContextLimit = 128000,') 'healthcare variant inherits context limit from its base model'
+        Assert-True ($healthcare.Value -match 'new AIPriceEntry\("text_input", AIPriceUnit\.Token, 0\.000001m\)') 'healthcare variant inherits standard pricing from its base model'
+        Assert-True ($healthcare.Value -match 'SupportsBatch = false,') 'healthcare variant is explicitly not batch-compatible when only the base has batch evidence'
+        Assert-True ($healthcare.Value -notmatch 'BatchPricing = new AIModelPricing') 'healthcare variant must not inherit base batch pricing'
+        Assert-True (@($report.validation.pendingCapabilityModels) -notcontains 'gpt-test-base-healthcare') 'healthcare variant no longer has pending capabilities'
+    }
+    finally {
+        Remove-Item -Path 'function:Invoke-RestMethod' -Force -ErrorAction SilentlyContinue
+        Remove-Item -Path $tempDir -Recurse -Force -ErrorAction SilentlyContinue
+    }
+}
+
 Test-Case 'e2e: Gemini official lifecycle deprecations mark routed and dated-preview models deprecated' {
     $tempDir = Join-Path ([System.IO.Path]::GetTempPath()) ("pmgemlifecycle-" + [guid]::NewGuid().ToString('N'))
     New-Item -ItemType Directory -Path $tempDir | Out-Null

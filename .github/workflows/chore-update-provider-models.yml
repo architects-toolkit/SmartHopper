@@ -11,9 +11,11 @@ name: 🔄 Update Provider Models
 # Auto-inserts new models with capabilities mapped from OpenRouter metadata
 # (architecture.modalities, supported_parameters, context_length), marks models
 # with expiration_date < 1 year as deprecated, flags disappeared models, and
-# overlays Google's official deprecation schedule for Gemini lifecycle state. Each scan
-# emits machine-readable evidence, classifies review risk, closes superseded no-op PRs,
-# and can opt into guarded low-risk machine approval plus rebase auto-merge.
+# overlays the official OpenAI and Google deprecation schedules for lifecycle
+# state, inherits OpenAI healthcare-variant metadata from base models, and preserves
+# maintainer-declared rolling aliases. Each scan emits machine-readable evidence,
+# classifies review risk, closes superseded no-op PRs, and can opt into guarded
+# low-risk machine approval plus rebase auto-merge.
 #
 # Provider updates are proposed to main and each active stabilization line.
 #
@@ -359,8 +361,8 @@ jobs:
           $lines.Add("## Actions taken")
           $lines.Add("")
           $lines.Add("- New models discovered via OpenRouter are auto-inserted with capabilities mapped from ``architecture.modalities`` and ``supported_parameters``; provider-aware rules distinguish dedicated speech from general chat audio.")
-          $lines.Add("- Disappeared models (or models with ``expiration_date`` < 1 year) are marked ``Deprecated = true``; Gemini additionally uses Google's official deprecation schedule for rerouted, shut-down, or soon-retiring models.")
-          $lines.Add("- Existing model ``Capabilities`` and ``ContextLimit`` are refreshed from OpenRouter metadata while hand-curated ``SpeechInput``/``SpeechOutput`` flags are preserved.")
+          $lines.Add("- Disappeared models (or models with ``expiration_date`` < 1 year) are marked ``Deprecated = true``; OpenAI and Gemini additionally use their official deprecation schedules for announced, rerouted, shut-down, or soon-retiring models. Maintainer-declared rolling aliases remain on their seeded default snapshots.")
+          $lines.Add("- Existing model ``Capabilities`` and ``ContextLimit`` are refreshed from OpenRouter metadata while hand-curated ``SpeechInput``/``SpeechOutput`` flags are preserved; OpenAI ``-healthcare`` variants inherit base-model capabilities, context, streaming evidence, and standard pricing without inheriting batch pricing.")
           $lines.Add("- ``Rank`` values are auto-computed from OpenRouter data: newer models rank higher, and within the same creation period cheaper output pricing ranks higher.")
           $lines.Add("")
           $lines.Add("## Requires manual review")
