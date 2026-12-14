@@ -104,8 +104,21 @@ jobs:
           ref: ${{ matrix.target.branch }}
           fetch-depth: 0
 
-      - name: Fetch and compare models for ${{ matrix.provider }}
+      - name: Check whether ${{ matrix.provider }} exists on ${{ matrix.target.branch }}
         if: steps.check.outputs.skipped == 'false'
+        id: target
+        shell: bash
+        run: |
+          path="src/SmartHopper.Providers.${{ matrix.provider }}/${{ matrix.provider }}ProviderModels.cs"
+          if [ -f "$path" ]; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "present=false" >> "$GITHUB_OUTPUT"
+            echo "Skipping ${{ matrix.provider }} on ${{ matrix.target.branch }}: $path does not exist on this target branch."
+          fi
+
+      - name: Fetch and compare models for ${{ matrix.provider }}
+        if: (steps.check.outputs.skipped == 'false' && steps.target.outputs.present == 'true')
         id: models
         uses: ./.github/actions/ai/fetch-models
         with:
@@ -125,7 +138,7 @@ jobs:
           fail-on-validation-errors: false
 
       - name: Upload machine-readable scan evidence
-        if: always() && steps.check.outputs.skipped == 'false'
+        if: always() && (steps.check.outputs.skipped == 'false' && steps.target.outputs.present == 'true')
         uses: actions/upload-artifact@v4
         with:
           name: model-scan-evidence-${{ matrix.provider }}-${{ matrix.target.safe }}
@@ -134,7 +147,7 @@ jobs:
           retention-days: 30
 
       - name: Build PR body
-        if: steps.check.outputs.skipped == 'false' && steps.models.outputs.success == 'true'
+        if: (steps.check.outputs.skipped == 'false' && steps.target.outputs.present == 'true') && steps.models.outputs.success == 'true'
         id: pr-body
         shell: pwsh
         env:
@@ -365,7 +378,7 @@ jobs:
           "has-validation-issues=$($hasValidationIssues.ToString().ToLower())" >> $env:GITHUB_OUTPUT
 
       - name: Emit step summary
-        if: steps.check.outputs.skipped == 'false' && steps.models.outputs.success == 'true'
+        if: (steps.check.outputs.skipped == 'false' && steps.target.outputs.present == 'true') && steps.models.outputs.success == 'true'
         shell: pwsh
         env:
           REPORT_JSON: ${{ steps.models.outputs.report }}
@@ -384,7 +397,7 @@ jobs:
           }
 
       - name: Emit no-changes summary
-        if: steps.check.outputs.skipped == 'false' && steps.models.outputs.success == 'true' && steps.models.outputs.changed == 'false'
+        if: (steps.check.outputs.skipped == 'false' && steps.target.outputs.present == 'true') && steps.models.outputs.success == 'true' && steps.models.outputs.changed == 'false'
         shell: pwsh
         run: |
           Write-Output "## ${{ matrix.provider }} → ${{ matrix.target.branch }} model scan" >> $env:GITHUB_STEP_SUMMARY
@@ -394,7 +407,7 @@ jobs:
           MODEL_COUNT: ${{ steps.models.outputs.count }}
 
       - name: Compute PR branch name
-        if: steps.check.outputs.skipped == 'false' && steps.models.outputs.changed == 'true'
+        if: (steps.check.outputs.skipped == 'false' && steps.target.outputs.present == 'true') && steps.models.outputs.changed == 'true'
         id: branch-name
         shell: bash
         run: |
@@ -405,7 +418,7 @@ jobs:
           echo "pr-branch=chore/update-models-${provider}-${safe_base}" >> "$GITHUB_OUTPUT"
 
       - name: Rebase PR branch onto latest ${{ matrix.target.branch }}
-        if: steps.check.outputs.skipped == 'false' && steps.models.outputs.changed == 'true'
+        if: (steps.check.outputs.skipped == 'false' && steps.target.outputs.present == 'true') && steps.models.outputs.changed == 'true'
         uses: ./.github/actions/utils/rebase-onto-base
         with:
           base-ref: ${{ matrix.target.branch }}
@@ -414,7 +427,7 @@ jobs:
           bot-email: ${{ vars.SMARTHOPPER_BOT_EMAIL }}
 
       - name: Create Pull Request
-        if: steps.check.outputs.skipped == 'false' && steps.models.outputs.changed == 'true'
+        if: (steps.check.outputs.skipped == 'false' && steps.target.outputs.present == 'true') && steps.models.outputs.changed == 'true'
         id: create-pr
         uses: peter-evans/create-pull-request@v8
         with:
@@ -429,14 +442,14 @@ jobs:
             automated
 
       - name: Assign PR to Milestone
-        if: steps.check.outputs.skipped == 'false' && steps.models.outputs.changed == 'true' && steps.create-pr.outputs.pull-request-number != ''
+        if: (steps.check.outputs.skipped == 'false' && steps.target.outputs.present == 'true') && steps.models.outputs.changed == 'true' && steps.create-pr.outputs.pull-request-number != ''
         uses: ./.github/actions/milestone/assign-pr
         with:
           pr-number: ${{ steps.create-pr.outputs.pull-request-number }}
           token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Dispatch required PR checks
-        if: steps.check.outputs.skipped == 'false' && steps.models.outputs.changed == 'true' && steps.create-pr.outputs.pull-request-number != ''
+        if: (steps.check.outputs.skipped == 'false' && steps.target.outputs.present == 'true') && steps.models.outputs.changed == 'true' && steps.create-pr.outputs.pull-request-number != ''
         uses: ./.github/actions/dispatch-required-pr-checks
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
