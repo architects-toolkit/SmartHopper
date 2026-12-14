@@ -23,7 +23,8 @@ Many thanks to the following contributors to this release:
 ### Fixed
 
 - Fixed provider-model seeding so standard pricing can never be derived from OpenRouter `:batch` variant pricing when only the batch SKU is cataloged; synthesized base entries no longer copy batch rates as standard rates.
-- Fixed provider-model seeding so existing release dates are preserved instead of being overwritten by provider catalog timestamps; catalog dates now only fill missing values.
+- Fixed provider-model seeding so existing release dates are preserved instead of being overwritten by provider catalog timestamps; catalog dates now only fill missing values, while authoritative official lifecycle dates still correct stale seeded values.
+- Fixed Gemini model lifecycle seeding to overlay Google's official deprecation schedule: rerouted, shut-down, or soon-retiring models are marked deprecated instead of remaining eligible for automatic selection, and stale release dates are corrected.
 - Fixed Mistral model seeding so rolling IDs with `-latest` in the middle (such as `glm-5-latest-short`) cannot become canonical model entries ahead of stable provider API IDs.
 - Fixed Mistral model seeding so request-time catalog timestamps are not treated as release dates.
 - Fixed batch submission failures immediately demoting components back to Needs Run: the failed run now acknowledges its gathered inputs, so terminal provider errors remain visible while later input edits still request a rerun.

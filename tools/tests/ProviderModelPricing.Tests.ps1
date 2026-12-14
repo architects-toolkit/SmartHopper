@@ -999,6 +999,130 @@ internal static class OpenAIProviderModels
     }
 }
 
+Test-Case 'e2e: Gemini official lifecycle deprecations mark routed and dated-preview models deprecated' {
+    $tempDir = Join-Path ([System.IO.Path]::GetTempPath()) ("pmgemlifecycle-" + [guid]::NewGuid().ToString('N'))
+    New-Item -ItemType Directory -Path $tempDir | Out-Null
+    $target = Join-Path $tempDir 'GeminiProviderModels.cs'
+    @'
+internal static class GeminiProviderModels
+{
+    private static List<AIModelCapabilities> RetrieveModels()
+    {
+        var provider = this.ProviderName.Name.ToLowerInvariant();
+        var models = new List<AIModelCapabilities>
+        {
+            new AIModelCapabilities
+            {
+                Provider = provider,
+                Model = "gemini-4-argon",
+                Capabilities = AICapability.TextInput | AICapability.TextOutput,
+                Verified = false,
+                Rank = 50,
+                Created = new DateTime(2026, 10, 1),
+                Aliases = new List<string> { "gemini-4-argon:batch" },
+            },
+
+            new AIModelCapabilities
+            {
+                Provider = provider,
+                Model = "gemini-2.5-pro-preview",
+                Capabilities = AICapability.TextInput | AICapability.TextOutput,
+                Verified = false,
+                Rank = 45,
+                Created = new DateTime(2025, 6, 5),
+            },
+        };
+        return models;
+    }
+}
+'@ | Set-Content -Path $target -Encoding utf8NoBOM
+
+    function Invoke-RestMethod {
+        param($Uri, $Headers, $Method, $TimeoutSec)
+        if ($Uri -eq 'https://ai.google.dev/gemini-api/docs/deprecations.md') {
+            return @'
+# Gemini deprecations
+
+{% table %}
+  * Model
+  * Release date
+  * Shutdown date
+  * Recommended replacement
+
+  ---
+
+  * `gemini-4-argon`
+  * October 13, 2026
+  * December 15, 2026
+  * `gemini-4-carbon`
+
+  ---
+
+  * `gemini-2.5-pro-preview-06-05`
+  * June 5, 2025
+  * December 2, 2025
+  * `gemini-3.8-flash`
+{% /table %}
+'@
+        }
+
+        if ($Uri -eq 'https://generativelanguage.googleapis.com/v1beta/models') {
+            return [pscustomobject]@{
+                models = @(
+                    [pscustomobject]@{
+                        name                       = 'models/gemini-4-argon'
+                        inputTokenLimit            = 1048576
+                        supportedGenerationMethods = @('generateContent')
+                    },
+                    [pscustomobject]@{
+                        name                       = 'models/gemini-2.5-pro-preview'
+                        inputTokenLimit            = 1048576
+                        supportedGenerationMethods = @('generateContent')
+                    }
+                )
+            }
+        }
+
+        return [pscustomobject]@{
+            data = @(
+                [pscustomobject]@{
+                    id             = 'google/gemini-4-argon'
+                    context_length = 1048576
+                    created        = 1791907477
+                    architecture   = [pscustomobject]@{ input_modalities = @('text'); output_modalities = @('text') }
+                },
+                [pscustomobject]@{
+                    id             = 'google/gemini-2.5-pro-preview'
+                    canonical_slug = 'google/gemini-2.5-pro-preview-06-05'
+                    context_length = 1048576
+                    created        = 1749137257
+                    architecture   = [pscustomobject]@{ input_modalities = @('text'); output_modalities = @('text') }
+                }
+            )
+        }
+    }
+
+    try {
+        $scriptPath = Join-Path $PSScriptRoot '..' 'Update-ProviderModels.ps1'
+        $reportJson = & $scriptPath -Provider Gemini -ProviderApiKey test-key -TargetFile $target -UpdateFile | Out-String
+        $report = $reportJson.Trim() | ConvertFrom-Json
+        Assert-True ($report.fileUpdated -eq $true) 'file should be rewritten'
+
+        $written = Get-Content $target -Raw
+        $argon = [regex]::Match($written, 'Model = "gemini-4-argon"(?<body>.*?)(?=new AIModelCapabilities|\z)', 'Singleline')
+        $preview = [regex]::Match($written, 'Model = "gemini-2\.5-pro-preview"(?<body>.*?)(?=new AIModelCapabilities|\z)', 'Singleline')
+        Assert-True ($argon.Value -match 'Deprecated = true,') 'scheduled shutdown marks gemini-4-argon deprecated'
+        Assert-True ($argon.Value -match 'Created = new DateTime\(2026, 10, 13\),') 'official release date corrects stale seeded release metadata'
+        Assert-True ($preview.Value -match 'Deprecated = true,') 'dated-preview lifecycle row marks rolling gemini-2.5-pro-preview deprecated through its matching release date'
+        Assert-True (@($report.deprecatedModels) -contains 'gemini-4-argon') 'gemini-4-argon appears in deprecation report'
+        Assert-True (@($report.deprecatedModels) -contains 'gemini-2.5-pro-preview') 'gemini-2.5-pro-preview appears in deprecation report'
+    }
+    finally {
+        Remove-Item -Path 'function:Invoke-RestMethod' -Force -ErrorAction SilentlyContinue
+        Remove-Item -Path $tempDir -Recurse -Force -ErrorAction SilentlyContinue
+    }
+}
+
 # ---------------------------------------------------------------------------
 Write-Host ''
 Write-Host "Results: $($script:Pass) passed, $($script:Fail) failed"
