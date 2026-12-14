@@ -241,6 +241,7 @@ $ErrorActionPreference = 'Stop'
 # Entries-first (smarthopper-models/2) pricing parse/merge/format helpers.
 Import-Module (Join-Path $PSScriptRoot 'ProviderModelPricing.psm1') -Force -DisableNameChecking
 Import-Module (Join-Path $PSScriptRoot 'ProviderOfficialPricing.psm1') -Force -DisableNameChecking
+Import-Module (Join-Path $PSScriptRoot 'ProviderModelRisk.psm1') -Force -DisableNameChecking
 
 # ---------------------------------------------------------------------------
 # Interactive key prompting
@@ -1178,6 +1179,7 @@ if ($ValidateOnly) {
         unchangedModels    = @()
         fileUpdated        = $false
         validation          = $validation
+        risk               = (Get-ProviderModelRisk -Provider $Provider -ProviderApiQueried $false -FileUpdated $false -Validation $validation -NewModels @($strictNewModels) -DeprecatedModels @() -SourceModelCount $existingModels.Count)
     }
 
     Write-Output ($report | ConvertTo-Json -Depth 10)
@@ -2597,6 +2599,16 @@ if ($UpdateFile) {
 $openRouterModelNamesList  = @($openRouterModels | ForEach-Object { Get-ModelName $_.id } | Sort-Object)
 $providerApiModelNamesList = @($providerApiModelNames | Sort-Object)
 
+$risk = Get-ProviderModelRisk `
+    -Provider $Provider `
+    -ProviderApiQueried $providerApiQueried `
+    -FileUpdated $fileUpdated `
+    -Validation $validation `
+    -NewModels @($newModels) `
+    -DeprecatedModels @($deprecatedModels) `
+    -SourceModelCount @($sourceModelNamesList).Count `
+    -InferredSpeechCapabilityModels @($inferredSpeechCapabilityModels)
+
 $report = [ordered]@{
     provider           = $Provider
     apiUrl             = $OpenRouterUrl
@@ -2612,6 +2624,7 @@ $report = [ordered]@{
     inferredSpeechCapabilityModels = @($inferredSpeechCapabilityModels | Sort-Object -Unique)
     fileUpdated                     = $fileUpdated
     validation                      = $validation
+    risk                           = $risk
 }
 
 Write-Output ($report | ConvertTo-Json -Depth 10)

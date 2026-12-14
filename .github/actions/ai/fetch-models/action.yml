@@ -48,6 +48,15 @@ outputs:
   report:
     description: 'Full JSON report emitted by Update-ProviderModels.ps1'
     value: ${{ steps.run.outputs.report }}
+  report_path:
+    description: 'Path to the durable machine-readable scan report JSON'
+    value: ${{ steps.run.outputs.report_path }}
+  risk_tier:
+    description: 'Machine-enforceable review risk tier: none, low, medium, or high'
+    value: ${{ steps.run.outputs.risk_tier }}
+  risk_reasons:
+    description: 'JSON array of human-readable reasons for the risk tier'
+    value: ${{ steps.run.outputs.risk_reasons }}
   changed:
     description: 'Whether the source file was modified'
     value: ${{ steps.run.outputs.changed }}
@@ -86,10 +95,27 @@ runs:
           # outcome. Try to parse it even on non-zero exit so we can surface the
           # validation details (the script also writes ::error:: annotations,
           # but exposing the structured report lets the caller decide what to do).
+          $reportText = if ($reportJson) { (($reportJson | ForEach-Object { [string]$_) -join "`n") } else { '{}' }
           $report = $null
           if ($reportJson) {
-            try { $report = $reportJson | ConvertFrom-Json } catch { $report = $null }
+            try { $report = $reportText | ConvertFrom-Json } catch { $report = $null }
           }
+
+          # Keep the exact machine-readable scan evidence outside the repository
+          # workspace so it can be uploaded as an artifact without ever becoming
+          # part of the generated source PR.
+          $reportDir = Join-Path $env:RUNNER_TEMP 'model-scan-reports'
+          New-Item -ItemType Directory -Path $reportDir -Force | Out-Null
+          $providerSafe = '${{ inputs.provider }}' -replace '[^A-Za-z0-9_.-]', '-'
+          $reportPath = Join-Path $reportDir "model-scan-$providerSafe.json"
+          [System.IO.File]::WriteAllText($reportPath, $reportText, [System.Text.UTF8Encoding]::new($false))
+          $riskTier = if ($report -and $report.risk -and $report.risk.tier) { [string]$report.risk.tier } else { 'high' }
+          $riskReasons = if ($report -and $report.risk -and $report.risk.reasons) { @($report.risk.reasons) } else { @('risk classification unavailable') }
+          $riskReasonsJson = (ConvertTo-Json -InputObject @($riskReasons) -Compress)
+
+          "report_path=$reportPath" >> $env:GITHUB_OUTPUT
+          "risk_tier=$riskTier" >> $env:GITHUB_OUTPUT
+          "risk_reasons=$riskReasonsJson" >> $env:GITHUB_OUTPUT
 
           if ($scriptExit -and $scriptExit -ne 0) {
             Write-Host "::error::Update-ProviderModels.ps1 exited with code $scriptExit"
@@ -137,5 +163,13 @@ runs:
           "count=0" >> $env:GITHUB_OUTPUT
           "models=[]" >> $env:GITHUB_OUTPUT
           "report={}" >> $env:GITHUB_OUTPUT
+          $reportDir = Join-Path $env:RUNNER_TEMP 'model-scan-reports'
+          New-Item -ItemType Directory -Path $reportDir -Force | Out-Null
+          $providerSafe = '${{ inputs.provider }}' -replace '[^A-Za-z0-9_.-]', '-'
+          $reportPath = Join-Path $reportDir "model-scan-$providerSafe.json"
+          [System.IO.File]::WriteAllText($reportPath, '{}', [System.Text.UTF8Encoding]::new($false))
+          "report_path=$reportPath" >> $env:GITHUB_OUTPUT
+          "risk_tier=high" >> $env:GITHUB_OUTPUT
+          "risk_reasons=[`"scan failed before a report was produced`"]" >> $env:GITHUB_OUTPUT
           exit 1
         }

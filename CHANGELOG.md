@@ -15,6 +15,7 @@ Many thanks to the following contributors to this release:
 
 ### Changed
 
+- Provider-model update automation now emits a machine-readable scan report artifact for every provider/target scan and classifies each generated update as `none`, `low`, `medium`, or `high` risk using validation status, lifecycle evidence, mass-change ratio, and heuristic-inference signals; the classification is shown in generated PR bodies and workflow summaries.
 - Provider-model seeding now prices models from official provider pricing pages (OpenAI, Gemini, Anthropic, DeepSeek, MistralAI), applied to native-provider seeds; the OpenRouter provider keeps OpenRouter canonical catalog rates, since OpenRouter is the provider of access there. Google Gemma models, which Google offers only free of charge, are now seeded with explicit zero rates instead of fluctuating aggregator rates, and batch pricing uses the providers' documented batch rates or discounts.
 - Compatibility documentation, release-note templates, Yak package requirements, and embedded assistant guidance now state support for Rhino 8 and Rhino 9.
 - Release archives are now labelled for Rhino 8 and 9, and stable-release Yak publishing uploads matching `rh8` and `rh9` distributions for Windows and macOS so Package Manager can offer SmartHopper in both Rhino generations.
