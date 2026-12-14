@@ -4,6 +4,36 @@ SmartHopper is an open-source AI plugin for Grasshopper 3D (Rhino 8 and 9) that 
 
 > **Full user and developer documentation:** Visit **[docs.smarthopper.xyz](https://docs.smarthopper.xyz)** for step-by-step installation guides, provider setup walkthroughs, the visual Component Library, the AI Tools Library, and video tutorials.
 
+---
+
+## Metadata
+
+| Property | Value |
+| --- | --- |
+| **Source Code** | `src/SmartHopper.Components/`, `src/SmartHopper.Core/` |
+| **Since Version** | ? |
+| **Last Updated** | 2026-12-14 |
+| **Documentation Maintainer** | Devin AI |
+
+---
+
+## Why Read This?
+
+This page is the quickest orientation to SmartHopper's two working styles: conversational canvas assistance and composable AI components inside a Grasshopper definition.
+
+**You should read this if you:**
+
+- Are installing or trying SmartHopper for the first time
+- Want to choose between the assistant chat and wireable components
+- Need simple examples of common text, vision, numeric, and document workflows
+- Want links into the deeper component, provider, and architecture references
+
+---
+
+## End-User Guide
+
+SmartHopper supports two complementary workflows. Use the assistant when you want iterative help on the current canvas; use components when you want repeatable AI steps inside a parametric data flow.
+
 ## Two ways to work in SmartHopper
 
 ### 1. The Canvas Assistant & AI Chat
@@ -53,7 +83,19 @@ For simple single-step tasks, SmartHopper also provides one-step convenience com
 [File Path] ──► [File to AI] ──► [AI to Text] ──► [Panel]
 ```
 
-## In-repo reference links
+---
+
+## Architecture & Design
+
+The composable workflow is built from input adapters that produce a shared payload and output adapters that execute provider requests and decode typed results. The assistant uses the same provider, context, tool, and consent infrastructure while adding canvas-aware tools and reviewable mutations.
+
+Read the [Architecture overview](../Architecture.md) for the complete request flow, provider trust model, and extensibility boundaries.
+
+---
+
+## Developer Reference
+
+Use these in-repo references when implementing or troubleshooting components and providers:
 
 - [Components overview](../Components/index.md) — ribbon panels (`A. AI` through `K. Library`) and base class architecture
   - [Input components (`B. Input`)](../Components/Input/index.md)
