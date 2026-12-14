@@ -12,8 +12,10 @@
 
     Existing and newly discovered models are merged under that priority order.
     Models absent from the authoritative live catalog are marked Deprecated = true.
-    Streaming support is emitted only when machine-readable provider evidence
-    exists; it is not guessed.
+    Gemini additionally overlays Google's official deprecation schedule so
+    rerouted, shut-down, or soon-retiring models are marked deprecated and
+    official release dates are corrected. Streaming support is emitted only
+    when machine-readable provider evidence exists; it is not guessed.
 
 .PARAMETER Provider
     Provider name matching the folder under src/SmartHopper.Providers.<Provider>,
@@ -177,6 +179,9 @@ BEHAVIOUR
     A model is marked Deprecated = true when:
       - It is absent from OpenRouter (and from the provider API if queried).
       - Its expiration_date on OpenRouter is closer than one year from now.
+      - For Gemini, Google's official deprecation schedule shows a shutdown
+        date closer than one year from now, or an N/A shutdown date because
+        the endpoint already reroutes to a replacement model.
 
   Validation rules
     - A model that is Deprecated must NOT be marked Default = true.
@@ -309,6 +314,117 @@ $ProviderApis = @{
     'DeepSeek'   = @{ Url = 'https://api.deepseek.com/v1/models';   Headers = { param($k) @{ Authorization = "Bearer $k" } } }
     'Anthropic'  = @{ Url = 'https://api.anthropic.com/v1/models';  Headers = { param($k) @{ 'x-api-key' = $k; 'anthropic-version' = '2023-06-01' } } }
     'Gemini'     = @{ Url = 'https://generativelanguage.googleapis.com/v1beta/models'; Headers = { param($k) @{ 'x-goog-api-key' = $k } } }
+}
+
+# ---------------------------------------------------------------------------
+# Gemini official lifecycle helpers
+#
+# Google's model catalog API exposes live availability, but not the deprecation
+# schedule. The deprecations page is published as agent-readable markdown; use
+# it as the authoritative lifecycle overlay for deprecation/rerouting state.
+# ---------------------------------------------------------------------------
+$GeminiLifecycleUrl = 'https://ai.google.dev/gemini-api/docs/deprecations.md'
+
+function ConvertFrom-GeminiLifecycleDate {
+    param([string] $Text)
+
+    if ([string]::IsNullOrWhiteSpace($Text)) { return $null }
+    if ($Text -match '^(?i)(N/A|No shutdown date announced)\s*$') { return $null }
+
+    $culture = [System.Globalization.CultureInfo]::GetCultureInfo('en-US')
+    $styles = [System.Globalization.DateTimeStyles]::None
+    $result = [DateTime]::MinValue
+    if ([DateTime]::TryParseExact($Text.Trim(), 'MMMM d, yyyy', $culture, $styles, [ref]$result)) {
+        return $result
+    }
+
+    return $null
+}
+
+function ConvertFrom-GeminiLifecycleMarkdown {
+    param([string] $Markdown)
+
+    $rows = @{}
+    if ([string]::IsNullOrWhiteSpace($Markdown)) { return $rows }
+
+    $inTable = $false
+    $lines = $Markdown -split "\r?\n"
+    for ($i = 0; $i -lt $lines.Count; $i++) {
+        if ($lines[$i] -match '\{%\s*table') { $inTable = $true; continue }
+        if ($lines[$i] -match '\{%\s*/table') { $inTable = $false; continue }
+        if (-not $inTable) { continue }
+
+        $modelMatch = [regex]::Match($lines[$i], '^\s*\* `([^`]+)`\s*$')
+        if (-not $modelMatch.Success -or $i + 3 -ge $lines.Count) { continue }
+
+        $values = @()
+        $valid = $true
+        for ($j = 1; $j -le 3; $j++) {
+            $valueMatch = [regex]::Match($lines[$i + $j], '^\s*\*\s*(.*?)\s*$')
+            if (-not $valueMatch.Success) { $valid = $false; break }
+            $values += $valueMatch.Groups[1].Value
+        }
+        if (-not $valid) { continue }
+
+        $model = $modelMatch.Groups[1].Value
+        $rows[$model] = [pscustomobject]@{
+            Model          = $model
+            ReleaseDate    = ConvertFrom-GeminiLifecycleDate $values[0]
+            ShutdownDate   = ConvertFrom-GeminiLifecycleDate $values[1]
+            ShutdownText   = $values[1]
+            Replacement    = $values[2]
+        }
+    }
+
+    return $rows
+}
+
+function Test-GeminiLifecycleDeprecated {
+    param($LifecycleRow)
+
+    if ($null -eq $LifecycleRow) { return $false }
+
+    # "N/A" in Google's schedule means the old endpoint is already rerouting to
+    # its replacement even though it is not being shut down. Keeping it selectable
+    # as a current model would misreport the model actually serving the request.
+    if ([string]::Equals([string]$LifecycleRow.ShutdownText, 'N/A', 'OrdinalIgnoreCase')) { return $true }
+
+    return ($null -ne $LifecycleRow.ShutdownDate -and $LifecycleRow.ShutdownDate -le $OneYearFromNow)
+}
+
+function Resolve-GeminiLifecycleRow {
+    param($Model, $LifecycleRows)
+
+    if ($null -eq $LifecycleRows -or $LifecycleRows.Count -eq 0) { return $null }
+
+    $candidates = [System.Collections.Generic.List[string]]::new()
+    [void]$candidates.Add([string]$Model.Model)
+    foreach ($alias in @($Model.Aliases)) {
+        if (-not [string]::IsNullOrWhiteSpace($alias)) {
+            $aliasBase = ([string]$alias) -replace ':batch$', ''
+            [void]$candidates.Add($aliasBase)
+        }
+    }
+
+    foreach ($candidate in $candidates) {
+        if ($LifecycleRows.ContainsKey($candidate)) { return $LifecycleRows[$candidate] }
+    }
+
+    # OpenRouter uses rolling ids such as gemini-2.5-pro-preview while Google's
+    # lifecycle table lists the immutable dated release (gemini-2.5-pro-preview-06-05).
+    # Match those only when the seeded release date exactly matches the official
+    # release date, preventing a rolling id from inheriting the wrong generation.
+    if ($Model.Created -is [DateTime] -and $Model.Created -ne [DateTime]::MinValue) {
+        $prefix = [string]$Model.Model + '-'
+        $matches = @($LifecycleRows.Values | Where-Object {
+            ([string]$_.Model).StartsWith($prefix, [System.StringComparison]::OrdinalIgnoreCase) -and
+            $null -ne $_.ReleaseDate -and
+            $_.ReleaseDate.Date -eq $Model.Created.Date
+        })
+        if ($matches.Count -eq 1) { return $matches[0] }
+    }
+
+    return $null
 }
 
 # ---------------------------------------------------------------------------
@@ -2149,6 +2265,42 @@ foreach ($kvp in $mergedModels.GetEnumerator()) {
             }
         }
         if (-not $stillListed) { $kvp.Value.Deprecated = 'true' }
+    }
+}
+
+# ---------------------------------------------------------------------------
+# Gemini official lifecycle overlay.
+#
+# Google's catalog API can still list models whose endpoints are deprecated,
+# shut down, or transparently rerouted. Overlay the official deprecation schedule
+# after availability-based deprecation so those models do not remain eligible
+# for automatic selection.
+# ---------------------------------------------------------------------------
+if ($Provider -eq 'Gemini' -and -not $ValidateOnly) {
+    try {
+        $lifecycleMarkdown = Invoke-RestMethod -Uri $GeminiLifecycleUrl -Headers @{ Accept = 'text/markdown' } -Method GET -TimeoutSec 60
+        $lifecycleRows = ConvertFrom-GeminiLifecycleMarkdown ([string]$lifecycleMarkdown)
+        if ($lifecycleRows.Count -eq 0) {
+            Write-Host "[$Provider] WARNING: Gemini official lifecycle page returned no parseable rows; availability-based deprecation only applies."
+        }
+        else {
+            foreach ($model in $mergedModels.Values) {
+                $lifecycleRow = Resolve-GeminiLifecycleRow $model $lifecycleRows
+                if ($null -eq $lifecycleRow) { continue }
+
+                if ($null -ne $lifecycleRow.ReleaseDate -and
+                    (-not ($model.Created -is [DateTime]) -or $model.Created.Date -ne $lifecycleRow.ReleaseDate.Date)) {
+                    $model | Add-Member -NotePropertyName 'Created' -NotePropertyValue $lifecycleRow.ReleaseDate -Force
+                }
+
+                if (Test-GeminiLifecycleDeprecated $lifecycleRow) {
+                    $model.Deprecated = 'true'
+                }
+            }
+        }
+    }
+    catch {
+        Write-Host "[$Provider] WARNING: Gemini official lifecycle retrieval failed ($($_.Exception.Message)); availability-based deprecation only applies."
     }
 }
 
