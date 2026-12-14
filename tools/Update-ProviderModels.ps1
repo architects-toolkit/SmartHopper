@@ -2006,57 +2006,16 @@ foreach ($m in $mergedModels.Values) {
 # :batch/:tee variants. Models the provider offers only free of charge (e.g.
 # Google Gemma) carry explicit zero rates.
 # ---------------------------------------------------------------------------
-# For the OpenRouter aggregator provider, upstream official pricing applies to
-# vendored models whose vendor has an official parser (owner decision
-# 2026-12-14: pricing source policy is official provider pricing). Models of
-# vendors without a parser keep OpenRouter canonical catalog rates.
-$openRouterVendorMap = @{
-    'google'    = 'Gemini'
-    'openai'    = 'OpenAI'
-    'anthropic' = 'Anthropic'
-    'deepseek'  = 'DeepSeek'
-    'mistralai' = 'MistralAI'
-}
-$officialPricing = @{}
 if ($Provider -in @('OpenAI', 'Gemini', 'Anthropic', 'DeepSeek', 'MistralAI')) {
+    $officialPricing = @{}
     try {
         $officialPricing = Get-OfficialProviderPricing -Provider $Provider -ModelIds @($mergedModels.Keys)
     }
     catch {
         Write-Host "[$Provider] WARNING: official pricing retrieval failed ($($_.Exception.Message)) — OpenRouter fallback pricing applies."
     }
-}
-elseif ($isOpenRouterProvider) {
-    $bareIdsByVendor = @{}
-    foreach ($m in $mergedModels.Values) {
-        $mid = [string]$m.Model
-        $slash = $mid.IndexOf('/')
-        if ($slash -le 0) { continue }
-        $vendor = $mid.Substring(0, $slash).ToLowerInvariant()
-        if (-not $openRouterVendorMap.ContainsKey($vendor)) { continue }
-        $bare = $mid.Substring($slash + 1)
-        if (-not $bareIdsByVendor.ContainsKey($vendor)) { $bareIdsByVendor[$vendor] = [System.Collections.Generic.List[string]]::new() }
-        [void]$bareIdsByVendor[$vendor].Add($bare)
-    }
-    foreach ($vendor in $bareIdsByVendor.Keys) {
-        $vendorProvider = $openRouterVendorMap[$vendor]
-        try {
-            $vendorPricing = Get-OfficialProviderPricing -Provider $vendorProvider -ModelIds @($bareIdsByVendor[$vendor])
-            foreach ($bk in $vendorPricing.Keys) {
-                # Key by the full vendored id so the shared application loop below matches.
-                $officialPricing["$vendor/$bk"] = $vendorPricing[$bk]
-                # Also key bare: vendored ids in mergedModels already carry the
-                # prefix, but aliases inside the application loop are bare or
-                # vendored depending on provenance.
-                if (-not $officialPricing.ContainsKey($bk)) { $officialPricing[$bk] = $vendorPricing[$bk] }
-            }
-        }
-        catch {
-            Write-Host "[$Provider] WARNING: official pricing retrieval failed for vendor '$vendor' ($($_.Exception.Message)) — OpenRouter fallback pricing applies."
-        }
-    }
-}
-if ($officialPricing.Count -gt 0) {
+
+    if ($officialPricing.Count -gt 0) {
         $appliedOfficial = 0
         foreach ($m in $mergedModels.Values) {
             # Match the official entry by canonical id first, then aliases
@@ -2089,6 +2048,7 @@ if ($officialPricing.Count -gt 0) {
             $appliedOfficial++
         }
         Write-Host "[$Provider] Official provider pricing applied to $appliedOfficial model(s) (OpenRouter fallback for the rest)."
+    }
 }
 
 # ---------------------------------------------------------------------------
