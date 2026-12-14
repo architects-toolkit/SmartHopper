@@ -1,0 +1,64 @@
+name: Enable generated PR auto-merge
+
+description: 'Approves and enables rebase auto-merge for a generated PR only when its changed file list exactly matches an expected generated-only file set.'
+
+inputs:
+  pr-number:
+    description: 'Pull request number to approve and auto-merge'
+    required: true
+  expected-paths:
+    description: 'Newline-separated exact file paths allowed in the generated diff'
+    required: true
+  automation-token:
+    description: 'Optional dedicated token used for the machine approval and merge operation'
+    required: false
+  fallback-token:
+    description: 'Fallback token, normally secrets.GITHUB_TOKEN'
+    required: true
+  approval-body:
+    description: 'Review body used when the dedicated automation token approves the PR'
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: Enable guarded rebase auto-merge
+      shell: bash
+      env:
+        PR_NUMBER: ${{ inputs.pr-number }}
+        EXPECTED_PATHS: ${{ inputs.expected-paths }}
+        AUTOMATION_TOKEN: ${{ inputs.automation-token }}
+        FALLBACK_TOKEN: ${{ inputs.fallback-token }}
+        APPROVAL_BODY: ${{ inputs.approval-body }}
+      run: |
+        set -uo pipefail
+
+        token="${AUTOMATION_TOKEN:-$FALLBACK_TOKEN}"
+        export GH_TOKEN="$token"
+
+        actual_paths="$(gh pr view "$PR_NUMBER" --json files --jq '.files | map(.path) | sort | join("\n")' 2>/dev/null || true)"
+        expected_paths="$(printf '%s\n' "$EXPECTED_PATHS" | sed '/^[[:space:]]*$/d' | sort)"
+        if [ -z "$actual_paths" ] || [ "$actual_paths" != "$expected_paths" ]; then
+          echo "::warning::PR #$PR_NUMBER is not a strict generated-only diff for the expected path set. Auto-merge was not enabled. Actual paths: ${actual_paths:-<unavailable>}"
+          exit 0
+        fi
+
+        approved_count="$(gh api "repos/{owner}/{repo}/pulls/$PR_NUMBER/reviews" --jq '[.[] | select(.state == "APPROVED")] | length' 2>/dev/null || echo 0)"
+        if [ "$approved_count" = "0" ] && [ -n "${AUTOMATION_TOKEN:-}" ]; then
+          if ! GH_TOKEN="$AUTOMATION_TOKEN" gh pr review "$PR_NUMBER" --approve --body "$APPROVAL_BODY"; then
+            echo "::warning::Automation approval failed; the token may be expired or lack pull-request write permission."
+          fi
+        elif [ "$approved_count" = "0" ]; then
+          echo "::notice::No dedicated automation token is configured; auto-merge may remain blocked by branch-protection review requirements."
+        else
+          echo "PR #$PR_NUMBER already has $approved_count approving review(s)"
+        fi
+
+        auto_merge_enabled="$(gh pr view "$PR_NUMBER" --json autoMergeRequest --jq '.autoMergeRequest != null' 2>/dev/null || echo false)"
+        if [ "$auto_merge_enabled" = "true" ]; then
+          echo "Rebase auto-merge is already enabled for PR #$PR_NUMBER"
+        elif gh pr merge "$PR_NUMBER" --auto --rebase; then
+          echo "Enabled rebase auto-merge for PR #$PR_NUMBER"
+        else
+          echo "::warning::Could not enable rebase auto-merge for PR #$PR_NUMBER. Check that repository auto-merge is enabled and the token has pull-request/contents write permission."
+        fi

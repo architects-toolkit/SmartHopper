@@ -276,9 +276,9 @@ from it, revert the offending change there, and ship a new patch release.
 | `chore-update-contributors.yml` | pushes on protected lines | Updates release contributors. |
 | `chore-update-copyright-year.yml` | schedule / manual | Updates copyright years and opens a PR. |
 | `chore-update-ghjson-spec-docs.yml` | pushes and pull requests on protected lines | Updates GhJSON documentation. |
-| `chore-update-model-verification-template.yml` | provider-model pushes / manual | Updates the model-verification issue template. |
-| `chore-update-provider-models-on-push.yml` | provider-model pushes on `main` | Updates the `DEV.md` provider model table. |
-| `chore-update-provider-models.yml` | schedule / manual | Retrieves provider model data, uploads the exact machine-readable scan report as evidence, classifies risk, and proposes changes to `main` and active `release/X.Y` lines; provider/target combinations are skipped when the provider seed does not exist on that branch. |
+| `chore-update-model-verification-template.yml` | provider-model pushes / manual | Updates the model-verification issue template; strict generated-only template diffs can machine-approve and rebase-auto-merge. |
+| `chore-update-provider-models-on-push.yml` | provider-model pushes on `main` | Updates the `DEV.md` provider model table; strict generated-only documentation diffs can machine-approve and rebase-auto-merge. |
+| `chore-update-provider-models.yml` | schedule / manual | Retrieves provider model data daily, uploads exact machine-readable scan evidence, classifies risk, closes superseded no-op PRs, proposes changes to protected lines, skips provider/target combinations whose seed does not exist on that branch, and can opt into low-risk machine approval plus rebase auto-merge. |
 | `chore-version-sync.yml` | source pushes on protected lines | Refreshes development-version dates and badges. |
 | `ci-dotnet-tests.yml` | push, pull request, merge queue | Builds and tests the solution. |
 | `github-issue-label-by-content.yml` | issue events | Applies labels from issue content. |

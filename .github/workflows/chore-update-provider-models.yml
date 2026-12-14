@@ -11,17 +11,19 @@ name: 🔄 Update Provider Models
 # Auto-inserts new models with capabilities mapped from OpenRouter metadata
 # (architecture.modalities, supported_parameters, context_length), marks models
 # with expiration_date < 1 year as deprecated, flags disappeared models, and
-# overlays Google's official deprecation schedule for Gemini lifecycle state.
+# overlays Google's official deprecation schedule for Gemini lifecycle state. Each scan
+# emits machine-readable evidence, classifies review risk, closes superseded no-op PRs,
+# and can opt into guarded low-risk machine approval plus rebase auto-merge.
 #
 # Provider updates are proposed to main and each active stabilization line.
 #
 # Triggers:
 #   - workflow_dispatch: manual run with optional provider filter
-#   - schedule: every Sunday 5:00 UTC
+#   - schedule: daily 04:30 UTC
 
 on:
   schedule:
-    - cron: '0 5 * * 0'
+    - cron: '30 4 * * *'
   workflow_dispatch:
     inputs:
       provider_filter:
@@ -407,7 +409,7 @@ jobs:
           MODEL_COUNT: ${{ steps.models.outputs.count }}
 
       - name: Compute PR branch name
-        if: (steps.check.outputs.skipped == 'false' && steps.target.outputs.present == 'true') && steps.models.outputs.changed == 'true'
+        if: (steps.check.outputs.skipped == 'false' && steps.target.outputs.present == 'true') && steps.models.outputs.success == 'true'
         id: branch-name
         shell: bash
         run: |
@@ -417,6 +419,22 @@ jobs:
           safe_base="${base//\//-}"
           echo "pr-branch=chore/update-models-${provider}-${safe_base}" >> "$GITHUB_OUTPUT"
 
+      - name: Close superseded generated PR when no changes remain
+        if: (steps.check.outputs.skipped == 'false' && steps.target.outputs.present == 'true') && steps.models.outputs.success == 'true' && steps.models.outputs.changed == 'false'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          branch="${{ steps.branch-name.outputs.pr-branch }}"
+          pr_number="$(gh pr list --state open --head "$branch" --json number --jq '.[0].number // empty')"
+          if [ -n "$pr_number" ]; then
+            gh pr close "$pr_number" --comment "Superseded: the latest provider-model scan produced no remaining source changes for this branch. A future scan will regenerate the branch and reopen/update the PR when the seed changes again."
+            echo "Closed stale generated PR #$pr_number for $branch"
+          else
+            echo "No open generated PR for $branch"
+          fi
+
       - name: Rebase PR branch onto latest ${{ matrix.target.branch }}
         if: (steps.check.outputs.skipped == 'false' && steps.target.outputs.present == 'true') && steps.models.outputs.changed == 'true'
         uses: ./.github/actions/utils/rebase-onto-base
@@ -425,6 +443,28 @@ jobs:
           token: ${{ secrets.GITHUB_TOKEN }}
           bot-name: ${{ vars.SMARTHOPPER_BOT_NAME }}
           bot-email: ${{ vars.SMARTHOPPER_BOT_EMAIL }}
+
+      - name: Ensure model-risk labels exist
+        if: (steps.check.outputs.skipped == 'false' && steps.target.outputs.present == 'true') && steps.models.outputs.changed == 'true'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          ensure_label() {
+            local name="$1" color="$2" description="$3"
+            for attempt in 1 2 3; do
+              if gh label create "$name" --color "$color" --description "$description" --force; then
+                return 0
+              fi
+              sleep 1
+            done
+            echo "::error::could not create or update label '$name'"
+            return 1
+          }
+          ensure_label 'risk: low' 0E8A16 'Machine-classified low-risk generated model update'
+          ensure_label 'risk: medium' FBCA04 'Machine-classified medium-risk generated model update'
+          ensure_label 'risk: high' D73A4A 'Machine-classified high-risk generated model update'
 
       - name: Create Pull Request
         if: (steps.check.outputs.skipped == 'false' && steps.target.outputs.present == 'true') && steps.models.outputs.changed == 'true'
@@ -440,6 +480,7 @@ jobs:
           delete-branch: true
           labels: |
             automated
+            risk: ${{ steps.models.outputs.risk_tier }}
 
       - name: Assign PR to Milestone
         if: (steps.check.outputs.skipped == 'false' && steps.target.outputs.present == 'true') && steps.models.outputs.changed == 'true' && steps.create-pr.outputs.pull-request-number != ''
@@ -457,6 +498,16 @@ jobs:
           pr-number: ${{ steps.create-pr.outputs.pull-request-number }}
           base-ref: ${{ matrix.target.branch }}
           pr-title: "chore(models): auto-add new and deprecate stale ${{ matrix.provider }} models"
+
+      - name: Enable low-risk rebase auto-merge
+        if: (steps.check.outputs.skipped == 'false' && steps.target.outputs.present == 'true') && steps.models.outputs.changed == 'true' && steps.create-pr.outputs.pull-request-number != '' && steps.models.outputs.risk_tier == 'low'
+        uses: ./.github/actions/automation/enable-generated-pr-automerge
+        with:
+          pr-number: ${{ steps.create-pr.outputs.pull-request-number }}
+          expected-paths: src/SmartHopper.Providers.${{ matrix.provider }}/${{ matrix.provider }}ProviderModels.cs
+          automation-token: ${{ secrets.MODEL_AUTOMATION_TOKEN }}
+          fallback-token: ${{ secrets.GITHUB_TOKEN }}
+          approval-body: "Automated low-risk approval: the machine-readable scan report classified this generated update as low risk (validation clean, no mass lifecycle change, and provider-native lifecycle evidence present where required). Evidence artifact: model-scan-evidence-${{ matrix.provider }}-${{ matrix.target.safe }}."
 
       - name: Label PR on failure
         if: failure() && steps.create-pr.outputs.pull-request-number != ''
