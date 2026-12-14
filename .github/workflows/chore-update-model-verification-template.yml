@@ -119,6 +119,16 @@ jobs:
           base-ref: main
           pr-title: "chore(templates): sync model-verification template with ProviderModels"
 
+      - name: Enable generated template auto-merge
+        if: steps.update.outputs.changed == 'true' && steps.create-pr.outputs.pull-request-number != ''
+        uses: ./.github/actions/automation/enable-generated-pr-automerge
+        with:
+          pr-number: ${{ steps.create-pr.outputs.pull-request-number }}
+          expected-paths: .github/ISSUE_TEMPLATE/model-verification.yml
+          automation-token: ${{ secrets.MODEL_AUTOMATION_TOKEN }}
+          fallback-token: ${{ secrets.GITHUB_TOKEN }}
+          approval-body: 'Automated generated-template approval: this PR is a strict model-verification-template-only regeneration from the checked-in provider model seeds.'
+
       - name: Label PR on failure
         if: failure() && steps.create-pr.outputs.pull-request-number != ''
         uses: actions/github-script@v9

@@ -81,6 +81,7 @@ jobs:
 
       - name: Create Pull Request
         if: github.event_name == 'push' && steps.update.outputs.changed == 'true'
+        id: create-pr
         uses: peter-evans/create-pull-request@v8
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
@@ -98,3 +99,23 @@ jobs:
           labels: |
             automated
             documentation
+
+      - name: Dispatch required PR checks
+        if: github.event_name == 'push' && steps.update.outputs.changed == 'true' && steps.create-pr.outputs.pull-request-number != ''
+        uses: ./.github/actions/dispatch-required-pr-checks
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          ref: chore/update-provider-models-${{ steps.slug.outputs.value }}
+          pr-number: ${{ steps.create-pr.outputs.pull-request-number }}
+          base-ref: ${{ github.ref_name }}
+          pr-title: "docs: sync provider model summary (${{ github.ref_name }})"
+
+      - name: Enable generated documentation auto-merge
+        if: github.event_name == 'push' && steps.update.outputs.changed == 'true' && steps.create-pr.outputs.pull-request-number != ''
+        uses: ./.github/actions/automation/enable-generated-pr-automerge
+        with:
+          pr-number: ${{ steps.create-pr.outputs.pull-request-number }}
+          expected-paths: DEV.md
+          automation-token: ${{ secrets.MODEL_AUTOMATION_TOKEN }}
+          fallback-token: ${{ secrets.GITHUB_TOKEN }}
+          approval-body: 'Automated generated-documentation approval: this PR is a strict DEV.md-only regeneration from the checked-in provider model seeds.'

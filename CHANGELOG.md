@@ -19,6 +19,8 @@ Many thanks to the following contributors to this release:
 
 ### Changed
 
+- Generated follow-up documentation and model-verification template PRs now use the same guarded low-friction path: they approve and rebase-auto-merge only when the PR diff exactly matches their expected generated file, keeping unexpected content under manual review.
+- Provider-model update automation now scans daily, closes superseded generated PRs when a rescan becomes a no-op, labels generated PRs by machine risk tier, and can opt into low-risk machine approval plus rebase auto-merge when a dedicated automation token is configured; medium/high-risk updates remain manual-review gates.
 - Provider-model update automation now emits a machine-readable scan report artifact for every applicable provider/target scan, skips target branches that do not contain that provider seed, and classifies each generated update as `none`, `low`, `medium`, or `high` risk using validation status, lifecycle evidence, mass-change ratio, and heuristic-inference signals; the classification is shown in generated PR bodies and workflow summaries.
 - Provider-model seeding now prices models from official provider pricing pages (OpenAI, Gemini, Anthropic, DeepSeek, MistralAI), applied to native-provider seeds; the OpenRouter provider keeps OpenRouter canonical catalog rates, since OpenRouter is the provider of access there. Google Gemma models, which Google offers only free of charge, are now seeded with explicit zero rates instead of fluctuating aggregator rates, and batch pricing uses the providers' documented batch rates or discounts.
 - Compatibility documentation, release-note templates, Yak package requirements, and embedded assistant guidance now state support for Rhino 8 and Rhino 9.
