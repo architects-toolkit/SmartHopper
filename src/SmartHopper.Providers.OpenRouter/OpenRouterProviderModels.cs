@@ -1671,7 +1671,7 @@ namespace SmartHopper.Providers.OpenRouter
                     {
                         Entries =
                         {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.0000010m),
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.000001m),
                             new AIPriceEntry("text_output", AIPriceUnit.Token, 0.000005m),
                             new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.00000005m),
                             new AIPriceEntry("cache_write", AIPriceUnit.Token, 0.00000125m),
@@ -1741,7 +1741,7 @@ namespace SmartHopper.Providers.OpenRouter
                     {
                         Entries =
                         {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.0000010m),
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.000001m),
                             new AIPriceEntry("text_output", AIPriceUnit.Token, 0.000005m),
                             new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.00000005m),
                             new AIPriceEntry("cache_write", AIPriceUnit.Token, 0.00000125m),
@@ -1846,9 +1846,9 @@ namespace SmartHopper.Providers.OpenRouter
                     {
                         Entries =
                         {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.0000010m),
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.000001m),
                             new AIPriceEntry("text_output", AIPriceUnit.Token, 0.000005m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.00000010m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.0000001m),
                             new AIPriceEntry("cache_write", AIPriceUnit.Token, 0.00000125m),
                             new AIPriceEntry("tool:web_search", AIPriceUnit.Invocation, 0.01m),
                         },
@@ -2053,7 +2053,7 @@ namespace SmartHopper.Providers.OpenRouter
                         {
                             new AIPriceEntry("text_input", AIPriceUnit.Token, 0.000002m),
                             new AIPriceEntry("text_output", AIPriceUnit.Token, 0.00001m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.00000010m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.0000001m),
                             new AIPriceEntry("cache_write", AIPriceUnit.Token, 0.0000025m),
                             new AIPriceEntry("tool:web_search", AIPriceUnit.Invocation, 0.01m),
                         },
@@ -2338,9 +2338,9 @@ namespace SmartHopper.Providers.OpenRouter
                     {
                         Entries =
                         {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.0000040m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.000020m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.00000020m),
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.000004m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.00002m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.0000002m),
                             new AIPriceEntry("cache_write", AIPriceUnit.Token, 0.000005m),
                             new AIPriceEntry("tool:web_search", AIPriceUnit.Invocation, 0.01m),
                         },
@@ -2373,9 +2373,9 @@ namespace SmartHopper.Providers.OpenRouter
                     {
                         Entries =
                         {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.0000040m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.000020m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.00000020m),
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.000004m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.00002m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.0000002m),
                             new AIPriceEntry("cache_write", AIPriceUnit.Token, 0.000005m),
                             new AIPriceEntry("tool:web_search", AIPriceUnit.Invocation, 0.01m),
                         },
@@ -2421,7 +2421,7 @@ namespace SmartHopper.Providers.OpenRouter
                 new AIModelCapabilities
                 {
                     Provider = provider,
-                    Model = "anthropic/claude-mythos-5.2",
+                    Model = "anthropic/claude-fable-5.2",
                     Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
                     SupportsBatch = true,
                     Verified = false,
@@ -2445,16 +2445,18 @@ namespace SmartHopper.Providers.OpenRouter
                         {
                             new AIPriceEntry("text_input", AIPriceUnit.Token, 0.000004m),
                             new AIPriceEntry("text_output", AIPriceUnit.Token, 0.00002m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.00000010m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.0000001m),
                             new AIPriceEntry("cache_write", AIPriceUnit.Token, 0.000005m),
+                            new AIPriceEntry("tool:web_search", AIPriceUnit.Invocation, 0.01m),
                         },
                     },
+                    Aliases = new List<string> { "anthropic/claude-fable-5.2:batch" },
                 },
 
                 new AIModelCapabilities
                 {
                     Provider = provider,
-                    Model = "anthropic/claude-fable-5.2",
+                    Model = "anthropic/claude-mythos-5.2",
                     Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
                     SupportsBatch = true,
                     Verified = false,
@@ -2480,10 +2482,8 @@ namespace SmartHopper.Providers.OpenRouter
                             new AIPriceEntry("text_output", AIPriceUnit.Token, 0.00002m),
                             new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.00000010m),
                             new AIPriceEntry("cache_write", AIPriceUnit.Token, 0.000005m),
-                            new AIPriceEntry("tool:web_search", AIPriceUnit.Invocation, 0.01m),
                         },
                     },
-                    Aliases = new List<string> { "anthropic/claude-fable-5.2:batch" },
                 },
 
                 new AIModelCapabilities
@@ -2772,9 +2772,9 @@ namespace SmartHopper.Providers.OpenRouter
                     {
                         Entries =
                         {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.0000003m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.0000012m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.000000006m),
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.00000006m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.00000018m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.000000015m),
                         },
                     },
                     BatchPricing = new AIModelPricing
@@ -2959,9 +2959,9 @@ namespace SmartHopper.Providers.OpenRouter
                     {
                         Entries =
                         {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.0000003m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.0000012m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.000000006m),
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.00000005m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.00000048m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.000000018m),
                         },
                     },
                     BatchPricing = new AIModelPricing
@@ -3078,9 +3078,9 @@ namespace SmartHopper.Providers.OpenRouter
                     {
                         Entries =
                         {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.0000003m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.0000012m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.000000006m),
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.0000002156m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.0000006468m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.00000000686m),
                         },
                     },
                     BatchPricing = new AIModelPricing
@@ -3358,9 +3358,9 @@ namespace SmartHopper.Providers.OpenRouter
                     {
                         Entries =
                         {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.00000132m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.00000396m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.000000044m),
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.00000055m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.000002m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.0000003m),
                         },
                     },
                     BatchPricing = new AIModelPricing
@@ -3744,12 +3744,12 @@ namespace SmartHopper.Providers.OpenRouter
                     {
                         Entries =
                         {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.00000075m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.00000375m),
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.000000825m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.000004125m),
                             new AIPriceEntry("image_input", AIPriceUnit.Token, 0.000000825m),
                             new AIPriceEntry("audio_input", AIPriceUnit.Token, 0.000000825m),
                             new AIPriceEntry("audio_cache_read", AIPriceUnit.Token, 0.0000000825m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.000000075m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.0000000825m),
                             new AIPriceEntry("cache_write", AIPriceUnit.Token, 0.0000000416666666666667m),
                             new AIPriceEntry("internal_reasoning", AIPriceUnit.Token, 0.000004125m),
                             new AIPriceEntry("tool:web_search", AIPriceUnit.Invocation, 0.014m),
@@ -4038,7 +4038,7 @@ namespace SmartHopper.Providers.OpenRouter
                         {
                             new AIPriceEntry("text_input", AIPriceUnit.Token, 0.000001m),
                             new AIPriceEntry("text_output", AIPriceUnit.Token, 0.000005m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.00000010m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.0000001m),
                             new AIPriceEntry("cache_write", AIPriceUnit.Token, 0.00000125m),
                             new AIPriceEntry("tool:web_search", AIPriceUnit.Invocation, 0.01m),
                         },
@@ -4280,10 +4280,10 @@ namespace SmartHopper.Providers.OpenRouter
                     {
                         Entries =
                         {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.000005m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.00003m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.0000005m),
-                            new AIPriceEntry("cache_write", AIPriceUnit.Token, 0.00000625m),
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.0000055m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.000033m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.00000055m),
+                            new AIPriceEntry("cache_write", AIPriceUnit.Token, 0.000006875m),
                             new AIPriceEntry("tool:web_search", AIPriceUnit.Invocation, 0.01m),
                         },
                     },
@@ -4673,9 +4673,9 @@ namespace SmartHopper.Providers.OpenRouter
                     {
                         Entries =
                         {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0m),
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.000000032m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.000000117m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.00000000864m),
                         },
                     },
                 },
@@ -4695,9 +4695,9 @@ namespace SmartHopper.Providers.OpenRouter
                     {
                         Entries =
                         {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.0000003m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.0000012m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.000000006m),
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.00000009m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.00000018m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.000000018m),
                         },
                     },
                 },
@@ -4717,9 +4717,9 @@ namespace SmartHopper.Providers.OpenRouter
                     {
                         Entries =
                         {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0m),
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.00000009m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.00000027m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.000000045m),
                         },
                     },
                 },
@@ -4738,9 +4738,9 @@ namespace SmartHopper.Providers.OpenRouter
                     {
                         Entries =
                         {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0m),
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.000000096m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.000000296m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.00000005664m),
                         },
                     },
                 },
@@ -4760,8 +4760,8 @@ namespace SmartHopper.Providers.OpenRouter
                     {
                         Entries =
                         {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0m),
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.0000002m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.0000004m),
                             new AIPriceEntry("cache_read", AIPriceUnit.Token, 0m),
                         },
                     },
@@ -5059,9 +5059,9 @@ namespace SmartHopper.Providers.OpenRouter
                     {
                         Entries =
                         {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.00000132m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.00000396m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.000000044m),
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.000000865394m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.0000015228m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.0000002m),
                         },
                     },
                 },
@@ -6303,7 +6303,6 @@ namespace SmartHopper.Providers.OpenRouter
                             new AIPriceEntry("audio_input", AIPriceUnit.Token, 0.0000005m),
                             new AIPriceEntry("internal_reasoning", AIPriceUnit.Token, 0.0000015m),
                             new AIPriceEntry("tool:web_search", AIPriceUnit.Invocation, 0.014m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.00000005m),
                         },
                     },
                     Aliases = new List<string> { "google/gemini-3-flash-preview:batch" },
@@ -6545,7 +6544,6 @@ namespace SmartHopper.Providers.OpenRouter
                             new AIPriceEntry("audio_input", AIPriceUnit.Token, 0.000001m),
                             new AIPriceEntry("internal_reasoning", AIPriceUnit.Token, 0.000006m),
                             new AIPriceEntry("tool:web_search", AIPriceUnit.Invocation, 0.014m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.0000002m),
                         },
                     },
                     Aliases = new List<string> { "google/gemini-3.1-pro-preview:batch" },
@@ -6985,7 +6983,7 @@ namespace SmartHopper.Providers.OpenRouter
                         {
                             new AIPriceEntry("text_input", AIPriceUnit.Token, 0.00000025m),
                             new AIPriceEntry("text_output", AIPriceUnit.Token, 0.000002m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.000000025m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.00000003m),
                             new AIPriceEntry("tool:web_search", AIPriceUnit.Invocation, 0.01m),
                         },
                     },
@@ -7143,7 +7141,7 @@ namespace SmartHopper.Providers.OpenRouter
                         {
                             new AIPriceEntry("text_input", AIPriceUnit.Token, 0.00000125m),
                             new AIPriceEntry("text_output", AIPriceUnit.Token, 0.00001m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.000000125m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.00000013m),
                             new AIPriceEntry("tool:web_search", AIPriceUnit.Invocation, 0.01m),
                         },
                     },
@@ -7870,7 +7868,7 @@ namespace SmartHopper.Providers.OpenRouter
                         {
                             new AIPriceEntry("text_input", AIPriceUnit.Token, 0.0000001m),
                             new AIPriceEntry("text_output", AIPriceUnit.Token, 0.0000004m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.000000025m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.00000003m),
                             new AIPriceEntry("tool:web_search", AIPriceUnit.Invocation, 0.01m),
                         },
                     },
@@ -8131,8 +8129,8 @@ namespace SmartHopper.Providers.OpenRouter
                     {
                         Entries =
                         {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0m),
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.00000005m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.0000001m),
                             new AIPriceEntry("cache_read", AIPriceUnit.Token, 0m),
                         },
                     },
@@ -8153,8 +8151,8 @@ namespace SmartHopper.Providers.OpenRouter
                     {
                         Entries =
                         {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0m),
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.00000005m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.00000015m),
                             new AIPriceEntry("cache_read", AIPriceUnit.Token, 0m),
                         },
                     },
@@ -8175,8 +8173,8 @@ namespace SmartHopper.Providers.OpenRouter
                     {
                         Entries =
                         {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0m),
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.00000008m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.00000016m),
                             new AIPriceEntry("cache_read", AIPriceUnit.Token, 0m),
                         },
                     },
@@ -8705,8 +8703,8 @@ namespace SmartHopper.Providers.OpenRouter
                     {
                         Entries =
                         {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0m),
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.00000065m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.00000065m),
                             new AIPriceEntry("cache_read", AIPriceUnit.Token, 0m),
                         },
                     },
@@ -9869,7 +9867,7 @@ namespace SmartHopper.Providers.OpenRouter
                         {
                             new AIPriceEntry("text_input", AIPriceUnit.Token, 0.00000005m),
                             new AIPriceEntry("text_output", AIPriceUnit.Token, 0.0000004m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.000000005m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.00000001m),
                             new AIPriceEntry("tool:web_search", AIPriceUnit.Invocation, 0.01m),
                         },
                     },
@@ -9910,7 +9908,7 @@ namespace SmartHopper.Providers.OpenRouter
                             new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.00000001m),
                             new AIPriceEntry("cache_write", AIPriceUnit.Token, 0.0000000833333333333333m),
                             new AIPriceEntry("internal_reasoning", AIPriceUnit.Token, 0.0000004m),
-                            new AIPriceEntry("tool:web_search", AIPriceUnit.Invocation, 0.035m),
+                            new AIPriceEntry("tool:web_search", AIPriceUnit.Invocation, 0.014m),
                             new AIPriceEntry("image_input", AIPriceUnit.Item, 0.0000001m),
                         },
                     },
@@ -10005,7 +10003,7 @@ namespace SmartHopper.Providers.OpenRouter
                         {
                             new AIPriceEntry("text_input", AIPriceUnit.Token, 0.00000025m),
                             new AIPriceEntry("text_output", AIPriceUnit.Token, 0.000002m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.000000025m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.00000003m),
                             new AIPriceEntry("tool:web_search", AIPriceUnit.Invocation, 0.01m),
                         },
                     },

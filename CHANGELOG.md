@@ -15,7 +15,7 @@ Many thanks to the following contributors to this release:
 
 ### Changed
 
-- Provider-model seeding now prices models from official provider pricing pages (OpenAI, Gemini, Anthropic, DeepSeek, MistralAI), applied to native-provider seeds and, for the OpenRouter provider, to vendored models whose upstream vendor has an official pricing source; OpenRouter catalog rates remain for vendors without one. Google Gemma models, which Google offers only free of charge, are now seeded with explicit zero rates instead of fluctuating aggregator rates, and batch pricing uses the providers' documented batch rates or discounts.
+- Provider-model seeding now prices models from official provider pricing pages (OpenAI, Gemini, Anthropic, DeepSeek, MistralAI), applied to native-provider seeds; the OpenRouter provider keeps OpenRouter canonical catalog rates, since OpenRouter is the provider of access there. Google Gemma models, which Google offers only free of charge, are now seeded with explicit zero rates instead of fluctuating aggregator rates, and batch pricing uses the providers' documented batch rates or discounts.
 - Mistral Large 4 is now verified for MistralAI (`mistral-large-4-0`) and OpenRouter (`mistralai/mistral-large-4-0`), so it is preferred in automatic model selection and shows the verified badge.
 
 ### Fixed
