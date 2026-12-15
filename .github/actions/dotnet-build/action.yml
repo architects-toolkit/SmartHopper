@@ -1,6 +1,6 @@
 name: 'Dotnet Build'
 
-description: 'Composite action to build SmartHopper solution with strong-name signing and lib injection'
+description: 'Composite action to build SmartHopper solution with strong-name signing'
 
 inputs:
   solution:
@@ -14,9 +14,6 @@ inputs:
   signing_snk_base64:
     description: 'Base64-encoded signing.snk secret'
     required: false
-  libs_repo_pat:
-    description: 'GitHub PAT for unlicensed libs repo'
-    required: true
   signing_pfx_base64:
     description: 'Base64-encoded Authenticode PFX secret'
     required: false
@@ -72,14 +69,6 @@ runs:
       run: |
         Write-Host "Updating InternalsVisibleTo entries with public key from signing.snk"
         & tools/Update-InternalsVisibleTo.ps1
-
-    - name: 'Checkout unlicensed lib'
-      uses: actions/checkout@v5
-      with:
-        repository: 'architects-toolkit/SmartHopper-unlicensed-lib'
-        token: ${{ inputs.libs_repo_pat }}
-        path: lib
-        ref: main
 
     - name: 'Restore dependencies'
       shell: pwsh

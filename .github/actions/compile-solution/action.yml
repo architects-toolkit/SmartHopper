@@ -16,10 +16,6 @@ inputs:
     description: 'Base64-encoded strong name key for assembly signing'
     required: false
     default: ''
-  libs-repo-pat:
-    description: 'Personal access token for private libs repository'
-    required: false
-    default: ''
   signing-pfx-base64:
     description: 'Base64-encoded PFX certificate for Authenticode signing'
     required: false
@@ -54,7 +50,6 @@ runs:
         solution: SmartHopper.sln
         configuration: ${{ inputs.configuration }}
         signing_snk_base64: ${{ inputs.signing-snk-base64 }}
-        libs_repo_pat: ${{ inputs.libs-repo-pat }}
         signing_pfx_base64: ${{ inputs.signing-pfx-base64 }}
         signing_pfx_password: ${{ inputs.signing-pfx-password }}
         version: ${{ inputs.version }}

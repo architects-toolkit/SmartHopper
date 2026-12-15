@@ -13,6 +13,10 @@ Many thanks to the following contributors to this release:
 
 ----
 
+### Removed
+
+- Removed the dead `SmartHopper-unlicensed-lib` checkout from CI builds: no project, solution file, or source references the private `lib/` content anymore, so builds no longer require the `LIBS_REPO_PAT` secret.
+
 ### Changed
 
 - Provider-model update automation now emits a machine-readable scan report artifact for every applicable provider/target scan, skips target branches that do not contain that provider seed, and classifies each generated update as `none`, `low`, `medium`, or `high` risk using validation status, lifecycle evidence, mass-change ratio, and heuristic-inference signals; the classification is shown in generated PR bodies and workflow summaries.
