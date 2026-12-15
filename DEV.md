@@ -252,20 +252,15 @@ Notes:
 | DeepSeek | `deepseek-flash` | - | ✅ | - | Text2Text, ToolChat, ReasoningChat, ToolReasoningChat, Text2Json | TextInput, TextOutput, FunctionCalling, JsonOutput, Reasoning |
 | Gemini | `gemini-3.8-flash` | - | - | - | Text2Text, Text2Json, ReasoningChat, ToolReasoningChat | TextInput, ImageInput, AudioInput, SpeechInput, VideoInput, TextOutput, FunctionCalling, JsonOutput, Reasoning |
 | Gemini | `gemini-3.1-flash-lite-image` | - | - | - | Text2Image, Image2Image, Image2Text | TextInput, ImageInput, TextOutput, ImageOutput, JsonOutput, Reasoning |
-| Gemini | `gemini-2.5-flash-image` | ⭐ | ✅ | - | - | TextInput, ImageInput, TextOutput, ImageOutput, JsonOutput |
 | Gemini | `gemini-2.5-flash-lite` | ⭐ | ✅ | - | - | TextInput, ImageInput, AudioInput, SpeechInput, VideoInput, TextOutput, FunctionCalling, JsonOutput, Reasoning |
 | MistralAI | `mistral-large-4-0` | ⭐ | ✅ | - | Text2Text, ToolChat, Text2Json, Image2Text | TextInput, TextOutput, ImageInput, FunctionCalling, Reasoning, JsonOutput |
 | MistralAI | `mistral-small-2603` | ⭐ | ✅ | - | Text2Text, ToolChat, Image2Text | TextInput, TextOutput, ImageInput, FunctionCalling, Reasoning, JsonOutput |
 | MistralAI | `codestral-embed-2505` | - | - | - | EmbedOutput | TextInput, EmbedOutput |
 | MistralAI | `mistral-embed-2312` | - | - | - | EmbedOutput | TextInput, EmbedOutput |
-| OpenAI | `gpt-6-luna` | ⭐ | ✅ | - | Text2Text, ToolChat, ReasoningChat, ToolReasoningChat, Text2Json, Image2Text | TextInput, ImageInput, TextOutput, FunctionCalling, JsonOutput, Reasoning |
 | OpenAI | `gpt-6.1-sol` | ⭐ | ✅ | - | - | TextInput, ImageInput, TextOutput, FunctionCalling, JsonOutput, Reasoning |
-| OpenAI | `gpt-image-2.6-sunburst` | - | ✅ | - | Text2Image, Image2Image | TextInput, ImageInput, ImageOutput |
 | OpenAI | `gpt-image-2.6-flare` | - | ✅ | - | Text2Image, Image2Image | TextInput, ImageInput, ImageOutput |
-| OpenAI | `gpt-audio-mini-2025-12-15` | - | - | - | Audio2Text | TextInput, AudioInput, TextOutput, AudioOutput, FunctionCalling, JsonOutput |
-| OpenAI | `gpt-4o-mini-tts-2025-12-15` | - | - | - | Text2Speech | TextInput, SpeechOutput |
-| OpenAI | `gpt-5-mini-2025-08-07` | ⭐ | ✅ | - | - | TextInput, ImageInput, TextOutput, JsonOutput, FunctionCalling, Reasoning |
-| OpenAI | `gpt-4o-transcribe` | - | - | - | Speech2Text | SpeechInput, TextOutput |
+| OpenAI | `gpt-image-2.6-sunburst` | - | ✅ | - | Text2Image, Image2Image | TextInput, ImageInput, ImageOutput |
+| OpenAI | `gpt-6-luna` | ⭐ | ✅ | - | Text2Text, ToolChat, ReasoningChat, ToolReasoningChat, Text2Json, Image2Text | TextInput, ImageInput, TextOutput, FunctionCalling, JsonOutput, Reasoning |
 | OpenAI | `text-embedding-3-large` | - | - | - | EmbedOutput | TextInput, EmbedOutput |
 | OpenAI | `text-embedding-3-small` | - | - | - | EmbedOutput | TextInput, EmbedOutput |
 | OpenRouter | `mistralai/mistral-large-4-0` | ⭐ | - | - | - | TextInput, ImageInput, TextOutput, FunctionCalling, JsonOutput, Reasoning |
@@ -288,9 +283,9 @@ Some models are still supported but **not recommended** for script-oriented tool
   - `mistral-ocr-2512`/`mistral-ocr-3-0`/`mistral-ocr-3`/`Mistral OCR 3.0` -> discouraged for: any tool
 - **OpenAI**
   - `gpt-live-1.1` -> discouraged for: any tool
-  - `gpt-live-1` -> discouraged for: any tool
   - `gpt-live-transcribe` -> discouraged for: any tool
   - `omni-moderation-2024-09-26`/`omni-moderation-latest`/`omni-moderation` -> discouraged for: any tool
+  - `gpt-live-1` -> discouraged for: any tool
 
 ## 🔢 Supported Data Types
 
