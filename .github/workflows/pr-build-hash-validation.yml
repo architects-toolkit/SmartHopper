@@ -265,7 +265,6 @@ jobs:
         configuration: Release
         platforms: '["${{ matrix.platform }}"]'
         signing-snk-base64: ${{ secrets.SIGNING_SNK_BASE64 }}
-        libs-repo-pat: ${{ secrets.LIBS_REPO_PAT }}
         signing-pfx-base64: ${{ secrets.SIGNING_PFX_BASE64 }}
         signing-pfx-password: ${{ secrets.SIGNING_PFX_PASSWORD }}
         skip-internals-visible-to: 'true'
