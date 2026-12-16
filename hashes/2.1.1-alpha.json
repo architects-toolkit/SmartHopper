@@ -1,0 +1,34 @@
+{
+  "algorithm": "SHA-256",
+  "providers": {
+    "SmartHopper.DocumentRendering.dll-net7.0-windows": "8aff32210cbb15667bf505034835491663bfd91c5a117fea8162eff545282fe6",
+    "SmartHopper.DocumentRendering.dll-net7.0": "58357efd42179ecccd9e4eb087ff335953a215e1951d06ce33af5f4361d814ca",
+    "SmartHopper.Providers.Gemini.dll-net7.0": "0549f5ff5cc216cbd733d649151ae2f437e60529d5e430e680142ee37d67d225",
+    "SmartHopper.Providers.Gemini.dll-net7.0-windows": "05b9ab383841ef3267f01e30e97b16d0d0add0bf5d01324a25b5b4a2691ae021",
+    "SmartHopper.Providers.MistralAI.dll-net7.0": "ebc2d60ea6321513b6c381a0e48bbd7233dbc9227f3ce2732369a20de54afda1",
+    "SmartHopper.Providers.Ollama.dll-net7.0-windows": "807da840c142e23cc6a8e404767ab427dfe3fb9e539b32f6d08e9d1b9eec2110",
+    "SmartHopper.Providers.MistralAI.dll-net7.0-windows": "53184c6796f36a93b65495a9119e43876dc553ce032673999230c95b0db25b53",
+    "SmartHopper.Providers.OpenRouter.dll-net7.0": "24194d2572877be9c0a562749d2a23e8102c1b2a3bdefb7433ce36661edff033",
+    "SmartHopper.Providers.Ollama.dll-net7.0": "707aa4e7bd3b074f1ac4dccda1fcefa88a30b8d0ffd5c09731cf0977e697f65f",
+    "SmartHopper.Providers.Anthropic.dll-net7.0": "792be641e0bc9ce025535e81f9ac59f4d200fdd7b8c4ea49e1737688e447d860",
+    "SmartHopper.Providers.DeepSeek.dll-net7.0": "31dafae5d75554532589eb4ec4b90ab7b5be931bb77ae5b8704e769585af1ddc",
+    "SmartHopper.Providers.DeepSeek.dll-net7.0-windows": "d7e6605fdf19a7b9d7f7254e6f49722f0cf96a7642da7c42aa91689f96197ea2",
+    "SmartHopper.Providers.LocalAI.dll-net7.0": "ce3e9942deec3fa2400dcad620e73682b580186d920c141223dc7f0fbeea90c4",
+    "SmartHopper.Providers.OpenAI.dll-net7.0-windows": "f25223a8f88aededa2d97654cbf418b438c3b62a3751e58a0c7765bb45ba9b96",
+    "SmartHopper.Providers.LocalAI.dll-net7.0-windows": "98abcc4a67a8a0d0ac6ba38872879bf2d565097921ce012cfed1694528ed4d8c",
+    "SmartHopper.Providers.OpenAI.dll-net7.0": "0f267149b2c8cfc27634a4ace7c4f096eeda5d42bda152b0b5a4314d89c5eefc",
+    "SmartHopper.Providers.OpenRouter.dll-net7.0-windows": "7bba0445f47e0108981ab873cb238dfa5359862b9bb3f8bdea3bec06ca7ac6f0",
+    "SmartHopper.Providers.Anthropic.dll-net7.0-windows": "a4e540566025e9e9015de7fdb648f5227ff6fc40aa2ed06fb716162df145c9d1"
+  },
+  "generated": "2026-12-16T12:00:47Z",
+  "metadata": {
+    "commitSha": "7a971ebe71dbcb3f6088fae5911d7af9dd6bf865",
+    "buildNumber": "6",
+    "repository": "architects-toolkit/SmartHopper",
+    "platforms": [
+      "net7.0-windows",
+      "net7.0"
+    ]
+  },
+  "version": "2.1.1-alpha"
+}
