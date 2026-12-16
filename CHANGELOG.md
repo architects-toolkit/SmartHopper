@@ -7,39 +7,30 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.1.1-alpha] - 2026-12-16
+
 Many thanks to the following contributors to this release:
 
 - [marc-romu](https://github.com/marc-romu)
 
 ----
 
-### Removed
-
-- Removed the dead `SmartHopper-unlicensed-lib` checkout from CI builds: no project, solution file, or source references the private `lib/` content anymore, so builds no longer require the `LIBS_REPO_PAT` secret.
-
 ### Changed
 
-- Generated follow-up documentation and model-verification template PRs now use the same guarded low-friction path: they approve and rebase-auto-merge only when the PR diff exactly matches their expected generated file, keeping unexpected content under manual review.
-- Provider-model update automation now scans daily, closes superseded generated PRs when a rescan becomes a no-op, labels generated PRs by machine risk tier, and can opt into low-risk machine approval plus rebase auto-merge when a dedicated automation token is configured; medium/high-risk updates remain manual-review gates.
-- Provider-model update automation now emits a machine-readable scan report artifact for every applicable provider/target scan, skips target branches that do not contain that provider seed, and classifies each generated update as `none`, `low`, `medium`, or `high` risk using validation status, lifecycle evidence, mass-change ratio, and heuristic-inference signals; the classification is shown in generated PR bodies and workflow summaries.
-- Provider-model seeding now prices models from official provider pricing pages (OpenAI, Gemini, Anthropic, DeepSeek, MistralAI), applied to native-provider seeds; the OpenRouter provider keeps OpenRouter canonical catalog rates, since OpenRouter is the provider of access there. Google Gemma models, which Google offers only free of charge, are now seeded with explicit zero rates instead of fluctuating aggregator rates, and batch pricing uses the providers' documented batch rates or discounts.
-- Compatibility documentation, release-note templates, Yak package requirements, and embedded assistant guidance now state support for Rhino 8 and Rhino 9.
-- Release archives are now labelled for Rhino 8 and 9, and stable-release Yak publishing uploads matching `rh8` and `rh9` distributions for Windows and macOS so Package Manager can offer SmartHopper in both Rhino generations.
-- Mistral Large 4 is now verified for MistralAI (`mistral-large-4-0`) and OpenRouter (`mistralai/mistral-large-4-0`), so it is preferred in automatic model selection and shows the verified badge.
+- Model pricing now sourced from official provider pricing pages (OpenAI, Gemini, Anthropic, DeepSeek, MistralAI), with Google Gemma models showing explicit zero rates and batch pricing using documented provider discounts.
+- Documentation, release archives, and Yak packages now reflect support for Rhino 8 and Rhino 9, with `rh8` and `rh9` distributions available in Package Manager.
+- Mistral Large 4 is now verified for MistralAI and OpenRouter, preferred in automatic model selection with a verified badge.
 
 ### Fixed
 
-- Fixed provider-model seeding so standard pricing can never be derived from OpenRouter `:batch` variant pricing when only the batch SKU is cataloged; synthesized base entries no longer copy batch rates as standard rates.
-- Fixed provider-model seeding so existing release dates are preserved instead of being overwritten by provider catalog timestamps; catalog dates now only fill missing values, while authoritative official lifecycle dates still correct stale seeded values.
-- Fixed Gemini model lifecycle seeding to overlay Google's official deprecation schedule: rerouted, shut-down, or soon-retiring models are marked deprecated instead of remaining eligible for automatic selection, and stale release dates are corrected.
-- Fixed OpenAI model lifecycle seeding to overlay OpenAI's official deprecation schedule: announced or shut-down models are marked deprecated instead of remaining eligible for automatic selection.
-- Fixed OpenAI healthcare model seeding so specialized variants inherit base-model capabilities, context, streaming evidence, and standard pricing without inheriting batch support or batch pricing.
-- Fixed provider-model alias seeding so maintainer-declared rolling aliases stay on their seeded default snapshots instead of being reassigned to newer dated snapshots.
-- Fixed Mistral model seeding so rolling IDs with `-latest` in the middle (such as `glm-5-latest-short`) cannot become canonical model entries ahead of stable provider API IDs.
-- Fixed Mistral model seeding so request-time catalog timestamps are not treated as release dates.
-- Fixed batch submission failures immediately demoting components back to Needs Run: the failed run now acknowledges its gathered inputs, so terminal provider errors remain visible while later input edits still request a rerun.
-- Fixed provider Max Tokens settings being silently reset after settings saves: numeric values now keep their declared integer type, persisted numeric values use invariant-culture conversion, and provider settings no longer impose obsolete static upper caps that discard valid model-specific values.
-- Fixed release-preparation changelog automation so malformed AI simplifications cannot duplicate the `[Unreleased]` heading or prevent the release section from being created.
+- Fixed model pricing data so standard rates are no longer incorrectly derived from batch pricing variants.
+- Fixed model release dates being overwritten by catalog or request-time timestamps; official lifecycle dates now correctly update stale values.
+- Fixed Gemini and OpenAI deprecation handling: deprecated, rerouted, or shut-down models are now marked deprecated and excluded from automatic selection.
+- Fixed OpenAI healthcare models to inherit base capabilities and pricing without incorrectly inheriting batch support.
+- Fixed rolling model aliases (e.g., `-latest`) to stay on default snapshots instead of switching to newer versions unexpectedly.
+- Fixed Mistral model seeding so intermediate `-latest` variants cannot become canonical IDs ahead of stable API IDs.
+- Fixed batch submission failures incorrectly resetting components to "Needs Run"; terminal errors now remain visible while input edits still trigger reruns.
+- Fixed Max Tokens settings being silently reset after saving; values now persist correctly without obsolete upper caps.
 
 ## [2.1.0-alpha] - 2026-12-03
 
