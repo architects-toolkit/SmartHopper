@@ -581,9 +581,11 @@ access terms: `item`, `list` or `tree`. Optional means the input may be empty;
 required means the operation must fail before provider cost when it is missing.
 Inherited AI inputs are listed once rather than repeated in every table.
 Sections 4.3–4.5 and 4.8 are the normative UX contract for the core image
-toolkit. Later Rhino/review/utility schemas in 4.6–4.7 are target UX for their
-release slices; they may be refined before implementation starts, but become
-append-only compatibility contracts once shipped.
+toolkit. The basic `Rhino View Capture` schema in 4.7 is also normative because
+it is the early Rhino integration. Advanced Rhino/review/utility schemas in
+4.6–4.7 are target UX for their release slices; they may be refined before
+implementation starts, but become append-only compatibility contracts once
+shipped.
 
 ### 4.1 UX delta summary
 
@@ -594,13 +596,14 @@ append-only compatibility contracts once shipped.
 | `Negative Prompt to AI` / `NegativePrompt2AI` | New | PR 2 | Packages negative instructions as semantic payload content. |
 | `ReferenceImage` | New | PR 2 | Single-input/single-output adapter converting one `VersatileImage` into semantically marked reference-image payload content. |
 | `AI Image Settings` | New | PR 2 | Builds the typed image-operation configuration object. |
-| `AI Image Mask Editor` | New | PR 3 | Interactive canvas mask painting over an optional source `Image` input. |
-| `AI Image Edit` and other thin wrappers | New | PR 4 | Discoverable operation-specific components over the shared runner. |
-| Deterministic `Image *` utilities | New | PR 2 and PR 6–7 | Local resize/crop/pad/blend/contact-sheet operations without AI cost; procedural mask utilities are deferred to the Rhino/render-production stages. |
-| `Rhino Render Source Settings` / `Rhino Render Source` | New | PR 6 | Controlled Rhino capture workflow for render-oriented AI editing. |
-| Review/export helpers | New | PR 7 | Critique, compare, select and provenance-aware export workflow. |
-| `text2img` AI tool | Changed, retained | PR 4 | Compatibility alias with unchanged public schema; internally routes through the unified runner. |
-| `image_*` AI tools | New | PR 4 | Agent-facing generation/edit operation family using opaque image asset handles. |
+| `AI Image Mask Editor` | New | PR 4 | Interactive canvas mask painting over an optional source `Image` input. |
+| `AI Image Edit` and other thin wrappers | New | PR 5 | Discoverable operation-specific components over the shared runner. |
+| Deterministic `Image *` utilities | New | PR 2 and PR 7–8 | Local resize/crop/pad/blend/contact-sheet operations without AI cost; procedural mask utilities are deferred to the Rhino/render-production stages. |
+| `Rhino View Capture` | New | PR 3 | Captures native Grasshopper `ModelView`/`ModelViewport` inputs as `VersatileImage` plus camera metadata. |
+| `Rhino Render Source Settings` / `Rhino Render Source` | New | PR 7 | Advanced coordinated multi-pass Rhino capture workflow for render-oriented AI editing. |
+| Review/export helpers | New | PR 8 | Critique, compare, select and provenance-aware export workflow. |
+| `text2img` AI tool | Changed, retained | PR 5 | Compatibility alias with unchanged public schema; internally routes through the unified runner. |
+| `image_*` AI tools | New | PR 5 | Agent-facing generation/edit operation family using opaque image asset handles. |
 | `Viewport To Image`, `Canvas Capture`, `Image Viewer`, `Img2AI` | Retained | — | Existing UX remains valid; no required migration. |
 | `Size` / `Aspect Ratio` inputs on `AI Text To Image` and `AI2Img` | Removed inputs | PR 2 major migration | Output dimensions move exclusively into `AI Image Settings`; transitional definitions may retain them as deprecated compatibility inputs. |
 | Existing components or AI tools | Removed | — | No shipped component or tool is deleted. |
@@ -838,33 +841,80 @@ behavior.
 | `Image Transform` | `Image` tree; optional `Rotate` number/choice, `Flip Horizontal` bool, `Flip Vertical` bool | `Image` tree | Deterministic orientation changes. |
 | `Image Format Convert` | `Image` tree; `Format` text; optional `Quality` integer | `Image` tree | PNG/JPEG/WebP-style conversion within .NET support. |
 | `Image Alpha` | `Image` tree; `Mode` text (`Extract`, `Remove`, `Composite`); optional `Background` colour/image | `Image` tree or mask tree | Alpha extraction/compositing. |
-| `Image Mask Create` | optional `Image`; `Mode` text; mode-specific color/threshold/rectangle/curve inputs | `Mask` tree | Deferred to PR 6: procedural masks from alpha, color, object/layer data, rectangle or curve boundary. |
-| `Image Mask Adjust` | `Mask` tree; `Mode` text (`Invert`, `Blur`, `Expand`, `Contract`); `Amount` number | `Mask` tree | Deferred to PR 7: local mask refinement. |
-| `Image Mask Combine` | `Mask A`, `Mask B`; `Mode` text (`Union`, `Intersect`, `Subtract`) | `Mask` tree | Deferred to PR 7: combines procedural/manual masks. |
+| `Image Mask Create` | optional `Image`; `Mode` text; mode-specific color/threshold/rectangle/curve inputs | `Mask` tree | Deferred to PR 7: procedural masks from alpha, color, object/layer data, rectangle or curve boundary. |
+| `Image Mask Adjust` | `Mask` tree; `Mode` text (`Invert`, `Blur`, `Expand`, `Contract`); `Amount` number | `Mask` tree | Deferred to PR 8: local mask refinement. |
+| `Image Mask Combine` | `Mask A`, `Mask B`; `Mode` text (`Union`, `Intersect`, `Subtract`) | `Mask` tree | Deferred to PR 8: combines procedural/manual masks. |
 | `Image Blend` | `Base Image`, `Overlay Image`; optional `Mode`, `Opacity`, `X`, `Y` | `Image` tree | Composites edited regions back onto sources. |
 | `Image Contact Sheet` | `Images` tree; optional `Columns` integer, `Cell Size` text, `Labels` text tree | `Image` tree | Local review/contact-sheet generation. |
 
 The initial PR 2 subset is resize/crop/pad only. Procedural mask creation,
 adjustment and combination are deferred until the Rhino render-source and
 production-polish stages provide concrete object/layer/alpha mask workflows.
-Format conversion, blending and contact-sheet UX can complete in PR 7 without
+Format conversion, blending and contact-sheet UX can complete in PR 8 without
 changing already shipped inputs.
 
 ### 4.7 Rhino capture and review UX
 
-#### `Rhino Render Source Settings` — new in PR 6
+#### Native Grasshopper view/camera inventory
 
-Inputs are optional unless noted:
+Rhino 8+ already provides the view and camera construction/query UX needed for
+the first integration. SmartHopper should consume these native objects instead
+of duplicating camera controls:
+
+| Native element | Relevant schema/capability | SmartHopper use |
+|---|---|---|
+| `Query Viewports` | `Name` text-pattern input → `Viewports` list of `Model Viewport` objects | Select existing Rhino viewports without SmartHopper query UI. |
+| `Model Viewport` component/parameter | Viewport plus `Name` and `View` orientation; the underlying `ModelViewport` type wraps the main viewport of a `RhinoView` and carries display-mode identity | Capture an existing viewport with its live display state. |
+| `Model View` component/parameter | View plus `Title`, `Perspective`, camera `Location` plane, `Target` distance and `X/Y Extents`; the underlying `ModelView` type wraps `ViewportInfo` and can reference a `RhinoView`/`NamedView` or represent an unreferenced custom frustum | Author or decompose cameras/views entirely in native Grasshopper. |
+| `Zoom Extents` | `View` + geometry `Extents` + `Border` → adjusted `View` | Frame geometry before capture without SmartHopper camera logic. |
+| `Model Display Mode` parameter/data type | Wraps a Rhino `DisplayModeDescription` | Optional capture display-mode override. |
+
+There is no separate native camera object to integrate: camera/frustum data is
+embedded in `ModelView`. SmartHopper therefore does not need a camera settings
+component for the basic workflow.
+
+One implementation constraint remains internal: Rhino's bitmap capture APIs draw
+real `RhinoView`/`RhinoViewport` instances, while a detached newly constructed
+`RhinoViewport` is not reliably renderable. The capture service must resolve
+referenced views directly and materialize unreferenced `ModelView` frusta by
+temporarily applying them to a real viewport—or creating and closing a temporary
+view—then restoring user state. This must be validated in Rhino-dependent tests,
+but it is not user-facing complexity.
+
+#### `Rhino View Capture` — new in PR 3
+
+Inputs:
+
+| Input | Type/access | Required | Notes |
+|---|---|---|---|
+| `View` (`V`) | native `View` (`ModelView`) or `Model Viewport` object, `tree` | yes | Native Grasshopper view/camera input; one capture per branch/item according to standard tree topology. |
+| `Display Mode` (`DM`) | `ModelDisplayMode` or text, `item` | optional | Override applied to all captures in the run; empty uses the source viewport display mode or a documented default for custom views. |
+| `Width` (`W`) | integer, `item` | optional, default `1024` | Exact output width in pixels. |
+| `Height` (`H`) | integer, `item` | optional, default `1024` | Exact output height in pixels. |
+| `Run` (`R`) | boolean, `item` | yes | Capture is explicit, not continuously recomputed. |
+
+Outputs:
+
+| Output | Type/access | Notes |
+|---|---|---|
+| `Image` (`I`) | `VersatileImage`, `tree` | Captured view aligned with input branches. |
+| `Metadata` (`MD`) | JSON text, `tree` | Source kind, title/name, projection, camera location/target, extents, display mode, dimensions and reference identity when available. |
+
+`Viewport To Image` remains unchanged as the simple active/named-viewport
+compatibility path; users are not forced to migrate, although both components
+should share the lower-level capture helpers where practical.
+
+#### `Rhino Render Source Settings` — target advanced UX in PR 7
+
+The advanced settings object no longer owns camera/view selection. It describes
+only multi-pass production capture behavior:
 
 | Input | Type/access | Notes |
 |---|---|---|
-| `View Name` (`V`) | text, `item` | Named or active viewport selection. |
-| `Camera` (`C`) | camera/view description, `item` | Later camera-position/target or named-view expansion; initial implementation may use view names. |
-| `Size` (`S`) | text, `item` | Capture dimensions or tier. |
-| `Aspect Ratio` (`AR`) | text, `item` | Capture aspect control where supported. |
-| `Display Mode` (`DM`) | text, `item` | Shaded, rendered, arctic, technical, clay or custom display mode. |
-| `Layers` (`L`) | text, `list` | Layers to include/isolate. |
-| `Objects` (`O`) | object references/IDs, `list` | Objects to include/isolate where RhinoCommon supports it. |
+| `Passes` (`P`) | text, `list` | Requested passes such as `Beauty`, `Geometry`, `Edge` and object/layer `Mask`. |
+| `Layers` (`L`) | text/model-layer references, `list` | Layers to include/isolate. |
+| `Objects` (`O`) | model-object references/IDs, `list` | Objects to include/isolate where RhinoCommon supports it. |
+| `Display Modes` (`DM`) | `ModelDisplayMode` or text, `list` | Optional per-pass display-mode overrides. |
 | `Background` (`BG`) | colour/text, `item` | Background color or transparent behavior. |
 
 Outputs:
@@ -873,13 +923,15 @@ Outputs:
 |---|---|---|
 | `Settings` (`S`) | render-source settings object, `item` | Output consumed by `Rhino Render Source`. |
 
-#### `Rhino Render Source` — new in PR 6
+#### `Rhino Render Source` — target advanced UX in PR 7
 
 Inputs:
 
 | Input | Type/access | Required | Notes |
 |---|---|---|---|
-| `Settings` (`S`) | render-source settings, `item` | yes | Output of the settings component. |
+| `View` (`V`) | native `View` (`ModelView`) or `Model Viewport` object, `tree` | yes | Same native view/camera contract as `Rhino View Capture`. |
+| `Settings` (`S`) | render-source settings, `item` | yes | Output of the advanced settings component. |
+| `Width` (`W`) / `Height` (`H`) | integer, `item` | optional, default `1024` | Exact capture dimensions shared by coordinated passes. |
 | `Run` (`R`) | boolean, `item` | yes | Capture is explicit, not continuously recomputed. |
 
 Outputs:
@@ -892,10 +944,7 @@ Outputs:
 | `Masks` (`M`) | `VersatileImage`, `tree` | Object/layer isolation masks where technically available. |
 | `Camera Metadata` (`MD`) | JSON text, `tree` | View, camera, display mode, size and object/layer context. |
 
-`Viewport To Image` remains unchanged as the simple capture path; users are not
-forced to migrate.
-
-#### Review and export helpers — new in PR 7
+#### Review and export helpers — new in PR 8
 
 | Component | Inputs | Outputs | Notes |
 |---|---|---|---|
@@ -1016,7 +1065,7 @@ than hacked around in each tool.
 
 ---
 
-## 6. Rhino render-source workflow
+## 6. Rhino capture and render workflow
 
 The case-study workflow is the acceptance scenario:
 
@@ -1030,32 +1079,38 @@ Rhino 3D model
 
 ### MVP graph
 
-1. `Viewport To Image` captures the active or named Rhino view.
-2. `AI Image Settings` selects `Edit` or a thin wrapper such as
+1. Native `Query Viewports`, `Model View`, `Model Viewport` or `Zoom Extents`
+   components supply the desired view/camera object.
+2. `Rhino View Capture` converts that native view input into a
+   `VersatileImage` plus camera metadata.
+3. `AI Image Settings` selects `Edit` or a thin wrapper such as
    `AI Image Inpaint`.
-3. `AI Image Generate` receives the viewport image as `Base Image`, a prompt,
+4. `AI Image Generate` receives the captured image as `Base Image`, a prompt,
    optional style/material references and an optional mask drawn in
    `AI Image Mask Editor`.
-4. `Image Viewer` or export components consume the returned `VersatileImage`
+5. `Image Viewer` or export components consume the returned `VersatileImage`
    tree.
 
 ### Target graph
 
-1. A render-source settings component defines camera/view, resolution, display
-   mode, included layers/objects and background behavior.
-2. A Rhino render-source component captures coordinated passes:
+1. Native Grasshopper view components construct, query and frame the desired
+   cameras/views.
+2. A render-source settings component defines passes, included layers/objects,
+   per-pass display behavior and background behavior—not camera construction.
+3. A Rhino render-source component consumes the native view input and captures
+   coordinated passes:
    - beauty/base capture;
    - clay or flat composition reference;
    - line/edge-like display reference where possible;
    - object/layer isolation masks where possible;
    - camera/view metadata.
-3. The interactive `AI Image Mask Editor` authors manual masks; deterministic
+4. The interactive `AI Image Mask Editor` authors manual masks; deterministic
    image utilities handle procedural masks and crops.
-4. `AI Image Generate` or a thin wrapper creates several variants.
-5. Vision-capable models critique/compare the outputs against the prompt and
+5. `AI Image Generate` or a thin wrapper creates several variants.
+6. Vision-capable models critique/compare the outputs against the prompt and
    source image.
-6. `AI Image Upscale` refines selected outputs.
-7. Export writes images plus provenance metadata.
+7. `AI Image Upscale` refines selected outputs.
+8. Export writes images plus provenance metadata.
 
 Rhino API capabilities need verification before promising true depth, normal or
 material-ID channels. Object isolation, named views, display modes and repeated
@@ -1180,7 +1235,30 @@ limited to removing released `Size`/`Aspect Ratio` wire inputs after their
 replacement exists in `AI Image Settings`; component GUIDs and saved definitions
 remain, but users must reconnect dimensions through settings.
 
-### PR 3 — Interactive mask editor
+### PR 3 — Native Rhino view capture
+
+**User-visible outcome:** users can wire native Grasshopper `Model View`,
+`Model Viewport` or `Query Viewports` outputs directly into SmartHopper and
+capture exact `VersatileImage` renders plus camera metadata without duplicating
+camera/view construction UX in SmartHopper.
+
+Deliver:
+
+- native `ModelView`/`ModelViewport` input conversion and validation;
+- `Rhino View Capture` component with exact-size image output and camera
+  metadata;
+- capture implementation that resolves referenced Rhino views directly and
+  materializes unreferenced custom view frusta through a temporary/restored real
+  Rhino viewport rather than a detached viewport, without leaving floating
+  windows, named views or camera mutations after success/failure;
+- optional native `ModelDisplayMode` override;
+- Rhino-dependent test components/manual validation for named views, existing
+  viewports, custom `Model View` cameras and `Zoom Extents` output;
+- a minimal Rhino-view-to-AI-edit example definition.
+
+**Release impact:** minor feature release.
+
+### PR 4 — Interactive mask editor
 
 **User-visible outcome:** users can paint masks directly in Grasshopper over a
 reference capture instead of preparing masks in an external editor.
@@ -1197,7 +1275,7 @@ Deliver:
 
 **Release impact:** minor feature release.
 
-### PR 4 — Image operations, agent tools and execution fallback
+### PR 5 — Image operations, agent tools and execution fallback
 
 **User-visible outcome:** users and agent chat can explicitly run inpaint,
 expand, variations and background replacement; a text-only orchestrating chat
@@ -1225,7 +1303,7 @@ Deliver:
 behavior change as a bug to fix before release, not as an accepted breaking
 change.
 
-### PR 5 — Black Forest Labs provider
+### PR 6 — Black Forest Labs provider
 
 **User-visible outcome:** users can select FLUX/BFL models as a first-class
 SmartHopper provider for generation and multi-reference editing.
@@ -1242,24 +1320,26 @@ Deliver:
 
 **Release impact:** minor feature release.
 
-### PR 6 — Rhino render-source workflow
+### PR 7 — Advanced Rhino render-source workflow
 
-**User-visible outcome:** users can turn Rhino models into controlled view
-captures and metadata suitable for AI rendering workflows.
+**User-visible outcome:** users can turn Rhino models into coordinated multi-pass
+captures, object/layer masks and metadata suitable for production AI rendering
+workflows while still using native Grasshopper view/camera objects as input.
 
 Deliver:
 
-- controlled capture settings/components;
+- advanced render-source settings/components consuming native view inputs rather
+  than reimplementing camera/view selection;
+- coordinated multi-pass capture and multi-view/repeated-view capture;
 - procedural object/layer/alpha mask creation utilities needed to consume
   capture passes;
-- multi-view or repeated-view capture;
 - object/layer isolation where supported by RhinoCommon;
 - camera/view metadata output;
 - case-study example definition and documentation.
 
 **Release impact:** minor feature release.
 
-### PR 7 — Review, refine and production polish
+### PR 8 — Review, refine and production polish
 
 **User-visible outcome:** users can compare variants, select strong candidates,
 upscale/refine them and export reproducible render metadata.
@@ -1273,10 +1353,10 @@ Deliver:
 - export with provenance metadata;
 - cost/privacy warnings and user-facing documentation.
 
-**Release impact:** minor feature release. A major release is appropriate only
-if implementation discovers an unavoidable compatibility break; that break must
-be explicitly approved before implementation rather than hidden in this final
-polish batch.
+**Release impact:** minor feature release. Another major release is appropriate
+only if implementation discovers an unavoidable compatibility break; that break
+must be explicitly approved before implementation rather than hidden in this
+final polish batch.
 
 ---
 
@@ -1349,7 +1429,7 @@ polish batch.
   provider keys.
 - Feature-matrix tests proving unsupported masks/references fail before calls.
 - Mask rasterization tests covering stroke persistence, rectangle/circle
-  geometry, exact reference dimensions, inversion and confirmation that reference
+  geometry, exact source-image dimensions, inversion and confirmation that source
   pixels are absent from the output mask.
 - Image-operation fallback tests covering capable primary execution, text-only
   orchestration with helper execution, disabled fallback, configured pins,
@@ -1375,12 +1455,16 @@ Use test components rather than Rhino-dependent unit tests. Validate manually
 on Windows Rhino:
 
 1. open a simple architectural massing model;
-2. capture Perspective at 1K;
-3. run `AI Image Edit` with a style reference;
-4. draw a mask in `AI Image Mask Editor` over the captured viewport image and
+2. query an existing viewport with native `Query Viewports`, frame another view
+   with native `Model View`/`Zoom Extents`, and wire both into
+   `Rhino View Capture`;
+3. verify exact capture dimensions, metadata, correct display modes and complete
+   restoration/cleanup of temporary or projection-modified Rhino view state;
+4. run `AI Image Edit` with a style reference;
+5. draw a mask in `AI Image Mask Editor` over the captured viewport image and
    run `AI Image Inpaint` with it;
-5. generate four variants, compare/select one and upscale it;
-6. verify outputs are valid `VersatileImage` objects with aligned metadata.
+6. generate four variants, compare/select one and upscale it;
+7. verify outputs are valid `VersatileImage` objects with aligned metadata.
 
 ---
 
@@ -1413,6 +1497,13 @@ on Windows Rhino:
 
 - [BFL FLUX.2 image editing](https://docs.bfl.ml/flux_2/flux2_image_editing)
 - [BFL endpoint reference](https://github.com/black-forest-labs/skills/blob/HEAD/skills/bfl-api/references/endpoints.md)
+- [Grasshopper `ModelView` API](https://developer.rhino3d.com/api/grasshopper/html/T_Grasshopper_Rhinoceros_Display_ModelView.htm)
+- [Grasshopper `ModelViewport` API](https://developer.rhino3d.com/api/grasshopper/html/T_Grasshopper_Rhinoceros_Display_ModelViewport.htm)
+- [Grasshopper `ModelDisplayMode` API](https://developer.rhino3d.com/api/grasshopper/html/T_Grasshopper_Rhinoceros_Display_ModelDisplayMode.htm)
+- [Native Grasshopper view component schemas](https://grasshopperdocs.com/components/grasshopperrhino/modelView.html)
+- [RhinoCommon `DisplayPipeline.DrawToBitmap`](https://developer.rhino3d.com/api/rhinocommon/type/rhino.display.displaypipeline/drawtobitmap.md)
+- [RhinoCommon `ViewCaptureSettings`](https://developer.rhino3d.com/api/rhinocommon/type/rhino.display.viewcapturesettings/)
+- [McNeel discussion: custom `RhinoViewport` bitmap capture limitations](https://discourse.mcneel.com/t/drawtobitmap-with-my-own-created-rhinoviewport-c-rhinocommon/38831)
 - [OpenAI image generation guide](https://developers.openai.com/api/docs/guides/image-generation)
 - [Gemini image generation documentation](https://aistudio.google.com/docs/image-generation)
 - [Runware masked-edit concepts](https://runware.ai/docs/models/bfl-flux-3-1-image/guides/masked-edits)
