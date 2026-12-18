@@ -12,26 +12,33 @@ images from text, but it cannot yet perform controlled image editing. The curren
 pure text-to-image body from the last text interaction, and OpenAI routes every
 image-output request to `/images/generations`. There is no provider-neutral way
 to express a base image, typed references, masks, edit operations, seeds,
-variants or result provenance.
+negative prompts, variants or result provenance. Manual masks currently imply an
+external image-editor round trip, and agent chat lacks operation-specific image
+tools plus capability-aware execution fallback.
 
 **Goal:** make Grasshopper a node-based, non-destructive AI image-editing
 environment. The Grasshopper graph itself becomes the edit stack: Rhino captures,
 references, masks, AI operations, critique, refinement, upscaling and export are
-explicit nodes connected by `VersatileImage` wires.
+explicit nodes connected by `VersatileImage` wires. Users can author masks
+directly on the canvas, and agent chat can invoke image operations even when the
+conversation model itself is not image-capable.
 
 **Product invariant:** the design must preserve SmartHopper's composable
-*format-to-AI plus AI-to-format* schema. `Img2AI` packages image inputs, output
-adapters such as `AI2Img` consume AI input payloads, and direct `AI Image *`
-components provide convenient prompt/base-image inputs. All three surfaces use
-one shared image-generation execution core rather than separate provider logic.
+*format-to-AI plus AI-to-format* schema. `Img2AI` packages image inputs,
+`Text2AI` packages prompt content, output adapters such as `AI2Img` consume those
+AI input payloads and build the AI request, and direct `AI Image *` components
+provide convenient prompt/base-image inputs. All surfaces use one shared
+image-generation execution core rather than separate provider logic.
 
 ---
 
 ## 1. Approved component schema
 
-The central idea is an **Image Settings input that carries the image-operation
-contract**. Prompt and base image stay primary inputs because they are the common
-case; advanced behavior travels in one typed settings object.
+The central idea is separation between **content** and **operation contract**.
+`*2AI` input adapters carry user content. The **Image Settings input carries the
+image-operation contract** rather than prompt content. Prompt and base image stay
+primary inputs on direct convenience components because they are the common case;
+in `AI2Img` they arrive through the canonical `Input >` payload instead.
 
 ```text
                 ┌──────────────────────┐
@@ -51,12 +58,17 @@ Image Settings ►│                      ├──► Metadata (JSON tree)
 
 The same execution core is used by:
 
-1. **`AI Image Generate`** — canonical direct component with `Prompt`,
-   `Base Image` and optional `Image Settings` inputs.
+1. **`AI Image Generate`** — the canonical direct generation/editing surface,
+   implemented by upgrading the existing `AI Text To Image` component in place
+   rather than adding a parallel component. It keeps `Prompt` as a primary input,
+   gains optional `Base Image` and `Image Settings` inputs, and preserves the
+   released component GUID and existing wire order.
 2. **`AI to Image` / `AI2Img`** — output adapter preserving the standard
-   `Input >` payload contract. It extracts prompt and image interactions from
-   the merged payload, then forwards them to the same execution core. It also
-   accepts the same optional `Image Settings` object.
+   `Input >` payload contract. It receives outputs from other `*2AI` input
+   adapters, builds the image request from the merged payload, and forwards it to
+   the same execution core. It has no `Prompt` input: positive prompt text, base
+   images and negative-prompt instructions are payload content. It accepts the
+   optional `Image Settings` object to select the image operation contract.
 3. **Thin operation wrappers** — components such as `AI Image Inpaint`,
    `AI Image Expand`, `AI Image Variations` and `AI Image Background Replace`.
    These are preset interfaces over the same base execution path. They set or
@@ -69,22 +81,25 @@ The same execution core is used by:
 The composable schema remains intact:
 
 ```text
-Text2AI ──╮
-          ├──► Input > ──► AI2Img ──► VersatileImage tree
-Img2AI ───╯
+Text2AI ───────────┐
+NegativePrompt2AI ─┼─► Input > ──► AI2Img ──► VersatileImage tree
+Img2AI ────────────┘         ▲
+                             └── optional AI Image Settings
 ```
 
 `AI2Img` is still the format-output adapter: arbitrary format adapters package
-content for AI, and `AI2Img` converts the AI response back into the image
-format. `AI Image Generate` is the direct convenience surface for the common
-case where the user already has a prompt and a base image on the canvas. Both
-are presentations of the same runner, so neither can drift into a separate
-provider implementation.
+content for AI, `AI2Img` builds the image-operation request from that payload,
+and the AI response is converted back into the image format. It must not bypass
+this schema with a direct prompt input. `AI Image Generate` is the direct
+convenience surface for the common case where the user wants prompt and base
+image as regular component inputs. Both are presentations of the same runner, so
+neither can drift into a separate provider implementation.
 
 `Image Settings` is intentionally not merged into `Input >`: it configures the
 operation rather than representing user content. It travels as a separate typed
 settings wire, just as execution configuration travels separately through the
-existing AI Settings wire.
+existing AI Settings wire. Negative prompt is different: it is user content, so
+it belongs in the payload through `NegativePrompt2AI`, not in `AIImageSettings`.
 
 ### Naming rule
 
@@ -93,7 +108,7 @@ Examples:
 
 - `AI Image Settings`
 - `AI Image Reference`
-- `AI Image Mask`
+- `AI Image Mask Editor`
 - `AI Image Generate`
 - `AI Image Edit`
 - `AI Image Inpaint`
@@ -106,7 +121,9 @@ Examples:
 
 Existing released names such as `AI Text To Image`, `AI Image To Text` and
 `AI2Img` remain for compatibility. New implementation work should not add more
-inconsistent abbreviations. Internal AI tool names may stay lowercase snake_case
+inconsistent abbreviations. `NegativePrompt2AI` follows the existing `*2AI`
+input-adapter naming family because it packages content rather than performing
+an AI image operation. Internal AI tool names may stay lowercase snake_case
 (`image_generate`, `image_inpaint`) because tool names are model-facing API
 identifiers rather than component display names.
 
@@ -125,7 +142,6 @@ Add a separate immutable provider-neutral contract:
 ```text
 AIImageSettings
 ├── Operation
-├── NegativePrompt
 ├── References[]
 ├── Mask
 ├── Output
@@ -163,11 +179,19 @@ two competing settings conventions.
 result reuse, batching and persistent component state treat two identical image
 requests as identical.
 
+Negative prompt is deliberately excluded from `AIImageSettings`. It is prompt
+content, not operation configuration. It must travel through the composable
+payload as a semantically marked negative-prompt interaction produced by
+`NegativePrompt2AI`; putting it in both places would create competing content
+paths and unclear precedence.
+
 ### 2.2 Typed image resources, references and masks
 
 `AIInteractionImage` currently mixes at least three meanings: generated result,
 vision input and image-generation request. Do not keep overloading it for edit
-semantics.
+semantics. In particular, `Img2AI` should remain a content adapter for base or
+analysis images; it must not know the operation or own prompt assembly. `AI2Img`
+projects payload content into the operation request at the output boundary.
 
 Add a small provider-neutral media resource layer:
 
@@ -217,8 +241,9 @@ not in ProviderSdk, because ProviderSdk should not depend on Grasshopper or
 Introduce one shared execution path, conceptually `AIImageOperationRunner`,
 owned by Infrastructure. It receives:
 
-- prompt text
-- optional base image
+- ordered instruction and image interactions projected from `AIInputPayload`
+  or normalized equivalent direct-component inputs (positive prompt, optional
+  negative prompt and optional base image)
 - immutable `AIImageSettings`
 - existing `AIRequestParameters`
 - selected provider/model
@@ -237,7 +262,8 @@ It is responsible for:
 
 All callers use this runner:
 
-- the model-facing `image_generate` AI tool;
+- the model-facing `image_generate` AI tool and focused `image_*` operation
+  aliases;
 - compatibility behavior behind `text2img` where appropriate;
 - `AI Image Generate`;
 - `AI2Img`;
@@ -259,6 +285,8 @@ for example `ImageEditFeatures`:
 - maximum output megapixels;
 - output formats;
 - reference roles understood natively;
+- native negative-prompt support;
+- system/instruction-channel support for textual negative-prompt fallback;
 - layer/segmentation output support;
 - asynchronous-job requirement;
 - regional endpoint or zero-retention availability.
@@ -267,7 +295,60 @@ Unknown feature support is not confirmed support. If a user explicitly requests
 an unsupported mask/reference/operation, the runner fails with a clear message
 before incurring provider cost.
 
-### 2.5 Image results and provenance
+### 2.5 Negative-prompt projection
+
+Negative prompt is part of the request content projected by the calling
+surface—by `AI2Img` in the composable schema—not part of `AIImageSettings`.
+Providers with a native negative-prompt field encode it typed. Providers without
+one can use the shared provider-base projection for conversational/multimodal
+calls:
+
+```text
+NEGATIVE PROMPT: <negative prompt text>
+```
+
+The projection goes into the system/instruction channel when the provider API
+has one. For image-only endpoints without such a channel, the provider adapter
+may use the same explicit marker in the prompt only when that matches the
+provider's documented prompting model. Fallback use is recorded in metadata and
+warnings. Negative prompt must never be silently dropped, but exact mask or
+reference semantics must not be downgraded in the same way.
+
+### 2.6 Image-operation execution fallback
+
+Image editing is execution delegation, not modality conversion: pixels must
+remain pixels. Generalize the existing fallback resolution infrastructure instead
+of adding provider fallback branches inside individual tools or components.
+
+When an image operation is invoked from agent chat, a component, MCP or batch:
+
+1. the selected provider/model is used when it supports the operation's
+   required capability (`Text2Image` for generation, `Image2Image` for editing)
+   plus the operation-specific feature contract;
+2. otherwise the central resolver applies the configured fallback mode and any
+   image-operation provider/model pin;
+3. automatic selection considers only configured providers and non-deprecated
+   models with the required output/input capabilities and feature metadata;
+4. if fallback is disabled or no candidate exists, the operation fails before
+   provider cost with an actionable configuration error;
+5. the actual execution provider/model is returned in metadata, metrics and a
+   surfaceable fallback diagnostic.
+
+This is especially important for chat. A text-only conversation model may still
+orchestrate edits because tool arguments use compact image asset/reference
+handles rather than requiring the model to transport base64 pixels.
+Infrastructure resolves those handles to the stored image data, sends the actual
+pixels to the image-capable helper, stores the edited result as a new asset and
+returns the handle/metadata to the conversation. When the conversation model can
+consume images, the typed result image may also be surfaced natively; when it
+cannot, the existing image-to-text evidence fallback can describe it without
+losing the handle needed by later edit calls.
+
+Fallback must never become an unconsented cross-provider escape hatch. Existing
+fallback settings, provider configuration state, source-access consent and
+pricing/metadata accounting remain authoritative.
+
+### 2.7 Image results and provenance
 
 A result is not only pixels. Normalize output as a tree-aligned result object:
 
@@ -281,24 +362,59 @@ A result is not only pixels. Normalize output as a tree-aligned result object:
 
 Long term, `VersatileImage` should become asset-like: stable hash, lazy
 materialization, cache-backed storage and provenance. That avoids repeatedly
-serializing large base64 payloads into `.gh` files. This is a migration target,
-not a prerequisite for the first usable edit workflow.
+serializing large base64 payloads into `.gh` files. The agent-tool path needs a
+lightweight session/document-scoped image handle registry earlier than the full
+asset migration; the complete cache-backed `VersatileImage` redesign can still
+follow later.
 
 ---
 
 ## 3. Grasshopper component family
 
-### 3.1 Contract construction components
+### 3.1 Payload input adapters and contract construction components
+
+#### `NegativePrompt2AI`
+
+Synchronous input adapter that packages text as a semantically marked
+negative-prompt interaction in `AIInputPayload`. It does not call AI and does not
+configure the image operation by itself. The payload representation must make
+the negative-prompt role explicit; a magic string prefix alone is not sufficient
+because `AI2Img` must distinguish it from the positive prompt before building
+the request.
+
+Multiple negative-prompt interactions are combined in payload order when a
+provider accepts only one negative-prompt value.
 
 #### `AI Image Reference`
 
 Bundles one `VersatileImage` with role, optional weight and label. Outputs a
 typed reference object or tree branch for `AI Image Settings`.
 
-#### `AI Image Mask`
+#### `AI Image Mask Editor`
 
-Bundles one mask image with invert, feather and expand/contract controls.
-Outputs a typed mask object.
+Interactive mask-authoring component with custom canvas attributes inspired by
+`Image Viewer`. It accepts an optional reference `VersatileImage`, displays it
+inside the component and lets the user paint the mask directly over it:
+
+- freehand mouse drawing for brush strokes;
+- Shift-drag for rectangular regions;
+- Control-drag for circular/elliptical regions;
+- erase/clear affordances and brush-size control;
+- persistent vector-like stroke state so the mask can be rasterized again when
+  the reference or resolution changes.
+
+The output is only the mask as a standalone monochrome/alpha `VersatileImage`;
+the reference pixels are not embedded in the output. When a reference is present,
+the mask dimensions match that reference exactly. When no reference is supplied,
+explicit width/height inputs define the raster size. White means the
+editable/selected region and black means protected/unselected content unless the
+user explicitly inverts it. This component performs no AI call.
+
+Imported or procedurally generated masks can still flow through the same wire
+because they are valid image data, but the interactive editor is the primary
+manual authoring workflow. `AI Image Settings` accepts the editor output
+directly; deterministic mask utilities can still invert, feather, expand or
+combine masks when needed.
 
 #### `AI Image Settings`
 
@@ -307,7 +423,6 @@ Bundles the complete operation contract:
 - operation;
 - references tree;
 - mask;
-- negative prompt;
 - output size/aspect/format/background/variant count;
 - seed/control values;
 - typed operation controls such as strength, fidelity, guidance and steps.
@@ -317,7 +432,13 @@ counterpart of the existing AI Settings component, not a replacement for it.
 
 ### 3.2 Canonical generation/edit component
 
-#### `AI Image Generate`
+#### `AI Image Generate` (upgraded `AI Text To Image`)
+
+This is the existing `AI Text To Image` component upgraded in place, not a new
+parallel component. Its released GUID, existing parameter order and saved Grasshopper
+wire indices must remain stable. `Base Image` and `Image Settings` are appended
+after the existing `Prompt`, `Size` and `Aspect Ratio` inputs; the old name stays
+in search keywords even if the display name is modernized.
 
 Main inputs:
 
@@ -329,8 +450,8 @@ Main inputs:
 
 Main outputs:
 
-- `Images` — `VersatileImage` tree;
-- `Metadata` — JSON tree aligned with image branches;
+- `Images` — `VersatileImage` tree (the existing output contract);
+- `Metadata` — appended JSON tree aligned with image branches;
 - `Revised Prompt` where available;
 - diagnostics through the standard runtime-message/metrics system.
 
@@ -343,9 +464,31 @@ Thin wrappers may override those defaults.
 
 ### 3.3 Output adapter integration
 
-`AI2Img` must stop discarding image interactions. It should extract ordered
-prompt/image content from the merged `Input >` payload and pass it into the same
-runner. Its existing wire contract stays compatible:
+`AI2Img` must stop discarding image interactions and stop treating the last text
+interaction as the whole image request. It is the place where the composable
+payload becomes an image-generation/edit request:
+
+1. positive prompt content comes from ordinary text interactions such as
+   `Text2AI`;
+2. negative instructions come from semantically marked `NegativePrompt2AI`
+   interactions;
+3. base image content comes from image interactions such as `Img2AI`;
+4. operation, references, mask and output/control behavior come from the
+   optional `Image Settings` input;
+5. the projected content plus contract is forwarded to the shared runner.
+
+`AI2Img` therefore owns request assembly and operation selection, not prompt
+authoring. It must not add a direct `Prompt` input. Each processing unit has at
+most one base-image interaction. Additional untyped images are not silently
+reinterpreted as references: typed references belong in `AI Image Settings` via
+`AI Image Reference`, while multiple independent base images belong in separate
+data-tree branches. If no explicit operation is configured, the default follows
+the payload shape:
+
+- no base-image interaction → `Generate`;
+- base-image interaction present → `Edit`.
+
+Its existing wire contract stays compatible:
 
 - `Input >` remains the canonical AI-input connection;
 - `Image Settings` is appended as optional and must not shift existing wire
@@ -398,7 +541,50 @@ region back without asking the model to regenerate the whole image.
 
 ---
 
-## 5. Rhino render-source workflow
+## 5. Agent-facing image tools
+
+Agent chat must be able to generate and edit images through the same execution
+core, not through a parallel chat-only implementation. Expose a small focused
+tool family:
+
+- `image_generate` — complete generation/editing contract and compatibility
+  replacement for the internal behavior of `text2img`;
+- `image_edit` — general image-to-image editing;
+- `image_inpaint` — base image + mask + prompt;
+- `image_expand` — base image + target canvas/aspect + prompt;
+- `image_variations` — base image + variant count/control values;
+- `image_background_replace` — base image plus optional background reference.
+
+Additional aliases such as remove-background or upscale can follow only when they
+have distinct useful schemas. Every alias builds the same provider-neutral
+operation and executes the same runner; none owns provider-specific behavior.
+Legacy `text2img` remains as a compatibility alias so existing chat behavior and
+saved component definitions do not break.
+
+Image arguments should prefer opaque session/document-scoped asset handles
+produced by previous capture, upload or generation steps. Handles avoid forcing a
+text-only orchestrating model to copy base64 pixels through its context window.
+Direct URL/data-URI/local-file inputs may remain supported only through the
+existing consent and source-access boundaries. Tool results return typed image
+assets, stable handles, revised prompt/metadata and the actual provider/model in
+the standard result envelope.
+
+Tool capability metadata must distinguish:
+
+- **orchestration requirements** — the conversation model needs text/tool-calling
+  capability to invoke the tool;
+- **execution requirements** — the helper model needs `Image2Image` or
+  `Text2Image` plus operation-specific feature support.
+
+Therefore a text-only chat model must not be denied these tools merely because it
+cannot process pixels itself. Execution capability drives the centralized
+image-operation fallback described above. This split is required for the intended
+fallback behavior and should be represented in the tool/capability model rather
+than hacked around in each tool.
+
+---
+
+## 6. Rhino render-source workflow
 
 The case-study workflow is the acceptance scenario:
 
@@ -416,7 +602,8 @@ Rhino 3D model
 2. `AI Image Settings` selects `Edit` or a thin wrapper such as
    `AI Image Inpaint`.
 3. `AI Image Generate` receives the viewport image as `Base Image`, a prompt,
-   optional style/material references and optional mask.
+   optional style/material references and an optional mask drawn in
+   `AI Image Mask Editor`.
 4. `Image Viewer` or export components consume the returned `VersatileImage`
    tree.
 
@@ -430,7 +617,8 @@ Rhino 3D model
    - line/edge-like display reference where possible;
    - object/layer isolation masks where possible;
    - camera/view metadata.
-3. Deterministic image utilities prepare masks and crops.
+3. The interactive `AI Image Mask Editor` authors manual masks; deterministic
+   image utilities handle procedural masks and crops.
 4. `AI Image Generate` or a thin wrapper creates several variants.
 5. Vision-capable models critique/compare the outputs against the prompt and
    source image.
@@ -444,7 +632,7 @@ available.
 
 ---
 
-## 6. Provider strategy
+## 7. Provider strategy
 
 The strategic rule is **three strong backends before broad provider coverage**:
 extend Gemini/OpenAI because they already exist, then implement BFL as the
@@ -479,7 +667,7 @@ contract proves itself.
 
 ---
 
-## 7. Delivery batches
+## 8. Delivery batches
 
 Each batch is a meaningful PR. Later batches depend on earlier contracts but can
 still be reviewed independently.
@@ -489,6 +677,8 @@ still be reviewed independently.
 Deliver:
 
 - immutable `AIImageSettings`, reference, mask, output/control records;
+- explicit semantic negative-prompt representation in the input-payload codec
+  and canonical fingerprinting;
 - validation and canonical serialization/fingerprinting;
 - image feature metadata model in the catalogue layer;
 - `GH_AIImageSettings` and Grasshopper parameter/goo support;
@@ -500,37 +690,59 @@ No provider behavior changes yet.
 
 Deliver:
 
+- `NegativePrompt2AI`;
 - `AI Image Reference`;
-- `AI Image Mask`;
 - `AI Image Settings`;
 - initial deterministic resize/crop/mask/contact-sheet utilities;
 - component layout, persistence and data-tree tests.
 
-### PR 3 — Unified execution core and first editing surface
+### PR 3 — Interactive mask editor
+
+Deliver:
+
+- `AI Image Mask Editor` custom attributes and drawing interaction;
+- freehand, Shift-drag rectangle and Control-drag circle/ellipse authoring;
+- erase/clear/brush controls and persistent stroke state;
+- exact reference-size mask rasterization without embedding reference pixels;
+- Grasshopper persistence, undo/redraw and component-level interaction tests.
+
+### PR 4 — Unified execution core and upgraded generation surface
 
 Deliver:
 
 - Infrastructure `AIImageOperationRunner` or equivalent;
 - model-facing unified `image_generate` tool contract;
-- canonical `AI Image Generate` component;
-- corrected `AI2Img` integration that preserves image interactions;
+- existing `AI Text To Image` upgraded in place into the canonical
+  `AI Image Generate` surface, preserving GUID and wire order;
+- corrected `AI2Img` integration that assembles prompt, negative-prompt and
+  base-image payload content instead of rebuilding a prompt-only request;
+- native/fallback negative-prompt projection in provider adapters;
 - Gemini and OpenAI editing adapters;
 - compatibility behavior for existing size/aspect inputs;
 - explicit unsupported-feature diagnostics.
 
 This is the first user-visible end-to-end editing PR.
 
-### PR 4 — Thin `AI Image *` wrappers
+### PR 5 — Operation tools, thin wrappers and capability fallback
 
 Deliver:
 
+- focused model-facing tools such as `image_edit`, `image_inpaint`,
+  `image_expand`, `image_variations` and `image_background_replace`;
+- legacy `text2img` compatibility through the unified generation path;
+- split orchestration/execution capability metadata so text-only chat models can
+  invoke image tools;
+- lightweight session/document-scoped image asset handles for tool arguments and
+  results;
+- centralized image-operation execution fallback honoring fallback settings,
+  provider pins, consent, metrics and diagnostics;
 - `AI Image Edit`, `AI Image Inpaint`, `AI Image Expand`,
   `AI Image Variations`, `AI Image Background Replace` and other agreed presets;
 - shared preset base class;
-- component tests proving they all use the same execution core and differ only
-  in defaults/required inputs.
+- component/tool tests proving all surfaces use the same execution core and
+  differ only in defaults/required inputs.
 
-### PR 5 — Black Forest Labs provider
+### PR 6 — Black Forest Labs provider
 
 Deliver:
 
@@ -541,7 +753,7 @@ Deliver:
 - regional endpoint configuration;
 - golden encoding/decoding tests without live keys.
 
-### PR 6 — Rhino render-source workflow
+### PR 7 — Rhino render-source workflow
 
 Deliver:
 
@@ -551,7 +763,7 @@ Deliver:
 - camera/view metadata output;
 - case-study example definition and documentation.
 
-### PR 7 — Review, refine and production polish
+### PR 8 — Review, refine and production polish
 
 Deliver:
 
@@ -563,7 +775,7 @@ Deliver:
 
 ---
 
-## 8. Data-tree and compatibility requirements
+## 9. Data-tree and compatibility requirements
 
 - Prompt/base-image branches follow the existing `DataTreeProcessor` topology
   conventions rather than custom path loops.
@@ -574,17 +786,24 @@ Deliver:
   references for one generation unit.
 - Mask cardinality is explicit: one mask per processing unit unless a provider
   contract later supports multiple masks.
-- Existing component GUIDs never change.
-- New optional inputs are append-only; no existing wire index may shift.
+- Existing component GUIDs never change. In particular, `AI Text To Image` is
+  upgraded in place rather than replaced by a lookalike component.
+- New optional inputs are append-only; no existing wire index may shift. For
+  `AI Text To Image`, `Prompt`, `Size` and `Aspect Ratio` keep their existing
+  positions, while `Base Image`, `Image Settings` and any future optional inputs
+  are appended after them.
 - Legacy `text2img` remains available. It may internally route through the new
   runner when behavior is compatible, but users must not lose existing saved
   definitions.
+- The interactive mask editor is a focused single-image authoring surface.
+  Procedural or batch mask creation belongs in deterministic mask utilities or
+  duplicated editor instances, not hidden tree fan-out inside the editor.
 - Provider-specific behavior stays inside provider projects. Components never
   branch on provider names.
 
 ---
 
-## 9. Security, privacy and cost requirements
+## 10. Security, privacy and cost requirements
 
 - Local image reads continue through the local-file consent gate.
 - Remote image materialization continues through approved-source/SSRF-safe
@@ -596,21 +815,37 @@ Deliver:
   Metrics must count images/MP/variants, not only text tokens.
 - Preview-then-refine should be the documented workflow: low-resolution variants
   first, then upscale/final render only for selected branches.
+- Image asset handles exposed to models are opaque and scoped to the owning
+  session/document. They must not become a portable path or token that lets a
+  model enumerate arbitrary local files or another session's images.
+- Cross-provider image-operation fallback follows the configured fallback mode
+  and pins, reports the actual execution provider/model, and never silently
+  sends confidential images to an unconfigured or disallowed provider.
 - Unsupported structured controls fail before provider submission; they never
   produce silent prompt-only approximations presented as exact masks or roles.
 
 ---
 
-## 10. Verification strategy
+## 11. Verification strategy
 
 ### Unit and golden tests
 
 - `AIImageSettings` serialization round-trip, canonical hash stability and
   validation failures.
+- Negative-prompt payload codec round-trip, merge ordering and distinction from
+  positive prompt content.
 - Reference/mask role encoding for every supported provider.
+- Native and fallback negative-prompt golden payloads, including the explicit
+  system/instruction-channel marker where applicable.
 - OpenAI/Gemini/BFL golden request payloads and response decoding without live
   provider keys.
 - Feature-matrix tests proving unsupported masks/references fail before calls.
+- Mask rasterization tests covering stroke persistence, rectangle/circle
+  geometry, exact reference dimensions, inversion and confirmation that reference
+  pixels are absent from the output mask.
+- Image-operation fallback tests covering capable primary execution, text-only
+  orchestration with helper execution, disabled fallback, configured pins,
+  unknown handles and cross-session handle rejection.
 - Metrics tests covering variants and image/MP quantities.
 
 ### Grasshopper component tests
@@ -620,6 +855,8 @@ Deliver:
 - Data-tree branch alignment for prompt/base/settings/references.
 - Thin wrappers produce the same core request shape with different operation
   defaults.
+- Upgraded `AI Text To Image` keeps its GUID, legacy input/output order and old
+  saved-definition wiring while appending new inputs/outputs.
 
 ### Rhino-dependent validation
 
@@ -629,37 +866,42 @@ on Windows Rhino:
 1. open a simple architectural massing model;
 2. capture Perspective at 1K;
 3. run `AI Image Edit` with a style reference;
-4. run `AI Image Inpaint` with a locally generated mask;
+4. draw a mask in `AI Image Mask Editor` over the captured viewport image and
+   run `AI Image Inpaint` with it;
 5. generate four variants, compare/select one and upscale it;
 6. verify outputs are valid `VersatileImage` objects with aligned metadata.
 
 ---
 
-## 11. Open decisions
+## 12. Open decisions
 
-1. Whether `AI Image Generate` is strictly needed as a new canonical component
-   or `AI2Img` alone can remain the only generation surface. Recommended: add
-   the direct component because prompt/base image are regular end-user inputs,
-   while `AI2Img` preserves the composable payload schema.
-2. Whether operation-specific model-facing tools (`image_inpaint`,
-   `image_expand`, …) should be separately exposed or only presets over one
-   `image_generate` tool. Recommended: expose a small set of focused aliases
-   only if agent usability measurably improves; all aliases still execute one
-   runner.
-3. Whether BFL polling remains provider-private or becomes a shared async-job
+1. Whether BFL polling remains provider-private or becomes a shared async-job
    primitive. Recommended: use shared polling utilities but keep endpoint
    semantics provider-owned until a second asynchronous provider proves the
    abstraction.
-4. Which Rhino render channels are technically feasible without a third-party
+2. Which Rhino render channels are technically feasible without a third-party
    render engine. Verify with RhinoCommon before committing to depth/normal/ID
    outputs.
-5. How much provenance belongs inside `VersatileImage` versus sidecar metadata.
-   Recommended first step: aligned metadata output; asset-native provenance can
-   follow once cache-backed image storage exists.
+3. How much provenance belongs inside `VersatileImage` versus sidecar metadata.
+   Recommended first step: aligned metadata output plus lightweight tool asset
+   handles; asset-native provenance can follow once cache-backed image storage
+   exists.
+4. Exact codec representation for semantic negative-prompt payload content.
+   Requirement: it must be distinguishable from positive prompt text and survive
+   persistence/fingerprinting. Choose the smallest backward-compatible
+   representation during PR 1 after reviewing interaction codec behavior.
+5. Whether direct `AI Image *` convenience components expose an optional
+   `Negative Prompt` input in addition to `NegativePrompt2AI`. Recommended: yes
+   for parity, internally projecting it into the same semantic payload channel,
+   but confirm before component layout freezes.
+6. Whether fallback provider pins are per operation (`image_inpaint`,
+   `image_expand`, …) or one image-operation family pin. Recommended: start with
+   one family pin to avoid settings complexity, while retaining per-operation
+   feature validation.
 
 ---
 
-## 12. External references
+## 13. External references
 
 - [BFL FLUX.2 image editing](https://docs.bfl.ml/flux_2/flux2_image_editing)
 - [BFL endpoint reference](https://github.com/black-forest-labs/skills/blob/HEAD/skills/bfl-api/references/endpoints.md)
