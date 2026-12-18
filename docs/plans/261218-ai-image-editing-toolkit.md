@@ -18,7 +18,7 @@ tools plus capability-aware execution fallback.
 
 **Goal:** make Grasshopper a node-based, non-destructive AI image-editing
 environment. The Grasshopper graph itself becomes the edit stack: Rhino captures,
-references, masks, AI operations, critique, refinement, upscaling and export are
+references, masks, AI operations, critique, refinement, upscaling and saving are
 explicit nodes connected by `VersatileImage` wires. Users can author masks
 directly on the canvas, and agent chat can invoke image operations even when the
 conversation model itself is not image-capable.
@@ -27,9 +27,10 @@ conversation model itself is not image-capable.
 *format-to-AI plus AI-to-format* schema. `Img2AI` packages base/analysis image
 inputs, `ReferenceImage` packages semantic image references, `Text2AI` packages
 prompt content, output adapters such as `AI2Img` consume those AI input payloads
-and build the AI request, and direct `AI Image *` components
-provide convenient prompt/base-image/reference inputs. All surfaces use one shared
-image-generation execution core rather than separate provider logic.
+and build the AI request, while direct conversion components such as
+`AI TextImage To Image` provide convenient prompt/base-image/reference inputs.
+All surfaces use one shared image-generation execution core rather than separate
+provider logic.
 
 ---
 
@@ -49,23 +50,23 @@ in their `Reference Images` inputs as a convenience and normalize both forms.
 Prompt + Base Image + Reference Images + Negative Prompt + Image Settings
                          │
                          ▼
-                AI Image Generate
+                AI TextImage To Image
                  ├─► Images (VersatileImage tree)
                  └─► Metadata (JSON tree)
 
-AI Image Settings = operation, mask, output controls, seeds and fidelity
+Image Settings = operation, mask, output controls, seeds and fidelity
 ```
 
 The same execution core is used by:
 
-1. **`AI Image Generate`** — the canonical direct generation/editing surface,
+1. **`AI TextImage To Image`** — the canonical direct generation/editing surface,
    implemented by upgrading the existing `AI Text To Image` component in place
    rather than adding a parallel component. It keeps `Prompt` as a primary input,
    gains optional `Base Image`, polymorphic `Reference Images`, `Negative Prompt`
    and `Image Settings` inputs. It preserves the released component GUID, but the
    target UX removes the legacy `Size` and `Aspect Ratio` inputs through an
    explicit major-version migration because those controls belong in
-   `AI Image Settings`.
+   `Image Settings`.
 2. **`AI to Image` / `AI2Img`** — output adapter preserving the standard
    `Input >` payload contract. It receives outputs from other `*2AI` input
    adapters, builds the image request from the merged payload, and forwards it to
@@ -74,8 +75,8 @@ The same execution core is used by:
    It catches semantically marked `ReferenceImage` payloads inside `Input >` and
    accepts the optional `Image Settings` object to select the image operation
    contract.
-3. **Thin operation wrappers** — components such as `AI Image Inpaint`,
-   `AI Image Expand`, `AI Image Variations` and `AI Image Background Replace`.
+3. **Thin operation wrappers** — components such as `AI TextImage To Image Inpaint`,
+   `AI TextImage To Image Expand`, `AI TextImage To Image Variations` and `AI TextImage To Image Background Replace`.
    These are preset interfaces over the same base execution path. They set or
    constrain the operation in `AIImageSettings`; they must not duplicate
    provider-specific encoding, polling, result extraction, metrics or error
@@ -90,14 +91,14 @@ Text2AI ───────────┐
 NegativePrompt2AI ─┤
 Img2AI ────────────┼─► Input > ──► AI2Img ──► VersatileImage tree
 ReferenceImage ────┘         ▲
-                             └── optional AI Image Settings
+                             └── optional Image Settings
 ```
 
 `AI2Img` is still the format-output adapter: arbitrary format adapters package
 content for AI, `AI2Img` builds the image-operation request from that payload,
 and the AI response is converted back into the image format. It must not bypass
 this schema with a direct prompt input. Reference images are part of that same
-payload when using the composable path. `AI Image Generate` is the direct
+payload when using the composable path. `AI TextImage To Image` is the direct
 convenience surface for the common case where the user wants prompt, base image
 and references as regular component inputs; its `Reference Images` input accepts
 both raw `VersatileImage` objects and `ReferenceImage` payload outputs. Both are
@@ -113,30 +114,60 @@ it belongs in the payload through `NegativePrompt2AI` or the equivalent direct
 
 ### Naming rule
 
-User-facing components that work with AI imaging use the **`AI Image` prefix**.
-Examples:
+The **`AI ` prefix is reserved for components that invoke AI**. Components that
+only configure, author, convert locally, capture or display data do not use the
+prefix, even when they are intended for an AI pipeline.
 
-- `AI Image Settings`
-- `AI Image Mask Editor`
-- `AI Image Generate`
-- `AI Image Edit`
-- `AI Image Inpaint`
-- `AI Image Expand`
-- `AI Image Variations`
-- `AI Image Background Replace`
-- `AI Image Upscale`
-- `AI Image Relight`
-- `AI Image Material Transfer`
+AI conversion components name the **data conversion first** and the specific
+conversion operation second:
 
-Existing released names such as `AI Text To Image`, `AI Image To Text` and
-`AI2Img` remain for compatibility. New implementation work should not add more
-inconsistent abbreviations. `NegativePrompt2AI` follows the existing `*2AI`
-input-adapter naming family because it packages content rather than performing
-an AI image operation. `ReferenceImage` is the deliberate product-named,
-single-purpose payload adapter for reference images. Internal AI tool names may
-stay lowercase snake_case
-(`image_generate`, `image_inpaint`) because tool names are model-facing API
-identifiers rather than component display names.
+```text
+AI <input format(s)> To <output format> [Operation]
+```
+
+Input-format tokens are concatenated in canonical order. `TextImage` means the
+component accepts prompt/instruction text plus image content; `Text` or `Image`
+alone is used only when the component does not accept the other modality. The
+operation suffix is omitted from the generic conversion surface because its
+operation is selected through `Image Settings`.
+
+The canonical direct surface is therefore **`AI TextImage To Image`**, implemented
+by upgrading the existing `AI Text To Image` component in place. The old
+`AI Text To Image` name remains a legacy search alias. `AI to Image` / `AI2Img`
+remains correctly named for the composable path because its input is the
+canonical AI payload rather than separately exposed text/image wires.
+
+Thin operation wrappers use the same conversion prefix and append the operation:
+
+- `AI TextImage To Image Edit`
+- `AI TextImage To Image Inpaint`
+- `AI TextImage To Image Expand`
+- `AI TextImage To Image Variations`
+- `AI TextImage To Image Background Replace`
+- `AI Image To Image Remove Background`
+- `AI Image To Image Upscale`
+- `AI TextImage To Image Relight`
+- `AI TextImage To Image Material Transfer`
+
+Most edit-like wrappers expose the shared optional `Prompt` input, so they use
+`TextImage` even when a particular operation can sometimes run with an empty
+prompt. Image-only operations intentionally omit text input and therefore start
+with `AI Image To Image`; the initial examples are background removal and
+upscaling. Review helpers follow the same conversion-first rule, for example
+`AI TextImage To Text Critique` and `AI TextImage To Text Compare`.
+
+Non-conversion helpers keep concise product names without the `AI ` prefix:
+`Image Settings`, `Image Mask Editor`, `Image Viewer`, capture utilities and
+deterministic `Image *` utilities. The existing `AI Settings` component is a
+legacy exception and must not be used as justification for new non-AI `AI `
+prefixes. Existing released conversion names such as `AI Text To Image`,
+`AI Image To Text` and `AI2Img` remain for compatibility. `NegativePrompt2AI`
+follows the existing `*2AI` input-adapter naming family because it packages
+content rather than performing an AI conversion. `ReferenceImage` is the
+deliberate product-named, single-purpose payload adapter for reference images.
+Internal AI tool names may stay lowercase snake_case (`image_generate`,
+`image_inpaint`) because tool names are model-facing API identifiers rather than
+component display names.
 
 ---
 
@@ -234,12 +265,13 @@ AIImageReference
 
 References default to `Generic`. Operation presets can assign stronger roles
 when the operation implies them—for example, a reference wired into
-`AI Image Material Transfer` can be projected as a material reference. Because
-`ReferenceImage` intentionally has only one input, it does not expose role,
-weight or label controls. If explicit user control becomes necessary, prefer an
-optional parallel `Reference Roles` text/tree input aligned with direct
-`Reference Images` inputs or a later role-aware payload adapter; do not broaden
-the minimal `ReferenceImage` contract before real use cases require it.
+`AI TextImage To Image Material Transfer` can be projected as a material
+reference. Because `ReferenceImage` intentionally has only one input, it does
+not expose role, weight or label controls. If explicit user control becomes
+necessary, prefer an optional parallel `Reference Roles` text/tree input
+aligned with direct `Reference Images` inputs or a later role-aware payload
+adapter; do not broaden the minimal `ReferenceImage` contract before real use
+cases require it.
 
 Masks are first-class:
 
@@ -293,9 +325,9 @@ All callers use this runner:
 - the model-facing `image_generate` AI tool and focused `image_*` operation
   aliases;
 - compatibility behavior behind `text2img` where appropriate;
-- `AI Image Generate`;
+- `AI TextImage To Image`;
 - `AI2Img`;
-- every thin `AI Image *` operation wrapper;
+- every thin conversion-named operation wrapper;
 - future batch and MCP surfaces.
 
 ### 2.4 Capability flags plus image feature metadata
@@ -423,7 +455,7 @@ references from base images in the merged payload. Direct image components can
 also accept this payload in their `Reference Images` input, but raw
 `VersatileImage` objects remain valid there as a convenience.
 
-#### `AI Image Mask Editor`
+#### `Image Mask Editor`
 
 Interactive mask-authoring component with custom canvas attributes inspired by
 `Image Viewer`. It accepts an optional source `VersatileImage` through its
@@ -448,12 +480,12 @@ performs no AI call.
 
 Imported or procedurally generated masks can still flow through the same wire
 because they are valid image data, but the interactive editor is the primary
-manual authoring workflow. `AI Image Settings` accepts the editor output
+manual authoring workflow. `Image Settings` accepts the editor output
 directly. Provider adapters handle required mask encoding internally. When
-procedural mask utilities are introduced in the Rhino/render-production stages,
-they can invert, feather, expand or combine masks without changing this wire.
+procedural mask utilities are introduced in the production-polish slice, they
+can create, invert, feather, expand or combine masks without changing this wire.
 
-#### `AI Image Settings`
+#### `Image Settings`
 
 Bundles the operation configuration contract:
 
@@ -465,16 +497,19 @@ Bundles the operation configuration contract:
 
 It outputs one `GH_AIImageSettings` object. This component is the image-domain
 counterpart of the existing AI Settings component, not a replacement for it.
+The user-facing component intentionally omits the `AI ` prefix because it only
+constructs settings and performs no AI call; the internal type name remains
+specific to AI image operations.
 
 ### 3.2 Canonical generation/edit component
 
-#### `AI Image Generate` (upgraded `AI Text To Image`)
+#### `AI TextImage To Image` (upgraded `AI Text To Image`)
 
 This is the existing `AI Text To Image` component upgraded in place, not a new
 parallel component. Its released GUID remains stable and the old name stays in
 search keywords even if the display name is modernized. The target UX removes
 the legacy `Size` and `Aspect Ratio` inputs because output dimensions belong in
-`AI Image Settings`; since those inputs are already released, removal is an
+`Image Settings`; since those inputs are already released, removal is an
 explicit major-version migration with changelog documentation rather than a
 silent minor change. During the transition they remain temporarily as deprecated
 compatibility inputs and are mapped into `AIImageSettings.Output`.
@@ -555,20 +590,20 @@ Initial wrapper set:
 
 | Component | Fixed/default operation | Required structured input |
 |---|---|---|
-| `AI Image Edit` | Edit | `Image` |
-| `AI Image Inpaint` | Inpaint | `Image` + mask |
-| `AI Image Expand` | Expand | `Image` + target canvas/aspect in settings |
-| `AI Image Variations` | Variation | `Image` |
-| `AI Image Background Replace` | BackgroundReplace | `Image`; optional background reference |
-| `AI Image Remove Background` | RemoveBackground | `Image` |
-| `AI Image Upscale` | Upscale | `Image` |
-| `AI Image Relight` | Relight | `Image` |
-| `AI Image Material Transfer` | MaterialTransfer | `Image` + material reference |
+| `AI TextImage To Image Edit` | Edit | `Image` |
+| `AI TextImage To Image Inpaint` | Inpaint | `Image` + mask |
+| `AI TextImage To Image Expand` | Expand | `Image` + target canvas/aspect in settings |
+| `AI TextImage To Image Variations` | Variation | `Image` |
+| `AI TextImage To Image Background Replace` | BackgroundReplace | `Image`; optional background reference |
+| `AI Image To Image Remove Background` | RemoveBackground | `Image` |
+| `AI Image To Image Upscale` | Upscale | `Image` |
+| `AI TextImage To Image Relight` | Relight | `Image` |
+| `AI TextImage To Image Material Transfer` | MaterialTransfer | `Image` + material reference |
 
 These are thin presets over the same component base/worker. Their primary edited
 image input is named `Image` (`I`), not `Base Image` (`B`). They keep the shared
 polymorphic `Reference Images` input and place dimensions/aspect ratio in
-`AI Image Settings`. They exist because they are discoverable and
+`Image Settings`. They exist because they are discoverable and
 self-explanatory for end users, not because each one has a distinct provider
 implementation.
 
@@ -582,8 +617,8 @@ required means the operation must fail before provider cost when it is missing.
 Inherited AI inputs are listed once rather than repeated in every table.
 Sections 4.3–4.5 and 4.8 are the normative UX contract for the core image
 toolkit. The basic `Rhino View Capture` schema in 4.7 is also normative because
-it is the early Rhino integration. Advanced Rhino/review/utility schemas in
-4.6–4.7 are target UX for their release slices; they may be refined before
+it is the early Rhino integration. Review and later utility schemas in 4.6–4.7
+are target UX for their release slices; they may be refined before
 implementation starts, but become append-only compatibility contracts once
 shipped.
 
@@ -591,21 +626,24 @@ shipped.
 
 | UX element | Status | Slice | User-visible change |
 |---|---|---|---|
-| `AI Text To Image` → `AI Image Generate` | Changed | PR 1–2 | Existing component upgraded in place; GUID retained, editing inputs added, and legacy `Size`/`Aspect Ratio` inputs removed in the explicit major migration. |
+| `AI Text To Image` → `AI TextImage To Image` | Changed | PR 1–2 | Existing component upgraded in place; GUID retained, editing inputs added, and legacy `Size`/`Aspect Ratio` inputs removed in the explicit major migration. |
 | `AI to Image` / `AI2Img` | Changed | PR 1–2 | Uses payload images correctly, catches `ReferenceImage` payload interactions, gains settings input/richer outputs, and removes legacy dimension inputs in the major migration; no direct prompt input. |
 | `Negative Prompt to AI` / `NegativePrompt2AI` | New | PR 2 | Packages negative instructions as semantic payload content. |
 | `ReferenceImage` | New | PR 2 | Single-input/single-output adapter converting one `VersatileImage` into semantically marked reference-image payload content. |
-| `AI Image Settings` | New | PR 2 | Builds the typed image-operation configuration object. |
-| `AI Image Mask Editor` | New | PR 4 | Interactive canvas mask painting over an optional source `Image` input. |
-| `AI Image Edit` and other thin wrappers | New | PR 5 | Discoverable operation-specific components over the shared runner. |
-| Deterministic `Image *` utilities | New | PR 2 and PR 7–8 | Local resize/crop/pad/blend/contact-sheet operations without AI cost; procedural mask utilities are deferred to the Rhino/render-production stages. |
+| `Image Settings` | New | PR 2 | Builds the typed image-operation configuration object. |
+| `Image Mask Editor` | New | PR 4 | Interactive canvas mask painting over an optional source `Image` input. |
+| `AI TextImage To Image Edit` and other thin wrappers | New | PR 5 | Discoverable operation-specific components over the shared runner. |
+| Deterministic `Image *` utilities | New | PR 2 and PR 7 | Local resize/crop/pad/blend/contact-sheet and procedural-mask operations without AI cost; format conversion is omitted because `Image Viewer` already writes supported formats. |
 | `Rhino View Capture` | New | PR 3 | Captures native Grasshopper `ModelView`/`ModelViewport` inputs as `VersatileImage` plus camera metadata. |
-| `Rhino Render Source Settings` / `Rhino Render Source` | New | PR 7 | Advanced coordinated multi-pass Rhino capture workflow for render-oriented AI editing. |
-| Review/export helpers | New | PR 8 | Critique, compare, select and provenance-aware export workflow. |
+| Review helpers | New | PR 7 | AI critique/compare helpers only; selection uses native Grasshopper list operations and export uses `Image Viewer`. |
 | `text2img` AI tool | Changed, retained | PR 5 | Compatibility alias with unchanged public schema; internally routes through the unified runner. |
 | `image_*` AI tools | New | PR 5 | Agent-facing generation/edit operation family using opaque image asset handles. |
 | `Viewport To Image`, `Canvas Capture`, `Image Viewer`, `Img2AI` | Retained | — | Existing UX remains valid; no required migration. |
-| `Size` / `Aspect Ratio` inputs on `AI Text To Image` and `AI2Img` | Removed inputs | PR 2 major migration | Output dimensions move exclusively into `AI Image Settings`; transitional definitions may retain them as deprecated compatibility inputs. |
+| `Size` / `Aspect Ratio` inputs on `AI Text To Image` and `AI2Img` | Removed inputs | PR 2 major migration | Output dimensions move exclusively into `Image Settings`; transitional definitions may retain them as deprecated compatibility inputs. |
+| `Image Export` | Removed from proposal | — | Redundant with `Image Viewer`, which already saves a `VersatileImage` to a supported format selected by file extension. |
+| `Image Select` | Removed from proposal | — | Redundant with native Grasshopper list/item selection. |
+| `Image Format Convert` | Removed from proposal | — | Redundant with `Image Viewer` export by file extension. |
+| `Rhino Render Source Settings` / `Rhino Render Source` | Removed from proposal | — | Advanced coordinated render-pass capture is out of SmartHopper scope; only basic native-view capture remains. |
 | Existing components or AI tools | Removed | — | No shipped component or tool is deleted. |
 
 ### 4.2 Shared component conventions
@@ -634,18 +672,18 @@ otherwise:
 | `Metadata` (`MD`) | JSON text, `tree` | Operation, seed(s), dimensions, parent image hash, reference/mask use, actual execution provider/model and fallback information. |
 | `Metrics` (`M`) | JSON text, `tree` | Inherited metrics output. |
 
-Precedence rule: operation-specific wrapper inputs win over `AI Image Settings`;
-`AI Image Settings` wins over provider defaults. During the transitional major
+Precedence rule: operation-specific wrapper inputs win over `Image Settings`;
+`Image Settings` wins over provider defaults. During the transitional major
 migration, deprecated compatibility `Size`/`Aspect Ratio` inputs participate
 only when no explicit settings object supplies output dimensions.
 
 ### 4.3 Changed Grasshopper components
 
-#### `AI Image Generate` — changed from `AI Text To Image`
+#### `AI TextImage To Image` — changed from `AI Text To Image`
 
 The existing component is upgraded in place. Its GUID remains
-`B4E69EAD-2EEB-413C-8E47-19D5079882BE`. The display name may become
-`AI Image Generate`, while `AI Text To Image` remains a search keyword/legacy
+`B4E69EAD-2EEB-413C-8E47-19D5079882BE`. The display name becomes
+`AI TextImage To Image`, while `AI Text To Image` remains a search keyword/legacy
 alias. Removing the already released `Size` and `Aspect Ratio` inputs is a
 breaking wire migration: old definitions still load, but wires connected to
 those legacy inputs cannot survive physical removal. This is why the migration
@@ -745,7 +783,7 @@ Outputs:
 No AI call, provider selection, settings, run input or metrics output. The
 single-input contract intentionally has no role, weight or label controls.
 
-#### `AI Image Settings`
+#### `Image Settings`
 
 Inputs are all optional unless noted. The initial user-facing schema favors the
 common typed controls; advanced controls may be appended later without changing
@@ -767,13 +805,13 @@ Outputs:
 
 | Output | Type/access | Notes |
 |---|---|---|
-| `Settings` (`S`) | `AIImageSettings`, `item` | Operation configuration object for image-generating components. |
+| `Settings` (`S`) | `AIImageSettings`, `item` | Operation configuration object for AI image-conversion components. |
 
 Advanced typed controls such as guidance, steps, quality, background mode and
 consistency mode are internal contract fields initially; expose them as appended
 inputs only when a provider/user workflow needs them.
 
-#### `AI Image Mask Editor`
+#### `Image Mask Editor`
 
 Inputs:
 
@@ -797,7 +835,7 @@ changes. No AI call or metrics output.
 
 ### 4.5 New thin operation wrapper components
 
-All wrappers share the same base schema:
+Text-guided wrappers share this base schema:
 
 | Input | Type/access | Required | Notes |
 |---|---|---|---|
@@ -808,20 +846,25 @@ All wrappers share the same base schema:
 | `Image Settings` (`IS`) | `AIImageSettings`, `item` | optional | Dimensions, aspect ratio, mask and additional/overriding operation configuration. |
 | inherited `Settings`, `Run` | — | — | Standard AI execution controls. |
 
+Image-only wrappers intentionally omit `Prompt` and `Negative Prompt`; that is
+why their names start with `AI Image To Image` rather than the text-guided
+`AI TextImage To Image` prefix. They otherwise share the
+image/settings/execution schema.
+
 Outputs use the common image-operation shape: `Image`, `Revised Prompt`,
-`Metadata`, `Metrics`.
+`Metadata`, `Metrics`. `Revised Prompt` is empty for image-only operations.
 
 | Component | Fixed/default operation | Wrapper-specific input delta | Required user input |
 |---|---|---|---|
-| `AI Image Edit` | `Edit` | none beyond common schema | image + prompt |
-| `AI Image Inpaint` | `Inpaint` | `Mask` (`M`), `VersatileImage tree` | image + mask + prompt |
-| `AI Image Expand` | `Expand` | target shape comes from `Image Settings` | image + target canvas/aspect + prompt |
-| `AI Image Variations` | `Variation` | `Variants` may be a first-class appended convenience input | image; prompt optional |
-| `AI Image Background Replace` | `BackgroundReplace` | background reference supplied through `Reference Images` | image + prompt or background reference |
-| `AI Image Remove Background` | `RemoveBackground` | none | image |
-| `AI Image Upscale` | `Upscale` | target size or scale control in `Image Settings` | image + target size/scale |
-| `AI Image Relight` | `Relight` | lighting direction described through prompt/control values | image + prompt/control |
-| `AI Image Material Transfer` | `MaterialTransfer` | material reference supplied through `Reference Images` | image + material reference |
+| `AI TextImage To Image Edit` | `Edit` | none beyond common schema | image + prompt |
+| `AI TextImage To Image Inpaint` | `Inpaint` | `Mask` (`M`), `VersatileImage tree` | image + mask + prompt |
+| `AI TextImage To Image Expand` | `Expand` | target shape comes from `Image Settings` | image + target canvas/aspect + prompt |
+| `AI TextImage To Image Variations` | `Variation` | `Variants` may be a first-class appended convenience input | image; prompt optional |
+| `AI TextImage To Image Background Replace` | `BackgroundReplace` | background reference supplied through `Reference Images` | image + prompt or background reference |
+| `AI Image To Image Remove Background` | `RemoveBackground` | none | image |
+| `AI Image To Image Upscale` | `Upscale` | target size or scale control in `Image Settings` | image + target size/scale |
+| `AI TextImage To Image Relight` | `Relight` | lighting direction described through prompt/control values | image + prompt/control |
+| `AI TextImage To Image Material Transfer` | `MaterialTransfer` | material reference supplied through `Reference Images` | image + material reference |
 
 Wrapper-specific inputs are folded into the same immutable operation request;
 they are conveniences, not separate execution implementations.
@@ -839,19 +882,20 @@ behavior.
 | `Image Crop` | `Image` tree; `X`, `Y`, `Width`, `Height` integer trees | `Image` tree | Pixel-space crop after scale normalization. |
 | `Image Pad` | `Image` tree; `Width`, `Height`; optional `Anchor` text and `Color` colour | `Image` tree | Exact canvas extension without AI. |
 | `Image Transform` | `Image` tree; optional `Rotate` number/choice, `Flip Horizontal` bool, `Flip Vertical` bool | `Image` tree | Deterministic orientation changes. |
-| `Image Format Convert` | `Image` tree; `Format` text; optional `Quality` integer | `Image` tree | PNG/JPEG/WebP-style conversion within .NET support. |
 | `Image Alpha` | `Image` tree; `Mode` text (`Extract`, `Remove`, `Composite`); optional `Background` colour/image | `Image` tree or mask tree | Alpha extraction/compositing. |
-| `Image Mask Create` | optional `Image`; `Mode` text; mode-specific color/threshold/rectangle/curve inputs | `Mask` tree | Deferred to PR 7: procedural masks from alpha, color, object/layer data, rectangle or curve boundary. |
-| `Image Mask Adjust` | `Mask` tree; `Mode` text (`Invert`, `Blur`, `Expand`, `Contract`); `Amount` number | `Mask` tree | Deferred to PR 8: local mask refinement. |
-| `Image Mask Combine` | `Mask A`, `Mask B`; `Mode` text (`Union`, `Intersect`, `Subtract`) | `Mask` tree | Deferred to PR 8: combines procedural/manual masks. |
+| `Image Mask Create` | optional `Image`; `Mode` text; mode-specific color/threshold/rectangle/curve inputs | `Mask` tree | Deferred to PR 7: procedural masks from alpha, color, rectangle or curve boundary. |
+| `Image Mask Adjust` | `Mask` tree; `Mode` text (`Invert`, `Blur`, `Expand`, `Contract`); `Amount` number | `Mask` tree | Deferred to PR 7: local mask refinement. |
+| `Image Mask Combine` | `Mask A`, `Mask B`; `Mode` text (`Union`, `Intersect`, `Subtract`) | `Mask` tree | Deferred to PR 7: combines procedural/manual masks. |
 | `Image Blend` | `Base Image`, `Overlay Image`; optional `Mode`, `Opacity`, `X`, `Y` | `Image` tree | Composites edited regions back onto sources. |
 | `Image Contact Sheet` | `Images` tree; optional `Columns` integer, `Cell Size` text, `Labels` text tree | `Image` tree | Local review/contact-sheet generation. |
 
 The initial PR 2 subset is resize/crop/pad only. Procedural mask creation,
-adjustment and combination are deferred until the Rhino render-source and
-production-polish stages provide concrete object/layer/alpha mask workflows.
-Format conversion, blending and contact-sheet UX can complete in PR 8 without
-changing already shipped inputs.
+adjustment and combination plus blending/contact-sheet UX complete in PR 7.
+There is no `Image Format Convert` component: `Image Viewer` already saves a
+`VersatileImage` through its `File Path`/`Save?` inputs, with the image format
+selected by file extension (currently `.png`, `.jpg`, `.bmp`, `.gif` and
+`.tiff`). If broader codec support becomes necessary, extend the existing
+viewer/export path rather than adding a conversion component.
 
 ### 4.7 Rhino capture and review UX
 
@@ -904,54 +948,19 @@ Outputs:
 compatibility path; users are not forced to migrate, although both components
 should share the lower-level capture helpers where practical.
 
-#### `Rhino Render Source Settings` — target advanced UX in PR 7
-
-The advanced settings object no longer owns camera/view selection. It describes
-only multi-pass production capture behavior:
-
-| Input | Type/access | Notes |
-|---|---|---|
-| `Passes` (`P`) | text, `list` | Requested passes such as `Beauty`, `Geometry`, `Edge` and object/layer `Mask`. |
-| `Layers` (`L`) | text/model-layer references, `list` | Layers to include/isolate. |
-| `Objects` (`O`) | model-object references/IDs, `list` | Objects to include/isolate where RhinoCommon supports it. |
-| `Display Modes` (`DM`) | `ModelDisplayMode` or text, `list` | Optional per-pass display-mode overrides. |
-| `Background` (`BG`) | colour/text, `item` | Background color or transparent behavior. |
-
-Outputs:
-
-| Output | Type/access | Notes |
-|---|---|---|
-| `Settings` (`S`) | render-source settings object, `item` | Output consumed by `Rhino Render Source`. |
-
-#### `Rhino Render Source` — target advanced UX in PR 7
-
-Inputs:
-
-| Input | Type/access | Required | Notes |
-|---|---|---|---|
-| `View` (`V`) | native `View` (`ModelView`) or `Model Viewport` object, `tree` | yes | Same native view/camera contract as `Rhino View Capture`. |
-| `Settings` (`S`) | render-source settings, `item` | yes | Output of the advanced settings component. |
-| `Width` (`W`) / `Height` (`H`) | integer, `item` | optional, default `1024` | Exact capture dimensions shared by coordinated passes. |
-| `Run` (`R`) | boolean, `item` | yes | Capture is explicit, not continuously recomputed. |
-
-Outputs:
-
-| Output | Type/access | Notes |
-|---|---|---|
-| `Base Image` (`B`) | `VersatileImage`, `tree` | Beauty/base capture. |
-| `Geometry Reference` (`G`) | `VersatileImage`, `tree` | Clay/flat composition capture when available. |
-| `Edge Reference` (`E`) | `VersatileImage`, `tree` | Technical/line-like capture when available. |
-| `Masks` (`M`) | `VersatileImage`, `tree` | Object/layer isolation masks where technically available. |
-| `Camera Metadata` (`MD`) | JSON text, `tree` | View, camera, display mode, size and object/layer context. |
-
-#### Review and export helpers — new in PR 8
+#### Review helpers — target UX in PR 7
 
 | Component | Inputs | Outputs | Notes |
 |---|---|---|---|
-| `AI Image Critique` | `Image` tree; optional `Brief`/`Prompt` tree; optional `Reference Images`; optional `Criteria`; inherited AI controls | `Critique` text tree; optional `Score` number tree; `Metadata`; `Metrics` | Vision-model review of quality, prompt compliance and geometry drift. |
-| `AI Image Compare` | `Images` tree; optional `Reference Image`; optional `Criteria`; inherited AI controls | `Ranking` integer/text tree; `Scores` number tree; `Comparison` text tree; `Metrics` | Compares variants against source/brief. |
-| `Image Select` | `Images` tree; optional `Scores`/`Indices`; `Mode` item | `Selected Images` tree; `Selected Indices` tree | Deterministic selection/recombination after review. |
-| `Image Export` | `Images` tree; `Directory` text; optional `File Name`, `Format`, `Metadata`; `Save?` bool | `File Paths` text tree; optional `Metadata Paths` text tree | Batch export with sidecar provenance metadata. |
+| `AI TextImage To Text Critique` | `Image` tree; optional `Brief`/`Prompt` tree; optional `Reference Images`; optional `Criteria`; inherited AI controls | `Critique` text tree; optional `Score` number tree; `Metadata`; `Metrics` | Vision-model review of quality, prompt compliance and geometry drift. |
+| `AI TextImage To Text Compare` | `Images` tree; optional `Reference Image`; optional `Criteria`; inherited AI controls | `Ranking` integer/text tree; `Scores` number tree; `Comparison` text tree; `Metrics` | Compares variants against source/brief. |
+
+No `Image Select` component is planned: native Grasshopper list/item selection
+already selects indices or score-sorted images. No `Image Export` component is
+planned: `Image Viewer` already accepts a `VersatileImage`, `File Path` and
+`Save?` and writes the format implied by the file extension. Batch or provenance
+export improvements, if later needed, should extend that existing viewer/export
+path rather than introduce parallel UX.
 
 ### 4.8 Agent-facing AI tool UX
 
@@ -1083,39 +1092,34 @@ Rhino 3D model
    components supply the desired view/camera object.
 2. `Rhino View Capture` converts that native view input into a
    `VersatileImage` plus camera metadata.
-3. `AI Image Settings` selects `Edit` or a thin wrapper such as
-   `AI Image Inpaint`.
-4. `AI Image Generate` receives the captured image as `Base Image`, a prompt,
+3. `Image Settings` selects `Edit` or a thin wrapper such as
+   `AI TextImage To Image Inpaint`.
+4. `AI TextImage To Image` receives the captured image as `Base Image`, a prompt,
    optional style/material references and an optional mask drawn in
-   `AI Image Mask Editor`.
-5. `Image Viewer` or export components consume the returned `VersatileImage`
-   tree.
+   `Image Mask Editor`.
+5. `Image Viewer` displays or saves the returned `VersatileImage` tree.
 
 ### Target graph
 
 1. Native Grasshopper view components construct, query and frame the desired
    cameras/views.
-2. A render-source settings component defines passes, included layers/objects,
-   per-pass display behavior and background behavior—not camera construction.
-3. A Rhino render-source component consumes the native view input and captures
-   coordinated passes:
-   - beauty/base capture;
-   - clay or flat composition reference;
-   - line/edge-like display reference where possible;
-   - object/layer isolation masks where possible;
-   - camera/view metadata.
-4. The interactive `AI Image Mask Editor` authors manual masks; deterministic
+2. `Rhino View Capture` converts those native views into base captures plus
+   camera metadata. Users can wire additional native view/display-mode variants
+   as references when they need composition or edge guidance; SmartHopper does
+   not own coordinated render-pass capture.
+3. The interactive `Image Mask Editor` authors manual masks; deterministic
    image utilities handle procedural masks and crops.
-5. `AI Image Generate` or a thin wrapper creates several variants.
-6. Vision-capable models critique/compare the outputs against the prompt and
+4. `AI TextImage To Image` or a thin wrapper creates several variants.
+5. Vision-capable models critique/compare the outputs against the prompt and
    source image.
-7. `AI Image Upscale` refines selected outputs.
-8. Export writes images plus provenance metadata.
+6. Native Grasshopper list/item and sorting operations select promising outputs.
+7. `AI Image To Image Upscale` refines selected outputs.
+8. `Image Viewer` displays and saves final images; operation provenance remains
+   available through the image components' `Metadata` outputs.
 
-Rhino API capabilities need verification before promising true depth, normal or
-material-ID channels. Object isolation, named views, display modes and repeated
-camera setups are already useful even if low-level render buffers are not
-available.
+True depth, normal, material-ID and object-isolation render channels are outside
+SmartHopper's scope. Users can still capture multiple ordinary Rhino views or
+display-mode variants manually through `Rhino View Capture`.
 
 ---
 
@@ -1173,7 +1177,7 @@ infrastructure-only prerequisites. Foundational contracts, codecs, validation
 and catalogue metadata are implemented inside the first slice that exposes them
 to users. Each merged PR must leave the plugin buildable and releasable as a
 minor or major upgrade. PR 2 is intentionally a major migration because it
-removes the legacy dimension inputs after `AI Image Settings` becomes their
+removes the legacy dimension inputs after `Image Settings` becomes their
 replacement. Later slices depend on earlier ones, but every slice has its own
 user-visible feature or fix and changelog entry.
 
@@ -1188,8 +1192,9 @@ Deliver:
 - immutable internal image-operation contract, validation and catalogue feature
   metadata needed by this slice;
 - Infrastructure `AIImageOperationRunner` or equivalent shared execution core;
-- existing `AI Text To Image` upgraded in place with an appended `Base Image`
-  input while preserving its GUID and existing wire order;
+- existing `AI Text To Image` upgraded in place as `AI TextImage To Image` with
+  an appended `Base Image` input while preserving its GUID, existing wire order
+  and legacy search keywords;
 - corrected `AI2Img` request assembly for positive prompt and base-image payload
   interactions;
 - Gemini and OpenAI image-edit adapters;
@@ -1210,7 +1215,7 @@ or direct convenience inputs.
 Deliver:
 
 - `GH_AIImageSettings` goo/parameter persistence support;
-- `AI Image Settings` construction component;
+- `Image Settings` construction component;
 - appended polymorphic `Reference Images` inputs accepting raw `VersatileImage`
   objects and `ReferenceImage` payload outputs on the direct generation/edit
   surface and shared wrapper base;
@@ -1222,9 +1227,9 @@ Deliver:
   in payload codec/canonical fingerprinting;
 - native negative-prompt encoding where providers support it and explicit
   provider-base fallback projection otherwise;
-- optional direct `Negative Prompt` inputs on `AI Image *` convenience
-  components, internally projected into the same semantic payload channel;
-- removal of legacy `Size`/`Aspect Ratio` inputs from `AI Image Generate` and
+- optional direct `Negative Prompt` inputs on the direct generation/edit surface
+  and thin wrappers, internally projected into the same semantic payload channel;
+- removal of legacy `Size`/`Aspect Ratio` inputs from `AI TextImage To Image` and
   `AI2Img`, with temporary pre-major deprecation behavior, migration release
   notes and clear broken-wire guidance;
 - initial deterministic resize/crop/pad utility components;
@@ -1232,7 +1237,7 @@ Deliver:
 
 **Release impact:** major feature/breaking migration release. The break is
 limited to removing released `Size`/`Aspect Ratio` wire inputs after their
-replacement exists in `AI Image Settings`; component GUIDs and saved definitions
+replacement exists in `Image Settings`; component GUIDs and saved definitions
 remain, but users must reconnect dimensions through settings.
 
 ### PR 3 — Native Rhino view capture
@@ -1265,13 +1270,13 @@ reference capture instead of preparing masks in an external editor.
 
 Deliver:
 
-- `AI Image Mask Editor` custom attributes and drawing interaction;
+- `Image Mask Editor` custom attributes and drawing interaction;
 - freehand, Shift-drag rectangle and Control-drag circle/ellipse authoring;
 - erase/clear/brush controls and persistent stroke state;
 - exact reference-size grayscale mask rasterization without embedding reference
   pixels;
 - Grasshopper persistence, undo/redraw and component-level interaction tests;
-- integration examples connecting the editor output to `AI Image Settings`.
+- integration examples connecting the editor output to `Image Settings`.
 
 **Release impact:** minor feature release.
 
@@ -1293,8 +1298,10 @@ Deliver:
   results;
 - centralized image-operation execution fallback honoring fallback settings,
   provider pins, consent, metrics and diagnostics;
-- `AI Image Edit`, `AI Image Inpaint`, `AI Image Expand`,
-  `AI Image Variations`, `AI Image Background Replace` and other agreed presets;
+- `AI TextImage To Image Edit`, `AI TextImage To Image Inpaint`,
+  `AI TextImage To Image Expand`, `AI TextImage To Image Variations`,
+  `AI TextImage To Image Background Replace`, `AI Image To Image Remove Background`,
+  `AI Image To Image Upscale` and other agreed presets;
 - shared preset base class;
 - component/tool tests proving all surfaces use the same execution core and
   differ only in defaults/required inputs.
@@ -1320,37 +1327,23 @@ Deliver:
 
 **Release impact:** minor feature release.
 
-### PR 7 — Advanced Rhino render-source workflow
+### PR 7 — Review, refine and production polish
 
-**User-visible outcome:** users can turn Rhino models into coordinated multi-pass
-captures, object/layer masks and metadata suitable for production AI rendering
-workflows while still using native Grasshopper view/camera objects as input.
-
-Deliver:
-
-- advanced render-source settings/components consuming native view inputs rather
-  than reimplementing camera/view selection;
-- coordinated multi-pass capture and multi-view/repeated-view capture;
-- procedural object/layer/alpha mask creation utilities needed to consume
-  capture passes;
-- object/layer isolation where supported by RhinoCommon;
-- camera/view metadata output;
-- case-study example definition and documentation.
-
-**Release impact:** minor feature release.
-
-### PR 8 — Review, refine and production polish
-
-**User-visible outcome:** users can compare variants, select strong candidates,
-upscale/refine them and export reproducible render metadata.
+**User-visible outcome:** users can compare variants, select strong candidates
+with native Grasshopper list operations, upscale/refine them and save final
+images through the existing `Image Viewer` path.
 
 Deliver:
 
-- `AI Image Critique` / compare/select helpers;
-- procedural mask adjustment/combination utilities for production refinement;
+- `AI TextImage To Text Critique` and `AI TextImage To Text Compare` review
+  helpers;
+- procedural mask creation, adjustment and combination utilities for production
+  refinement;
 - image gallery or contact-sheet review UX;
 - upscale/refine stage;
-- export with provenance metadata;
+- blending/alpha/contact-sheet utility completion;
+- documentation showing selection through native Grasshopper list/item/sort
+  components and image saving through `Image Viewer`;
 - cost/privacy warnings and user-facing documentation.
 
 **Release impact:** minor feature release. Another major release is appropriate
@@ -1377,8 +1370,8 @@ final polish batch.
   upgraded in place rather than replaced by a lookalike component.
 - New optional inputs are append-only within a major-version line. The explicit
   exception is the approved major migration that removes `Size` and
-  `Aspect Ratio` from `AI Text To Image`/`AI Image Generate` and `AI2Img` once
-  `AI Image Settings` replaces them. That migration must be documented as a
+  `Aspect Ratio` from `AI Text To Image`/`AI TextImage To Image` and `AI2Img` once
+  `Image Settings` replaces them. That migration must be documented as a
   breaking wire change rather than disguised as compatibility-preserving.
 - Legacy `text2img` remains available. It may internally route through the new
   runner when behavior is compatible, but users must not lose existing saved
@@ -1460,33 +1453,31 @@ on Windows Rhino:
    `Rhino View Capture`;
 3. verify exact capture dimensions, metadata, correct display modes and complete
    restoration/cleanup of temporary or projection-modified Rhino view state;
-4. run `AI Image Edit` with a style reference;
-5. draw a mask in `AI Image Mask Editor` over the captured viewport image and
-   run `AI Image Inpaint` with it;
-6. generate four variants, compare/select one and upscale it;
+4. run `AI TextImage To Image Edit` with a style reference;
+5. draw a mask in `Image Mask Editor` over the captured viewport image and
+   run `AI TextImage To Image Inpaint` with it;
+6. generate four variants, compare them, select one through native Grasshopper
+   list operations and upscale it;
 7. verify outputs are valid `VersatileImage` objects with aligned metadata.
 
 ---
 
 ## 12. Open decisions
 
-1. Which Rhino render channels are technically feasible without a third-party
-   render engine. Verify with RhinoCommon before committing to depth/normal/ID
-   outputs.
-2. How much provenance belongs inside `VersatileImage` versus sidecar metadata.
-   Recommended first step: aligned metadata output plus lightweight tool asset
-   handles; asset-native provenance can follow once cache-backed image storage
-   exists.
-3. Exact codec representation for semantic negative-prompt and reference-image
+1. How much provenance belongs inside `VersatileImage` versus component
+   `Metadata` outputs or external serialization. Recommended first step:
+   aligned metadata output plus lightweight tool asset handles; asset-native
+   provenance can follow once cache-backed image storage exists.
+2. Exact codec representation for semantic negative-prompt and reference-image
    payload content. Requirement: both must be distinguishable from positive
    prompt text/base images and survive persistence/fingerprinting. Choose the
    smallest backward-compatible representation during PR 2 after reviewing
    interaction codec behavior.
-4. Whether explicit `Reference Roles` inputs are needed in addition to generic
+3. Whether explicit `Reference Roles` inputs are needed in addition to generic
    references and preset-inferred roles. Recommended: omit them initially and
    add the parallel optional input only if real provider capability or user
    workflows prove the need.
-5. Whether fallback provider pins are per operation (`image_inpaint`,
+4. Whether fallback provider pins are per operation (`image_inpaint`,
    `image_expand`, …) or one image-operation family pin. Recommended: start with
    one family pin to avoid settings complexity, while retaining per-operation
    feature validation.
