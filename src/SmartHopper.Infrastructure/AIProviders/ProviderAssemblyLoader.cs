@@ -232,8 +232,8 @@ namespace SmartHopper.Infrastructure.AIProviders
             }
 
             // SemVer-based compatibility check using BuiltAgainstSdk/MinHostSdk attributes.
-            // MissingMetadata is tolerated (logged via diagnostic but not blocking) because
-            // first-party providers ship without these attributes set explicitly today.
+            // MissingMetadata is tolerated (logged via diagnostic but not blocking) for legacy
+            // community providers; first-party providers declare both attributes at build time.
             var compatResult = SdkCompatibility.Check(assembly, out var compatDiagnostic);
             switch (compatResult)
             {
