@@ -808,7 +808,9 @@ SmartHopper provider for generation and multi-reference editing.
 Deliver:
 
 - BFL provider project, settings, authentication and manifest;
-- asynchronous submit/poll handling with cancellation;
+- single-image asynchronous submit/poll handling with cancellation, using the
+  shared async-job helper without misclassifying ordinary edits as batch-tier
+  jobs;
 - model catalogue entries and pricing metadata;
 - generation/edit encoding including multi-reference inputs;
 - regional endpoint configuration;
@@ -866,8 +868,8 @@ polish batch.
   upgraded in place rather than replaced by a lookalike component.
 - New optional inputs are append-only; no existing wire index may shift. For
   `AI Text To Image`, `Prompt`, `Size` and `Aspect Ratio` keep their existing
-  positions, while `Base Image`, `Image Settings` and any future optional inputs
-  are appended after them.
+  positions, while `Base Image`, `Reference Images`, `Image Settings` and any
+  future optional inputs are appended after them.
 - Legacy `text2img` remains available. It may internally route through the new
   runner when behavior is compatible, but users must not lose existing saved
   definitions.
@@ -953,11 +955,16 @@ on Windows Rhino:
 
 1. BFL generation/editing is asynchronous: the submit request returns a job ID,
    the client polls a result endpoint until the image is ready, and then
-   downloads the result. The open implementation question is whether that
-   retry/timeout/cancellation loop remains provider-private or becomes a shared
-   async-job primitive. Recommended: use shared polling utilities but keep BFL
-   endpoint semantics provider-owned until a second asynchronous provider proves
-   the abstraction.
+   downloads the result. This is not the existing `BatchTier`/`IAIBatchProvider`
+   path: that path aggregates many independent requests into one provider batch
+   with custom IDs, batch pricing and provider-specific result artifacts, while
+   BFL makes even a single image operation asynchronous. Ordinary BFL edits must
+   therefore not be misclassified as batch-tier jobs. The correct shared layer is
+   a lower-level async-job submit/poll/cancel/download helper that both BFL and
+   true batch providers can use. Recommended: use shared polling utilities but
+   keep BFL endpoint semantics provider-owned until a second asynchronous
+   single-operation provider proves the abstraction; implement `IAIBatchProvider`
+   for BFL only if BFL later exposes a real multi-request batch API.
 2. Which Rhino render channels are technically feasible without a third-party
    render engine. Verify with RhinoCommon before committing to depth/normal/ID
    outputs.
