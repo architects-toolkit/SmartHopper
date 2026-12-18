@@ -403,12 +403,14 @@ inside the component and lets the user paint the mask directly over it:
 - persistent vector-like stroke state so the mask can be rasterized again when
   the reference or resolution changes.
 
-The output is only the mask as a standalone monochrome/alpha `VersatileImage`;
+The output is only the mask as a standalone grayscale `VersatileImage`;
 the reference pixels are not embedded in the output. When a reference is present,
 the mask dimensions match that reference exactly. When no reference is supplied,
 explicit width/height inputs define the raster size. White means the
 editable/selected region and black means protected/unselected content unless the
-user explicitly inverts it. This component performs no AI call.
+user explicitly inverts it. Provider adapters may convert this canonical grayscale
+mask into alpha, inverted or provider-specific mask encodings. This component
+performs no AI call.
 
 Imported or procedurally generated masks can still flow through the same wire
 because they are valid image data, but the interactive editor is the primary
@@ -480,8 +482,9 @@ payload becomes an image-generation/edit request:
 
 `AI2Img` therefore owns request assembly and operation selection, not prompt
 authoring. It must not add a direct `Prompt` input. Each processing unit has at
-most one base-image interaction. Additional untyped images are not silently
-reinterpreted as references: typed references belong in `AI Image Settings` via
+most one base-image interaction. Additional untyped images in the same unit are
+an actionable validation error rather than being silently reinterpreted as
+references: typed references belong in `AI Image Settings` via
 `AI Image Reference`, while multiple independent base images belong in separate
 data-tree branches. If no explicit operation is configured, the default follows
 the payload shape:
