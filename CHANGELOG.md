@@ -15,7 +15,7 @@ Many thanks to the following contributors to this release:
 
 ### Changed
 
-- SmartHopper now consumes `SmartHopper.ProviderSdk` as a versioned NuGet package instead of an in-repo project; provider contract tests moved to the standalone MIT-licensed [SmartHopper.ProviderSdk repository](https://github.com/architects-toolkit/SmartHopper.ProviderSdk), while first-party provider integration tests remain here as `SmartHopper.Providers.Tests`.
+- SmartHopper now consumes `SmartHopper.ProviderSdk` as a versioned NuGet package instead of an in-repo project; provider contract tests moved to the standalone MIT-licensed [SmartHopper.ProviderSdk repository](https://github.com/architects-toolkit/SmartHopper.ProviderSdk), while first-party provider integration tests remain here as `SmartHopper.Providers.Tests`. First-party providers now declare explicit `BuiltAgainstSdk` and `MinHostSdk` compatibility metadata at build time.
 - Generated maintenance PR automation now supports a dedicated GitHub App PR-author identity so protected CI can run without manual workflow approval while preserving review, exact-path, required-check, and merge-queue guards.
 
 ### Removed

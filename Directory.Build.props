@@ -1,17 +1,25 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Project>
   <Import Project="$(MSBuildThisFileDirectory)Solution.props" Condition="Exists('$(MSBuildThisFileDirectory)Solution.props')" />
-  <!-- Metadata for .NET project -->
-  <ItemGroup Condition="Exists('$(MSBuildProjectDirectory)/provider.manifest.json') and $(MSBuildProjectName.StartsWith('SmartHopper.Providers.'))">
-    <EmbeddedResource Include="provider.manifest.json" LogicalName="SmartHopper.ProviderManifest.json" />
-  </ItemGroup>
   <PropertyGroup>
     <Version Condition="'$(SolutionVersion)' != ''">$(SolutionVersion)</Version>
+    <SmartHopperProviderSdkContractVersion>1.0.0</SmartHopperProviderSdkContractVersion>
     <SmartHopperProviderSdkPackageVersion>1.0.0</SmartHopperProviderSdkPackageVersion>
     <Company>Architect's Toolkit</Company>
     <Authors>Marc Roca Musach + SmartHopper Community</Authors>
     <Copyright>Copyright (C) 2024-2026 Marc Roca Musach</Copyright>
   </PropertyGroup>
+
+  <!-- Metadata for .NET project -->
+  <ItemGroup Condition="Exists('$(MSBuildProjectDirectory)/provider.manifest.json') and $(MSBuildProjectName.StartsWith('SmartHopper.Providers.'))">
+    <EmbeddedResource Include="provider.manifest.json" LogicalName="SmartHopper.ProviderManifest.json" />
+    <AssemblyAttribute Include="SmartHopper.ProviderSdk.Metadata.BuiltAgainstSdkAttribute">
+      <_Parameter1>$(SmartHopperProviderSdkContractVersion)</_Parameter1>
+    </AssemblyAttribute>
+    <AssemblyAttribute Include="SmartHopper.ProviderSdk.Metadata.MinHostSdkAttribute">
+      <_Parameter1>$(SmartHopperProviderSdkContractVersion)</_Parameter1>
+    </AssemblyAttribute>
+  </ItemGroup>
 
   <PropertyGroup>
     <UseLocalGhJsonSource>true</UseLocalGhJsonSource>
