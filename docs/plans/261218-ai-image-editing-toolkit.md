@@ -44,7 +44,7 @@ dedicated image-domain input rather than wrapped in a user-facing reference
 component.
 
 ```text
-Prompt + Base Image + Reference Images + Image Settings
+Prompt + Base Image + Reference Images + Negative Prompt + Image Settings
                          │
                          ▼
                 AI Image Generate
@@ -59,8 +59,9 @@ The same execution core is used by:
 1. **`AI Image Generate`** — the canonical direct generation/editing surface,
    implemented by upgrading the existing `AI Text To Image` component in place
    rather than adding a parallel component. It keeps `Prompt` as a primary input,
-   gains optional `Base Image`, `Reference Images` and `Image Settings` inputs,
-   and preserves the released component GUID and existing wire order.
+   gains optional `Base Image`, `Reference Images`, `Negative Prompt` and
+   `Image Settings` inputs, and preserves the released component GUID and
+   existing wire order.
 2. **`AI to Image` / `AI2Img`** — output adapter preserving the standard
    `Input >` payload contract. It receives outputs from other `*2AI` input
    adapters, builds the image request from the merged payload, and forwards it to
@@ -103,7 +104,8 @@ provider implementation.
 operation rather than representing user content. It travels as a separate typed
 settings wire, just as execution configuration travels separately through the
 existing AI Settings wire. Negative prompt is different: it is user content, so
-it belongs in the payload through `NegativePrompt2AI`, not in `AIImageSettings`.
+it belongs in the payload through `NegativePrompt2AI` or the equivalent direct
+`Negative Prompt` input projection, not in `AIImageSettings`.
 
 ### Naming rule
 
@@ -457,10 +459,10 @@ counterpart of the existing AI Settings component, not a replacement for it.
 
 This is the existing `AI Text To Image` component upgraded in place, not a new
 parallel component. Its released GUID, existing parameter order and saved Grasshopper
-wire indices must remain stable. `Base Image`, `Reference Images` and
-`Image Settings` are appended after the existing `Prompt`, `Size` and
-`Aspect Ratio` inputs; the old name stays in search keywords even if the display
-name is modernized.
+wire indices must remain stable. `Base Image`, `Reference Images`,
+`Negative Prompt` and `Image Settings` are appended after the existing `Prompt`,
+`Size` and `Aspect Ratio` inputs; the old name stays in search keywords even if
+the display name is modernized.
 
 Main component-specific inputs, in compatibility order:
 
@@ -469,6 +471,8 @@ Main component-specific inputs, in compatibility order:
 - `Base Image` — appended optional input, required for edit-like operations;
 - `Reference Images` — appended optional `VersatileImage` tree input for
   style, material, object, composition or other visual references;
+- `Negative Prompt` — appended optional convenience input internally projected
+  into the same semantic negative-prompt channel as `NegativePrompt2AI`;
 - `Image Settings` — appended optional contract object;
 - existing provider/model/settings/run controls inherited from the AI component
   base classes.
@@ -551,22 +555,373 @@ has a distinct provider implementation.
 
 ---
 
-## 4. Deterministic local imaging utilities
+## 4. UX map
 
-AI calls should not perform operations that are exact locally. Add a small local
-imaging toolkit before or alongside the AI wrappers:
+This section is the user-facing inventory for the toolkit. Schemas use Grasshopper
+access terms: `item`, `list` or `tree`. Optional means the input may be empty;
+required means the operation must fail before provider cost when it is missing.
+Inherited AI inputs are listed once rather than repeated in every table.
+Sections 4.3–4.5 and 4.8 are the normative UX contract for the core image
+toolkit. Later Rhino/review/utility schemas in 4.6–4.7 are target UX for their
+release slices; they may be refined before implementation starts, but become
+append-only compatibility contracts once shipped.
 
-- resize/crop/pad/rotate/flip;
-- format conversion and compression;
-- alpha extraction/compositing;
-- mask creation from alpha, color, rectangle or curve boundary;
-- mask invert/blur/expand/combine;
-- image blend and overlay;
-- contact sheet and side-by-side comparison.
+### 4.1 UX delta summary
 
-These tools improve both cost and precision. For example, Grasshopper can crop
-the edit region locally, send a compact base/mask pair, and composite the edited
-region back without asking the model to regenerate the whole image.
+| UX element | Status | Slice | User-visible change |
+|---|---|---|---|
+| `AI Text To Image` → `AI Image Generate` | Changed | PR 1–2 | Existing component upgraded in place; GUID and legacy wires retained, image editing inputs appended, display/search modernized. |
+| `AI to Image` / `AI2Img` | Changed | PR 1–2 | Uses payload images correctly, gains reference/settings inputs and richer outputs; no direct prompt input. |
+| `Negative Prompt to AI` / `NegativePrompt2AI` | New | PR 2 | Packages negative instructions as semantic payload content. |
+| `AI Image Settings` | New | PR 2 | Builds the typed image-operation configuration object. |
+| `AI Image Mask Editor` | New | PR 3 | Interactive canvas mask painting over an optional reference image. |
+| `AI Image Edit` and other thin wrappers | New | PR 4 | Discoverable operation-specific components over the shared runner. |
+| Deterministic `Image *` utilities | New | PR 2 and PR 7 | Local resize/crop/mask/blend/contact-sheet operations without AI cost. |
+| `Rhino Render Source Settings` / `Rhino Render Source` | New | PR 6 | Controlled Rhino capture workflow for render-oriented AI editing. |
+| Review/export helpers | New | PR 7 | Critique, compare, select and provenance-aware export workflow. |
+| `text2img` AI tool | Changed, retained | PR 4 | Compatibility alias with unchanged public schema; internally routes through the unified runner. |
+| `image_*` AI tools | New | PR 4 | Agent-facing generation/edit operation family using opaque image asset handles. |
+| `Viewport To Image`, `Canvas Capture`, `Image Viewer`, `Img2AI` | Retained | — | Existing UX remains valid; no required migration. |
+| `AI Image Reference` component | Removed proposal | Never shipped | Removed from the plan before implementation; ordinary `VersatileImage` objects go directly into `Reference Images` inputs. |
+| Existing components or AI tools | Removed | — | None. No shipped component or tool is deleted. |
+
+### 4.2 Shared component conventions
+
+AI execution components keep the existing inherited tail inputs:
+
+| Input | Type/access | Required | Notes |
+|---|---|---|---|
+| `Settings` (`S`) | AI request settings or model name, `item` | optional | Existing model/temperature/batch/timeout/provider-extras wire. |
+| `Run` (`R`) | boolean, `item` | yes, default `false` | Existing false→true execution trigger. |
+
+Provider selection remains the component badge/menu UX, not a new wire input.
+AI execution components keep the inherited trailing output:
+
+| Output | Type/access | Notes |
+|---|---|---|
+| `Metrics` (`M`) | JSON text, `tree` | Provider, model, cost, duration, finish reason and fallback/execution diagnostics aligned with result branches. |
+
+Image-operation outputs use this common shape unless a component explicitly says
+otherwise:
+
+| Output | Type/access | Notes |
+|---|---|---|
+| `Image` (`I`) | `VersatileImage`, `tree` | Generated/edited image branches. |
+| `Revised Prompt` (`RP`) | text, `tree` | Provider-revised prompt when available; empty otherwise. |
+| `Metadata` (`MD`) | JSON text, `tree` | Operation, seed(s), dimensions, parent image hash, reference/mask use, actual execution provider/model and fallback information. |
+| `Metrics` (`M`) | JSON text, `tree` | Inherited metrics output. |
+
+Precedence rule: operation-specific wrapper inputs win over `AI Image Settings`;
+`AI Image Settings` wins over compatibility `Size`/`Aspect Ratio` inputs;
+compatibility inputs win over provider defaults.
+
+### 4.3 Changed Grasshopper components
+
+#### `AI Image Generate` — changed from `AI Text To Image`
+
+The existing component is upgraded in place. Its GUID remains
+`B4E69EAD-2EEB-413C-8E47-19D5079882BE`; old saved definitions and wire indices
+continue to load. The display name may become `AI Image Generate`, while
+`AI Text To Image` remains a search keyword/legacy alias.
+
+Component-specific inputs, in final compatibility order:
+
+| # | Input | Type/access | Required | Notes |
+|---|---|---|---|---|
+| 1 | `Prompt` (`P`) | text, `tree` | yes for generation/edit operations that use instructions | Existing input and position. |
+| 2 | `Size` (`S`) | text, `tree` | optional, default `1024x1024` | Existing compatibility convenience input. |
+| 3 | `Aspect Ratio` (`AR`) | text, `tree` | optional | Existing compatibility convenience input. |
+| 4 | `Base Image` (`B`) | `VersatileImage`, `tree` | required for edit-like operations | New appended input; empty means generation. |
+| 5 | `Reference Images` (`RI`) | `VersatileImage`, `tree` | optional | New appended input; ordinary images become internal generic or preset-inferred references. |
+| 6 | `Negative Prompt` (`NP`) | text, `tree` | optional | New convenience input internally projected like `NegativePrompt2AI`. |
+| 7 | `Image Settings` (`IS`) | `AIImageSettings`, `item` | optional | New appended operation configuration object. |
+| 8–9 | inherited `Settings`, `Run` | — | — | Existing inherited tail inputs. |
+
+Outputs, in final compatibility order:
+
+1. `Image` (`I`) — existing;
+2. `Revised Prompt` (`RP`) — existing;
+3. `Metadata` (`MD`) — new appended JSON tree;
+4. `Metrics` (`M`) — inherited.
+
+Default operation inference: no base image → `Generate`; base image present →
+`Edit`. Reference images alone do not force `Edit`; reference-guided generation
+remains `Generate`.
+
+#### `AI to Image` / `AI2Img`
+
+The output adapter remains the composable endpoint for `*2AI` payloads. It does
+not gain a `Prompt` input. Positive prompt text, base image content and negative
+instructions come from the merged payload.
+
+Inputs, in final compatibility order:
+
+| Input | Type/access | Required | Notes |
+|---|---|---|---|
+| `Input >` (`>`) | `AIInputPayload`, `tree` | yes | Existing canonical payload input from upstream `*2AI` adapters. |
+| `Size` (`Sz`) | text, `tree` | optional, default `1024x1024` | Existing compatibility input. |
+| `Aspect Ratio` (`AR`) | text, `tree` | optional | Existing compatibility input. |
+| `Reference Images` (`RI`) | `VersatileImage`, `tree` | optional | New appended image-domain input. |
+| `Image Settings` (`IS`) | `AIImageSettings`, `item` | optional | New appended operation configuration object. |
+| inherited execution inputs | — | — | Same base-class behavior as other output adapters. |
+
+Outputs:
+
+1. `Image` (`I`) — existing `VersatileImage` tree;
+2. `Revised Prompt` (`RP`) — new appended text tree where available;
+3. `Metadata` (`MD`) — new appended JSON tree;
+4. inherited metrics/diagnostic output according to the adapter base.
+
+Payload validation: at most one payload image per processing unit is interpreted
+as the base image. Additional payload images in the same unit are an actionable
+validation error; users must move them to `Reference Images` or separate base
+images into distinct branches.
+
+### 4.4 New construction and authoring components
+
+#### `Negative Prompt to AI` / `NegativePrompt2AI`
+
+Inputs:
+
+| Input | Type/access | Required | Notes |
+|---|---|---|---|
+| `Negative Prompt` (`NP`) | text, `item` | yes | Content the image model should avoid. Empty input is a validation error. |
+
+Outputs:
+
+| Output | Type/access | Notes |
+|---|---|---|
+| `Input >` (`>`) | `AIInputPayload`, `item` | Semantically marked negative-prompt payload ready for `AI2Img`. |
+
+No AI call, provider selection, settings, run input or metrics output.
+
+#### `AI Image Settings`
+
+Inputs are all optional unless noted. The initial user-facing schema favors the
+common typed controls; advanced controls may be appended later without changing
+existing wire indices.
+
+| Input | Type/access | Notes |
+|---|---|---|
+| `Operation` (`O`) | text enum-like, `item` | `Generate`, `Edit`, `Inpaint`, `Expand`, `Variation`, `BackgroundReplace`, `RemoveBackground`, `Upscale`, `Relight`, `MaterialTransfer`; empty means infer. |
+| `Mask` (`M`) | `VersatileImage`, `item` | Canonical grayscale mask; required only for mask operations. |
+| `Size` (`S`) | text, `item` | Explicit dimensions or tier such as `1024x1024`, `1K`, `2K`, `4K`. |
+| `Aspect Ratio` (`AR`) | text, `item` | Ratio such as `1:1`, `16:9`, `4:3`, `9:16`. |
+| `Variants` (`V`) | integer, `item` | Requested output variant count. |
+| `Format` (`F`) | text, `item` | Output format such as `png`, `jpeg` or `webp`. |
+| `Transparent` (`T`) | boolean, `item` | Request transparent background where supported. |
+| `Seed` (`Sd`) | integer, `item` | Reproducibility seed. Later list/seed-set support may be appended without moving this input. |
+| `Strength` (`St`) | number, `item` | Edit strength/fidelity control where supported. |
+
+Outputs:
+
+| Output | Type/access | Notes |
+|---|---|---|
+| `Settings` (`S`) | `AIImageSettings`, `item` | Operation configuration object for image-generating components. |
+
+Advanced typed controls such as guidance, steps, quality, background mode and
+consistency mode are internal contract fields initially; expose them as appended
+inputs only when a provider/user workflow needs them.
+
+#### `AI Image Mask Editor`
+
+Inputs:
+
+| Input | Type/access | Required | Notes |
+|---|---|---|---|
+| `Reference Image` (`R`) | `VersatileImage`, `item` | optional | Displayed behind the drawing canvas but never embedded in the output. |
+| `Width` (`W`) | integer, `item` | required when no reference | Raster width for reference-free masks. |
+| `Height` (`H`) | integer, `item` | required when no reference | Raster height for reference-free masks. |
+| `Invert` (`I`) | boolean, `item` | optional | Inverts selected/protected meaning before output. |
+
+Outputs:
+
+| Output | Type/access | Notes |
+|---|---|---|
+| `Mask` (`M`) | `VersatileImage`, `item` | Standalone grayscale raster exactly matching the reference dimensions, or explicit width/height when no reference exists. |
+
+Canvas interaction: freehand mouse painting, Shift-drag rectangle,
+Control-drag circle/ellipse, erase/clear and brush-size controls. Stroke state
+persists in the document so it can be rasterized again after reference or size
+changes. No AI call or metrics output.
+
+### 4.5 New thin operation wrapper components
+
+All wrappers share the same base schema:
+
+| Input | Type/access | Required | Notes |
+|---|---|---|---|
+| `Prompt` (`P`) | text, `tree` | operation-dependent | User instruction. |
+| `Base Image` (`B`) | `VersatileImage`, `tree` | yes for all edit-like wrappers | Primary image being edited. |
+| `Reference Images` (`RI`) | `VersatileImage`, `tree` | optional | Ordinary reference images. |
+| `Size` (`S`) / `Aspect Ratio` (`AR`) | text, `tree` | operation-dependent | Compatibility/output shape controls. |
+| `Negative Prompt` (`NP`) | text, `tree` | optional | Convenience negative instruction. |
+| `Image Settings` (`IS`) | `AIImageSettings`, `item` | optional | Additional or overriding operation configuration. |
+| inherited `Settings`, `Run` | — | — | Standard AI execution controls. |
+
+Outputs use the common image-operation shape: `Image`, `Revised Prompt`,
+`Metadata`, `Metrics`.
+
+| Component | Fixed/default operation | Wrapper-specific input delta | Required user input |
+|---|---|---|---|
+| `AI Image Edit` | `Edit` | none beyond common schema | base image + prompt |
+| `AI Image Inpaint` | `Inpaint` | `Mask` (`M`), `VersatileImage tree` | base image + mask + prompt |
+| `AI Image Expand` | `Expand` | target shape comes from `Size`/`Aspect Ratio` or settings | base image + target canvas/aspect + prompt |
+| `AI Image Variations` | `Variation` | `Variants` may be a first-class appended convenience input | base image; prompt optional |
+| `AI Image Background Replace` | `BackgroundReplace` | background reference supplied through `Reference Images` | base image + prompt or background reference |
+| `AI Image Remove Background` | `RemoveBackground` | none | base image |
+| `AI Image Upscale` | `Upscale` | target `Size` or scale control | base image + target size/scale |
+| `AI Image Relight` | `Relight` | lighting direction described through prompt/control values | base image + prompt/control |
+| `AI Image Material Transfer` | `MaterialTransfer` | material reference supplied through `Reference Images` | base image + material reference |
+
+Wrapper-specific inputs are folded into the same immutable operation request;
+they are conveniences, not separate execution implementations.
+
+### 4.6 New deterministic image utility components
+
+These components perform no AI calls and therefore have no provider selector,
+AI `Settings`, `Run` or `Metrics` wire unless execution safety later requires a
+run gate. They use `VersatileImage` inputs/outputs and Grasshopper data-tree
+behavior.
+
+| Component | Inputs | Outputs | Notes |
+|---|---|---|---|
+| `Image Resize` | `Image` tree; `Size` text tree; optional `Mode` item (`Fit`, `Fill`, `Stretch`) | `Image` tree | Exact local resize. |
+| `Image Crop` | `Image` tree; `X`, `Y`, `Width`, `Height` integer trees | `Image` tree | Pixel-space crop after scale normalization. |
+| `Image Pad` | `Image` tree; `Width`, `Height`; optional `Anchor` text and `Color` colour | `Image` tree | Exact canvas extension without AI. |
+| `Image Transform` | `Image` tree; optional `Rotate` number/choice, `Flip Horizontal` bool, `Flip Vertical` bool | `Image` tree | Deterministic orientation changes. |
+| `Image Format Convert` | `Image` tree; `Format` text; optional `Quality` integer | `Image` tree | PNG/JPEG/WebP-style conversion within .NET support. |
+| `Image Alpha` | `Image` tree; `Mode` text (`Extract`, `Remove`, `Composite`); optional `Background` colour/image | `Image` tree or mask tree | Alpha extraction/compositing. |
+| `Image Mask Create` | optional `Image`; `Mode` text; mode-specific color/threshold/rectangle/curve inputs | `Mask` tree | Procedural masks from alpha, color, rectangle or curve boundary. |
+| `Image Mask Edit` | `Mask` tree; `Mode` text (`Invert`, `Blur`, `Expand`, `Contract`); `Amount` number | `Mask` tree | Local mask refinement. |
+| `Image Mask Combine` | `Mask A`, `Mask B`; `Mode` text (`Union`, `Intersect`, `Subtract`) | `Mask` tree | Combines procedural/manual masks. |
+| `Image Blend` | `Base Image`, `Overlay Image`; optional `Mode`, `Opacity`, `X`, `Y` | `Image` tree | Composites edited regions back onto sources. |
+| `Image Contact Sheet` | `Images` tree; optional `Columns` integer, `Cell Size` text, `Labels` text tree | `Image` tree | Local review/contact-sheet generation. |
+
+The initial PR 2 subset is resize/crop/pad plus the mask utilities required to
+use image settings effectively. Format conversion, blending and contact-sheet UX
+can complete in PR 7 without changing already shipped inputs.
+
+### 4.7 Rhino capture and review UX
+
+#### `Rhino Render Source Settings` — new in PR 6
+
+Inputs are optional unless noted:
+
+| Input | Type/access | Notes |
+|---|---|---|
+| `View Name` (`V`) | text, `item` | Named or active viewport selection. |
+| `Camera` (`C`) | camera/view description, `item` | Later camera-position/target or named-view expansion; initial implementation may use view names. |
+| `Size` (`S`) | text, `item` | Capture dimensions or tier. |
+| `Aspect Ratio` (`AR`) | text, `item` | Capture aspect control where supported. |
+| `Display Mode` (`DM`) | text, `item` | Shaded, rendered, arctic, technical, clay or custom display mode. |
+| `Layers` (`L`) | text, `list` | Layers to include/isolate. |
+| `Objects` (`O`) | object references/IDs, `list` | Objects to include/isolate where RhinoCommon supports it. |
+| `Background` (`BG`) | colour/text, `item` | Background color or transparent behavior. |
+
+Outputs:
+
+| Output | Type/access | Notes |
+|---|---|---|
+| `Settings` (`S`) | render-source settings object, `item` | Output consumed by `Rhino Render Source`. |
+
+#### `Rhino Render Source` — new in PR 6
+
+Inputs:
+
+| Input | Type/access | Required | Notes |
+|---|---|---|---|
+| `Settings` (`S`) | render-source settings, `item` | yes | Output of the settings component. |
+| `Run` (`R`) | boolean, `item` | yes | Capture is explicit, not continuously recomputed. |
+
+Outputs:
+
+| Output | Type/access | Notes |
+|---|---|---|
+| `Base Image` (`B`) | `VersatileImage`, `tree` | Beauty/base capture. |
+| `Geometry Reference` (`G`) | `VersatileImage`, `tree` | Clay/flat composition capture when available. |
+| `Edge Reference` (`E`) | `VersatileImage`, `tree` | Technical/line-like capture when available. |
+| `Masks` (`M`) | `VersatileImage`, `tree` | Object/layer isolation masks where technically available. |
+| `Camera Metadata` (`MD`) | JSON text, `tree` | View, camera, display mode, size and object/layer context. |
+
+`Viewport To Image` remains unchanged as the simple capture path; users are not
+forced to migrate.
+
+#### Review and export helpers — new in PR 7
+
+| Component | Inputs | Outputs | Notes |
+|---|---|---|---|
+| `AI Image Critique` | `Image` tree; optional `Brief`/`Prompt` tree; optional `Reference Images`; optional `Criteria`; inherited AI controls | `Critique` text tree; optional `Score` number tree; `Metadata`; `Metrics` | Vision-model review of quality, prompt compliance and geometry drift. |
+| `AI Image Compare` | `Images` tree; optional `Reference Image`; optional `Criteria`; inherited AI controls | `Ranking` integer/text tree; `Scores` number tree; `Comparison` text tree; `Metrics` | Compares variants against source/brief. |
+| `Image Select` | `Images` tree; optional `Scores`/`Indices`; `Mode` item | `Selected Images` tree; `Selected Indices` tree | Deterministic selection/recombination after review. |
+| `Image Export` | `Images` tree; `Directory` text; optional `File Name`, `Format`, `Metadata`; `Save?` bool | `File Paths` text tree; optional `Metadata Paths` text tree | Batch export with sidecar provenance metadata. |
+
+### 4.8 Agent-facing AI tool UX
+
+Agents see tools, not Grasshopper wires. Image inputs are opaque
+session/document-scoped asset handles whenever possible, with URL/data-URI/local
+file forms still constrained by the existing consent/source-access gates. The
+orchestrating chat model does not need image capability; execution fallback can
+delegate pixel work to an image-capable provider/model.
+
+Common arguments:
+
+| Argument | Type | Required | Notes |
+|---|---|---|---|
+| `prompt` | string | operation-dependent | Positive instruction. |
+| `negative_prompt` | string | optional | Negative instruction projected natively or through fallback. |
+| `base_image` | asset handle/image reference | required for edit-like tools | Primary image. |
+| `reference_images` | array of asset handles/image references | optional | Generic or operation-implied references. |
+| `mask_image` | asset handle/image reference | required for inpainting | Canonical grayscale mask. |
+| `size` | string | optional | Explicit dimensions or tier. |
+| `aspect_ratio` | string | optional | W:H ratio. |
+| `variant_count` | integer | optional | Number of variants. |
+| `seed` | integer | optional | Reproducibility control where supported. |
+| `strength` | number | optional | Edit strength/fidelity where supported. |
+| `output_format` | string | optional | `png`, `jpeg`, `webp` where supported. |
+
+Common result envelope:
+
+- `images`: typed image assets with opaque handles, dimensions, MIME type and
+  content hash;
+- `operation`, `provider`, `model` and actual execution identity;
+- `revised_prompt` when available;
+- `seed`/`seeds`, parent asset hash, variant index and provenance metadata;
+- `fallback`: whether fallback occurred, reason, original selection and execution
+  selection;
+- `cost`/usage quantities and warnings.
+
+Tool matrix:
+
+| Tool | Status | Required inputs | Optional/operation-specific inputs | Notes |
+|---|---|---|---|---|
+| `image_generate` | New | `prompt` | `negative_prompt`, `reference_images`, output controls | Unified generation operation; may also perform reference-guided generation. |
+| `image_edit` | New | `prompt`, `base_image` | `negative_prompt`, `reference_images`, `strength`, output controls | General image-to-image editing. |
+| `image_inpaint` | New | `prompt`, `base_image`, `mask_image` | `negative_prompt`, output controls | Masked local edit. |
+| `image_expand` | New | `base_image`, target `size`/`aspect_ratio` | `prompt`, `negative_prompt` | Outpainting/canvas expansion. |
+| `image_variations` | New | `base_image` | `prompt`, `variant_count`, `seed` | Variants of a source image. |
+| `image_background_replace` | New | `base_image` plus `prompt` or background reference | `negative_prompt`, output controls | Background replacement using text and/or reference. |
+| `image_remove_background` | New, later alias | `base_image` | output/transparency controls | Expose when its narrower schema proves useful. |
+| `image_upscale` | New, later alias | `base_image` | target `size`/scale, `prompt` | Expose when upscale support is implemented. |
+| `image_relight` | New, later alias | `base_image`, `prompt` | lighting/control values | Expose when relight support is implemented. |
+| `image_material_transfer` | New, later alias | `base_image`, material `reference_images` | `prompt`, `strength` | Expose when material-transfer support is implemented. |
+| `text2img` | Changed, retained | `prompt` | `size`, `aspect_ratio` | Public compatibility schema unchanged; internally becomes a generation-only alias over the unified runner. |
+
+No existing agent-facing tool is removed.
+
+### 4.9 Settings and provider UX outside components
+
+- BFL appears in provider selection only after the user configures its API key.
+- BFL provider settings expose endpoint region (`global`, `EU` or `US` where
+  supported) and account/key configuration; polling is internal and has no
+  user-facing batch toggle.
+- SmartHopper fallback settings gain an image-operation execution provider/model
+  pin. Its initial scope is one image-operation family pin, unless the open
+  fallback-granularity decision changes.
+- Existing local-file/remote-source consent UX is reused. Image tooling does not
+  introduce a separate permission system.
+- Batch mode remains a text/multi-request provider feature. Ordinary BFL image
+  jobs do not show as batch-tier jobs merely because BFL is asynchronous.
 
 ---
 
@@ -760,7 +1115,7 @@ Deliver:
 - native negative-prompt encoding where providers support it and explicit
   provider-base fallback projection otherwise;
 - optional direct `Negative Prompt` inputs on `AI Image *` convenience
-  components if confirmed;
+  components, internally projected into the same semantic payload channel;
 - initial deterministic resize/crop/pad/mask utility components needed to use
   settings effectively;
 - component layout, persistence, codec and provider golden tests.
@@ -879,8 +1234,8 @@ polish batch.
   upgraded in place rather than replaced by a lookalike component.
 - New optional inputs are append-only; no existing wire index may shift. For
   `AI Text To Image`, `Prompt`, `Size` and `Aspect Ratio` keep their existing
-  positions, while `Base Image`, `Reference Images`, `Image Settings` and any
-  future optional inputs are appended after them.
+  positions, while `Base Image`, `Reference Images`, `Negative Prompt`,
+  `Image Settings` and any future optional inputs are appended after them.
 - Legacy `text2img` remains available. It may internally route through the new
   runner when behavior is compatible, but users must not lose existing saved
   definitions.
@@ -975,15 +1330,11 @@ on Windows Rhino:
    Requirement: it must be distinguishable from positive prompt text and survive
    persistence/fingerprinting. Choose the smallest backward-compatible
    representation during PR 2 after reviewing interaction codec behavior.
-4. Whether direct `AI Image *` convenience components expose an optional
-   `Negative Prompt` input in addition to `NegativePrompt2AI`. Recommended: yes
-   for parity, internally projecting it into the same semantic payload channel,
-   but confirm before component layout freezes.
-5. Whether explicit `Reference Roles` inputs are needed in addition to generic
+4. Whether explicit `Reference Roles` inputs are needed in addition to generic
    references and preset-inferred roles. Recommended: omit them initially and
    add the parallel optional input only if real provider capability or user
    workflows prove the need.
-6. Whether fallback provider pins are per operation (`image_inpaint`,
+5. Whether fallback provider pins are per operation (`image_inpaint`,
    `image_expand`, …) or one image-operation family pin. Recommended: start with
    one family pin to avoid settings complexity, while retaining per-operation
    feature validation.
