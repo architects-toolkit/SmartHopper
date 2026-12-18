@@ -36,7 +36,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\SmartHopper.ProviderSdk\SmartHopper.ProviderSdk.csproj" />
+    <PackageReference Include="SmartHopper.ProviderSdk" Version="$(SmartHopperProviderSdkPackageVersion)" />
   </ItemGroup>
 
   <!--
@@ -45,7 +45,7 @@
     assembly key always matches the strong-name key.
   -->
   <ItemGroup>
-    <InternalsVisibleTo Include="SmartHopper.ProviderSdk.Tests" Key="$(SmartHopperPublicKeyForIvt)" />
+    <InternalsVisibleTo Include="SmartHopper.Providers.Tests" Key="$(SmartHopperPublicKeyForIvt)" />
   </ItemGroup>
 
   <!-- For Windows only builds -->

@@ -1,6 +1,6 @@
 # SmartHopper Provider SDK
 
-The Provider SDK (`SmartHopper.ProviderSdk`) is a standalone, MIT-licensed assembly that exposes the contracts, base classes, and DTOs a community AI provider needs to integrate with SmartHopper. Provider authors can build against this SDK on a clean machine without cloning or building the rest of the SmartHopper repo.
+The Provider SDK (`SmartHopper.ProviderSdk`) is a standalone, MIT-licensed NuGet package maintained in [architects-toolkit/SmartHopper.ProviderSdk](https://github.com/architects-toolkit/SmartHopper.ProviderSdk). It exposes the contracts, base classes, and DTOs a community AI provider needs to integrate with SmartHopper. Provider authors can build against this SDK on a clean machine without cloning or building the rest of the SmartHopper repo; SmartHopper itself consumes the same package instead of in-repo SDK source.
 
 ## What the SDK contains
 
@@ -55,7 +55,7 @@ These types stay host-side in `SmartHopper.Infrastructure` and the rest of the a
 - `net7.0` (cross-platform; macOS-friendly)
 - `net7.0-windows` (Windows-specific surface)
 
-The SDK keeps `System.Drawing.Common` as a compile-time-only dependency for non-Windows production builds because Rhino supplies the compatible runtime used to render provider icons. Standalone `net7.0` test hosts do not inherit Rhino's runtime, so `SmartHopper.ProviderSdk.Tests` includes the package runtime asset explicitly.
+The SDK keeps `System.Drawing.Common` as a compile-time-only dependency for non-Windows production builds because Rhino supplies the compatible runtime used to render provider icons. Standalone `net7.0` test hosts do not inherit Rhino's runtime, so the SDK repository's test project includes the package runtime asset explicitly.
 
 ## License
 
@@ -114,7 +114,7 @@ Trusting a community provider grants it full SmartHopper process privileges. The
 
 ## Metadata
 
-- Source Code: See source repository.
+- Source Code: [architects-toolkit/SmartHopper.ProviderSdk](https://github.com/architects-toolkit/SmartHopper.ProviderSdk).
 - Since Version: 2.0.0
 - Last Updated: 2026-09-02
 - Documentation Maintainer: Marc Roca Musach

@@ -8,7 +8,7 @@ This document describes `AIModelCapabilities` and how SmartHopper uses it to dri
 
 | Property | Value |
 | --- | --- |
-| **Source Code** | `src/SmartHopper.ProviderSdk/AIModels/AIModelCapabilities.cs` |
+| **Source Code** | `SmartHopper.ProviderSdk/src/SmartHopper.ProviderSdk/AIModels/AIModelCapabilities.cs` |
 | **Since Version** | ? |
 | **Last Updated** | 2026-08-28 |
 | **Documentation Maintainer** | Devin AI |

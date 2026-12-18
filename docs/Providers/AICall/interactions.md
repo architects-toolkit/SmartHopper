@@ -8,7 +8,7 @@ Covers `IAIInteraction` and concrete message types.
 
 | Property | Value |
 | --- | --- |
-| **Source Code** | `src/SmartHopper.ProviderSdk/AICall/Core/Interactions/` |
+| **Source Code** | `SmartHopper.ProviderSdk/src/SmartHopper.ProviderSdk/AICall/Core/Interactions/` |
 | **Since Version** | ? |
 | **Last Updated** | 2026-08-28 |
 | **Documentation Maintainer** | Devin AI |
@@ -152,7 +152,7 @@ This section provides an overview of all interaction types available in the AICa
 
 ### IAIRenderInteraction
 
-- File: `src/SmartHopper.ProviderSdk/AICall/Core/Interactions/IAIRenderInteraction.cs`
+- File: `SmartHopper.ProviderSdk/src/SmartHopper.ProviderSdk/AICall/Core/Interactions/IAIRenderInteraction.cs`
 - Purpose: eliminate type switches in UI rendering by letting each interaction define how it should be displayed.
 - Methods:
   - `GetRoleClassForRender()` → returns the CSS role class (e.g., `assistant`, `user`, `tool`, `error`).
@@ -166,7 +166,7 @@ Consumption:
 
 ### IAIKeyedInteraction
 
-- File: `src/SmartHopper.ProviderSdk/AICall/Core/Interactions/IAIKeyedInteraction.cs`
+- File: `SmartHopper.ProviderSdk/src/SmartHopper.ProviderSdk/AICall/Core/Interactions/IAIKeyedInteraction.cs`
 - Purpose: provide stable identity keys to aggregate streaming updates and to de-duplicate persisted messages.
 - Methods:
   - `GetStreamKey()` → stable grouping key for streaming (multiple deltas update a single bubble in UI).
