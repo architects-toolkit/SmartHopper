@@ -437,8 +437,9 @@ performs no AI call.
 Imported or procedurally generated masks can still flow through the same wire
 because they are valid image data, but the interactive editor is the primary
 manual authoring workflow. `AI Image Settings` accepts the editor output
-directly; deterministic mask utilities can still invert, feather, expand or
-combine masks when needed.
+directly. Provider adapters handle required mask encoding internally. When
+procedural mask utilities are introduced in the Rhino/render-production stages,
+they can invert, feather, expand or combine masks without changing this wire.
 
 #### `AI Image Settings`
 
@@ -576,7 +577,7 @@ append-only compatibility contracts once shipped.
 | `AI Image Settings` | New | PR 2 | Builds the typed image-operation configuration object. |
 | `AI Image Mask Editor` | New | PR 3 | Interactive canvas mask painting over an optional reference image. |
 | `AI Image Edit` and other thin wrappers | New | PR 4 | Discoverable operation-specific components over the shared runner. |
-| Deterministic `Image *` utilities | New | PR 2 and PR 7 | Local resize/crop/mask/blend/contact-sheet operations without AI cost. |
+| Deterministic `Image *` utilities | New | PR 2 and PR 6–7 | Local resize/crop/pad/blend/contact-sheet operations without AI cost; procedural mask utilities are deferred to the Rhino/render-production stages. |
 | `Rhino Render Source Settings` / `Rhino Render Source` | New | PR 6 | Controlled Rhino capture workflow for render-oriented AI editing. |
 | Review/export helpers | New | PR 7 | Critique, compare, select and provenance-aware export workflow. |
 | `text2img` AI tool | Changed, retained | PR 4 | Compatibility alias with unchanged public schema; internally routes through the unified runner. |
@@ -792,15 +793,17 @@ behavior.
 | `Image Transform` | `Image` tree; optional `Rotate` number/choice, `Flip Horizontal` bool, `Flip Vertical` bool | `Image` tree | Deterministic orientation changes. |
 | `Image Format Convert` | `Image` tree; `Format` text; optional `Quality` integer | `Image` tree | PNG/JPEG/WebP-style conversion within .NET support. |
 | `Image Alpha` | `Image` tree; `Mode` text (`Extract`, `Remove`, `Composite`); optional `Background` colour/image | `Image` tree or mask tree | Alpha extraction/compositing. |
-| `Image Mask Create` | optional `Image`; `Mode` text; mode-specific color/threshold/rectangle/curve inputs | `Mask` tree | Procedural masks from alpha, color, rectangle or curve boundary. |
-| `Image Mask Edit` | `Mask` tree; `Mode` text (`Invert`, `Blur`, `Expand`, `Contract`); `Amount` number | `Mask` tree | Local mask refinement. |
-| `Image Mask Combine` | `Mask A`, `Mask B`; `Mode` text (`Union`, `Intersect`, `Subtract`) | `Mask` tree | Combines procedural/manual masks. |
+| `Image Mask Create` | optional `Image`; `Mode` text; mode-specific color/threshold/rectangle/curve inputs | `Mask` tree | Deferred to PR 6: procedural masks from alpha, color, object/layer data, rectangle or curve boundary. |
+| `Image Mask Adjust` | `Mask` tree; `Mode` text (`Invert`, `Blur`, `Expand`, `Contract`); `Amount` number | `Mask` tree | Deferred to PR 7: local mask refinement. |
+| `Image Mask Combine` | `Mask A`, `Mask B`; `Mode` text (`Union`, `Intersect`, `Subtract`) | `Mask` tree | Deferred to PR 7: combines procedural/manual masks. |
 | `Image Blend` | `Base Image`, `Overlay Image`; optional `Mode`, `Opacity`, `X`, `Y` | `Image` tree | Composites edited regions back onto sources. |
 | `Image Contact Sheet` | `Images` tree; optional `Columns` integer, `Cell Size` text, `Labels` text tree | `Image` tree | Local review/contact-sheet generation. |
 
-The initial PR 2 subset is resize/crop/pad plus the mask utilities required to
-use image settings effectively. Format conversion, blending and contact-sheet UX
-can complete in PR 7 without changing already shipped inputs.
+The initial PR 2 subset is resize/crop/pad only. Procedural mask creation,
+adjustment and combination are deferred until the Rhino render-source and
+production-polish stages provide concrete object/layer/alpha mask workflows.
+Format conversion, blending and contact-sheet UX can complete in PR 7 without
+changing already shipped inputs.
 
 ### 4.7 Rhino capture and review UX
 
@@ -1116,8 +1119,7 @@ Deliver:
   provider-base fallback projection otherwise;
 - optional direct `Negative Prompt` inputs on `AI Image *` convenience
   components, internally projected into the same semantic payload channel;
-- initial deterministic resize/crop/pad/mask utility components needed to use
-  settings effectively;
+- initial deterministic resize/crop/pad utility components;
 - component layout, persistence, codec and provider golden tests.
 
 **Release impact:** minor feature release.
@@ -1192,6 +1194,8 @@ captures and metadata suitable for AI rendering workflows.
 Deliver:
 
 - controlled capture settings/components;
+- procedural object/layer/alpha mask creation utilities needed to consume
+  capture passes;
 - multi-view or repeated-view capture;
 - object/layer isolation where supported by RhinoCommon;
 - camera/view metadata output;
@@ -1207,6 +1211,7 @@ upscale/refine them and export reproducible render metadata.
 Deliver:
 
 - `AI Image Critique` / compare/select helpers;
+- procedural mask adjustment/combination utilities for production refinement;
 - image gallery or contact-sheet review UX;
 - upscale/refine stage;
 - export with provenance metadata;
