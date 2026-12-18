@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Fixed the scheduled provider-model update workflow failing before scans could start because of a PowerShell syntax error in scan-evidence processing.
+
 ## [2.1.1-alpha] - 2026-12-16
 
 Many thanks to the following contributors to this release:

@@ -95,7 +95,7 @@ runs:
           # outcome. Try to parse it even on non-zero exit so we can surface the
           # validation details (the script also writes ::error:: annotations,
           # but exposing the structured report lets the caller decide what to do).
-          $reportText = if ($reportJson) { (($reportJson | ForEach-Object { [string]$_) -join "`n") } else { '{}' }
+          $reportText = if ($reportJson) { (($reportJson | ForEach-Object { [string]$_ }) -join "`n") } else { '{}' }
           $report = $null
           if ($reportJson) {
             try { $report = $reportText | ConvertFrom-Json } catch { $report = $null }
