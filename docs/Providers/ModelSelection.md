@@ -8,7 +8,7 @@ This page describes the simplified, capability-first model selection policy and 
 
 | Property | Value |
 | --- | --- |
-| **Source Code** | `src/SmartHopper.ProviderSdk/AIModels/AIModelCapabilityRegistry.cs` |
+| **Source Code** | `SmartHopper.ProviderSdk/src/SmartHopper.ProviderSdk/AIModels/AIModelCapabilityRegistry.cs` |
 | **Since Version** | ? |
 | **Last Updated** | 2026-08-28 |
 | **Documentation Maintainer** | Devin AI |

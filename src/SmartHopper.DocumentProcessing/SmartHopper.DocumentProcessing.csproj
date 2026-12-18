@@ -23,7 +23,7 @@
     <AssemblyName>SmartHopper.DocumentProcessing</AssemblyName>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="..\SmartHopper.ProviderSdk\SmartHopper.ProviderSdk.csproj" />
+    <PackageReference Include="SmartHopper.ProviderSdk" Version="$(SmartHopperProviderSdkPackageVersion)" />
     <!-- Build ordering + isolated packaging: the renderer assembly/natives are staged into
          a dedicated DocumentRendering folder beside this project's output via the
          PackageDocumentRendering target below. It is NEVER referenced at compile time,

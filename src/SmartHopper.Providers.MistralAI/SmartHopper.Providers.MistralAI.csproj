@@ -40,7 +40,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\SmartHopper.ProviderSdk\SmartHopper.ProviderSdk.csproj" />
+    <PackageReference Include="SmartHopper.ProviderSdk" Version="$(SmartHopperProviderSdkPackageVersion)" />
   </ItemGroup>
 
   <!-- For Windows only builds -->

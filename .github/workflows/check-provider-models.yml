@@ -77,7 +77,7 @@ jobs:
                 should_run=true
                 break
                 ;;
-              src/SmartHopper.ProviderSdk/AIModels/AICapability.cs|src/SmartHopper.ProviderSdk/AIModels/AIModelPricing.cs|src/SmartHopper.ProviderSdk/AIModels/AIPriceEntry.cs|src/SmartHopper.Providers.*/*ProviderModels.cs)
+              src/SmartHopper.Providers.*/*ProviderModels.cs)
                 if python3 - "$base_ref_name" "$file" <<'PY'
           import subprocess
           import sys

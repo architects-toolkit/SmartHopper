@@ -8,7 +8,7 @@ Base class for provider-side model retrieval and capability resolution.
 
 | Property | Value |
 | --- | --- |
-| **Source Code** | `src/SmartHopper.ProviderSdk/AIProviders/AIProviderModels.cs` |
+| **Source Code** | `SmartHopper.ProviderSdk/src/SmartHopper.ProviderSdk/AIProviders/AIProviderModels.cs` |
 | **Since Version** | ? |
 | **Last Updated** | 2026-08-28 |
 | **Documentation Maintainer** | Devin AI |

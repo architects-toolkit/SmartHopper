@@ -8,7 +8,7 @@ WebChat records which Grasshopper document the conversation is working on and wh
 
 | Property | Value |
 | --- | --- |
-| **Source Code** | `src/SmartHopper.Core.Grasshopper/Utils/Canvas/ChatDocumentTracker.cs`, `src/SmartHopper.ProviderSdk/AICall/Core/Interactions/AIInteractionDocumentEvent.cs` |
+| **Source Code** | `src/SmartHopper.Core.Grasshopper/Utils/Canvas/ChatDocumentTracker.cs`, `SmartHopper.ProviderSdk/src/SmartHopper.ProviderSdk/AICall/Core/Interactions/AIInteractionDocumentEvent.cs` |
 | **Since Version** | 2.0.0-dev |
 | **Last Updated** | 2026-10-20 |
 | **Documentation Maintainer** | Devin AI |
