@@ -52,3 +52,4 @@ immutable tags as the source of truth for release artifacts.
 ---
 
 - [Branching and releases](./branching-and-releases.md) — authoritative branch, version, tag, and release workflow contract.
+- [Generated pull request automation](./generated-pr-automation.md) — GitHub App credential setup, security model, validation, rotation, and rollback for auto-merging generated maintenance PRs.

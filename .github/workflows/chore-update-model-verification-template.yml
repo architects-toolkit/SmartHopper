@@ -82,12 +82,20 @@ jobs:
             Write-Output "The dropdown options in ``model-verification.yml`` are already up to date." >> $env:GITHUB_STEP_SUMMARY
           }
 
+      - name: Create automation PR token
+        if: steps.update.outputs.changed == 'true' && vars.SMARTHOPPER_AUTOMATION_APP_CLIENT_ID != ''
+        id: automation-pr-token
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: ${{ vars.SMARTHOPPER_AUTOMATION_APP_CLIENT_ID }}
+          private-key: ${{ secrets.SMARTHOPPER_AUTOMATION_APP_PRIVATE_KEY }}
+
       - name: Create Pull Request
         if: steps.update.outputs.changed == 'true'
         id: create-pr
         uses: peter-evans/create-pull-request@v8
         with:
-          token: ${{ secrets.GITHUB_TOKEN }}
+          token: ${{ steps.automation-pr-token.outputs.token || secrets.GITHUB_TOKEN }}
           commit-message: "chore(templates): update model-verification dropdown options"
           title: "chore(templates): sync model-verification template with ProviderModels"
           body: |
@@ -109,8 +117,10 @@ jobs:
           pr-number: ${{ steps.create-pr.outputs.pull-request-number }}
           token: ${{ secrets.GITHUB_TOKEN }}
 
+      # App-created PRs trigger normal pull_request checks. Manual dispatch remains
+      # only as a compatibility fallback for GITHUB_TOKEN-created PRs.
       - name: Dispatch required PR checks
-        if: steps.update.outputs.changed == 'true' && steps.create-pr.outputs.pull-request-number != ''
+        if: steps.update.outputs.changed == 'true' && steps.create-pr.outputs.pull-request-number != '' && vars.SMARTHOPPER_AUTOMATION_APP_CLIENT_ID == ''
         uses: ./.github/actions/dispatch-required-pr-checks
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
