@@ -668,6 +668,18 @@ extend Gemini/OpenAI because they already exist, then implement BFL as the
 flagship image-editing provider. Aggregators and local inference come after the
 contract proves itself.
 
+### BFL asynchronous-job ownership
+
+BFL generation/editing is asynchronous even for one image: submit returns a job
+ID, the client polls a result endpoint until the image is ready, and then
+downloads the result. This submit/poll/cancel loop is **BFL-scoped provider
+implementation**, not shared infrastructure and not the existing
+`BatchTier`/`IAIBatchProvider` path. `BatchTier` is for aggregating many
+independent requests into one provider batch with custom IDs, batch pricing and
+batch result artifacts; ordinary BFL single-image edits must not be
+misclassified as batch-tier jobs. Implement `IAIBatchProvider` for BFL only if
+BFL later exposes a real multi-request batch API.
+
 ### Provider priorities
 
 | Priority | Provider | Role | Notes |
@@ -808,9 +820,8 @@ SmartHopper provider for generation and multi-reference editing.
 Deliver:
 
 - BFL provider project, settings, authentication and manifest;
-- single-image asynchronous submit/poll handling with cancellation, using the
-  shared async-job helper without misclassifying ordinary edits as batch-tier
-  jobs;
+- provider-private asynchronous submit/poll handling with cancellation inside
+  the BFL provider, without misclassifying ordinary edits as batch-tier jobs;
 - model catalogue entries and pricing metadata;
 - generation/edit encoding including multi-reference inputs;
 - regional endpoint configuration;
@@ -953,38 +964,26 @@ on Windows Rhino:
 
 ## 12. Open decisions
 
-1. BFL generation/editing is asynchronous: the submit request returns a job ID,
-   the client polls a result endpoint until the image is ready, and then
-   downloads the result. This is not the existing `BatchTier`/`IAIBatchProvider`
-   path: that path aggregates many independent requests into one provider batch
-   with custom IDs, batch pricing and provider-specific result artifacts, while
-   BFL makes even a single image operation asynchronous. Ordinary BFL edits must
-   therefore not be misclassified as batch-tier jobs. The correct shared layer is
-   a lower-level async-job submit/poll/cancel/download helper that both BFL and
-   true batch providers can use. Recommended: use shared polling utilities but
-   keep BFL endpoint semantics provider-owned until a second asynchronous
-   single-operation provider proves the abstraction; implement `IAIBatchProvider`
-   for BFL only if BFL later exposes a real multi-request batch API.
-2. Which Rhino render channels are technically feasible without a third-party
+1. Which Rhino render channels are technically feasible without a third-party
    render engine. Verify with RhinoCommon before committing to depth/normal/ID
    outputs.
-3. How much provenance belongs inside `VersatileImage` versus sidecar metadata.
+2. How much provenance belongs inside `VersatileImage` versus sidecar metadata.
    Recommended first step: aligned metadata output plus lightweight tool asset
    handles; asset-native provenance can follow once cache-backed image storage
    exists.
-4. Exact codec representation for semantic negative-prompt payload content.
+3. Exact codec representation for semantic negative-prompt payload content.
    Requirement: it must be distinguishable from positive prompt text and survive
    persistence/fingerprinting. Choose the smallest backward-compatible
    representation during PR 2 after reviewing interaction codec behavior.
-5. Whether direct `AI Image *` convenience components expose an optional
+4. Whether direct `AI Image *` convenience components expose an optional
    `Negative Prompt` input in addition to `NegativePrompt2AI`. Recommended: yes
    for parity, internally projecting it into the same semantic payload channel,
    but confirm before component layout freezes.
-6. Whether explicit `Reference Roles` inputs are needed in addition to generic
+5. Whether explicit `Reference Roles` inputs are needed in addition to generic
    references and preset-inferred roles. Recommended: omit them initially and
    add the parallel optional input only if real provider capability or user
    workflows prove the need.
-7. Whether fallback provider pins are per operation (`image_inpaint`,
+6. Whether fallback provider pins are per operation (`image_inpaint`,
    `image_expand`, …) or one image-operation family pin. Recommended: start with
    one family pin to avoid settings complexity, while retaining per-operation
    feature validation.
