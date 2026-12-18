@@ -12,7 +12,7 @@ trigger: always_on
 - Test projects must stay runnable in CI without Rhino or Grasshopper runtime activation.
 - CI behavior:
   - Windows runs all tests after Release build.
-  - macOS runs only `SmartHopper.Infrastructure.Tests` for `net7.0`; Core and Grasshopper tests depend on WindowsDesktop/WinForms APIs.
+  - macOS runs `SmartHopper.Infrastructure.Tests` and `SmartHopper.Providers.Tests` for `net7.0`; Core and Grasshopper tests depend on WindowsDesktop/WinForms APIs.
 - Local official build/signing flows are Windows-oriented and require Developer PowerShell for Visual Studio when using scripts that call Strong Name or Windows SDK tools.
 - Do not commit generated signing keys, local certificates, provider API keys, or other local credentials.
 - Prefer focused tests at the lowest layer that owns the behavior:

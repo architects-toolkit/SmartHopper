@@ -13,7 +13,7 @@ verification matrix).
 
 | Property | Value |
 | --- | --- |
-| **Source Code** | `src/SmartHopper.DocumentProcessing/`, `src/SmartHopper.DocumentRendering/`, `src/SmartHopper.ProviderSdk/Documents/`, `src/SmartHopper.Infrastructure/AICall/Fallback/` |
+| **Source Code** | `src/SmartHopper.DocumentProcessing/`, `src/SmartHopper.DocumentRendering/`, `SmartHopper.ProviderSdk/src/SmartHopper.ProviderSdk/Documents/`, `src/SmartHopper.Infrastructure/AICall/Fallback/` |
 | **Since Version** | 2.0.0 |
 | **Last Updated** | 2026-11-11 |
 | **Documentation Maintainer** | SmartHopper contributors |
@@ -26,7 +26,7 @@ All suites are Rhino-free, provider-network-free, and run against the real
 production parser/renderer/contracts — not reimplementations.
 
 - **Evidence preservation** (`SmartHopper.DocumentProcessing.Tests`,
-  `SmartHopper.ProviderSdk.Tests/Documents/`): the synthetic fixture produces a
+  `SmartHopper.ProviderSdk/tests/SmartHopper.ProviderSdk.Tests/Documents/`): the synthetic fixture produces a
   `DocumentEvidence` with per-page Markdown, dimensions, renders, embedded
   assets, warnings and coverage; source/page/asset/figure provenance survives
   JSON and interaction round-trips; page-less web documents keep article order.

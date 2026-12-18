@@ -7,6 +7,7 @@
   </ItemGroup>
   <PropertyGroup>
     <Version Condition="'$(SolutionVersion)' != ''">$(SolutionVersion)</Version>
+    <SmartHopperProviderSdkPackageVersion>1.0.0</SmartHopperProviderSdkPackageVersion>
     <Company>Architect's Toolkit</Company>
     <Authors>Marc Roca Musach + SmartHopper Community</Authors>
     <Copyright>Copyright (C) 2024-2026 Marc Roca Musach</Copyright>

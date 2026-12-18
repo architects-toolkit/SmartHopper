@@ -8,7 +8,7 @@ Centralized service that normalizes JSON schemas for provider structured-output 
 
 | Property | Value |
 | --- | --- |
-| **Source Code** | `src/SmartHopper.ProviderSdk/AICall/JsonSchemas/` |
+| **Source Code** | `SmartHopper.ProviderSdk/src/SmartHopper.ProviderSdk/AICall/JsonSchemas/` |
 | **Since Version** | ? |
 | **Last Updated** | 2026-09-01 |
 | **Documentation Maintainer** | Devin AI |

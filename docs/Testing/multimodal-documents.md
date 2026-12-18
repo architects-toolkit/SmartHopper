@@ -4,7 +4,7 @@
 
 | Property | Value |
 | --- | --- |
-| **Source Code** | `src/SmartHopper.DocumentProcessing.Tests/`, `src/SmartHopper.Infrastructure.Tests/AICall/`, `src/SmartHopper.ProviderSdk.Tests/Documents/` |
+| **Source Code** | `src/SmartHopper.DocumentProcessing.Tests/`, `src/SmartHopper.Infrastructure.Tests/AICall/`, `SmartHopper.ProviderSdk/tests/SmartHopper.ProviderSdk.Tests/Documents/` |
 | **Since Version** | 2.0.0 |
 | **Last Updated** | 2026-11-11 |
 | **Documentation Maintainer** | SmartHopper contributors |

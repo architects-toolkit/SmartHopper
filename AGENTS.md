@@ -2,13 +2,13 @@
 
 ## Testing
 
-- The `SmartHopper.ProviderSdk.Tests` project can be built and run without a strong-name key:
+- The `SmartHopper.Providers.Tests` project contains first-party provider integration tests and can be built and run without a strong-name key:
 
   ```powershell
-  dotnet test src/SmartHopper.ProviderSdk.Tests/SmartHopper.ProviderSdk.Tests.csproj -p:SignAssembly=false
+  dotnet test src/SmartHopper.Providers.Tests/SmartHopper.Providers.Tests.csproj -p:SignAssembly=false
   ```
 
-- All Provider SDK test classes use `[Collection("ProviderSdk")]` to disable xUnit parallelization. This lets tests safely reset shared mutable state such as `AIModelCapabilityRegistry.Instance.Models`.
+- Provider test classes use `[Collection("ProviderSdk")]` to disable xUnit parallelization. This lets tests safely reset shared mutable SDK state such as `AIModelCapabilityRegistry.Instance.Models`.
 
 ## Signing
 

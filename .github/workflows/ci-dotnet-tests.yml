@@ -151,7 +151,7 @@ jobs:
         run: |
           # Core.Tests and Core.Grasshopper.Tests depend on WindowsDesktop/WinForms APIs.
           dotnet test src/SmartHopper.Infrastructure.Tests/SmartHopper.Infrastructure.Tests.csproj --no-build --configuration Release --framework net7.0 --results-directory TestResults --verbosity normal
-          dotnet test src/SmartHopper.ProviderSdk.Tests/SmartHopper.ProviderSdk.Tests.csproj --no-build --configuration Release --framework net7.0 --results-directory TestResults --verbosity normal
+          dotnet test src/SmartHopper.Providers.Tests/SmartHopper.Providers.Tests.csproj --no-build --configuration Release --framework net7.0 --results-directory TestResults --verbosity normal
 
   required-check:
     name: 🧪 .NET CI
