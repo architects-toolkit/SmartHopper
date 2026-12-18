@@ -673,66 +673,89 @@ contract proves itself.
 
 ## 8. Delivery batches
 
-Each batch is a meaningful PR. Later batches depend on earlier contracts but can
-still be reviewed independently.
+The batches are vertical, independently releasable feature slices rather than
+infrastructure-only prerequisites. Foundational contracts, codecs, validation
+and catalogue metadata are implemented inside the first slice that exposes them
+to users. Each merged PR must leave the plugin buildable and releasable as at
+least a minor upgrade; no currently planned slice requires a major-version
+breaking change. Later slices depend on earlier ones, but every slice has its
+own user-visible feature or fix and changelog entry.
 
-### PR 1 — Image-operation contract and wire types
+### PR 1 — AI image editing MVP with existing providers
 
-Deliver:
-
-- immutable `AIImageSettings`, reference, mask, output/control records;
-- explicit semantic negative-prompt representation in the input-payload codec
-  and canonical fingerprinting;
-- validation and canonical serialization/fingerprinting;
-- image feature metadata model in the catalogue layer;
-- `GH_AIImageSettings` and Grasshopper parameter/goo support;
-- persistence codec and tests.
-
-No provider behavior changes yet.
-
-### PR 2 — Settings construction components and local image primitives
+**User-visible outcome:** existing SmartHopper users can edit a base image with
+AI instead of only generating prompt-only images. This also fixes the current
+`AI2Img` behavior that silently discards image interactions.
 
 Deliver:
 
-- `NegativePrompt2AI`;
-- `AI Image Reference`;
-- `AI Image Settings`;
-- initial deterministic resize/crop/mask/contact-sheet utilities;
-- component layout, persistence and data-tree tests.
+- immutable internal image-operation contract, validation and catalogue feature
+  metadata needed by this slice;
+- Infrastructure `AIImageOperationRunner` or equivalent shared execution core;
+- existing `AI Text To Image` upgraded in place with an appended `Base Image`
+  input while preserving its GUID and existing wire order;
+- corrected `AI2Img` request assembly for positive prompt and base-image payload
+  interactions;
+- Gemini and OpenAI image-edit adapters;
+- compatibility behavior for existing prompt/size/aspect inputs;
+- explicit unsupported-feature diagnostics and metrics.
+
+**Release impact:** minor feature/fix release. The plugin is useful after this
+PR even if later slices are delayed.
+
+### PR 2 — Typed image settings, references and negative prompts
+
+**User-visible outcome:** users can configure image operations through a
+composable settings object, attach typed reference images, and supply negative
+prompts through either composable payloads or direct convenience inputs.
+
+Deliver:
+
+- `GH_AIImageSettings` goo/parameter persistence support;
+- `AI Image Settings` construction component;
+- `AI Image Reference` construction component;
+- appended `Image Settings` inputs on the direct generation/edit surface and
+  `AI2Img`, without moving existing wires;
+- `NegativePrompt2AI` and the explicit semantic negative-prompt representation
+  in payload codec/canonical fingerprinting;
+- native negative-prompt encoding where providers support it and explicit
+  provider-base fallback projection otherwise;
+- optional direct `Negative Prompt` inputs on `AI Image *` convenience
+  components if confirmed;
+- initial deterministic resize/crop/pad/mask utility components needed to use
+  settings effectively;
+- component layout, persistence, codec and provider golden tests.
+
+**Release impact:** minor feature release.
 
 ### PR 3 — Interactive mask editor
+
+**User-visible outcome:** users can paint masks directly in Grasshopper over a
+reference capture instead of preparing masks in an external editor.
 
 Deliver:
 
 - `AI Image Mask Editor` custom attributes and drawing interaction;
 - freehand, Shift-drag rectangle and Control-drag circle/ellipse authoring;
 - erase/clear/brush controls and persistent stroke state;
-- exact reference-size mask rasterization without embedding reference pixels;
-- Grasshopper persistence, undo/redraw and component-level interaction tests.
+- exact reference-size grayscale mask rasterization without embedding reference
+  pixels;
+- Grasshopper persistence, undo/redraw and component-level interaction tests;
+- integration examples connecting the editor output to `AI Image Settings`.
 
-### PR 4 — Unified execution core and upgraded generation surface
+**Release impact:** minor feature release.
 
-Deliver:
+### PR 4 — Image operations, agent tools and execution fallback
 
-- Infrastructure `AIImageOperationRunner` or equivalent;
-- model-facing unified `image_generate` tool contract;
-- existing `AI Text To Image` upgraded in place into the canonical
-  `AI Image Generate` surface, preserving GUID and wire order;
-- corrected `AI2Img` integration that assembles prompt, negative-prompt and
-  base-image payload content instead of rebuilding a prompt-only request;
-- native/fallback negative-prompt projection in provider adapters;
-- Gemini and OpenAI editing adapters;
-- compatibility behavior for existing size/aspect inputs;
-- explicit unsupported-feature diagnostics.
-
-This is the first user-visible end-to-end editing PR.
-
-### PR 5 — Operation tools, thin wrappers and capability fallback
+**User-visible outcome:** users and agent chat can explicitly run inpaint,
+expand, variations and background replacement; a text-only orchestrating chat
+model can delegate execution to an image-capable configured provider/model.
 
 Deliver:
 
-- focused model-facing tools such as `image_edit`, `image_inpaint`,
-  `image_expand`, `image_variations` and `image_background_replace`;
+- focused model-facing tools such as `image_generate`, `image_edit`,
+  `image_inpaint`, `image_expand`, `image_variations` and
+  `image_background_replace`;
 - legacy `text2img` compatibility through the unified generation path;
 - split orchestration/execution capability metadata so text-only chat models can
   invoke image tools;
@@ -746,7 +769,14 @@ Deliver:
 - component/tool tests proving all surfaces use the same execution core and
   differ only in defaults/required inputs.
 
-### PR 6 — Black Forest Labs provider
+**Release impact:** minor feature release; treat any unintended legacy tool
+behavior change as a bug to fix before release, not as an accepted breaking
+change.
+
+### PR 5 — Black Forest Labs provider
+
+**User-visible outcome:** users can select FLUX/BFL models as a first-class
+SmartHopper provider for generation and multi-reference editing.
 
 Deliver:
 
@@ -757,7 +787,12 @@ Deliver:
 - regional endpoint configuration;
 - golden encoding/decoding tests without live keys.
 
-### PR 7 — Rhino render-source workflow
+**Release impact:** minor feature release.
+
+### PR 6 — Rhino render-source workflow
+
+**User-visible outcome:** users can turn Rhino models into controlled view
+captures and metadata suitable for AI rendering workflows.
 
 Deliver:
 
@@ -767,7 +802,12 @@ Deliver:
 - camera/view metadata output;
 - case-study example definition and documentation.
 
-### PR 8 — Review, refine and production polish
+**Release impact:** minor feature release.
+
+### PR 7 — Review, refine and production polish
+
+**User-visible outcome:** users can compare variants, select strong candidates,
+upscale/refine them and export reproducible render metadata.
 
 Deliver:
 
@@ -776,6 +816,11 @@ Deliver:
 - upscale/refine stage;
 - export with provenance metadata;
 - cost/privacy warnings and user-facing documentation.
+
+**Release impact:** minor feature release. A major release is appropriate only
+if implementation discovers an unavoidable compatibility break; that break must
+be explicitly approved before implementation rather than hidden in this final
+polish batch.
 
 ---
 
@@ -893,7 +938,7 @@ on Windows Rhino:
 4. Exact codec representation for semantic negative-prompt payload content.
    Requirement: it must be distinguishable from positive prompt text and survive
    persistence/fingerprinting. Choose the smallest backward-compatible
-   representation during PR 1 after reviewing interaction codec behavior.
+   representation during PR 2 after reviewing interaction codec behavior.
 5. Whether direct `AI Image *` convenience components expose an optional
    `Negative Prompt` input in addition to `NegativePrompt2AI`. Recommended: yes
    for parity, internally projecting it into the same semantic payload channel,
