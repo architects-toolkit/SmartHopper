@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Generated maintenance PR automation now supports a dedicated GitHub App PR-author identity so protected CI can run without manual workflow approval while preserving review, exact-path, required-check, and merge-queue guards.
+
 ### Fixed
 
 - Fixed the scheduled provider-model update workflow failing before scans could start because of a PowerShell syntax error in scan-evidence processing.
