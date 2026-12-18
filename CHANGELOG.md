@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+Many thanks to the following contributors to this release:
+
+- [marc-romu](https://github.com/marc-romu)
+
+----
+
 ### Changed
 
 - Generated maintenance PR automation now supports a dedicated GitHub App PR-author identity so protected CI can run without manual workflow approval while preserving review, exact-path, required-check, and merge-queue guards.
