@@ -440,19 +440,20 @@ wire indices must remain stable. `Base Image` and `Image Settings` are appended
 after the existing `Prompt`, `Size` and `Aspect Ratio` inputs; the old name stays
 in search keywords even if the display name is modernized.
 
-Main inputs:
+Main component-specific inputs, in compatibility order:
 
-- `Prompt` — primary user instruction;
-- `Base Image` — optional for generation, required for edit-like operations;
-- `Image Settings` — optional contract object;
+- `Prompt` — existing primary user instruction;
+- `Size` / `Aspect Ratio` — existing compatibility convenience inputs;
+- `Base Image` — appended optional input, required for edit-like operations;
+- `Image Settings` — appended optional contract object;
 - existing provider/model/settings/run controls inherited from the AI component
   base classes.
 
 Main outputs:
 
-- `Images` — `VersatileImage` tree (the existing output contract);
-- `Metadata` — appended JSON tree aligned with image branches;
+- `Image` — existing `VersatileImage` tree output contract;
 - `Revised Prompt` where available;
+- `Metadata` — appended JSON tree aligned with image branches;
 - diagnostics through the standard runtime-message/metrics system.
 
 Operation semantics come from `Image Settings`. If no operation is specified:
