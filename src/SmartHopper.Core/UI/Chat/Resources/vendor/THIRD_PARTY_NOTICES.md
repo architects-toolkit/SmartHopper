@@ -23,8 +23,12 @@ recording the version here.
 - **File**: `chat-ui.iife.js`
 - **Project**: `@architects-toolkit/chat-ui` — framework-agnostic,
   transport-agnostic embeddable chat view for AI assistants and agent UIs.
-- **Source**: `architects-toolkit/chat-ui` repository, `dist/chat-ui.iife.js`
-  (self-contained IIFE bundle exposing `window.ChatUI`).
+- **Source**: npm package `@architects-toolkit/chat-ui@0.2.0`,
+  `dist/chat-ui.iife.js` (self-contained IIFE bundle exposing `window.ChatUI`).
+- **Artifact integrity**: npm tarball integrity
+  `sha512-6NRRi14bMCCnmNYaYdPTyoGMXKqxMVuPgTaE/jORuhrx5dmI5CNErY3kcRlHz9sjsULrxnHcrntArARXC5fj0Q==`;
+  extracted bundle SHA-256
+  `7c879f34e0c8e3baeed9fe519e5153a31682ce97910bab018810eb9ccb1eb7f3`.
 - **License**: MIT
 
 ```text
@@ -53,4 +57,5 @@ SOFTWARE.
 
 The vendored file is a byte-for-byte copy of the upstream build artifact and is
 inlined into the chat HTML page by `ChatResourceManager`. Do not edit it in
-place; upgrade it by replacing it with a newer upstream build.
+place; upgrade it by replacing it with a newer upstream build and recording the
+exact package version and artifact hashes above.
