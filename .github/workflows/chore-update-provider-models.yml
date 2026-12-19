@@ -196,7 +196,7 @@ jobs:
 
           # --- Validation section ---
           $hasValidationIssues = $false
-          if ($report.validation -and -not $report.validation.success) {
+          if ($report.validation -and (-not $report.validation.success -or $report.validation.warnings.Count -gt 0)) {
             $hasValidationIssues = $true
             $lines.Add("## :warning: Validation issues — manual review required")
             $lines.Add("")
