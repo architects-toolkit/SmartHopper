@@ -48,7 +48,7 @@ namespace SmartHopper.Providers.DeepSeek
 
             var models = new List<AIModelCapabilities>
             {
-                // Released between February 2026 and May 2026
+                // Released between March 2026 and June 2026
 
                 new AIModelCapabilities
                 {
@@ -65,9 +65,9 @@ namespace SmartHopper.Providers.DeepSeek
                     {
                         Entries =
                         {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.00000008134m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.00000016268m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.000000016268m),
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.0000003m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.0000012m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.000000006m),
                         },
                     },
                     Aliases = new List<string> { "deepseek-v4-flash" },
@@ -87,9 +87,9 @@ namespace SmartHopper.Providers.DeepSeek
                     {
                         Entries =
                         {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.00000089m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.0000015069m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.0000002m),
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.00000132m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.00000396m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.000000044m),
                         },
                     },
                 },
@@ -110,6 +110,15 @@ namespace SmartHopper.Providers.DeepSeek
                     Rank = 0,
                     ContextLimit = 1048576,
                     Created = new DateTime(2026, 10, 17),
+                    Pricing = new AIModelPricing
+                    {
+                        Entries =
+                        {
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.0000003m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.0000012m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.000000006m),
+                        },
+                    },
                     BatchPricing = new AIModelPricing
                     {
                         Entries =
@@ -134,6 +143,15 @@ namespace SmartHopper.Providers.DeepSeek
                     Rank = -5,
                     ContextLimit = 1048576,
                     Created = new DateTime(2026, 9, 10),
+                    Pricing = new AIModelPricing
+                    {
+                        Entries =
+                        {
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.0000003m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.0000012m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.000000006m),
+                        },
+                    },
                     BatchPricing = new AIModelPricing
                     {
                         Entries =
@@ -161,9 +179,9 @@ namespace SmartHopper.Providers.DeepSeek
                     {
                         Entries =
                         {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.00000022m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.00000066m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.000000007m),
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.0000003m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.0000012m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.000000006m),
                         },
                     },
                 },
