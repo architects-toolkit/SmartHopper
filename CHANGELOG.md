@@ -20,6 +20,7 @@ Many thanks to the following contributors to this release:
 ### Fixed
 
 - Fixed the scheduled provider-model update workflow failing before scans could start because of a PowerShell syntax error in scan-evidence processing.
+- Fixed the scheduled provider-model scan silently running each release line's stale automation (because the target-branch checkout overwrites `.github/actions` and `tools/`), which made every `release/1.4` scan job fail at the evidence-upload step and prevented release-line model PRs from being created; the workflow now pins automation tooling to `main` and keeps the pin out of generated PRs.
 
 ## [2.1.1-alpha] - 2026-12-16
 
