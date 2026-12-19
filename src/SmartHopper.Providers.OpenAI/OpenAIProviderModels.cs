@@ -237,6 +237,8 @@ namespace SmartHopper.Providers.OpenAI
                 {
                     Provider = provider,
                     Model = "gpt-live-1.2",
+                    Capabilities = AICapability.TextInput | AICapability.AudioInput | AICapability.VideoInput | AICapability.TextOutput | AICapability.AudioOutput | AICapability.FunctionCalling,
+                    SupportsStreaming = true,
                     Verified = false,
                     Rank = 9975,
                     Created = new DateTime(2026, 12, 15),
