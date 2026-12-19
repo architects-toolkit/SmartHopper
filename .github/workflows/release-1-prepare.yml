@@ -95,6 +95,70 @@ jobs:
           mode: set-version
           new-version: ${{ steps.next-version.outputs.new-version }}
 
+      - name: Update Provider SDK compatibility matrix
+        shell: bash
+        env:
+          VERSION: ${{ steps.next-version.outputs.new-version }}
+        run: |
+          python3 - <<'PY'
+          import os
+          import xml.etree.ElementTree as ET
+          from pathlib import Path
+
+          version = os.environ["VERSION"].strip()
+          if not version:
+              raise SystemExit("Release version is empty")
+
+          props = ET.parse("Directory.Build.props").getroot()
+          sdk_version = props.findtext(".//SmartHopperProviderSdkPackageVersion")
+          if not sdk_version or not sdk_version.strip():
+              raise SystemExit("SmartHopperProviderSdkPackageVersion is missing from Directory.Build.props")
+          sdk_version = sdk_version.strip()
+
+          path = Path("DEV.md")
+          start_marker = "<!-- PROVIDER_SDK_COMPATIBILITY_MATRIX:START -->"
+          end_marker = "<!-- PROVIDER_SDK_COMPATIBILITY_MATRIX:END -->"
+          lines = path.read_text(encoding="utf-8").splitlines()
+          try:
+              start = lines.index(start_marker)
+              end = lines.index(end_marker)
+          except ValueError as exc:
+              raise SystemExit("Provider SDK compatibility matrix markers are missing from DEV.md") from exc
+          if end <= start:
+              raise SystemExit("Provider SDK compatibility matrix end marker precedes the start marker")
+
+          block = lines[start + 1:end]
+          while block and not block[0].strip():
+              block.pop(0)
+          while block and not block[-1].strip():
+              block.pop()
+          if len(block) < 2 or not block[0].startswith("| SmartHopper version") or not block[1].startswith("| ---"):
+              raise SystemExit("Provider SDK compatibility matrix table header is missing or malformed")
+
+          rows = []
+          for line in block[2:]:
+              if not line.strip():
+                  continue
+              cells = [cell.strip() for cell in line.strip().strip("|").split("|")]
+              if len(cells) != 2:
+                  raise SystemExit(f"Malformed Provider SDK compatibility row: {line}")
+              if cells[0].startswith("_"):
+                  continue
+              rows.append(cells)
+
+          for row in rows:
+              if row[0] == version:
+                  row[1] = sdk_version
+                  break
+          else:
+              rows.insert(0, [version, sdk_version])
+
+          table = [block[0], block[1]]
+          table.extend(f"| {host_version} | {package_version} |" for host_version, package_version in rows)
+          updated = lines[:start + 1] + table + ["", lines[end]] + lines[end + 1:]
+          path.write_text("\n".join(updated) + "\n", encoding="utf-8")
+          PY
+
       # Keep yak-package/manifest.yml placeholders in the repository. They are
       # resolved only when release-5-upload-yak.yml builds the Yak package.
       - name: Include missing issues in changelog
@@ -151,14 +215,14 @@ jobs:
           # expected on release lines cut before a CI tooling refactor and is
           # never staged, so it must not trip the guard.
           unexpected=$(git status --porcelain | awk '{print $2}' \
-            | grep -vE '^(Solution\.props|README\.md|CHANGELOG\.md)$' \
+            | grep -vE '^(Solution\.props|README\.md|CHANGELOG\.md|DEV\.md)$' \
             | grep -v '^\.github/actions/' || true)
           if [[ -n "$unexpected" ]]; then
             echo "::error::Unexpected files changed by release preparation:" >&2
             printf '%s\n' "$unexpected" >&2
             exit 1
           fi
-          git add Solution.props README.md CHANGELOG.md
+          git add Solution.props README.md CHANGELOG.md DEV.md
           git commit -m "release: $VERSION"
           git push origin "release-prep/$VERSION"
 

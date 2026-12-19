@@ -3,6 +3,7 @@
 This document aggregates development-facing information.
 
 - Table of contents
+  - [Provider SDK Compatibility](#-provider-sdk-compatibility)
   - [Development Status](#-development-status)
   - [AI Tools](#ai-tools)
   - [Available Providers](#️-available-providers)
@@ -11,6 +12,17 @@ This document aggregates development-facing information.
 
 <!-- markdownlint-disable MD060 -->
 <!-- DEV.md uses emoji-rich tables; MD060's style checks misreport columns that contain multi-code-point emoji characters. -->
+
+## 🔌 Provider SDK Compatibility
+
+SmartHopper consumes `SmartHopper.ProviderSdk` as a NuGet package. The release preparation workflow maintains this matrix from the exact `SmartHopperProviderSdkPackageVersion` pinned in `Directory.Build.props`; do not edit generated rows manually.
+
+<!-- PROVIDER_SDK_COMPATIBILITY_MATRIX:START -->
+| SmartHopper version | SmartHopper.ProviderSdk version |
+| --- | --- |
+| _No SDK-backed SmartHopper release yet_ | _Populated during release preparation_ |
+
+<!-- PROVIDER_SDK_COMPATIBILITY_MATRIX:END -->
 
 ## 📊 Development Status
 

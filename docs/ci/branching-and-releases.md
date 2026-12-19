@@ -165,9 +165,10 @@ Run **`release-1-prepare.yml`** (`workflow_dispatch`) with:
 - `stage`: `dev` | `alpha` | `beta` | `rc` | `stable`
 - `target-branch`: `main` (default) or a `release/X.Y` line
 
-It computes the next version, writes `Solution.props`, runs the LLM changelog review, moves
-`[Unreleased]` into `## [X.Y.Z] - YYYY-MM-DD`, refreshes badges, ensures the milestone exists, and
-opens **one** PR from `release-prep/<version>` into the target branch.
+It computes the next version, writes `Solution.props`, records the exact SmartHopper ↔
+`SmartHopper.ProviderSdk` package pairing in the `DEV.md` compatibility matrix, runs the LLM
+changelog review, moves `[Unreleased]` into `## [X.Y.Z] - YYYY-MM-DD`, refreshes badges, ensures
+the milestone exists, and opens **one** PR from `release-prep/<version>` into the target branch.
 
 Review and merge it. `release-2-tag-on-merge.yml` then:
 
