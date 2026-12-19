@@ -27,6 +27,7 @@ Many thanks to the following contributors to this release:
 ### Fixed
 
 - Fixed the WebView chat shell composer being clipped at the bottom because viewport-height body sizing did not include its padding, and fixed the status spinner losing its configured dimensions when rendered inline.
+- Fixed generated OpenAI and Gemini model seeds being left with pending capabilities when provider catalogs omitted machine-readable modalities; the generator now uses official per-model documentation as direct evidence and stops requiring token pricing/context metadata for unsupported all-tools-discouraged live models.
 - Fixed the scheduled provider-model update workflow failing before scans could start because of a PowerShell syntax error in scan-evidence processing.
 - Fixed the scheduled provider-model scan silently running each release line's stale automation (because the target-branch checkout overwrites `.github/actions` and `tools/`), which made every `release/1.4` scan job fail at the evidence-upload step and prevented release-line model PRs from being created; the workflow now pins automation tooling to `main` and keeps the pin out of generated PRs.
 

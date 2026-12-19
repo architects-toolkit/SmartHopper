@@ -1465,6 +1465,330 @@ internal static class GeminiProviderModels
     }
 }
 
+
+# ---------------------------------------------------------------------------
+# Official provider documentation capability overlays.
+# ---------------------------------------------------------------------------
+Test-Case 'official docs parser: OpenAI live model maps documented modalities and features' {
+    $modulePath = Join-Path $PSScriptRoot '..' 'ProviderOfficialCapabilities.psm1'
+    Import-Module $modulePath -Force -DisableNameChecking
+
+    $content = @'
+# GPT-Live-1.2
+
+## Model details
+
+- Input modalities: audio, text, video
+- Output modalities: audio, text
+
+## Supported features
+
+- streaming
+- function_calling
+'@
+
+    $parsed = ConvertFrom-OfficialModelMarkdown -Provider OpenAI -ModelId 'gpt-live-1.2' -Content $content
+    Assert-True ($parsed.Capabilities -match 'AICapability\.TextInput') 'OpenAI documented text input is mapped'
+    Assert-True ($parsed.Capabilities -match 'AICapability\.AudioInput') 'OpenAI documented audio input is mapped'
+    Assert-True ($parsed.Capabilities -match 'AICapability\.VideoInput') 'OpenAI documented video input is mapped'
+    Assert-True ($parsed.Capabilities -match 'AICapability\.TextOutput') 'OpenAI documented text output is mapped'
+    Assert-True ($parsed.Capabilities -match 'AICapability\.AudioOutput') 'OpenAI documented audio output is mapped'
+    Assert-True ($parsed.Capabilities -match 'AICapability\.FunctionCalling') 'OpenAI documented function calling is mapped'
+    Assert-Equal 'true' $parsed.SupportsStreaming 'OpenAI documented streaming feature is mapped'
+}
+
+Test-Case 'official docs parser: Gemini model maps data types, features, and batch support' {
+    $modulePath = Join-Path $PSScriptRoot '..' 'ProviderOfficialCapabilities.psm1'
+    Import-Module $modulePath -Force -DisableNameChecking
+
+    $content = @'
+# Gemini Helium
+
+<table>
+<tr>
+<td>
+
+Supported data types
+
+</td>
+<td>
+
+**Inputs**
+Text, Image, Video, Audio, and Documents
+
+**Output**
+Text
+
+</td>
+</tr>
+<tr>
+<td>
+
+Capabilities
+
+</td>
+<td>
+
+[**Function calling**](/docs/function-calling)
+
+supported
+
+[**Image generation**](/docs/image-generation)
+
+not-supported
+
+[**Structured outputs**](/docs/structured-output)
+
+supported
+
+[**Thinking**](/docs/thinking)
+
+Supported (minimal, low, medium, high)
+
+</td>
+</tr>
+<tr>
+<td>
+
+Consumption options
+
+</td>
+<td>
+
+[**Batch API**](/docs/batch-api)
+
+supported
+
+</td>
+</tr>
+</table>
+'@
+
+    $parsed = ConvertFrom-OfficialModelMarkdown -Provider Gemini -ModelId 'gemini-helium' -Content $content
+    foreach ($cap in @('TextInput', 'ImageInput', 'VideoInput', 'AudioInput', 'SpeechInput', 'TextOutput', 'FunctionCalling', 'JsonOutput', 'Reasoning')) {
+        Assert-True ($parsed.Capabilities -match "AICapability\.$cap") "Gemini documented $cap is mapped"
+    }
+    Assert-True ($parsed.Capabilities -notmatch 'AICapability\.ImageOutput') 'Gemini unsupported image generation is not mapped'
+    Assert-Equal 'true' $parsed.SupportsBatch 'Gemini documented batch support is mapped'
+}
+
+Test-Case 'e2e: OpenAI official docs complete live-model capabilities without requiring token metadata' {
+    $tempDir = Join-Path ([System.IO.Path]::GetTempPath()) ("pmopenlivecaps-" + [guid]::NewGuid().ToString('N'))
+    New-Item -ItemType Directory -Path $tempDir | Out-Null
+    $target = Join-Path $tempDir 'OpenAIProviderModels.cs'
+    @'
+internal static class OpenAIProviderModels
+{
+    private static List<AIModelCapabilities> RetrieveModels()
+    {
+        var provider = this.ProviderName.Name.ToLowerInvariant();
+        var models = new List<AIModelCapabilities>
+        {
+            new AIModelCapabilities
+            {
+                Provider = provider,
+                Model = "deprecated-fixture",
+                Capabilities = AICapability.TextInput | AICapability.TextOutput,
+                Deprecated = true,
+                Rank = 0,
+            },
+        };
+        return models;
+    }
+}
+'@ | Set-Content -Path $target -Encoding utf8NoBOM
+
+    function Invoke-RestMethod {
+        param($Uri, $Headers, $Method, $TimeoutSec)
+        if ($Uri -eq 'https://api.openai.com/v1/models') {
+            return [pscustomobject]@{
+                data = @(
+                    [pscustomobject]@{ id = 'gpt-live-1.2'; created = 1797300000 }
+                )
+            }
+        }
+        if ($Uri -eq 'https://developers.openai.com/api/docs/models/gpt-live-1.2.md') {
+            return @'
+# GPT-Live-1.2
+
+## Model details
+
+- Input modalities: audio, text, video
+- Output modalities: audio, text
+
+## Supported features
+
+- streaming
+- function_calling
+'@
+        }
+        if ($Uri -eq 'https://platform.openai.com/docs/deprecations.md') { return '' }
+        return [pscustomobject]@{ data = @() }
+    }
+
+    function Invoke-WebRequest {
+        param($Uri, $Method, $TimeoutSec, $UseBasicParsing, $Headers)
+        return [pscustomobject]@{ Content = 'Not found' }
+    }
+
+    try {
+        $scriptPath = Join-Path $PSScriptRoot '..' 'Update-ProviderModels.ps1'
+        $reportJson = & $scriptPath -Provider OpenAI -ProviderApiKey test-key -TargetFile $target -UpdateFile | Out-String
+        $report = $reportJson.Trim() | ConvertFrom-Json
+        Assert-True ($report.fileUpdated -eq $true) 'file should be rewritten'
+        Assert-True (@($report.validation.pendingCapabilityModels) -notcontains 'gpt-live-1.2') 'official documentation completes live-model capabilities'
+        Assert-True (@($report.validation.errors | Where-Object { $_ }).Count -eq 0) 'validation has no errors'
+        Assert-True (@($report.validation.warnings) -notmatch 'gpt-live-1\.2') 'all-tools-discouraged live models do not require token pricing or context metadata'
+
+        $written = Get-Content $target -Raw
+        $live = [regex]::Match($written, 'Model = "gpt-live-1\.2"(?<body>.*?)(?=new AIModelCapabilities|\z)', 'Singleline')
+        Assert-True ($live.Value -match 'AICapability\.VideoInput') 'written live model includes documented video input'
+        Assert-True ($live.Value -match 'AICapability\.FunctionCalling') 'written live model includes documented function calling'
+        Assert-True ($live.Value -match 'SupportsStreaming = true,') 'written live model includes documented streaming'
+        Assert-True ($live.Value -match 'DiscouragedForTools = new List<string> \{ "\*" \}') 'written live model remains discouraged for all tools'
+        Assert-True ($live.Value -notmatch 'ContextLimit =') 'written live model intentionally has no context limit'
+    }
+    finally {
+        Remove-Item -Path 'function:Invoke-RestMethod' -Force -ErrorAction SilentlyContinue
+        Remove-Item -Path 'function:Invoke-WebRequest' -Force -ErrorAction SilentlyContinue
+        Remove-Item -Path $tempDir -Recurse -Force -ErrorAction SilentlyContinue
+    }
+}
+
+Test-Case 'e2e: Gemini official docs complete provider-only model capabilities' {
+    $tempDir = Join-Path ([System.IO.Path]::GetTempPath()) ("pmgeminicaps-" + [guid]::NewGuid().ToString('N'))
+    New-Item -ItemType Directory -Path $tempDir | Out-Null
+    $target = Join-Path $tempDir 'GeminiProviderModels.cs'
+    @'
+internal static class GeminiProviderModels
+{
+    private static List<AIModelCapabilities> RetrieveModels()
+    {
+        var provider = this.ProviderName.Name.ToLowerInvariant();
+        var models = new List<AIModelCapabilities>
+        {
+            new AIModelCapabilities
+            {
+                Provider = provider,
+                Model = "deprecated-fixture",
+                Capabilities = AICapability.TextInput | AICapability.TextOutput,
+                Deprecated = true,
+                Rank = 0,
+            },
+        };
+        return models;
+    }
+}
+'@ | Set-Content -Path $target -Encoding utf8NoBOM
+
+    function Invoke-RestMethod {
+        param($Uri, $Headers, $Method, $TimeoutSec)
+        if ($Uri -eq 'https://generativelanguage.googleapis.com/v1beta/models') {
+            return [pscustomobject]@{
+                models = @(
+                    [pscustomobject]@{
+                        name                       = 'models/gemini-helium'
+                        inputTokenLimit            = 1048576
+                        supportedGenerationMethods = @('generateContent', 'streamGenerateContent')
+                    }
+                )
+            }
+        }
+        if ($Uri -eq 'https://aistudio.google.com/docs/models/gemini-helium.md') {
+            return @'
+# Gemini Helium
+
+<table>
+<tr>
+<td>
+
+Supported data types
+
+</td>
+<td>
+
+**Inputs**
+Text, Image, Video, Audio, and Documents
+
+**Output**
+Text
+
+</td>
+</tr>
+<tr>
+<td>
+
+Capabilities
+
+</td>
+<td>
+
+[**Function calling**](/docs/function-calling)
+
+supported
+
+[**Image generation**](/docs/image-generation)
+
+not-supported
+
+[**Structured outputs**](/docs/structured-output)
+
+supported
+
+[**Thinking**](/docs/thinking)
+
+Supported (minimal, low, medium, high)
+
+</td>
+</tr>
+<tr>
+<td>
+
+Consumption options
+
+</td>
+<td>
+
+[**Batch API**](/docs/batch-api)
+
+supported
+
+</td>
+</tr>
+</table>
+'@
+        }
+        if ($Uri -eq 'https://ai.google.dev/gemini-api/docs/deprecations.md') { return '' }
+        return [pscustomobject]@{ data = @() }
+    }
+
+    function Invoke-WebRequest {
+        param($Uri, $Method, $TimeoutSec, $UseBasicParsing, $Headers)
+        return [pscustomobject]@{ Content = 'Not found' }
+    }
+
+    try {
+        $scriptPath = Join-Path $PSScriptRoot '..' 'Update-ProviderModels.ps1'
+        $reportJson = & $scriptPath -Provider Gemini -ProviderApiKey test-key -TargetFile $target -UpdateFile | Out-String
+        $report = $reportJson.Trim() | ConvertFrom-Json
+        Assert-True ($report.fileUpdated -eq $true) 'file should be rewritten'
+        Assert-True (@($report.validation.pendingCapabilityModels) -notcontains 'gemini-helium') 'official documentation completes Gemini capabilities'
+
+        $written = Get-Content $target -Raw
+        $helium = [regex]::Match($written, 'Model = "gemini-helium"(?<body>.*?)(?=new AIModelCapabilities|\z)', 'Singleline')
+        foreach ($cap in @('VideoInput', 'AudioInput', 'SpeechInput', 'FunctionCalling', 'JsonOutput', 'Reasoning')) {
+            Assert-True ($helium.Value -match "AICapability\.$cap") "written Gemini model includes documented $cap"
+        }
+        Assert-True ($helium.Value -match 'SupportsBatch = true,') 'written Gemini model includes documented batch support'
+        Assert-True ($helium.Value -match 'ContextLimit = 1048576,') 'provider API context limit is preserved'
+    }
+    finally {
+        Remove-Item -Path 'function:Invoke-RestMethod' -Force -ErrorAction SilentlyContinue
+        Remove-Item -Path 'function:Invoke-WebRequest' -Force -ErrorAction SilentlyContinue
+        Remove-Item -Path $tempDir -Recurse -Force -ErrorAction SilentlyContinue
+    }
+}
+
 # ---------------------------------------------------------------------------
 Write-Host ''
 Write-Host "Results: $($script:Pass) passed, $($script:Fail) failed"
