@@ -1616,6 +1616,10 @@ internal static class OpenAIProviderModels
 - Input modalities: audio, text, video
 - Output modalities: audio, text
 
+| Endpoint | Type | Supported |
+|----------|------|-----------|
+| Live     | Realtime API | Supported |
+
 ## Supported features
 
 - streaming
@@ -1638,7 +1642,7 @@ internal static class OpenAIProviderModels
         Assert-True ($report.fileUpdated -eq $true) 'file should be rewritten'
         Assert-True (@($report.validation.pendingCapabilityModels) -notcontains 'gpt-live-1.2') 'official documentation completes live-model capabilities'
         Assert-True (@($report.validation.errors | Where-Object { $_ }).Count -eq 0) 'validation has no errors'
-        Assert-True (@($report.validation.warnings) -notmatch 'gpt-live-1\.2') 'all-tools-discouraged live models do not require token pricing or context metadata'
+        Assert-True (@($report.validation.warnings | Where-Object { $_ -match 'gpt-live-1\.2' }).Count -eq 0) 'all-tools-discouraged live models do not require token pricing or context metadata'
 
         $written = Get-Content $target -Raw
         $live = [regex]::Match($written, 'Model = "gpt-live-1\.2"(?<body>.*?)(?=new AIModelCapabilities|\z)', 'Singleline')
