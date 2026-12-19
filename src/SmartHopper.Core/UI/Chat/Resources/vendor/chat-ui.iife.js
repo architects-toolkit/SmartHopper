@@ -187,6 +187,8 @@ var ChatUI = (() => {
   var HR = /^\s*(?:-{3,}|\*{3,}|_{3,})\s*$/;
   var UL_ITEM = /^\s*[-*+]\s+(.*)$/;
   var OL_ITEM = /^\s*\d{1,9}[.)]\s+(.*)$/;
+  var OL_NUM = /^\s*(\d{1,9})[.)]\s/;
+  var indentOf = (l) => l.length - l.trimStart().length;
   var TASK_ITEM = /^\[( |x|X)\]\s+(.*)$/;
   var HEADING = /^#{1,6}\s+(.*)$/;
   var TABLE_SEP = /^\s*\|?[\s:|-]*-[\s:|-]*\|?\s*$/;
@@ -219,11 +221,13 @@ var ChatUI = (() => {
     const blocks = [];
     const lines = markdown.replace(/\r\n?/g, "\n").split("\n");
     let i = 0;
-    const list = { tag: "ul", items: [] };
+    const list = { tag: "ul", items: [], indent: 0 };
     const flushList = () => {
       if (!list.items.length) return;
-      blocks.push(`<${list.tag}>${list.items.map((item) => `<li>${item}</li>`).join("")}</${list.tag}>`);
+      const start = list.tag === "ol" && list.start != null && list.start !== 1 ? ` start="${list.start}"` : "";
+      blocks.push(`<${list.tag}${start}>${list.items.map((item) => `<li>${item}</li>`).join("")}</${list.tag}>`);
       list.items.length = 0;
+      list.start = void 0;
     };
     while (i < lines.length) {
       const line = lines[i] ?? "";
@@ -240,7 +244,13 @@ var ChatUI = (() => {
       }
       const trimmed = line.trim();
       if (trimmed === "") {
-        flushList();
+        if (list.items.length) {
+          let j = i + 1;
+          while (j < lines.length && (lines[j] ?? "").trim() === "") j++;
+          const next = lines[j] ?? "";
+          const continues = (UL_ITEM.test(next) || OL_ITEM.test(next)) && indentOf(next) >= list.indent;
+          if (!continues) flushList();
+        }
         i++;
         continue;
       }
@@ -286,13 +296,30 @@ var ChatUI = (() => {
       const olMatch = ulMatch ? null : OL_ITEM.exec(line);
       if (ulMatch || olMatch) {
         const tag = ulMatch ? "ul" : "ol";
-        if (list.tag !== tag) flushList();
-        list.tag = tag;
+        const indent = indentOf(line);
+        if (list.items.length && indent > list.indent) {
+          const sub = [];
+          while (i < lines.length && (lines[i] ?? "").trim() !== "" && indentOf(lines[i] ?? "") > list.indent) {
+            sub.push(lines[i] ?? "");
+            i++;
+          }
+          const minIndent = Math.min(...sub.map((l) => indentOf(l)));
+          const nested = renderMarkdown(sub.map((l) => l.slice(minIndent)).join("\n"), options);
+          list.items[list.items.length - 1] += nested;
+          continue;
+        }
+        if (list.tag !== tag || list.items.length && indent < list.indent) flushList();
+        if (!list.items.length) {
+          list.tag = tag;
+          list.indent = indent;
+          const num = olMatch ? OL_NUM.exec(line)?.[1] : void 0;
+          if (num && num !== "1") list.start = Number(num);
+        }
         let item = (ulMatch ?? olMatch)?.[1] ?? "";
         const task = TASK_ITEM.exec(item);
         if (task) {
           const checked = task[1].toLowerCase() === "x" ? " checked" : "";
-          item = `<input type="checkbox" disabled${checked}> ${inline(esc(task[2] ?? ""))}`;
+          item = `<label><input type="checkbox" disabled${checked}> ${inline(esc(task[2] ?? ""))}</label>`;
           list.items.push(item);
         } else {
           list.items.push(inline(esc(item)));
@@ -561,8 +588,16 @@ var ChatUI = (() => {
 .cui-msg table { border-collapse: collapse; font-size: 0.92em; }
 .cui-msg th, .cui-msg td { border: var(--cui-border-width) solid var(--cui-border); padding: 3px 8px; }
 .cui-msg blockquote { margin: 4px 0; padding-left: 10px; border-left: calc(var(--cui-border-width) + 2px) solid var(--cui-border); color: var(--cui-muted); }
-.cui-part-tool_call .cui-tool-name { font-weight: 600; }
+.cui-part-tool_call .cui-tool-name { font-weight: 600; display: flex; align-items: center; gap: 6px; }
+.cui-tool-queued { width: 0.85em; height: 0.85em; border: 2px solid var(--cui-muted); border-radius: 50%; display: inline-block; opacity: .45; flex: none; }
+.cui-tool-spinner { width: 0.85em; height: 0.85em; border: 2px solid var(--cui-muted); border-top-color: transparent; border-radius: 50%; display: inline-block; animation: cui-tool-spin 0.9s linear infinite; flex: none; }
+@keyframes cui-tool-spin { to { transform: rotate(360deg); } }
+.cui-tool-glyph { flex: none; }
+.cui-part-tool_call[data-status='done'] .cui-tool-glyph { color: var(--cui-ok); }
+.cui-part-tool_call[data-status='error'] .cui-tool-glyph { color: var(--cui-error); }
 .cui-part-tool_result { border-left: calc(var(--cui-border-width) + 1px) solid var(--cui-border); padding-left: 8px; margin-top: 4px; white-space: pre-wrap; }
+.cui-tool-result-name { font-weight: 600; display: flex; align-items: center; gap: 6px; }
+.cui-tool-result-content { white-space: pre-wrap; }
 .cui-part-tool_result[data-error='true'] { border-color: var(--cui-error); color: var(--cui-error); }
 .cui-part-image img { max-width: 100%; border-radius: calc(var(--cui-radius) - 2px); display: block; }
 .cui-part-media audio, .cui-part-media video { max-width: 100%; border-radius: calc(var(--cui-radius) - 2px); }
@@ -775,6 +810,50 @@ a.cui-ref-title:hover { text-decoration: underline; }
   color: var(--cui-fg);
   background: var(--cui-bg);
 }
+.cui-edited {
+  display: inline-block;
+  margin-top: 6px;
+  margin-right: 6px;
+  color: var(--cui-muted);
+  font-size: calc(var(--cui-font-size-sm) - 1px);
+  font-style: italic;
+}
+.cui-edit-message {
+  margin-top: 6px;
+  border: var(--cui-border-width) solid var(--cui-border);
+  background: transparent;
+  color: var(--cui-muted);
+  border-radius: calc(var(--cui-radius) - 4px);
+  padding: 3px 10px;
+  cursor: pointer;
+  font-size: var(--cui-font-size-sm);
+}
+.cui-edit-message:hover:not(:disabled) { color: var(--cui-accent); border-color: var(--cui-accent); background: var(--cui-accent-subtle); }
+.cui-edit-message:disabled { opacity: 0.55; cursor: default; }
+.cui-edit-panel { display: flex; flex-direction: column; gap: 6px; }
+.cui-edit-input {
+  width: 100%;
+  box-sizing: border-box;
+  resize: vertical;
+  border: var(--cui-border-width) solid var(--cui-accent);
+  border-radius: calc(var(--cui-radius) - 2px);
+  padding: 8px 10px;
+  font: inherit;
+  color: var(--cui-fg);
+  background: var(--cui-bg);
+}
+.cui-edit-warning { color: var(--cui-muted); font-size: calc(var(--cui-font-size-sm) - 1px); }
+.cui-edit-actions { display: flex; justify-content: flex-end; gap: 6px; }
+.cui-edit-cancel, .cui-edit-save {
+  border: var(--cui-border-width) solid var(--cui-border);
+  border-radius: calc(var(--cui-radius) - 4px);
+  padding: 4px 12px;
+  cursor: pointer;
+  font-size: var(--cui-font-size-sm);
+}
+.cui-edit-cancel { background: transparent; color: var(--cui-fg); }
+.cui-edit-save { border-color: var(--cui-accent); background: var(--cui-accent); color: var(--cui-accent-fg); font-weight: 600; }
+.cui-edit-save:disabled { opacity: 0.55; cursor: default; }
 .cui-actions { display: flex; gap: 6px; margin-top: 6px; }
 .cui-actions button {
   border: var(--cui-border-width) solid var(--cui-border);
@@ -863,6 +942,15 @@ a.cui-ref-title:hover { text-decoration: underline; }
 .chat-ui[data-processing='true'] .cui-send { display: none; }
 .chat-ui[data-processing='true'] .cui-cancel { display: block; }
 .cui-send:disabled, .cui-input:disabled, .cui-attach:disabled { opacity: 0.5; cursor: default; }
+.chat-ui button:focus-visible,
+.chat-ui textarea:focus-visible,
+.chat-ui input:focus-visible,
+.chat-ui select:focus-visible,
+.chat-ui summary:focus-visible,
+.chat-ui a:focus-visible {
+  outline: calc(var(--cui-border-width) + 1px) solid var(--cui-accent);
+  outline-offset: 2px;
+}
 @media (prefers-reduced-motion: reduce) {
   .chat-ui *, .chat-ui *::before, .chat-ui *::after {
     animation-duration: 0.01ms !important;
@@ -878,6 +966,18 @@ a.cui-ref-title:hover { text-decoration: underline; }
     const node = doc.createElement(tag);
     if (cls) node.className = cls;
     if (text !== void 0) node.textContent = text;
+    return node;
+  }
+  function visuallyHidden(node) {
+    node.style.position = "absolute";
+    node.style.width = "1px";
+    node.style.height = "1px";
+    node.style.padding = "0";
+    node.style.margin = "-1px";
+    node.style.overflow = "hidden";
+    node.style.clip = "rect(0, 0, 0, 0)";
+    node.style.whiteSpace = "nowrap";
+    node.style.border = "0";
     return node;
   }
   var partKey = (message) => message.domKey ?? message.id;
@@ -917,17 +1017,41 @@ a.cui-ref-title:hover { text-decoration: underline; }
     if (options.theme) root.dataset.theme = options.theme;
     root.dataset.processing = "false";
     const statusBar = el(doc, "div", "cui-status");
+    statusBar.setAttribute("role", "status");
+    statusBar.setAttribute("aria-live", "polite");
+    statusBar.setAttribute("aria-atomic", "true");
+    const announcements = visuallyHidden(el(doc, "div", "cui-sr-only"));
+    announcements.dataset.cuiLive = "true";
+    announcements.setAttribute("aria-live", "polite");
+    announcements.setAttribute("aria-atomic", "true");
+    let announcementCount = 0;
+    const announce = (text) => {
+      announcementCount += 1;
+      announcements.textContent = text + "\u200B".repeat(announcementCount % 2);
+    };
+    const announceTurnTransition = (before, after) => {
+      if (before.status === after.status || after.role === "user") return;
+      if (after.status === "done") announce("Assistant response complete");
+      else if (after.status === "error") announce("Assistant response failed");
+    };
     const contextCard = el(doc, "div", "cui-context-card");
     const contextLabel = el(doc, "span", "", "Context");
     const contextMeter = el(doc, "div", "cui-context-meter");
+    contextMeter.setAttribute("role", "progressbar");
+    contextMeter.setAttribute("aria-label", "Context usage");
+    contextMeter.setAttribute("aria-valuemin", "0");
+    contextMeter.setAttribute("aria-valuemax", "100");
+    contextMeter.setAttribute("aria-valuenow", "0");
     const contextFill = el(doc, "i");
+    contextFill.setAttribute("aria-hidden", "true");
     contextMeter.appendChild(contextFill);
     const contextValue = el(doc, "span");
     contextCard.append(contextLabel, contextMeter, contextValue);
     const messagesWrap = el(doc, "div", "cui-messages-wrap");
     const messages = el(doc, "div", "cui-messages");
     messages.setAttribute("role", "log");
-    messages.setAttribute("aria-live", "polite");
+    messages.setAttribute("aria-label", "Conversation");
+    messages.setAttribute("aria-live", "off");
     const jump = el(doc, "button", "cui-jump", "\u2193 Latest");
     jump.type = "button";
     messagesWrap.append(messages, jump);
@@ -943,6 +1067,7 @@ a.cui-ref-title:hover { text-decoration: underline; }
     input.className = "cui-input";
     input.rows = 1;
     input.placeholder = options.placeholder ?? "Type a message\u2026";
+    input.setAttribute("aria-label", "Message input");
     const modelSelect = doc.createElement("select");
     modelSelect.className = "cui-model";
     modelSelect.hidden = true;
@@ -950,6 +1075,7 @@ a.cui-ref-title:hover { text-decoration: underline; }
     const attach = el(doc, "button", "cui-attach", "\u{1F4CE}");
     attach.type = "button";
     attach.hidden = !attachmentsEnabled;
+    attach.setAttribute("aria-label", "Attach files");
     const send = el(doc, "button", "cui-send", "Send");
     send.type = "button";
     const cancel = el(doc, "button", "cui-cancel", "Stop");
@@ -962,13 +1088,15 @@ a.cui-ref-title:hover { text-decoration: underline; }
       if (features.attachmentAccept) fileInput.accept = features.attachmentAccept;
     }
     composer.append(modelSelect, input, attach, send, cancel, ...fileInput ? [fileInput] : []);
-    root.append(statusBar, contextCard, messagesWrap, queuePanel, quote, attachStrip, composer);
+    root.append(statusBar, contextCard, messagesWrap, queuePanel, quote, attachStrip, composer, announcements);
     container.appendChild(root);
     const byKey = /* @__PURE__ */ new Map();
     const streams = /* @__PURE__ */ new Map();
     let stagedQuote = null;
     let staged = [];
     let previews = [];
+    let editingKey = null;
+    let editPanelSeq = 0;
     let destroyed = false;
     let composerEnabled = true;
     let processing = false;
@@ -1033,7 +1161,9 @@ a.cui-ref-title:hover { text-decoration: underline; }
           chip.appendChild(img);
         } else {
           const icon = kind === "audio" ? "\u{1F50A}" : kind === "video" ? "\u{1F3AC}" : "\u{1F4C4}";
-          chip.appendChild(el(doc, "span", "cui-attachment-icon", icon));
+          const iconEl = el(doc, "span", "cui-attachment-icon", icon);
+          iconEl.setAttribute("aria-hidden", "true");
+          chip.appendChild(iconEl);
         }
         chip.appendChild(el(doc, "span", "cui-attachment-name", attachmentNameOf(item)));
         const rm = el(doc, "button", "cui-attachment-rm", "\u2715");
@@ -1111,7 +1241,10 @@ a.cui-ref-title:hover { text-decoration: underline; }
         const item = el(doc, "li", "cui-task-step");
         item.dataset.status = step.status ?? "pending";
         const glyphs = { pending: "\u25CB", active: "\u25B8", done: "\u2713", error: "\u2715" };
-        item.appendChild(el(doc, "span", "cui-task-icon", glyphs[item.dataset.status] ?? "\u25CB"));
+        const icon = el(doc, "span", "cui-task-icon", glyphs[item.dataset.status] ?? "\u25CB");
+        icon.setAttribute("role", "img");
+        icon.setAttribute("aria-label", item.dataset.status ?? "pending");
+        item.appendChild(icon);
         const labelWrap = el(doc, "span", "cui-task-label", step.label);
         item.appendChild(labelWrap);
         if (step.detail) item.appendChild(el(doc, "span", "cui-task-detail", step.detail));
@@ -1155,6 +1288,7 @@ a.cui-ref-title:hover { text-decoration: underline; }
         field.type = "text";
         field.className = "cui-card-input";
         field.placeholder = data?.placeholder ?? "Type an answer\u2026";
+        field.setAttribute("aria-label", "Answer");
         field.disabled = !canAnswer;
         const btn = el(doc, "button", "", data?.submitLabel ?? "Send");
         btn.type = "button";
@@ -1213,6 +1347,7 @@ a.cui-ref-title:hover { text-decoration: underline; }
       if (data?.label) row.appendChild(el(doc, "span", "cui-card-label", data.label));
       const select = doc.createElement("select");
       select.className = "cui-model";
+      select.setAttribute("aria-label", data?.label ?? "Model");
       for (const raw of data?.options ?? []) {
         const m = normalizeModel(raw);
         const opt = doc.createElement("option");
@@ -1337,8 +1472,14 @@ a.cui-ref-title:hover { text-decoration: underline; }
       } else if (typeof progress === "object" && progress !== null && typeof progress.done === "number" && typeof progress.total === "number") {
         const row = el(doc, "div", "cui-subagent-progressrow");
         const meter = el(doc, "div", "cui-subagent-progress");
+        meter.setAttribute("role", "progressbar");
+        meter.setAttribute("aria-label", `${name ?? id ?? "Subagent run"} progress`);
+        meter.setAttribute("aria-valuemin", "0");
+        meter.setAttribute("aria-valuemax", "100");
         const fill = el(doc, "i");
+        fill.setAttribute("aria-hidden", "true");
         const pct = progress.total > 0 ? Math.max(0, Math.min(100, progress.done / progress.total * 100)) : 0;
+        meter.setAttribute("aria-valuenow", String(Math.round(pct)));
         fill.style.width = `${pct}%`;
         meter.appendChild(fill);
         row.append(meter, el(doc, "span", "cui-subagent-progress-label", `${progress.done}/${progress.total}`));
@@ -1444,7 +1585,10 @@ a.cui-ref-title:hover { text-decoration: underline; }
           const level = part.level ?? "info";
           node.dataset.level = level;
           const icons = { info: "\u2139", warning: "\u26A0", error: "\u2715" };
-          node.appendChild(el(doc, "span", "cui-evidence-icon", icons[level]));
+          const icon = el(doc, "span", "cui-evidence-icon", icons[level]);
+          icon.setAttribute("role", "img");
+          icon.setAttribute("aria-label", level);
+          node.appendChild(icon);
           const body = el(doc, "span", "cui-evidence-body");
           body.appendChild(el(doc, "span", "cui-evidence-text", part.text));
           if (part.detail) body.appendChild(el(doc, "span", "cui-evidence-detail", part.detail));
@@ -1453,14 +1597,35 @@ a.cui-ref-title:hover { text-decoration: underline; }
         }
         case "tool_call": {
           const node = el(doc, "div", "cui-part-tool_call");
-          node.appendChild(el(doc, "div", "cui-tool-name", `\u2699 ${part.name}`));
+          if (part.callId) node.dataset.callid = part.callId;
+          const header = el(doc, "div", "cui-tool-name");
+          const status = part.status ?? "done";
+          const glyph = status === "pending" ? el(doc, "span", "cui-tool-queued") : status === "running" ? el(doc, "span", "cui-tool-spinner") : el(doc, "span", "cui-tool-glyph", status === "error" ? "\u2715" : "\u2713");
+          glyph.setAttribute("role", "img");
+          glyph.setAttribute("aria-label", status);
+          header.appendChild(glyph);
+          header.appendChild(el(doc, "span", "cui-tool-title", part.title ?? part.name));
+          node.appendChild(header);
           if (part.args) node.appendChild(el(doc, "pre", "", part.args));
           if (part.status) node.dataset.status = part.status;
           return node;
         }
         case "tool_result": {
-          const node = el(doc, "div", "cui-part-tool_result", part.content);
+          const node = el(doc, "div", "cui-part-tool_result");
+          if (part.callId) node.dataset.callid = part.callId;
+          const caption = part.summary ?? part.title;
+          if (caption || part.name) {
+            const header = el(doc, "div", "cui-tool-result-name");
+            const glyph = el(doc, "span", "cui-tool-glyph", part.isError ? "\u2715" : "\u2713");
+            glyph.setAttribute("role", "img");
+            glyph.setAttribute("aria-label", part.isError ? "error" : "done");
+            header.appendChild(glyph);
+            header.appendChild(el(doc, "span", "cui-tool-title", caption ?? part.name));
+            node.appendChild(header);
+          }
+          node.appendChild(el(doc, "div", "cui-tool-result-content", part.content));
           node.dataset.error = String(Boolean(part.isError));
+          node.dataset.state = "done";
           return node;
         }
         case "references":
@@ -1486,6 +1651,108 @@ a.cui-ref-title:hover { text-decoration: underline; }
       }
       return row.childElementCount ? row : null;
     };
+    const editableTextOf = (message) => {
+      const explicit = message.meta?.["editableText"];
+      if (typeof explicit === "string") return explicit;
+      if (message.parts.length === 1 && message.parts[0]?.type === "text") return message.parts[0].text;
+      return null;
+    };
+    const rerenderMessagePreservingOrder = (key) => {
+      const entry = byKey.get(key);
+      if (!entry) return;
+      const next = entry.node.nextElementSibling;
+      addMessage(entry.message);
+      const rendered = byKey.get(key);
+      if (rendered && next?.parentElement === messages) messages.insertBefore(rendered.node, next);
+    };
+    const focusEditButton = (key) => {
+      byKey.get(key)?.node.querySelector(".cui-edit-message")?.focus();
+    };
+    const closeEditor = (focus = false) => {
+      if (!editingKey) return;
+      const key = editingKey;
+      editingKey = null;
+      rerenderMessagePreservingOrder(key);
+      if (focus) focusEditButton(key);
+    };
+    const openEditor = (message, key, previousText) => {
+      if (editingKey && editingKey !== key) closeEditor();
+      const entry = byKey.get(key);
+      if (!entry) return;
+      editingKey = key;
+      const panel = el(doc, "div", "cui-edit-panel");
+      panel.setAttribute("role", "group");
+      panel.setAttribute("aria-label", "Editing message");
+      const textarea = doc.createElement("textarea");
+      textarea.className = "cui-edit-input";
+      textarea.rows = Math.min(8, Math.max(2, previousText.split("\n").length));
+      textarea.value = previousText;
+      textarea.setAttribute("aria-label", "Edit message");
+      const warning = el(doc, "div", "cui-edit-warning", "Saving replaces this message and removes later turns.");
+      warning.id = `cui-edit-warning-${++editPanelSeq}`;
+      textarea.setAttribute("aria-describedby", warning.id);
+      const row = el(doc, "div", "cui-edit-actions");
+      const cancelEdit = el(doc, "button", "cui-edit-cancel", "Cancel");
+      cancelEdit.type = "button";
+      const save = el(doc, "button", "cui-edit-save", "Save & regenerate");
+      save.type = "button";
+      save.disabled = true;
+      row.append(cancelEdit, save);
+      panel.append(textarea, warning, row);
+      entry.body.replaceChildren(panel);
+      textarea.focus();
+      textarea.setSelectionRange(textarea.value.length, textarea.value.length);
+      let editComposing = false;
+      textarea.addEventListener("compositionstart", () => editComposing = true);
+      textarea.addEventListener("compositionend", () => editComposing = false);
+      textarea.addEventListener("input", () => {
+        save.disabled = textarea.value === previousText || textarea.value.trim() === "";
+      });
+      const finish = () => {
+        const text = textarea.value;
+        if (text === previousText || text.trim() === "") return;
+        editingKey = null;
+        rerenderMessagePreservingOrder(key);
+        void transport.editMessage?.({
+          id: message.id,
+          ...message.domKey !== void 0 ? { domKey: message.domKey } : {},
+          text,
+          previousText,
+          message
+        });
+      };
+      save.addEventListener("click", finish);
+      cancelEdit.addEventListener("click", () => closeEditor(true));
+      textarea.addEventListener("keydown", (ev) => {
+        const inComposition = editComposing || ev.isComposing || ev.keyCode === 229;
+        if (inComposition) return;
+        if (ev.key === "Escape") {
+          ev.preventDefault();
+          closeEditor(true);
+        } else if (ev.key === "Enter" && (ev.ctrlKey || ev.metaKey)) {
+          ev.preventDefault();
+          finish();
+        }
+      });
+    };
+    const renderEditControl = (message, key) => {
+      if (!features.messageEditing || !transport.editMessage) return null;
+      if (message.role !== "user" || message.status === "queued" || message.status === "streaming") return null;
+      const editableText = editableTextOf(message);
+      if (editableText == null) return null;
+      const btn = el(doc, "button", "cui-edit-message", "Edit");
+      btn.type = "button";
+      btn.disabled = processing;
+      btn.setAttribute("aria-label", "Edit message");
+      btn.addEventListener("click", () => openEditor(message, key, editableText));
+      return btn;
+    };
+    const renderEditedMarker = (message) => {
+      if (message.meta?.["editedAt"] == null) return null;
+      const marker = el(doc, "span", "cui-edited", "edited");
+      if (typeof message.meta["editedAt"] === "string") marker.title = message.meta["editedAt"];
+      return marker;
+    };
     const renderCostChip = (message) => {
       if (!features.costChip) return null;
       const usage = message.meta?.["usage"];
@@ -1496,6 +1763,7 @@ a.cui-ref-title:hover { text-decoration: underline; }
     const addMessage = (message) => {
       const key = partKey(message);
       const existing = byKey.get(key);
+      if (editingKey === key) editingKey = null;
       if (existing) existing.node.remove();
       streams.delete(key);
       const node = el(doc, "div", "cui-msg");
@@ -1510,6 +1778,10 @@ a.cui-ref-title:hover { text-decoration: underline; }
       }
       const chip = renderCostChip(message);
       if (chip) body.appendChild(chip);
+      const edited = renderEditedMarker(message);
+      if (edited) body.appendChild(edited);
+      const editControl = renderEditControl(message, key);
+      if (editControl) body.appendChild(editControl);
       const actions = renderActions(message);
       if (actions) body.appendChild(actions);
       node.appendChild(body);
@@ -1533,6 +1805,7 @@ a.cui-ref-title:hover { text-decoration: underline; }
           const b = el(doc, "button", "", label);
           b.type = "button";
           b.title = title;
+          b.setAttribute("aria-label", title);
           b.addEventListener("click", onClick);
           row.appendChild(b);
         };
@@ -1595,6 +1868,7 @@ a.cui-ref-title:hover { text-decoration: underline; }
         const entry = byKey.get(domKey);
         if (!entry) return;
         const merged = { ...entry.message, ...patch };
+        announceTurnTransition(entry.message, merged);
         addMessage(merged);
       },
       addInteraction(interaction) {
@@ -1604,6 +1878,7 @@ a.cui-ref-title:hover { text-decoration: underline; }
         const entry = byKey.get(domKey);
         if (!entry) return;
         const merged = { ...entry.message, ...interactionPatchToMessage(patch) };
+        announceTurnTransition(entry.message, merged);
         addMessage(merged);
       },
       appendDelta(domKey, delta) {
@@ -1652,12 +1927,14 @@ a.cui-ref-title:hover { text-decoration: underline; }
       removeMessage(domKey) {
         const entry = byKey.get(domKey);
         if (entry) {
+          if (editingKey === domKey) editingKey = null;
           entry.node.remove();
           byKey.delete(domKey);
           streams.delete(domKey);
         }
       },
       clearMessages() {
+        editingKey = null;
         byKey.clear();
         streams.clear();
         messages.replaceChildren();
@@ -1667,7 +1944,11 @@ a.cui-ref-title:hover { text-decoration: underline; }
       },
       setProcessing(next) {
         processing = next;
+        if (next) closeEditor();
         root.dataset.processing = String(next);
+        root.querySelectorAll(".cui-edit-message").forEach((btn) => {
+          btn.disabled = next;
+        });
         applyComposerState();
       },
       setStatus(status) {
@@ -1678,6 +1959,7 @@ a.cui-ref-title:hover { text-decoration: underline; }
         if (!usage) return;
         const pct = Math.max(0, Math.min(100, Math.round(usage.percent)));
         contextFill.style.width = `${pct}%`;
+        contextMeter.setAttribute("aria-valuenow", String(pct));
         contextValue.textContent = usage.elapsedMs != null ? `${pct}% \xB7 ${Math.round(usage.elapsedMs / 1e3)}s` : `${pct}%`;
       },
       stageQuote(text) {
@@ -1736,6 +2018,7 @@ a.cui-ref-title:hover { text-decoration: underline; }
       destroy() {
         if (destroyed) return;
         destroyed = true;
+        editingKey = null;
         byKey.clear();
         streams.clear();
         revokePreviews();
