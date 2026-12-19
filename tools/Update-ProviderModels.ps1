@@ -241,6 +241,7 @@ $ErrorActionPreference = 'Stop'
 # Entries-first (smarthopper-models/2) pricing parse/merge/format helpers.
 Import-Module (Join-Path $PSScriptRoot 'ProviderModelPricing.psm1') -Force -DisableNameChecking
 Import-Module (Join-Path $PSScriptRoot 'ProviderOfficialPricing.psm1') -Force -DisableNameChecking
+Import-Module (Join-Path $PSScriptRoot 'ProviderOfficialCapabilities.psm1') -Force -DisableNameChecking
 Import-Module (Join-Path $PSScriptRoot 'ProviderModelRisk.psm1') -Force -DisableNameChecking
 
 # ---------------------------------------------------------------------------
@@ -1054,7 +1055,14 @@ function Test-ProviderModelValidation($models, [string[]] $strictStaticMetadataM
 
         $isTextOrMultimodalChat = (Test-CapabilityExpressionContains $m.Capabilities 'TextInput') -and
             (Test-CapabilityExpressionContains $m.Capabilities 'TextOutput')
-        if ($m.Deprecated -ne 'true' -and $isTextOrMultimodalChat) {
+        # Live/realtime models intentionally carry no token pricing or context
+        # window in this seed contract: SmartHopper does not support their
+        # session-oriented endpoints and already marks them discouraged for all
+        # tools. Capability evidence is still required above, but static chat
+        # metadata must not be demanded merely because the modality list
+        # includes text input/output.
+        $exemptFromStaticChatMetadata = (Test-LiveOrRealtimeModelName $m.Model) -and (Test-ModelDiscouragedForAllTools $m)
+        if ($m.Deprecated -ne 'true' -and $isTextOrMultimodalChat -and -not $exemptFromStaticChatMetadata) {
             $requiresCompleteStaticMetadata = $strictStaticMetadataSet.Contains([string]$m.Model)
             $missingStaticFacts = [System.Collections.Generic.List[string]]::new()
             if ([string]::IsNullOrWhiteSpace([string]$m.ContextLimit)) {
@@ -2276,6 +2284,62 @@ foreach ($m in $mergedModels.Values) {
     if (Test-LiveOrRealtimeModelName $m.Model) {
         if (-not $m.DiscouragedForTools -or $m.DiscouragedForTools.Count -eq 0) {
             $m.DiscouragedForTools = @('*')
+        }
+    }
+}
+
+# ---------------------------------------------------------------------------
+# Official provider documentation capability overlay.
+#
+# Provider catalog APIs prove that these models exist, but some catalogs do not
+# expose modalities or feature switches in machine-readable form. Before falling
+# back to sibling inference or leaving a model pending, use the provider's own
+# per-model documentation as direct evidence. This overlay only completes
+# capability-pending models; it does not overwrite richer curated/OpenRouter
+# capability expressions.
+# ---------------------------------------------------------------------------
+if ($Provider -in @('OpenAI', 'Gemini') -and -not $ValidateOnly) {
+    $capabilityPending = @($mergedModels.Values | Where-Object {
+        $_.Deprecated -ne 'true' -and (
+            [string]::IsNullOrWhiteSpace($_.Capabilities) -or
+            $_.Capabilities -eq 'AICapability.None' -or
+            $_.RawBlock -match '//\s*TODO:\s*retrieve capabilities')
+    })
+
+    if ($capabilityPending.Count -gt 0) {
+        try {
+            $officialCapabilities = Get-OfficialProviderCapabilities -Provider $Provider -ModelIds @($capabilityPending | ForEach-Object { [string]$_.Model }) -ProviderApiLookup $providerApiLookup
+        }
+        catch {
+            Write-Host "[$Provider] WARNING: official capability documentation retrieval failed ($($_.Exception.Message)) — pending validation remains authoritative."
+            $officialCapabilities = @{}
+        }
+
+        $appliedOfficialCapabilities = 0
+        foreach ($m in $capabilityPending) {
+            $official = $officialCapabilities[([string]$m.Model).ToLowerInvariant()]
+            if ($null -eq $official -or [string]::IsNullOrWhiteSpace($official.Capabilities)) { continue }
+
+            $m.Capabilities = $official.Capabilities
+            if ($official.SupportsStreaming -and [string]::IsNullOrWhiteSpace([string]$m.SupportsStreaming)) {
+                $m.SupportsStreaming = $official.SupportsStreaming
+            }
+            if ($official.SupportsBatch) {
+                $m | Add-Member -NotePropertyName 'SupportsBatch' -NotePropertyValue $official.SupportsBatch -Force
+            }
+            if ($official.DiscouragedForTools -and $official.DiscouragedForTools -contains '*') {
+                $tools = [System.Collections.Generic.List[string]]::new()
+                foreach ($tool in @($m.DiscouragedForTools)) {
+                    if (-not [string]::IsNullOrWhiteSpace([string]$tool) -and -not $tools.Contains([string]$tool)) { [void]$tools.Add([string]$tool) }
+                }
+                if (-not $tools.Contains('*')) { [void]$tools.Add('*') }
+                $m.DiscouragedForTools = $tools.ToArray()
+            }
+            $appliedOfficialCapabilities++
+        }
+
+        if ($appliedOfficialCapabilities -gt 0) {
+            Write-Host "[$Provider] Official provider documentation completed capabilities for $appliedOfficialCapabilities model(s)."
         }
     }
 }
