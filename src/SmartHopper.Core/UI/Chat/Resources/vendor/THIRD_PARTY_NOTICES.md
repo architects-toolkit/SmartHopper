@@ -23,12 +23,12 @@ recording the version here.
 - **File**: `chat-ui.iife.js`
 - **Project**: `@architects-toolkit/chat-ui` — framework-agnostic,
   transport-agnostic embeddable chat view for AI assistants and agent UIs.
-- **Source**: npm package `@architects-toolkit/chat-ui@0.2.0`,
+- **Source**: npm package `@architects-toolkit/chat-ui@0.2.1`,
   `dist/chat-ui.iife.js` (self-contained IIFE bundle exposing `window.ChatUI`).
 - **Artifact integrity**: npm tarball integrity
-  `sha512-6NRRi14bMCCnmNYaYdPTyoGMXKqxMVuPgTaE/jORuhrx5dmI5CNErY3kcRlHz9sjsULrxnHcrntArARXC5fj0Q==`;
+  `sha512-Z5SY05vTT0v/Nd/o3EkSibXqMWuOpTmOIkUex3HdIOLvVh6xnT2MoYfJweOgVe62v16XHQvvEOtpmn8fJKcDfQ==`;
   extracted bundle SHA-256
-  `7c879f34e0c8e3baeed9fe519e5153a31682ce97910bab018810eb9ccb1eb7f3`.
+  `fa4e62b0f01bd8e88a8a82479a8084ba7edd9771e64af801b4c488b253ec737e`.
 - **License**: MIT
 
 ```text
