@@ -108,6 +108,24 @@ jobs:
           ref: ${{ matrix.target.branch }}
           fetch-depth: 0
 
+      # The checkout above replaces the whole workspace with the target branch,
+      # including `.github/actions` and `tools/`. Composite actions and scripts
+      # are read from disk when each step starts, so without this pin the scan
+      # would run the target branch's stale automation instead of main's. On
+      # release lines that meant a pre-`report_path` fetch-models action: the
+      # evidence upload failed with "Input required and not supplied: path",
+      # the job went red, and no model PRs were ever opened for the release
+      # line. The overlay is kept out of generated PRs via `add-paths` on the
+      # create-pull-request step below.
+      - name: Pin CI automation tooling to main
+        if: steps.check.outputs.skipped == 'false'
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch --depth 1 origin main
+          git checkout FETCH_HEAD -- .github/actions tools
+          git restore --staged .github/actions tools 2>/dev/null || true
+
       - name: Check whether ${{ matrix.provider }} exists on ${{ matrix.target.branch }}
         if: steps.check.outputs.skipped == 'false'
         id: target
@@ -487,6 +505,10 @@ jobs:
           body-path: ${{ steps.pr-body.outputs.body-file }}
           branch: ${{ steps.branch-name.outputs.pr-branch }}
           base: ${{ matrix.target.branch }}
+          # Only the provider model file belongs in generated PRs. The workspace
+          # also carries the main-pinned `.github/actions` + `tools/` overlay
+          # (see the pin step above), which must never leak into the PR.
+          add-paths: src/SmartHopper.Providers.${{ matrix.provider }}/${{ matrix.provider }}ProviderModels.cs
           delete-branch: true
           labels: |
             automated
