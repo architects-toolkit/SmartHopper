@@ -26,6 +26,7 @@ Many thanks to the following contributors to this release:
 
 ### Fixed
 
+- Fixed the license-header workflow misdetecting same-repo PRs as forks (and losing the push target branch) whenever checks were re-dispatched through `workflow_dispatch`, because the `pull_request` event context is empty there; the workflow now resolves the PR head repository and branch from the GitHub API via the `pr_number` dispatch input.
 - Fixed the WebView chat shell composer being clipped at the bottom because viewport-height body sizing did not include its padding, and fixed the status spinner losing its configured dimensions when rendered inline.
 - Fixed generated provider-model PR bodies omitting the exact validation warnings that caused medium-risk classification.
 - Fixed generated OpenAI and Gemini model seeds being left with pending capabilities when provider catalogs omitted machine-readable modalities; the generator now uses official per-model documentation as direct evidence and stops requiring token pricing/context metadata for unsupported all-tools-discouraged live models.
