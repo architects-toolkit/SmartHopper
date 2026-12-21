@@ -25,6 +25,7 @@ Many thanks to the following contributors to this release:
 - Removed the in-repo `SmartHopper.ProviderSdk` source project and sample provider scaffold after their extraction to the standalone SDK repository.
 
 ### Fixed
+- Provider model seeding no longer preserves composite capability defaults that contradict the model's refreshed capabilities; invalid curated defaults are dropped during the scan instead of re-triggering the same validation error every week.
 
 - Fixed the WebView chat shell composer being clipped at the bottom because viewport-height body sizing did not include its padding, and fixed the status spinner losing its configured dimensions when rendered inline.
 - Fixed generated provider-model PR bodies omitting the exact validation warnings that caused medium-risk classification.
