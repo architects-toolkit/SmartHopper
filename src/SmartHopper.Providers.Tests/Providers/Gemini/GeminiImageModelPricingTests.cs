@@ -45,6 +45,21 @@ namespace SmartHopper.Providers.Tests.Providers.Gemini
             "google/gemini-3.1-flash-lite-image",
         };
 
+
+        private static readonly string[] GeminiUnsupportedCacheModelIds =
+        {
+            "gemini-3-pro-image",
+            "gemini-2.5-flash-image",
+            "gemini-3-pro-image-preview",
+        };
+
+        private static readonly string[] OpenRouterUnsupportedCacheModelIds =
+        {
+            "google/gemini-3-pro-image",
+            "google/gemini-2.5-flash-image",
+            "google/gemini-3-pro-image-preview",
+        };
+
         /// <summary>
         /// Gemini direct-provider batch pricing must not invent cache rates for
         /// image models documented as not supporting context caching.
@@ -78,6 +93,43 @@ namespace SmartHopper.Providers.Tests.Providers.Gemini
                 Assert.NotNull(model);
                 Assert.NotNull(model.BatchPricing);
                 Assert.DoesNotContain(model.BatchPricing.Entries, IsCacheEntry);
+            }
+        }
+
+        /// <summary>
+        /// Gemini direct-provider standard pricing must not carry cache rates for
+        /// image models documented as not supporting context caching, even when
+        /// aggregator metadata exposes those fields.
+        /// </summary>
+        [Fact]
+        public async Task GeminiImageModels_DoNotDeclareUnsupportedStandardCacheRates()
+        {
+            var models = await GeminiProvider.Instance.Models.RetrieveModels().ConfigureAwait(false);
+
+            foreach (var modelId in GeminiUnsupportedCacheModelIds)
+            {
+                var model = models.FirstOrDefault(m => string.Equals(m.Model, modelId, StringComparison.OrdinalIgnoreCase));
+                Assert.NotNull(model);
+                Assert.NotNull(model.Pricing);
+                Assert.DoesNotContain(model.Pricing.Entries, IsCacheEntry);
+            }
+        }
+
+        /// <summary>
+        /// OpenRouter Gemini standard pricing must mirror the same unsupported-cache
+        /// boundary instead of importing contradictory aggregator cache fields.
+        /// </summary>
+        [Fact]
+        public async Task OpenRouterGeminiImageModels_DoNotDeclareUnsupportedStandardCacheRates()
+        {
+            var models = await OpenRouterProvider.Instance.Models.RetrieveModels().ConfigureAwait(false);
+
+            foreach (var modelId in OpenRouterUnsupportedCacheModelIds)
+            {
+                var model = models.FirstOrDefault(m => string.Equals(m.Model, modelId, StringComparison.OrdinalIgnoreCase));
+                Assert.NotNull(model);
+                Assert.NotNull(model.Pricing);
+                Assert.DoesNotContain(model.Pricing.Entries, IsCacheEntry);
             }
         }
 
