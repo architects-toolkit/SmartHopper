@@ -2727,6 +2727,44 @@ $newModels        = @($mergedModels.Values | Where-Object { -not (Test-KnownInSo
 $deprecatedModels = @($mergedModels.Values | Where-Object { (Test-KnownInSource $_) -and $_.Deprecated -eq 'true' -and -not (Test-SourceDeprecated $_) } | ForEach-Object { $_.Model } | Sort-Object)
 $unchangedModels  = @($mergedModels.Values | Where-Object { (Test-KnownInSource $_) -and -not ($_.Deprecated -eq 'true' -and -not (Test-SourceDeprecated $_)) } | ForEach-Object { $_.Model } | Sort-Object)
 
+# ---------------------------------------------------------------------------
+# Invalid composite default sanitation.
+#
+# Curated Default flags are preserved across scans by design, but a composite
+# default is only meaningful while the model's capabilities satisfy the
+# composite input/output pair (see $CompositeDefaultCapabilities). When a
+# capability refresh changes the modality set — or a legacy seed carries an
+# inconsistent hand curation — preserving the stale default reproduces the
+# same validation error on every scan and the seed can never self-heal. Drop
+# the inconsistent composite flags before validation instead: the entry keeps
+# the rest of its curation and validation starts from a consistent state.
+# ---------------------------------------------------------------------------
+$droppedInvalidDefaults = [System.Collections.Generic.List[string]]::new()
+foreach ($m in $mergedModels.Values) {
+    if ([string]::IsNullOrWhiteSpace($m.Default) -or $m.Default -eq 'AICapability.None') { continue }
+    if ([string]::IsNullOrWhiteSpace($m.Capabilities) -or $m.Capabilities -eq 'AICapability.None') { continue }
+
+    $defaultFlags = @($m.Default -split '\s*\|\s*' | ForEach-Object { $_.Trim() } | Where-Object { $_ })
+    $keptFlags = [System.Collections.Generic.List[string]]::new()
+    $droppedAny = $false
+    foreach ($flag in $defaultFlags) {
+        $flagName = $flag -replace '^AICapability\.', ''
+        if ($CompositeDefaultCapabilities.Contains($flagName) -and
+            -not (Test-CapabilityExpressionHasAll $m.Capabilities $CompositeDefaultCapabilities[$flagName])) {
+            $droppedAny = $true
+            [void]$droppedInvalidDefaults.Add("$($m.Model) : $flagName")
+            continue
+        }
+        [void]$keptFlags.Add($flag)
+    }
+    if ($droppedAny) {
+        $m.Default = if ($keptFlags.Count -gt 0) { $keptFlags -join ' | ' } else { $null }
+    }
+}
+if ($droppedInvalidDefaults.Count -gt 0) {
+    Write-Host "[$Provider] Dropped $($droppedInvalidDefaults.Count) invalid composite default(s) inconsistent with model capabilities: $($droppedInvalidDefaults -join '; ')"
+}
+
 $validation = Test-ProviderModelValidation @($mergedModels.Values) @($newModels)
 
 # ---------------------------------------------------------------------------
