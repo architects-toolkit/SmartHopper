@@ -17,6 +17,7 @@ param()
 $ErrorActionPreference = 'Stop'
 Import-Module (Join-Path $PSScriptRoot '..' 'ProviderModelPricing.psm1') -Force -DisableNameChecking
 Import-Module (Join-Path $PSScriptRoot '..' 'ProviderModelRisk.psm1') -Force -DisableNameChecking
+Import-Module (Join-Path $PSScriptRoot '..' 'ProviderOfficialPricing.psm1') -Force -DisableNameChecking
 
 $script:Pass = 0
 $script:Fail = 0
@@ -1869,6 +1870,42 @@ internal static class OpenRouterProviderModels
         Remove-Item -Path 'function:Invoke-RestMethod' -Force -ErrorAction SilentlyContinue
         Remove-Item -Path $tempDir -Recurse -Force -ErrorAction SilentlyContinue
     }
+}
+
+Test-Case 'official pricing parser: OpenAI table found despite descriptive sentence before it' {
+    $markdown = @'
+# GPT Fixture
+
+## Pricing
+
+Prices are per 1M tokens.
+
+### Text tokens
+
+Standard rates for `gpt-fixture` (short context).
+
+| Metric | Price | Unit |
+| --- | ---: | --- |
+| Input | $8 | 1M tokens |
+| Cached input | $0.4 | 1M tokens |
+| Cache writes | $10 | 1M tokens |
+| Output | $40 | 1M tokens |
+
+### Pricing notes
+
+- Batch costs half the Standard rate. Fast mode costs twice the Standard rate.
+
+## Endpoints
+'@
+    $parsed = ConvertFrom-OpenAIOfficialPricingMarkdown -Content $markdown
+    Assert-True ($null -ne $parsed) 'pricing parsed despite sentence between heading and table'
+    $input = Find-Entry $parsed.Std 'text_input' 'Token'
+    $output = Find-Entry $parsed.Std 'text_output' 'Token'
+    Assert-Equal '0.000008' ([string]$input.Amount) 'input rate per token'
+    Assert-Equal '0.00004' ([string]$output.Amount) 'output rate per token'
+    Assert-True ($null -ne $parsed.Batch) 'batch pricing derived from half-rate note'
+    $batchInput = Find-Entry $parsed.Batch 'text_input' 'Token'
+    Assert-True ([decimal]$batchInput.Amount -eq [decimal]'0.000004') 'batch input is half of standard'
 }
 
 # ---------------------------------------------------------------------------
