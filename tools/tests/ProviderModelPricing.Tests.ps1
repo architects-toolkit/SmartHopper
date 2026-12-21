@@ -1793,6 +1793,84 @@ supported
     }
 }
 
+Test-Case 'e2e: preserved defaults inconsistent with capabilities are dropped' {
+    $tempDir = Join-Path ([System.IO.Path]::GetTempPath()) ("pmdefaults-" + [guid]::NewGuid().ToString('N'))
+    New-Item -ItemType Directory -Path $tempDir | Out-Null
+    $target = Join-Path $tempDir 'OpenRouterProviderModels.cs'
+    @'
+internal static class OpenRouterProviderModels
+{
+    private static List<AIModelCapabilities> RetrieveModels()
+    {
+        var provider = this.ProviderName.Name.ToLowerInvariant();
+        var models = new List<AIModelCapabilities>
+        {
+            new AIModelCapabilities
+            {
+                Provider = provider,
+                Model = "mock/music-text-only",
+                Capabilities = AICapability.TextInput | AICapability.TextOutput,
+                Default = AICapability.Text2Speech,
+                Verified = false,
+                Rank = 50,
+            },
+            new AIModelCapabilities
+            {
+                Provider = provider,
+                Model = "mock/audio-valid",
+                Capabilities = AICapability.TextInput | AICapability.AudioInput | AICapability.TextOutput,
+                Default = AICapability.Audio2Text,
+                Verified = false,
+                Rank = 60,
+            },
+        };
+        return models;
+    }
+}
+'@ | Set-Content -Path $target -Encoding utf8NoBOM
+
+    function Invoke-RestMethod {
+        param($Uri, $Headers, $Method, $TimeoutSec)
+        return [pscustomobject]@{
+            data = @(
+                [pscustomobject]@{
+                    id             = 'mock/music-text-only'
+                    context_length = 32000
+                    created        = 1700000000
+                    architecture   = [pscustomobject]@{ input_modalities = @('text'); output_modalities = @('text') }
+                    supported_parameters = @()
+                    pricing        = [pscustomobject]@{ prompt = '0.0000005'; completion = '0.000001' }
+                }
+                [pscustomobject]@{
+                    id             = 'mock/audio-valid'
+                    context_length = 32000
+                    created        = 1700000000
+                    architecture   = [pscustomobject]@{ input_modalities = @('text', 'audio'); output_modalities = @('text') }
+                    supported_parameters = @()
+                    pricing        = [pscustomobject]@{ prompt = '0.0000005'; completion = '0.000001' }
+                }
+            )
+        }
+    }
+
+    try {
+        $scriptPath = Join-Path $PSScriptRoot '..' 'Update-ProviderModels.ps1'
+        $reportJson = & $scriptPath -Provider OpenRouter -TargetFile $target -UpdateFile | Out-String
+        $report = $reportJson.Trim() | ConvertFrom-Json
+        Assert-True (@($report.validation.errors) -notmatch 'is default for AICapability' -or @($report.validation.errors).Count -eq 0) 'no invalid-default validation errors remain'
+
+        $written = Get-Content $target -Raw
+        $music = [regex]::Match($written, 'Model = "mock/music-text-only"(?<body>.*?)(?=new AIModelCapabilities|\z)', 'Singleline')
+        Assert-True ($music.Value -notmatch 'Default\s*=\s*AICapability\.Text2Speech') 'invalid Text2Speech default dropped from text-only model'
+        $audio = [regex]::Match($written, 'Model = "mock/audio-valid"(?<body>.*?)(?=new AIModelCapabilities|\z)', 'Singleline')
+        Assert-True ($audio.Value -match 'Default\s*=\s*AICapability\.Audio2Text') 'valid Audio2Text default preserved on audio-capable model'
+    }
+    finally {
+        Remove-Item -Path 'function:Invoke-RestMethod' -Force -ErrorAction SilentlyContinue
+        Remove-Item -Path $tempDir -Recurse -Force -ErrorAction SilentlyContinue
+    }
+}
+
 # ---------------------------------------------------------------------------
 Write-Host ''
 Write-Host "Results: $($script:Pass) passed, $($script:Fail) failed"
