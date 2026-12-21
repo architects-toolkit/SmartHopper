@@ -34,6 +34,7 @@ Many thanks to the following contributors to this release:
 - Fixed generated OpenAI and Gemini model seeds being left with pending capabilities when provider catalogs omitted machine-readable modalities; the generator now uses official per-model documentation as direct evidence and stops requiring token pricing/context metadata for unsupported all-tools-discouraged live models.
 - Fixed the scheduled provider-model update workflow failing before scans could start because of a PowerShell syntax error in scan-evidence processing.
 - Fixed the scheduled provider-model scan silently running each release line's stale automation (because the target-branch checkout overwrites `.github/actions` and `tools/`), which made every `release/1.4` scan job fail at the evidence-upload step and prevented release-line model PRs from being created; the workflow now pins automation tooling to `main` and keeps the pin out of generated PRs.
+- Fixed Gemini image-generation model seeds declaring unsupported batch cache rates for `gemini-nano-banana-2.1` and `gemini-3.1-flash-lite-image` in both Gemini and OpenRouter provider metadata; aggregator batch cache fields are not evidence when Google documents context caching as unsupported.
 
 ## [2.1.1-alpha] - 2026-12-16
 
