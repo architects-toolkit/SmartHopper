@@ -138,6 +138,41 @@ function Invoke-OfficialFetch {
 #
 # Batch documented as 50% of Standard on the same page.
 # ---------------------------------------------------------------------------
+function ConvertFrom-OpenAIOfficialPricingMarkdown {
+    param([string] $Content)
+
+    # Isolate the Text tokens section body first, then the first markdown
+    # table inside it. Current pages insert a descriptive sentence (e.g.
+    # "Standard rates for `<id>` (short context).") between the heading and
+    # the table, so anchoring the table directly to the heading silently
+    # yields no rates.
+    $sectionMatch = [regex]::Match($Content, '(?s)###\s+Text tokens\s*\n(?<body>.*?)(?=\n#{2,3}\s|\z)')
+    if (-not $sectionMatch.Success) { return $null }
+    $tableMatch = [regex]::Match($sectionMatch.Groups['body'].Value, '(\|[^\n]*\|\n(?:\|[^\n]*\|\n?)+)')
+    if (-not $tableMatch.Success) { return $null }
+    $rows = [regex]::Matches($tableMatch.Groups[1].Value, '\|\s*([^|]+?)\s*\|\s*([^|]+?)\s*\|\s*([^|]+?)\s*\|')
+    $entries = @()
+    foreach ($row in $rows) {
+        $metric = $row.Groups[1].Value.Trim()
+        $price = $row.Groups[2].Value.Trim()
+        $amount = Get-FirstDollarAmount $price
+        if ($null -eq $amount) { continue }
+        switch -Regex ($metric) {
+            '^Input$'        { $entries += New-PriceEntry -Kind 'text_input'  -Amount (ConvertFrom-PerMillion $amount) }
+            '^Cached input$' { $entries += New-PriceEntry -Kind 'cache_read'  -Amount (ConvertFrom-PerMillion $amount) }
+            '^Cache writes$' { $entries += New-PriceEntry -Kind 'cache_write' -Amount (ConvertFrom-PerMillion $amount) }
+            '^Output$'       { $entries += New-PriceEntry -Kind 'text_output' -Amount (ConvertFrom-PerMillion $amount) }
+        }
+    }
+    if ($entries.Count -eq 0) { return $null }
+    $std = New-PricingObject -Entries $entries
+    $batch = $null
+    if ($Content -match 'Batch[^.]{0,120}(50\s*%|half)') {
+        $batch = ConvertTo-BatchPricing -Std $std -Factor 0.5
+    }
+    return [pscustomobject]@{ Std = $std; Batch = $batch }
+}
+
 function Get-OfficialPricingOpenAI {
     param([string[]] $ModelIds)
 
@@ -154,30 +189,9 @@ function Get-OfficialPricingOpenAI {
         }
         if ($content -match '^Not found' -or $content.Length -lt 200) { continue }
 
-        # Isolate the Text tokens table.
-        $tableMatch = [regex]::Match($content, '(?s)###\s+Text tokens\s*\n\s*\n?(\|[^\n]*\|\n(?:\|[^\n]*\|\n?)*)')
-        if (-not $tableMatch.Success) { continue }
-        $rows = [regex]::Matches($tableMatch.Groups[1].Value, '\|\s*([^|]+?)\s*\|\s*([^|]+?)\s*\|\s*([^|]+?)\s*\|')
-        $entries = @()
-        foreach ($row in $rows) {
-            $metric = $row.Groups[1].Value.Trim()
-            $price = $row.Groups[2].Value.Trim()
-            $amount = Get-FirstDollarAmount $price
-            if ($null -eq $amount) { continue }
-            switch -Regex ($metric) {
-                '^Input$'        { $entries += New-PriceEntry -Kind 'text_input'  -Amount (ConvertFrom-PerMillion $amount) }
-                '^Cached input$' { $entries += New-PriceEntry -Kind 'cache_read'  -Amount (ConvertFrom-PerMillion $amount) }
-                '^Cache writes$' { $entries += New-PriceEntry -Kind 'cache_write' -Amount (ConvertFrom-PerMillion $amount) }
-                '^Output$'       { $entries += New-PriceEntry -Kind 'text_output' -Amount (ConvertFrom-PerMillion $amount) }
-            }
-        }
-        if ($entries.Count -eq 0) { continue }
-        $std = New-PricingObject -Entries $entries
-        $batch = $null
-        if ($content -match 'Batch[^.]{0,120}(50\s*%|half)') {
-            $batch = ConvertTo-BatchPricing -Std $std -Factor 0.5
-        }
-        $result[$key] = [pscustomobject]@{ Std = $std; Batch = $batch }
+        $parsed = ConvertFrom-OpenAIOfficialPricingMarkdown -Content $content
+        if ($null -eq $parsed) { continue }
+        $result[$key] = $parsed
     }
     return $result
 }
@@ -568,4 +582,4 @@ function Get-OfficialProviderPricing {
     }
 }
 
-Export-ModuleMember -Function Get-OfficialProviderPricing
+Export-ModuleMember -Function Get-OfficialProviderPricing, ConvertFrom-OpenAIOfficialPricingMarkdown
