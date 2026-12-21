@@ -10,7 +10,7 @@ Defines the capabilities that an AI model can support, using flags enum for flex
 | --- | --- |
 | **Source Code** | `src/SmartHopper.Infrastructure/AIModels/AICapability.cs` |
 | **Since Version** | ? |
-| **Last Updated** | 2026-06-13 |
+| **Last Updated** | 2026-12-21 |
 | **Documentation Maintainer** | Devin AI |
 
 _Note: This documentation was written by AI on its own. It may contain some mistakes. If you would like to help, read this documentation and delete this comment if everything is okay._
@@ -211,6 +211,8 @@ var hasImageOut = capabilities.HasFlag(AICapability.ImageOutput);
 Validation checks that every `Default` composite is satisfied by the same model's declared constituent flags. `Text2Speech` therefore requires `SpeechOutput`, while `Text2Audio` requires `AudioOutput`.
 
 Pricing refresh is entries-first only (`smarthopper-models/2`): `tools/ProviderModelPricing.psm1` parses and emits `AIModelPricing` `Entries` (`AIPriceEntry` kind/unit/amount) for `Pricing`/`BatchPricing` and maps the OpenRouter snake_case rate surface onto `(kind, unit)` keys. Flat-field pricing in seed tables fails validation loudly; the deterministic module tests in `tools/tests/ProviderModelPricing.Tests.ps1` run in the `check-provider-models` workflow.
+
+Cache pricing is model-specific evidence, not a generic batch-SKU consequence. OpenRouter can expose cache fields on a `:batch` variant even when the provider documents the model as not supporting context caching; those entries must not be imported into seed `Pricing` or `BatchPricing`. The Gemini image-generation seeds intentionally omit cache rates for that reason.
 
 ### Error Handling
 
