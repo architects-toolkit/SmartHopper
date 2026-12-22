@@ -1943,7 +1943,7 @@ Standard rates for `gpt-fixture` (short context).
     Assert-True ([decimal]$batchInput.Amount -eq [decimal]'0.000004') 'batch input is half of standard'
 }
 
-Test-Case 'e2e: Gemini image model cache pricing stripped per official evidence, caching-capable model untouched' {
+Test-Case 'e2e: Gemini image-output model cache pricing stripped, text-only Gemini cache pricing kept' {
     $tempDir = Join-Path ([System.IO.Path]::GetTempPath()) ("pmcache-" + [guid]::NewGuid().ToString('N'))
     New-Item -ItemType Directory -Path $tempDir | Out-Null
     $target = Join-Path $tempDir 'OpenRouterProviderModels.cs'
@@ -1961,45 +1961,6 @@ internal static class OpenRouterProviderModels
 }
 '@ | Set-Content -Path $target -Encoding utf8NoBOM
 
-    $geminiPricingMd = @'
-# Pricing
-
-*[`gemini-fixture-image`](/docs/models/gemini-fixture-image)*
-
-{% tab title="Standard" %}
-
----
-* Input price
-* Free of charge
-* $1.50 (text/image/video)
----
-* Output price (including thinking tokens)
-* Free of charge
-* $7.50 (text and thinking) $30.00 (images)
----
-
-{% /tab %}
-
-*[`gemini-fixture-text`](/docs/models/gemini-fixture-text)*
-
-{% tab title="Standard" %}
-
----
-* Input price
-* Free of charge
-* $1.00
----
-* Output price (including thinking tokens)
-* Free of charge
-* $5.00
----
-* Context caching price
-* Free of charge
-* $0.10
----
-
-{% /tab %}
-'@
 
     function Invoke-RestMethod {
         param($Uri, $Headers, $Method, $TimeoutSec)
@@ -2033,13 +1994,6 @@ internal static class OpenRouterProviderModels
         }
     }
 
-    function Invoke-WebRequest {
-        param($Uri, $Method, $TimeoutSec, $UseBasicParsing, $Headers)
-        if ($Uri -eq 'https://aistudio.google.com/docs/pricing.md') {
-            return [pscustomobject]@{ Content = $geminiPricingMd }
-        }
-        throw "unexpected Invoke-WebRequest uri: $Uri"
-    }
 
     try {
         $scriptPath = Join-Path $PSScriptRoot '..' 'Update-ProviderModels.ps1'
@@ -2052,15 +2006,14 @@ internal static class OpenRouterProviderModels
         $textBlock  = [regex]::Match($written, '(?s)Model = "google/gemini-fixture-text".*?(?=new AIModelCapabilities|\z)').Value
         Assert-True ($imageBlock.Length -gt 0) 'image model block present'
         Assert-True ($textBlock.Length -gt 0) 'text model block present'
-        Assert-True ($imageBlock -notmatch '"cache_read"') 'image model: aggregator cache_read stripped (official pricing has no cache row)'
+        Assert-True ($imageBlock -notmatch '"cache_read"') 'image-output model: aggregator cache_read stripped'
         Assert-True ($imageBlock -notmatch '"cache_write"') 'image model: aggregator cache_write stripped'
         Assert-True ($imageBlock -match '"text_input"') 'image model: non-cache pricing survives'
-        Assert-True ($textBlock -match '"cache_read"') 'text model: cache_read kept (official pricing documents caching)'
+        Assert-True ($textBlock -match '"cache_read"') 'text model: cache_read kept (no ImageOutput capability)'
         Assert-True ($textBlock -match '"cache_write"') 'text model: cache_write kept'
     }
     finally {
         Remove-Item -Path 'function:Invoke-RestMethod' -Force -ErrorAction SilentlyContinue
-        Remove-Item -Path 'function:Invoke-WebRequest' -Force -ErrorAction SilentlyContinue
         Remove-Item -Path $tempDir -Recurse -Force -ErrorAction SilentlyContinue
     }
 }
