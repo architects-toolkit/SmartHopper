@@ -559,6 +559,41 @@ Test-Case 'openrouter: invalid discount skipped, numeric rates accepted' {
 }
 
 # ---------------------------------------------------------------------------
+# Cache suppression: Remove-CachePricingEntries drops only cache kinds.
+# ---------------------------------------------------------------------------
+Test-Case 'cache suppression: cache kinds removed, other entries and discount survive' {
+    $p = [pscustomobject]@{
+        Currency = 'USD'
+        Discount = '0.5'
+        Entries  = @(
+            [pscustomobject]@{ Kind = 'text_input';       Unit = 'Token'; Amount = '0.000001' }
+            [pscustomobject]@{ Kind = 'audio_cache_read'; Unit = 'Token'; Amount = '0.0000001' }
+            [pscustomobject]@{ Kind = 'cache_read';       Unit = 'Token'; Amount = '0.0000001' }
+            [pscustomobject]@{ Kind = 'cache_write';      Unit = 'Token'; Amount = '0.0000002' }
+            [pscustomobject]@{ Kind = 'text_output';      Unit = 'Token'; Amount = '0.000002' }
+        )
+    }
+    $clean = Remove-CachePricingEntries $p
+    Assert-Equal 2 @($clean.Entries).Count 'only non-cache entries survive'
+    Assert-True ($null -eq (Find-Entry $clean 'cache_read' 'Token')) 'cache_read removed'
+    Assert-True ($null -eq (Find-Entry $clean 'cache_write' 'Token')) 'cache_write removed'
+    Assert-True ($null -eq (Find-Entry $clean 'audio_cache_read' 'Token')) 'audio_cache_read removed'
+    Assert-Equal '0.000001' (Find-Entry $clean 'text_input' 'Token').Amount 'text_input survives'
+    Assert-Equal '0.5' ([string]$clean.Discount) 'discount survives'
+}
+
+Test-Case 'cache suppression: cache-free pricing returned untouched; null tolerant' {
+    $p = [pscustomobject]@{
+        Currency = 'USD'
+        Discount = $null
+        Entries  = @([pscustomobject]@{ Kind = 'text_input'; Unit = 'Token'; Amount = '0.000001' })
+    }
+    $same = Remove-CachePricingEntries $p
+    Assert-True ([object]::ReferenceEquals($same, $p)) 'cache-free pricing is the same object'
+    Assert-True ($null -eq (Remove-CachePricingEntries $null)) 'null pricing stays null'
+}
+
+# ---------------------------------------------------------------------------
 # End-to-end: Update-ProviderModels.ps1 with mocked Invoke-RestMethod.
 # ---------------------------------------------------------------------------
 Test-Case 'e2e: Update-ProviderModels merges OpenRouter pricing into temp file' {
@@ -1906,6 +1941,128 @@ Standard rates for `gpt-fixture` (short context).
     Assert-True ($null -ne $parsed.Batch) 'batch pricing derived from half-rate note'
     $batchInput = Find-Entry $parsed.Batch 'text_input' 'Token'
     Assert-True ([decimal]$batchInput.Amount -eq [decimal]'0.000004') 'batch input is half of standard'
+}
+
+Test-Case 'e2e: Gemini image model cache pricing stripped per official evidence, caching-capable model untouched' {
+    $tempDir = Join-Path ([System.IO.Path]::GetTempPath()) ("pmcache-" + [guid]::NewGuid().ToString('N'))
+    New-Item -ItemType Directory -Path $tempDir | Out-Null
+    $target = Join-Path $tempDir 'OpenRouterProviderModels.cs'
+    @'
+internal static class OpenRouterProviderModels
+{
+    private static List<AIModelCapabilities> RetrieveModels()
+    {
+        var provider = this.ProviderName.Name.ToLowerInvariant();
+        var models = new List<AIModelCapabilities>
+        {
+        };
+        return models;
+    }
+}
+'@ | Set-Content -Path $target -Encoding utf8NoBOM
+
+    $geminiPricingMd = @'
+# Pricing
+
+*[`gemini-fixture-image`](/docs/models/gemini-fixture-image)*
+
+{% tab title="Standard" %}
+
+---
+* Input price
+* Free of charge
+* $1.50 (text/image/video)
+---
+* Output price (including thinking tokens)
+* Free of charge
+* $7.50 (text and thinking) $30.00 (images)
+---
+
+{% /tab %}
+
+*[`gemini-fixture-text`](/docs/models/gemini-fixture-text)*
+
+{% tab title="Standard" %}
+
+---
+* Input price
+* Free of charge
+* $1.00
+---
+* Output price (including thinking tokens)
+* Free of charge
+* $5.00
+---
+* Context caching price
+* Free of charge
+* $0.10
+---
+
+{% /tab %}
+'@
+
+    function Invoke-RestMethod {
+        param($Uri, $Headers, $Method, $TimeoutSec)
+        return [pscustomobject]@{
+            data = @(
+                [pscustomobject]@{
+                    id             = 'google/gemini-fixture-image'
+                    created        = 1760000000
+                    context_length = 65536
+                    architecture   = [pscustomobject]@{ input_modalities = @('text', 'image'); output_modalities = @('text', 'image') }
+                    pricing        = [pscustomobject]@{
+                        prompt            = '0.0000015'
+                        completion        = '0.0000075'
+                        input_cache_read  = '0.00000015'
+                        input_cache_write = '0.000000375'
+                    }
+                }
+                [pscustomobject]@{
+                    id             = 'google/gemini-fixture-text'
+                    created        = 1760000000
+                    context_length = 65536
+                    architecture   = [pscustomobject]@{ input_modalities = @('text'); output_modalities = @('text') }
+                    pricing        = [pscustomobject]@{
+                        prompt            = '0.000001'
+                        completion        = '0.000005'
+                        input_cache_read  = '0.0000001'
+                        input_cache_write = '0.00000025'
+                    }
+                }
+            )
+        }
+    }
+
+    function Invoke-WebRequest {
+        param($Uri, $Method, $TimeoutSec, $UseBasicParsing, $Headers)
+        if ($Uri -eq 'https://aistudio.google.com/docs/pricing.md') {
+            return [pscustomobject]@{ Content = $geminiPricingMd }
+        }
+        throw "unexpected Invoke-WebRequest uri: $Uri"
+    }
+
+    try {
+        $scriptPath = Join-Path $PSScriptRoot '..' 'Update-ProviderModels.ps1'
+        $reportJson = & $scriptPath -Provider OpenRouter -TargetFile $target -UpdateFile | Out-String
+        $report = $reportJson.Trim() | ConvertFrom-Json
+        Assert-True ($report.fileUpdated -eq $true) 'file should be rewritten'
+
+        $written = Get-Content $target -Raw
+        $imageBlock = [regex]::Match($written, '(?s)Model = "google/gemini-fixture-image".*?(?=new AIModelCapabilities|\z)').Value
+        $textBlock  = [regex]::Match($written, '(?s)Model = "google/gemini-fixture-text".*?(?=new AIModelCapabilities|\z)').Value
+        Assert-True ($imageBlock.Length -gt 0) 'image model block present'
+        Assert-True ($textBlock.Length -gt 0) 'text model block present'
+        Assert-True ($imageBlock -notmatch '"cache_read"') 'image model: aggregator cache_read stripped (official pricing has no cache row)'
+        Assert-True ($imageBlock -notmatch '"cache_write"') 'image model: aggregator cache_write stripped'
+        Assert-True ($imageBlock -match '"text_input"') 'image model: non-cache pricing survives'
+        Assert-True ($textBlock -match '"cache_read"') 'text model: cache_read kept (official pricing documents caching)'
+        Assert-True ($textBlock -match '"cache_write"') 'text model: cache_write kept'
+    }
+    finally {
+        Remove-Item -Path 'function:Invoke-RestMethod' -Force -ErrorAction SilentlyContinue
+        Remove-Item -Path 'function:Invoke-WebRequest' -Force -ErrorAction SilentlyContinue
+        Remove-Item -Path $tempDir -Recurse -Force -ErrorAction SilentlyContinue
+    }
 }
 
 # ---------------------------------------------------------------------------

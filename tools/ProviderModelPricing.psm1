@@ -512,9 +512,36 @@ function ConvertFrom-OpenRouterPricing {
     }
 }
 
+# ---------------------------------------------------------------------------
+# Public: drop cache pricing kinds (cache_read, cache_write, audio_cache_read)
+# from an internal pricing object. Used when independent official evidence
+# proves a model does not support context caching but an aggregator catalog
+# still exposes generic cache pricing fields for it. Returns the original
+# object untouched when no cache entries are present.
+# ---------------------------------------------------------------------------
+function Remove-CachePricingEntries {
+    [CmdletBinding()]
+    param($Pricing)
+
+    if ($null -eq $Pricing) { return $null }
+    $entries = @($Pricing.Entries)
+    if ($entries.Count -eq 0) { return $Pricing }
+
+    $cacheKinds = @('cache_read', 'cache_write', 'audio_cache_read')
+    $kept = @($entries | Where-Object { $cacheKinds -notcontains $_.Kind })
+    if ($kept.Count -eq $entries.Count) { return $Pricing }
+
+    return [pscustomobject][ordered]@{
+        Currency = $Pricing.Currency
+        Discount = $Pricing.Discount
+        Entries  = $kept
+    }
+}
+
 Export-ModuleMember -Function @(
     'Read-ModelPricingBlock',
     'Format-ModelPricingBlock',
     'Merge-ModelPricing',
-    'ConvertFrom-OpenRouterPricing'
+    'ConvertFrom-OpenRouterPricing',
+    'Remove-CachePricingEntries'
 )
