@@ -2275,87 +2275,6 @@ if ($Provider -in @('OpenAI', 'Gemini', 'Anthropic', 'DeepSeek', 'MistralAI')) {
 }
 
 # ---------------------------------------------------------------------------
-# Gemini context-caching suppression.
-#
-# Google documents context caching as unsupported for Gemini image-generation
-# models, yet the OpenRouter catalog still exposes generic input_cache_read /
-# input_cache_write pricing fields for them, which the enrichment merge imports
-# verbatim into both standard and batch pricing. The official Gemini pricing
-# page is per-model exhaustive for paid features: when a model's section parses
-# to a non-empty standard price list without any cache rate entries, caching is
-# not a paid feature of that model. Use that evidence to strip the aggregator-
-# invented cache pricing kinds so generated seeds stop contradicting the
-# documented caching boundary (regression: GeminiImageModelPricingTests).
-# Models whose official section does carry cache rates keep them untouched.
-# ---------------------------------------------------------------------------
-$geminiFamilyModels = @($mergedModels.Values | Where-Object { ([string]$_.Model) -match '^(google/)?gemini-' })
-if ($geminiFamilyModels.Count -gt 0) {
-    $geminiCacheEvidence = $null
-    if ($Provider -eq 'Gemini' -and $officialPricing -and $officialPricing.Count -gt 0) {
-        # Already fetched for the official pricing overlay above.
-        $geminiCacheEvidence = $officialPricing
-    }
-    else {
-        try {
-            $geminiEvidenceIds = @($geminiFamilyModels | ForEach-Object { (([string]$_.Model) -replace '^google/', '') })
-            $geminiCacheEvidence = Get-OfficialProviderPricing -Provider 'Gemini' -ModelIds $geminiEvidenceIds
-        }
-        catch {
-            Write-Host "[$Provider] WARNING: Gemini official pricing evidence unavailable ($($_.Exception.Message)) — cache pricing left untouched."
-            $geminiCacheEvidence = @{}
-        }
-    }
-
-    $cacheKinds = @('cache_read', 'cache_write', 'audio_cache_read')
-    $suppressedCache = 0
-    foreach ($m in $geminiFamilyModels) {
-        $baseId = (([string]$m.Model) -replace '^google/', '').ToLowerInvariant()
-        $off = $null
-        $evidenceKeys = [System.Collections.Generic.List[string]]::new()
-        [void]$evidenceKeys.Add($baseId)
-        [void]$evidenceKeys.Add((Get-NormalizedModelName $baseId).ToLowerInvariant())
-        foreach ($a in @($m.Aliases)) {
-            if ([string]::IsNullOrWhiteSpace($a)) { continue }
-            $aliasBase = (([string]$a) -replace '^google/', '') -replace ':batch$', ''
-            [void]$evidenceKeys.Add($aliasBase.ToLowerInvariant())
-            [void]$evidenceKeys.Add((Get-NormalizedModelName $aliasBase).ToLowerInvariant())
-        }
-        foreach ($ek in $evidenceKeys) {
-            if ($geminiCacheEvidence.ContainsKey($ek)) { $off = $geminiCacheEvidence[$ek]; break }
-        }
-        if ($null -eq $off -or $null -eq $off.Std) { continue }
-
-        $officialEntries = @($off.Std.Entries)
-        if ($officialEntries.Count -eq 0) { continue }
-        $officialHasCache = $false
-        foreach ($e in $officialEntries) {
-            if ($cacheKinds -contains $e.Kind) { $officialHasCache = $true; break }
-        }
-        if ($officialHasCache) { continue }
-
-        $stripped = $false
-        if ($null -ne $m.Pricing) {
-            $clean = Remove-CachePricingEntries $m.Pricing
-            if (-not [object]::ReferenceEquals($clean, $m.Pricing)) {
-                $m | Add-Member -NotePropertyName 'Pricing' -NotePropertyValue $clean -Force
-                $stripped = $true
-            }
-        }
-        if ($m.PSObject.Properties['BatchPricing'] -and $null -ne $m.BatchPricing) {
-            $cleanBatch = Remove-CachePricingEntries $m.BatchPricing
-            if (-not [object]::ReferenceEquals($cleanBatch, $m.BatchPricing)) {
-                $m | Add-Member -NotePropertyName 'BatchPricing' -NotePropertyValue $cleanBatch -Force
-                $stripped = $true
-            }
-        }
-        if ($stripped) { $suppressedCache++ }
-    }
-    if ($suppressedCache -gt 0) {
-        Write-Host "[$Provider] Stripped unsupported cache pricing from $suppressedCache Gemini model(s) per official pricing evidence."
-    }
-}
-
-# ---------------------------------------------------------------------------
 # Default discouragement for live / realtime models.
 #
 # Models that are designed for realtime or live interaction are not suitable
@@ -2773,7 +2692,7 @@ $sourceModelNamesList = $existingModels.Keys | Sort-Object
 # as standalone entries. Diffing on canonical entries keeps the report in
 # sync with what is actually written to the source file.
 $sourceModelSet = [System.Collections.Generic.HashSet[string]]::new(
-    [string[]]$sourceModelNamesList,
+    [string[]]@($sourceModelNamesList),
     [System.StringComparer]::OrdinalIgnoreCase)
 
 function Test-KnownInSource($model) {
@@ -2845,6 +2764,47 @@ foreach ($m in $mergedModels.Values) {
 if ($droppedInvalidDefaults.Count -gt 0) {
     Write-Host "[$Provider] Dropped $($droppedInvalidDefaults.Count) invalid composite default(s) inconsistent with model capabilities: $($droppedInvalidDefaults -join '; ')"
 }
+
+# ---------------------------------------------------------------------------
+# Gemini context-caching suppression.
+#
+# Google documents context caching as unsupported for Gemini image-generation
+# models, yet the OpenRouter catalog still exposes generic input_cache_read /
+# input_cache_write pricing fields for them, which the enrichment merge imports
+# verbatim into both standard and batch pricing. This is the adjudicated seed
+# contract enforced by GeminiImageModelPricingTests: cache rates must not be
+# invented for image-output Gemini models. Encode that boundary deterministically
+# in the generator — strip cache pricing kinds from Gemini-family models whose
+# capabilities include image generation — so the correction no longer needs
+# manual repetition on every scan. Text-only Gemini models (which do support
+# context caching) are unaffected because they lack the ImageOutput capability.
+# ---------------------------------------------------------------------------
+$suppressedCache = 0
+foreach ($m in @($mergedModels.Values)) {
+    if (([string]$m.Model) -notmatch '^(google/)?gemini-') { continue }
+    if (([string]$m.Capabilities) -notmatch 'AICapability\.ImageOutput\b') { continue }
+
+    $stripped = $false
+    if ($null -ne $m.Pricing) {
+        $clean = Remove-CachePricingEntries $m.Pricing
+        if (-not [object]::ReferenceEquals($clean, $m.Pricing)) {
+            $m | Add-Member -NotePropertyName 'Pricing' -NotePropertyValue $clean -Force
+            $stripped = $true
+        }
+    }
+    if ($m.PSObject.Properties['BatchPricing'] -and $null -ne $m.BatchPricing) {
+        $cleanBatch = Remove-CachePricingEntries $m.BatchPricing
+        if (-not [object]::ReferenceEquals($cleanBatch, $m.BatchPricing)) {
+            $m | Add-Member -NotePropertyName 'BatchPricing' -NotePropertyValue $cleanBatch -Force
+            $stripped = $true
+        }
+    }
+    if ($stripped) { $suppressedCache++ }
+}
+if ($suppressedCache -gt 0) {
+    Write-Host "[$Provider] Stripped unsupported cache pricing from $suppressedCache Gemini image-generation model(s)."
+}
+
 
 $validation = Test-ProviderModelValidation @($mergedModels.Values) @($newModels)
 
