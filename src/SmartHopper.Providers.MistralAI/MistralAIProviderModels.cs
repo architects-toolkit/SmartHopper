@@ -582,13 +582,35 @@ namespace SmartHopper.Providers.MistralAI
                 new AIModelCapabilities
                 {
                     Provider = provider,
+                    Model = "voxtral-mini-transcribe-3-1",
+                    Capabilities = AICapability.SpeechInput | AICapability.TextOutput,
+                    Verified = false,
+                    Rank = 9915,
+                    ContextLimit = 65536,
+                    Aliases = new List<string> { "Voxtral Mini Transcribe 3.1" },
+                },
+
+                new AIModelCapabilities
+                {
+                    Provider = provider,
                     Model = "voxtral-mini-tts-3-0",
                     Capabilities = AICapability.TextInput | AICapability.SpeechOutput,
                     SupportsStreaming = false,
                     Verified = false,
-                    Rank = 9915,
+                    Rank = 9910,
                     ContextLimit = 4096,
                     Aliases = new List<string> { "voxtral-mini-tts-3", "Voxtral Mini TTS 3.0" },
+                },
+
+                new AIModelCapabilities
+                {
+                    Provider = provider,
+                    Model = "voxtral-mini-tts-3-1",
+                    Capabilities = AICapability.TextInput | AICapability.SpeechOutput,
+                    Verified = false,
+                    Rank = 9905,
+                    ContextLimit = 4096,
+                    Aliases = new List<string> { "Voxtral Mini TTS 3.1" },
                 },
 
                 new AIModelCapabilities
@@ -598,9 +620,20 @@ namespace SmartHopper.Providers.MistralAI
                     Capabilities = AICapability.SpeechInput | AICapability.TextOutput,
                     SupportsStreaming = false,
                     Verified = false,
-                    Rank = 9910,
+                    Rank = 9900,
                     ContextLimit = 65536,
                     Aliases = new List<string> { "voxtral-small-transcribe-3", "Voxtral Small Transcribe 3.0" },
+                },
+
+                new AIModelCapabilities
+                {
+                    Provider = provider,
+                    Model = "voxtral-small-transcribe-3-1",
+                    Capabilities = AICapability.SpeechInput | AICapability.TextOutput,
+                    Verified = false,
+                    Rank = 9895,
+                    ContextLimit = 65536,
+                    Aliases = new List<string> { "Voxtral Small Transcribe 3.1" },
                 },
 
 
