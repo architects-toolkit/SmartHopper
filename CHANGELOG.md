@@ -26,6 +26,7 @@ Many thanks to the following contributors to this release:
 
 ### Fixed
 - Provider model seeding now strips `Default` capability flags from deprecated models during the scan, enforcing the documented seed contract (a deprecated model must not be a default) instead of re-firing the same catalogue drift findings every week.
+- Fixed generated provider-model scans admitting all fallback validation workflows at once; required-check dispatch is now centralized and capacity-aware so hosted macOS runner jobs are not abandoned before acquisition during full provider scans.
 - Provider model seeding no longer preserves composite capability defaults that contradict the model's refreshed capabilities; invalid curated defaults are dropped during the scan instead of re-triggering the same validation error every week.
 - Official OpenAI pricing overlay parses current per-model documentation pages again after upstream added a descriptive sentence between the pricing heading and its table.
 
