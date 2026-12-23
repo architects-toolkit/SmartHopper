@@ -10,7 +10,7 @@ Generated low-risk maintenance PRs can run protected CI and merge without manual
 | --- | --- |
 | **Source Code** | `.github/workflows/chore-update-provider-models.yml`, `.github/workflows/chore-update-provider-models-on-push.yml`, `.github/workflows/chore-update-model-verification-template.yml` |
 | **Since Version** | Unreleased |
-| **Last Updated** | 2026-12-18 |
+| **Last Updated** | 2026-12-23 |
 | **Documentation Maintainer** | Devin AI |
 
 ---
@@ -85,7 +85,7 @@ The PR creation token then falls back to `GITHUB_TOKEN` when the app is not conf
 token: ${{ steps.automation-pr-token.outputs.token || secrets.GITHUB_TOKEN }}
 ```
 
-When an app token is present, manual `workflow_dispatch` duplication of required checks is skipped because normal `pull_request` checks start automatically. When the fallback token is used, the historical manual-dispatch behavior remains active for compatibility.
+When an app token is present, manual `workflow_dispatch` duplication of required checks is skipped because normal `pull_request` checks start automatically. When the fallback token is used, `chore-update-provider-models.yml` dispatches the required checks from a final orchestration job instead of from every provider/target matrix job. The orchestration job processes only generated PRs updated by the current scan and admits at most four active macOS-heavy validation workflow runs (`.NET CI` plus PR build/hash validation, normally two generated branches) before waiting. This preserves the compatibility fallback without turning one full provider scan into a burst of macOS runner requests that hosted capacity cannot acquire.
 
 ---
 

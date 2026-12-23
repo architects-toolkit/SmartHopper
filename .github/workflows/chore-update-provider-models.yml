@@ -521,18 +521,6 @@ jobs:
           pr-number: ${{ steps.create-pr.outputs.pull-request-number }}
           token: ${{ secrets.GITHUB_TOKEN }}
 
-      # App-created PRs trigger normal pull_request checks. Manual dispatch remains
-      # only as a compatibility fallback for GITHUB_TOKEN-created PRs.
-      - name: Dispatch required PR checks
-        if: (steps.check.outputs.skipped == 'false' && steps.target.outputs.present == 'true') && steps.models.outputs.changed == 'true' && steps.create-pr.outputs.pull-request-number != '' && vars.SMARTHOPPER_AUTOMATION_APP_CLIENT_ID == ''
-        uses: ./.github/actions/dispatch-required-pr-checks
-        with:
-          token: ${{ secrets.GITHUB_TOKEN }}
-          ref: ${{ steps.branch-name.outputs.pr-branch }}
-          pr-number: ${{ steps.create-pr.outputs.pull-request-number }}
-          base-ref: ${{ matrix.target.branch }}
-          pr-title: "chore(models): auto-add new and deprecate stale ${{ matrix.provider }} models"
-
       - name: Enable low-risk rebase auto-merge
         if: (steps.check.outputs.skipped == 'false' && steps.target.outputs.present == 'true') && steps.models.outputs.changed == 'true' && steps.create-pr.outputs.pull-request-number != '' && steps.models.outputs.risk_tier == 'low'
         uses: ./.github/actions/automation/enable-generated-pr-automerge
@@ -554,3 +542,98 @@ jobs:
               issue_number: ${{ steps.create-pr.outputs.pull-request-number }},
               labels: ['status: needs attention']
             });
+
+  dispatch-generated-pr-checks:
+    name: Dispatch generated PR checks
+    needs: fetch-and-update
+    # App-created PRs trigger normal pull_request checks. The compatibility
+    # fallback for GITHUB_TOKEN-created PRs is centralized here so the provider
+    # matrix cannot admit a burst of macOS-heavy validation runs all at once.
+    if: always() && needs.fetch-and-update.result != 'cancelled' && vars.SMARTHOPPER_AUTOMATION_APP_CLIENT_ID == ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v5
+        with:
+          ref: main
+          fetch-depth: 1
+
+      - name: Dispatch updated generated PRs within macOS capacity
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+
+          run_created_at=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" --jq '.created_at')
+          gh pr list --state open --limit 100 \
+            --json number,title,headRefName,baseRefName,updatedAt \
+            > all-open-prs.json
+
+          jq -c --arg since "$run_created_at" '
+            [
+              .[]
+              | select((.headRefName | startswith("chore/update-models-")) and (.updatedAt >= $since))
+            ]
+            | sort_by(.baseRefName, .headRefName)
+            | .[]
+          ' all-open-prs.json > generated-prs.jsonl
+
+          mapfile -t prs < generated-prs.jsonl
+          if (( ${#prs[@]} == 0 )); then
+            echo "No generated provider-model PRs were updated by this scan; nothing to dispatch."
+            exit 0
+          fi
+
+          branches=()
+          for entry in "${prs[@]}"; do
+            branches+=("$(jq -r '.headRefName' <<<"$entry")")
+          done
+          branches_json=$(printf '%s\n' "${branches[@]}" | jq -R . | jq -cs)
+
+          active_heavy_runs() {
+            local workflow count total
+            total=0
+            for workflow in pr-build-hash-validation.yml ci-dotnet-tests.yml; do
+              if gh api "repos/$GITHUB_REPOSITORY/actions/workflows/$workflow/runs?per_page=100" > "runs-$workflow.json"; then
+                count=$(jq --argjson branches "$branches_json" '
+                  [
+                    .workflow_runs[]
+                    | select(.status != "completed")
+                    | select(.head_branch as $branch | ($branches | index($branch)) != null)
+                  ]
+                  | length
+                ' "runs-$workflow.json")
+                total=$((total + count))
+              fi
+            done
+            echo "$total"
+          }
+
+          # Each branch admits two macOS-heavy validation workflows. Keep at
+          # most four such workflow runs active (normally two branches) so a
+          # full provider scan does not exceed hosted macOS runner capacity.
+          max_active_heavy_runs=4
+          for index in "${!prs[@]}"; do
+            entry="${prs[$index]}"
+            pr_number=$(jq -r '.number' <<<"$entry")
+            ref=$(jq -r '.headRefName' <<<"$entry")
+            base_ref=$(jq -r '.baseRefName' <<<"$entry")
+            pr_title=$(jq -r '.title' <<<"$entry")
+
+            while (( $(active_heavy_runs) >= max_active_heavy_runs )); do
+              echo "Waiting for generated-PR validation capacity before dispatching $ref"
+              sleep 30
+            done
+
+            echo "Dispatching required checks for generated PR #$pr_number ($ref)"
+            REF="$ref" \
+            PR_NUMBER="$pr_number" \
+            BASE_REF="$base_ref" \
+            PR_TITLE="$pr_title" \
+              ./.github/actions/dispatch-required-pr-checks/dispatch.sh
+
+            # Workflow runs are not visible to the API immediately after dispatch.
+            sleep 20
+          done
