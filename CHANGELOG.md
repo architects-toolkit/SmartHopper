@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- **CI/CD**: Fixed the license-header workflow failing on automation-generated PRs with a false "PR originates from a fork" error. When required PR checks are re-dispatched via `workflow_dispatch`, the `pull_request` event context is empty, so every same-repo PR was treated as a fork and header fixes could not be committed automatically. The workflow now resolves the PR head repository and ref from the GitHub API using the `pr_number` dispatch input (backport of the `main` fix).
+
 ## [1.4.5] - 2026-09-05
 
 ### Fixed
