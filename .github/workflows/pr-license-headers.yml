@@ -70,15 +70,38 @@ jobs:
         env:
           PR_HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
           PR_HEAD_REF: ${{ github.head_ref }}
+          PR_NUMBER: ${{ inputs.pr_number }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          $isFork = "$env:PR_HEAD_REPO" -ne "${{ github.repository }}"
-          $isProtected = "$env:PR_HEAD_REF" -match '^(main|dev)(?:$|-)'
+          # In workflow_dispatch mode the pull_request event context is empty,
+          # so resolve the head repo/ref from the PR API instead of treating
+          # every same-repo PR as a fork.
+          $headRepo = "$env:PR_HEAD_REPO"
+          $headRef = "$env:PR_HEAD_REF"
+          if ([string]::IsNullOrWhiteSpace($headRef)) {
+            $headRef = "${{ github.ref_name }}"
+          }
+          if ([string]::IsNullOrWhiteSpace($headRepo) -and -not [string]::IsNullOrWhiteSpace("$env:PR_NUMBER")) {
+            $prJson = gh api "repos/${{ github.repository }}/pulls/$env:PR_NUMBER" 2>$null
+            if ($LASTEXITCODE -eq 0 -and -not [string]::IsNullOrWhiteSpace("$prJson")) {
+              $pr = "$prJson" | ConvertFrom-Json
+              $headRepo = $pr.head.repo.full_name
+              if (-not [string]::IsNullOrWhiteSpace($pr.head.ref)) {
+                $headRef = $pr.head.ref
+              }
+            } else {
+              Write-Host "::warning::Could not resolve PR #$env:PR_NUMBER head repository; assuming fork."
+            }
+          }
+          $isFork = [string]::IsNullOrWhiteSpace($headRepo) -or "$headRepo" -ne "${{ github.repository }}"
+          $isProtected = "$headRef" -match '^(main|dev)(?:$|-)'
           $canAutoCommit = (-not $isFork) -and (-not $isProtected)
           "can_auto_commit=$canAutoCommit" >> $env:GITHUB_OUTPUT
           "is_fork=$isFork" >> $env:GITHUB_OUTPUT
           "is_protected=$isProtected" >> $env:GITHUB_OUTPUT
+          "head_ref=$headRef" >> $env:GITHUB_OUTPUT
           if ($isFork) { Write-Host "::notice::PR is from a fork. License header fixes must be applied manually." }
-          if ($isProtected) { Write-Host "::notice::Target branch ($($env:GITHUB_HEAD_REF)) is protected. License header fixes must be applied manually." }
+          if ($isProtected) { Write-Host "::notice::Target branch ($headRef) is protected. License header fixes must be applied manually." }
 
       - name: Configure Git
         shell: pwsh
@@ -111,7 +134,7 @@ jobs:
         if: steps.check-changes.outputs.has_changes == 'true' && steps.check-auto-commit.outputs.can_auto_commit == 'true'
         shell: pwsh
         env:
-          PR_HEAD_REF: ${{ github.head_ref }}
+          PR_HEAD_REF: ${{ steps.check-auto-commit.outputs.head_ref || github.head_ref }}
         run: |
           Write-Host "Committing license header updates..."
           git commit -m "chore(ci): update license headers"
