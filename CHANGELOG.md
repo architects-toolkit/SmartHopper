@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- **CI/CD**: Aligned release-line provider-model validation with main by reporting missing capability defaults as warnings rather than hard errors, matching the scan contract used to generate release-line model-update PRs.
+
 ## [1.4.5] - 2026-09-05
 
 ### Fixed
