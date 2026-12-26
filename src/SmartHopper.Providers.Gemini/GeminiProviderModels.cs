@@ -54,10 +54,30 @@ namespace SmartHopper.Providers.Gemini
                 new AIModelCapabilities
                 {
                     Provider = providerName,
+                    Model = "lyria-4",
+                    Capabilities = AICapability.TextInput | AICapability.AudioInput | AICapability.SpeechInput | AICapability.TextOutput | AICapability.AudioOutput | AICapability.JsonOutput,
+                    Verified = false,
+                    Rank = 10000,
+                    ContextLimit = 1048576,
+                    Created = new DateTime(2026, 12, 15),
+                    Pricing = new AIModelPricing
+                    {
+                        Entries =
+                        {
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0m),
+                            new AIPriceEntry("request", AIPriceUnit.Invocation, 0.1m),
+                        },
+                    },
+                },
+
+                new AIModelCapabilities
+                {
+                    Provider = providerName,
                     Model = "gemini-omni-1.2-flash",
                     Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.VideoInput | AICapability.TextOutput | AICapability.VideoOutput | AICapability.Reasoning,
                     Verified = false,
-                    Rank = 10000,
+                    Rank = 9995,
                     ContextLimit = 131072,
                     Created = new DateTime(2026, 11, 5),
                     Pricing = new AIModelPricing
@@ -74,11 +94,52 @@ namespace SmartHopper.Providers.Gemini
                 new AIModelCapabilities
                 {
                     Provider = providerName,
+                    Model = "gemini-helium",
+                    Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.AudioInput | AICapability.SpeechInput | AICapability.VideoInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
+                    SupportsBatch = true,
+                    Verified = false,
+                    Rank = 9990,
+                    ContextLimit = 1048576,
+                    Created = new DateTime(2026, 12, 18),
+                    Pricing = new AIModelPricing
+                    {
+                        Entries =
+                        {
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.0000015m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.0000075m),
+                            new AIPriceEntry("image_input", AIPriceUnit.Item, 0.0000015m),
+                            new AIPriceEntry("audio_input", AIPriceUnit.Token, 0.0000015m),
+                            new AIPriceEntry("audio_cache_read", AIPriceUnit.Token, 0.000000075m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.000000075m),
+                            new AIPriceEntry("internal_reasoning", AIPriceUnit.Token, 0.0000075m),
+                            new AIPriceEntry("tool:web_search", AIPriceUnit.Invocation, 0.014m),
+                        },
+                    },
+                    BatchPricing = new AIModelPricing
+                    {
+                        Entries =
+                        {
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.00000075m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.00000375m),
+                            new AIPriceEntry("image_input", AIPriceUnit.Item, 0.00000075m),
+                            new AIPriceEntry("audio_input", AIPriceUnit.Token, 0.00000075m),
+                            new AIPriceEntry("audio_cache_read", AIPriceUnit.Token, 0.0000000375m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.0000000375m),
+                            new AIPriceEntry("internal_reasoning", AIPriceUnit.Token, 0.00000375m),
+                            new AIPriceEntry("tool:web_search", AIPriceUnit.Invocation, 0.014m),
+                        },
+                    },
+                    Aliases = new List<string> { "gemini-helium:batch" },
+                },
+
+                new AIModelCapabilities
+                {
+                    Provider = providerName,
                     Model = "gemini-4-hydrogen",
                     Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.AudioInput | AICapability.SpeechInput | AICapability.VideoInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
                     SupportsBatch = true,
                     Verified = false,
-                    Rank = 9995,
+                    Rank = 9985,
                     ContextLimit = 1048576,
                     Created = new DateTime(2026, 11, 12),
                     Pricing = new AIModelPricing
@@ -106,7 +167,6 @@ namespace SmartHopper.Providers.Gemini
                             new AIPriceEntry("audio_input", AIPriceUnit.Token, 0.00000075m),
                             new AIPriceEntry("audio_cache_read", AIPriceUnit.Token, 0.0000000375m),
                             new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.0000000375m),
-                            new AIPriceEntry("cache_write", AIPriceUnit.Token, 0.0000000833333333333333m),
                             new AIPriceEntry("internal_reasoning", AIPriceUnit.Token, 0.00000375m),
                             new AIPriceEntry("tool:web_search", AIPriceUnit.Invocation, 0.014m),
                         },
@@ -121,7 +181,7 @@ namespace SmartHopper.Providers.Gemini
                     Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.AudioInput | AICapability.SpeechInput | AICapability.VideoInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
                     SupportsBatch = true,
                     Verified = false,
-                    Rank = 9990,
+                    Rank = 9980,
                     ContextLimit = 1048576,
                     Created = new DateTime(2026, 11, 18),
                     Pricing = new AIModelPricing
@@ -149,7 +209,6 @@ namespace SmartHopper.Providers.Gemini
                             new AIPriceEntry("audio_input", AIPriceUnit.Token, 0.0000015m),
                             new AIPriceEntry("audio_cache_read", AIPriceUnit.Token, 0.000000075m),
                             new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.000000075m),
-                            new AIPriceEntry("cache_write", AIPriceUnit.Token, 0.0000000833333333333333m),
                             new AIPriceEntry("internal_reasoning", AIPriceUnit.Token, 0.0000075m),
                             new AIPriceEntry("tool:web_search", AIPriceUnit.Invocation, 0.014m),
                         },
@@ -164,7 +223,7 @@ namespace SmartHopper.Providers.Gemini
                     Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.AudioInput | AICapability.SpeechInput | AICapability.VideoInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
                     SupportsBatch = true,
                     Verified = false,
-                    Rank = 9985,
+                    Rank = 9975,
                     ContextLimit = 1048576,
                     Created = new DateTime(2026, 11, 10),
                     Pricing = new AIModelPricing
@@ -192,7 +251,6 @@ namespace SmartHopper.Providers.Gemini
                             new AIPriceEntry("audio_input", AIPriceUnit.Token, 0.000002m),
                             new AIPriceEntry("audio_cache_read", AIPriceUnit.Token, 0.0000001m),
                             new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.0000001m),
-                            new AIPriceEntry("cache_write", AIPriceUnit.Token, 0.000000375m),
                             new AIPriceEntry("internal_reasoning", AIPriceUnit.Token, 0.00001m),
                             new AIPriceEntry("tool:web_search", AIPriceUnit.Invocation, 0.014m),
                         },
@@ -207,7 +265,7 @@ namespace SmartHopper.Providers.Gemini
                     Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.ImageOutput | AICapability.FunctionCalling | AICapability.Reasoning,
                     SupportsBatch = true,
                     Verified = false,
-                    Rank = 9980,
+                    Rank = 9970,
                     ContextLimit = 131072,
                     Created = new DateTime(2026, 12, 8),
                     Pricing = new AIModelPricing
@@ -227,8 +285,10 @@ namespace SmartHopper.Providers.Gemini
                             new AIPriceEntry("text_input", AIPriceUnit.Token, 0.00000075m),
                             new AIPriceEntry("text_output", AIPriceUnit.Token, 0.00000375m),
                             new AIPriceEntry("image_output", AIPriceUnit.Token, 0.000015m),
+                            new AIPriceEntry("tool:web_search", AIPriceUnit.Invocation, 0.014m),
                         },
                     },
+                    Aliases = new List<string> { "gemini-nano-banana-3:batch" },
                 },
 
                 new AIModelCapabilities
@@ -238,7 +298,7 @@ namespace SmartHopper.Providers.Gemini
                     Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.ImageOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
                     SupportsBatch = true,
                     Verified = false,
-                    Rank = 9975,
+                    Rank = 9965,
                     ContextLimit = 65536,
                     Created = new DateTime(2026, 10, 6),
                     Pricing = new AIModelPricing
@@ -275,7 +335,7 @@ namespace SmartHopper.Providers.Gemini
                     Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.AudioInput | AICapability.SpeechInput | AICapability.VideoInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
                     SupportsBatch = true,
                     Verified = false,
-                    Rank = 9970,
+                    Rank = 9960,
                     ContextLimit = 1048576,
                     Created = new DateTime(2026, 7, 21),
                     Pricing = new AIModelPricing
@@ -314,11 +374,56 @@ namespace SmartHopper.Providers.Gemini
                 new AIModelCapabilities
                 {
                     Provider = providerName,
+                    Model = "gemini-3.8-flash",
+                    Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.AudioInput | AICapability.SpeechInput | AICapability.VideoInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
+                    Default = AICapability.Text2Text | AICapability.Text2Json | AICapability.ReasoningChat | AICapability.ToolReasoningChat,
+                    SupportsBatch = true,
+                    Verified = false,
+                    Rank = 9955,
+                    ContextLimit = 1048576,
+                    Created = new DateTime(2026, 9, 2),
+                    Pricing = new AIModelPricing
+                    {
+                        Entries =
+                        {
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.00000075m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.00000375m),
+                            new AIPriceEntry("image_input", AIPriceUnit.Token, 0.00000075m),
+                            new AIPriceEntry("audio_input", AIPriceUnit.Token, 0.00000075m),
+                            new AIPriceEntry("audio_cache_read", AIPriceUnit.Token, 0.000000075m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.000000075m),
+                            new AIPriceEntry("cache_write", AIPriceUnit.Token, 0.0000000416666666666667m),
+                            new AIPriceEntry("internal_reasoning", AIPriceUnit.Token, 0.00000375m),
+                            new AIPriceEntry("tool:web_search", AIPriceUnit.Invocation, 0.014m),
+                            new AIPriceEntry("image_input", AIPriceUnit.Item, 0.00000075m),
+                        },
+                    },
+                    BatchPricing = new AIModelPricing
+                    {
+                        Entries =
+                        {
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.000000375m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.000001875m),
+                            new AIPriceEntry("image_input", AIPriceUnit.Item, 0.000000375m),
+                            new AIPriceEntry("audio_input", AIPriceUnit.Token, 0.000000375m),
+                            new AIPriceEntry("audio_cache_read", AIPriceUnit.Token, 0.0000000375m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.0000000375m),
+                            new AIPriceEntry("cache_write", AIPriceUnit.Token, 0.0000000416666666666667m),
+                            new AIPriceEntry("internal_reasoning", AIPriceUnit.Token, 0.000001875m),
+                            new AIPriceEntry("tool:web_search", AIPriceUnit.Invocation, 0.014m),
+                        },
+                    },
+                    Aliases = new List<string> { "gemini-3.8-flash:batch", "gemini-3-8-flash" },
+                },
+
+                new AIModelCapabilities
+                {
+                    Provider = providerName,
                     Model = "gemini-3.6-flash",
                     Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.AudioInput | AICapability.SpeechInput | AICapability.VideoInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
                     SupportsBatch = true,
                     Verified = false,
-                    Rank = 9965,
+                    Rank = 9950,
                     ContextLimit = 1048576,
                     Created = new DateTime(2026, 7, 21),
                     Pricing = new AIModelPricing
@@ -358,57 +463,12 @@ namespace SmartHopper.Providers.Gemini
                 new AIModelCapabilities
                 {
                     Provider = providerName,
-                    Model = "gemini-3.8-flash",
-                    Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.AudioInput | AICapability.SpeechInput | AICapability.VideoInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
-                    Default = AICapability.Text2Text | AICapability.Text2Json | AICapability.ReasoningChat | AICapability.ToolReasoningChat,
-                    SupportsBatch = true,
-                    Verified = false,
-                    Rank = 9960,
-                    ContextLimit = 1048576,
-                    Created = new DateTime(2026, 9, 2),
-                    Pricing = new AIModelPricing
-                    {
-                        Entries =
-                        {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.00000075m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.00000375m),
-                            new AIPriceEntry("image_input", AIPriceUnit.Token, 0.00000075m),
-                            new AIPriceEntry("audio_input", AIPriceUnit.Token, 0.000000825m),
-                            new AIPriceEntry("audio_cache_read", AIPriceUnit.Token, 0.0000000825m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.000000075m),
-                            new AIPriceEntry("cache_write", AIPriceUnit.Token, 0.0000000416666666666667m),
-                            new AIPriceEntry("internal_reasoning", AIPriceUnit.Token, 0.000004125m),
-                            new AIPriceEntry("tool:web_search", AIPriceUnit.Invocation, 0.014m),
-                            new AIPriceEntry("image_input", AIPriceUnit.Item, 0.000000825m),
-                        },
-                    },
-                    BatchPricing = new AIModelPricing
-                    {
-                        Entries =
-                        {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.000000375m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.000001875m),
-                            new AIPriceEntry("image_input", AIPriceUnit.Item, 0.000000375m),
-                            new AIPriceEntry("audio_input", AIPriceUnit.Token, 0.000000375m),
-                            new AIPriceEntry("audio_cache_read", AIPriceUnit.Token, 0.0000000375m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.0000000375m),
-                            new AIPriceEntry("cache_write", AIPriceUnit.Token, 0.0000000416666666666667m),
-                            new AIPriceEntry("internal_reasoning", AIPriceUnit.Token, 0.000001875m),
-                            new AIPriceEntry("tool:web_search", AIPriceUnit.Invocation, 0.014m),
-                        },
-                    },
-                    Aliases = new List<string> { "gemini-3.8-flash:batch", "gemini-3-8-flash" },
-                },
-
-                new AIModelCapabilities
-                {
-                    Provider = providerName,
                     Model = "gemini-3.1-flash-lite-image",
                     Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.ImageOutput | AICapability.JsonOutput | AICapability.Reasoning,
                     Default = AICapability.Text2Image | AICapability.Image2Image | AICapability.Image2Text,
                     SupportsBatch = true,
                     Verified = false,
-                    Rank = 9955,
+                    Rank = 9945,
                     ContextLimit = 65536,
                     Created = new DateTime(2026, 6, 30),
                     Pricing = new AIModelPricing
@@ -441,39 +501,23 @@ namespace SmartHopper.Providers.Gemini
                 new AIModelCapabilities
                 {
                     Provider = providerName,
-                    Model = "lyria-3-clip-preview",
-                    Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.AudioOutput | AICapability.JsonOutput,
+                    Model = "gemma-4-31b-it",
+                    Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.VideoInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
+                    SupportsBatch = true,
                     Verified = false,
-                    Rank = 9950,
-                    ContextLimit = 1048576,
-                    Created = new DateTime(2026, 3, 25),
+                    Rank = 9940,
+                    ContextLimit = 262144,
+                    Created = new DateTime(2026, 4, 2),
                     Pricing = new AIModelPricing
                     {
                         Entries =
                         {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0m),
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.000000069m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.000000116m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.000000034m),
                         },
                     },
-                },
-
-                new AIModelCapabilities
-                {
-                    Provider = providerName,
-                    Model = "lyria-3-pro-preview",
-                    Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.AudioOutput | AICapability.JsonOutput,
-                    Verified = false,
-                    Rank = 9945,
-                    ContextLimit = 1048576,
-                    Created = new DateTime(2026, 3, 25),
-                    Pricing = new AIModelPricing
-                    {
-                        Entries =
-                        {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0m),
-                        },
-                    },
+                    Aliases = new List<string> { "gemma-4-31b-it:batch" },
                 },
 
                 new AIModelCapabilities
@@ -482,40 +526,18 @@ namespace SmartHopper.Providers.Gemini
                     Model = "gemma-4-26b-a4b-it",
                     Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.VideoInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
                     Verified = false,
-                    Rank = 9940,
+                    Rank = 9935,
                     ContextLimit = 262144,
                     Created = new DateTime(2026, 4, 3),
                     Pricing = new AIModelPricing
                     {
                         Entries =
                         {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0m),
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.00000005625m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.00000016875m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.000000028125m),
                         },
                     },
-                },
-
-                new AIModelCapabilities
-                {
-                    Provider = providerName,
-                    Model = "gemma-4-31b-it",
-                    Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.VideoInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
-                    SupportsBatch = true,
-                    Verified = false,
-                    Rank = 9935,
-                    ContextLimit = 262144,
-                    Created = new DateTime(2026, 4, 2),
-                    Pricing = new AIModelPricing
-                    {
-                        Entries =
-                        {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0m),
-                        },
-                    },
-                    Aliases = new List<string> { "gemma-4-31b-it:batch" },
                 },
 
                 new AIModelCapabilities
@@ -525,7 +547,7 @@ namespace SmartHopper.Providers.Gemini
                     Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.ImageOutput | AICapability.JsonOutput | AICapability.Reasoning,
                     Verified = false,
                     Rank = 9930,
-                    ContextLimit = 131072,
+                    ContextLimit = 65536,
                     Created = new DateTime(2026, 5, 28),
                     Pricing = new AIModelPricing
                     {
@@ -572,43 +594,41 @@ namespace SmartHopper.Providers.Gemini
                 new AIModelCapabilities
                 {
                     Provider = providerName,
-                    Model = "gemini-3-flash-preview",
-                    Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.AudioInput | AICapability.SpeechInput | AICapability.VideoInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
-                    SupportsBatch = true,
+                    Model = "lyria-3-clip-preview",
+                    Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.AudioOutput | AICapability.JsonOutput,
                     Verified = false,
                     Rank = 9920,
                     ContextLimit = 1048576,
-                    Created = new DateTime(2025, 12, 17),
+                    Created = new DateTime(2026, 3, 25),
                     Pricing = new AIModelPricing
                     {
                         Entries =
                         {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.0000005m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.000003m),
-                            new AIPriceEntry("image_input", AIPriceUnit.Token, 0.0000005m),
-                            new AIPriceEntry("audio_input", AIPriceUnit.Token, 0.000001m),
-                            new AIPriceEntry("audio_cache_read", AIPriceUnit.Token, 0.0000001m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.00000005m),
-                            new AIPriceEntry("cache_write", AIPriceUnit.Token, 0.0000000833333333333333m),
-                            new AIPriceEntry("internal_reasoning", AIPriceUnit.Token, 0.000003m),
-                            new AIPriceEntry("tool:web_search", AIPriceUnit.Invocation, 0.014m),
-                            new AIPriceEntry("image_input", AIPriceUnit.Item, 0.0000005m),
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0m),
+                            new AIPriceEntry("request", AIPriceUnit.Invocation, 0.04m),
                         },
                     },
-                    BatchPricing = new AIModelPricing
+                },
+
+                new AIModelCapabilities
+                {
+                    Provider = providerName,
+                    Model = "lyria-3-pro-preview",
+                    Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.AudioOutput | AICapability.JsonOutput,
+                    Verified = false,
+                    Rank = 9915,
+                    ContextLimit = 1048576,
+                    Created = new DateTime(2026, 3, 25),
+                    Pricing = new AIModelPricing
                     {
                         Entries =
                         {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.00000025m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.0000015m),
-                            new AIPriceEntry("image_input", AIPriceUnit.Item, 0.00000025m),
-                            new AIPriceEntry("audio_input", AIPriceUnit.Token, 0.0000005m),
-                            new AIPriceEntry("internal_reasoning", AIPriceUnit.Token, 0.0000015m),
-                            new AIPriceEntry("tool:web_search", AIPriceUnit.Invocation, 0.014m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.00000005m),
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0m),
+                            new AIPriceEntry("request", AIPriceUnit.Invocation, 0.08m),
                         },
                     },
-                    Aliases = new List<string> { "gemini-3-flash-preview:batch" },
                 },
 
                 new AIModelCapabilities
@@ -618,7 +638,7 @@ namespace SmartHopper.Providers.Gemini
                     Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.AudioInput | AICapability.SpeechInput | AICapability.VideoInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
                     SupportsBatch = true,
                     Verified = false,
-                    Rank = 9915,
+                    Rank = 9910,
                     ContextLimit = 1048576,
                     Created = new DateTime(2026, 2, 25),
                     Pricing = new AIModelPricing
@@ -657,7 +677,7 @@ namespace SmartHopper.Providers.Gemini
                     SupportsStreaming = true,
                     SupportsBatch = true,
                     Verified = false,
-                    Rank = 9910,
+                    Rank = 9905,
                     ContextLimit = 1048576,
                     Created = new DateTime(2026, 2, 19),
                     Pricing = new AIModelPricing
@@ -686,10 +706,54 @@ namespace SmartHopper.Providers.Gemini
                             new AIPriceEntry("audio_input", AIPriceUnit.Token, 0.000001m),
                             new AIPriceEntry("internal_reasoning", AIPriceUnit.Token, 0.000006m),
                             new AIPriceEntry("tool:web_search", AIPriceUnit.Invocation, 0.014m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.0000002m),
                         },
                     },
                     Aliases = new List<string> { "gemini-3.1-pro-preview:batch", "gemini-3-1-pro-preview" },
+                },
+
+
+
+                // Released between September 2025 and December 2025
+
+                new AIModelCapabilities
+                {
+                    Provider = providerName,
+                    Model = "gemini-3-flash-preview",
+                    Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.AudioInput | AICapability.SpeechInput | AICapability.VideoInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
+                    SupportsBatch = true,
+                    Verified = false,
+                    Rank = 9900,
+                    ContextLimit = 1048576,
+                    Created = new DateTime(2025, 12, 17),
+                    Pricing = new AIModelPricing
+                    {
+                        Entries =
+                        {
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.0000005m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.000003m),
+                            new AIPriceEntry("image_input", AIPriceUnit.Token, 0.0000005m),
+                            new AIPriceEntry("audio_input", AIPriceUnit.Token, 0.000001m),
+                            new AIPriceEntry("audio_cache_read", AIPriceUnit.Token, 0.0000001m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.00000005m),
+                            new AIPriceEntry("cache_write", AIPriceUnit.Token, 0.0000000833333333333333m),
+                            new AIPriceEntry("internal_reasoning", AIPriceUnit.Token, 0.000003m),
+                            new AIPriceEntry("tool:web_search", AIPriceUnit.Invocation, 0.014m),
+                            new AIPriceEntry("image_input", AIPriceUnit.Item, 0.0000005m),
+                        },
+                    },
+                    BatchPricing = new AIModelPricing
+                    {
+                        Entries =
+                        {
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.00000025m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.0000015m),
+                            new AIPriceEntry("image_input", AIPriceUnit.Item, 0.00000025m),
+                            new AIPriceEntry("audio_input", AIPriceUnit.Token, 0.0000005m),
+                            new AIPriceEntry("internal_reasoning", AIPriceUnit.Token, 0.0000015m),
+                            new AIPriceEntry("tool:web_search", AIPriceUnit.Invocation, 0.014m),
+                        },
+                    },
+                    Aliases = new List<string> { "gemini-3-flash-preview:batch" },
                 },
 
 
@@ -704,7 +768,7 @@ namespace SmartHopper.Providers.Gemini
                     SupportsStreaming = true,
                     SupportsBatch = true,
                     Verified = true,
-                    Rank = 9905,
+                    Rank = 9895,
                     ContextLimit = 1048576,
                     Created = new DateTime(2025, 7, 22),
                     Pricing = new AIModelPricing
@@ -719,7 +783,7 @@ namespace SmartHopper.Providers.Gemini
                             new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.00000001m),
                             new AIPriceEntry("cache_write", AIPriceUnit.Token, 0.0000000833333333333333m),
                             new AIPriceEntry("internal_reasoning", AIPriceUnit.Token, 0.0000004m),
-                            new AIPriceEntry("tool:web_search", AIPriceUnit.Invocation, 0.035m),
+                            new AIPriceEntry("tool:web_search", AIPriceUnit.Invocation, 0.014m),
                             new AIPriceEntry("image_input", AIPriceUnit.Item, 0.0000001m),
                         },
                     },
@@ -742,90 +806,157 @@ namespace SmartHopper.Providers.Gemini
 
 
 
-                // Released between December 2024 and March 2025
-
-                new AIModelCapabilities
-                {
-                    Provider = providerName,
-                    Model = "gemma-3-4b-it",
-                    Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.JsonOutput,
-                    Verified = false,
-                    Rank = 9900,
-                    ContextLimit = 131072,
-                    Created = new DateTime(2025, 3, 13),
-                    Pricing = new AIModelPricing
-                    {
-                        Entries =
-                        {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0m),
-                        },
-                    },
-                },
-
-                new AIModelCapabilities
-                {
-                    Provider = providerName,
-                    Model = "gemma-3-12b-it",
-                    Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput,
-                    Verified = false,
-                    Rank = 9895,
-                    ContextLimit = 131072,
-                    Created = new DateTime(2025, 3, 13),
-                    Pricing = new AIModelPricing
-                    {
-                        Entries =
-                        {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0m),
-                        },
-                    },
-                },
-
-                new AIModelCapabilities
-                {
-                    Provider = providerName,
-                    Model = "gemma-3-27b-it",
-                    Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput,
-                    Verified = false,
-                    Rank = 9890,
-                    ContextLimit = 131072,
-                    Created = new DateTime(2025, 3, 12),
-                    Pricing = new AIModelPricing
-                    {
-                        Entries =
-                        {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0m),
-                        },
-                    },
-                },
-
-
-
                 // Released before December 2024 or unknown release date
 
                 new AIModelCapabilities
                 {
                     Provider = providerName,
-                    Model = "gemma-2-27b-it",
-                    Capabilities = AICapability.TextInput | AICapability.TextOutput | AICapability.JsonOutput,
+                    Model = "antigravity-preview-05-2026",
+                    Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput,
+                    Verified = false,
+                    Rank = 9890,
+                    ContextLimit = 1048576,
+                },
+
+                new AIModelCapabilities
+                {
+                    Provider = providerName,
+                    Model = "gemini-2.5-computer-use-preview-10-2025",
+                    Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput,
                     Verified = false,
                     Rank = 9885,
+                    ContextLimit = 131072,
+                },
+
+                new AIModelCapabilities
+                {
+                    Provider = providerName,
+                    Model = "gemini-3.1-flash-tts-preview",
+                    Capabilities = AICapability.TextInput | AICapability.AudioOutput | AICapability.SpeechOutput,
+                    SupportsBatch = true,
+                    Verified = false,
+                    Rank = 9880,
                     ContextLimit = 8192,
-                    Created = new DateTime(2024, 7, 13),
-                    Pricing = new AIModelPricing
-                    {
-                        Entries =
-                        {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0m),
-                        },
-                    },
+                },
+
+                new AIModelCapabilities
+                {
+                    Provider = providerName,
+                    Model = "gemini-3.5-transcribe",
+                    Capabilities = AICapability.AudioInput | AICapability.SpeechInput | AICapability.TextOutput,
+                    Verified = false,
+                    Rank = 9875,
+                    ContextLimit = 98304,
+                },
+
+                new AIModelCapabilities
+                {
+                    Provider = providerName,
+                    Model = "gemini-3.8-flash-lite-tts",
+                    Capabilities = AICapability.TextInput | AICapability.AudioOutput | AICapability.SpeechOutput,
+                    SupportsBatch = true,
+                    Verified = false,
+                    Rank = 9870,
+                    ContextLimit = 8192,
+                },
+
+                new AIModelCapabilities
+                {
+                    Provider = providerName,
+                    Model = "gemini-3.8-flash-tts",
+                    Capabilities = AICapability.TextInput | AICapability.AudioOutput | AICapability.SpeechOutput,
+                    SupportsBatch = true,
+                    Verified = false,
+                    Rank = 9865,
+                    ContextLimit = 8192,
+                },
+
+                new AIModelCapabilities
+                {
+                    Provider = providerName,
+                    Model = "gemini-4-helium",
+                    Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.VideoInput | AICapability.AudioInput | AICapability.SpeechInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
+                    SupportsBatch = true,
+                    Verified = false,
+                    Rank = 9860,
+                    ContextLimit = 1048576,
+                },
+
+                new AIModelCapabilities
+                {
+                    Provider = providerName,
+                    Model = "gemini-flash-latest",
+                    Verified = false,
+                    Rank = 9855,
+                    ContextLimit = 1048576,
+                },
+
+                new AIModelCapabilities
+                {
+                    Provider = providerName,
+                    Model = "gemini-flash-lite-latest",
+                    Verified = false,
+                    Rank = 9850,
+                    ContextLimit = 1048576,
+                },
+
+                new AIModelCapabilities
+                {
+                    Provider = providerName,
+                    Model = "gemini-omni-flash-preview",
+                    Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.VideoInput | AICapability.TextOutput | AICapability.VideoOutput | AICapability.AudioOutput,
+                    Verified = false,
+                    Rank = 9845,
+                    ContextLimit = 131072,
+                },
+
+                new AIModelCapabilities
+                {
+                    Provider = providerName,
+                    Model = "gemini-pro-latest",
+                    Verified = false,
+                    Rank = 9840,
+                    ContextLimit = 1048576,
+                },
+
+                new AIModelCapabilities
+                {
+                    Provider = providerName,
+                    Model = "gemini-robotics-er-2-preview",
+                    Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.VideoInput | AICapability.AudioInput | AICapability.SpeechInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
+                    SupportsBatch = true,
+                    Verified = false,
+                    Rank = 9835,
+                    ContextLimit = 131072,
+                },
+
+                new AIModelCapabilities
+                {
+                    Provider = providerName,
+                    Model = "gemini-transcribe-1",
+                    Capabilities = AICapability.AudioInput | AICapability.SpeechInput | AICapability.TextOutput,
+                    Verified = false,
+                    Rank = 9830,
+                    ContextLimit = 1048576,
+                },
+
+                new AIModelCapabilities
+                {
+                    Provider = providerName,
+                    Model = "lyria-3.5",
+                    Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.AudioOutput,
+                    Verified = false,
+                    Rank = 9825,
+                    ContextLimit = 1048576,
+                },
+
+                new AIModelCapabilities
+                {
+                    Provider = providerName,
+                    Model = "nano-banana-pro-preview",
+                    Verified = false,
+                    Rank = 9820,
+                    ContextLimit = 131072,
                 },
 
 
@@ -868,7 +999,6 @@ namespace SmartHopper.Providers.Gemini
                             new AIPriceEntry("audio_input", AIPriceUnit.Token, 0.000002m),
                             new AIPriceEntry("audio_cache_read", AIPriceUnit.Token, 0.0000001m),
                             new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.0000001m),
-                            new AIPriceEntry("cache_write", AIPriceUnit.Token, 0.000000375m),
                             new AIPriceEntry("internal_reasoning", AIPriceUnit.Token, 0.00001m),
                             new AIPriceEntry("tool:web_search", AIPriceUnit.Invocation, 0.014m),
                         },
@@ -1127,7 +1257,7 @@ namespace SmartHopper.Providers.Gemini
                     Verified = false,
                     Deprecated = true,
                     Rank = -40,
-                    ContextLimit = 65536,
+                    ContextLimit = 131072,
                     Created = new DateTime(2025, 11, 20),
                     Pricing = new AIModelPricing
                     {
@@ -1299,7 +1429,7 @@ namespace SmartHopper.Providers.Gemini
                     Verified = false,
                     Deprecated = true,
                     Rank = -65,
-                    ContextLimit = 32000,
+                    ContextLimit = 8192,
                     Created = new DateTime(2025, 5, 20),
                     Pricing = new AIModelPricing
                     {
@@ -1329,7 +1459,7 @@ namespace SmartHopper.Providers.Gemini
                     Verified = false,
                     Deprecated = true,
                     Rank = -70,
-                    ContextLimit = 32000,
+                    ContextLimit = 8192,
                     Created = new DateTime(2025, 5, 20),
                     Pricing = new AIModelPricing
                     {
@@ -1392,11 +1522,74 @@ namespace SmartHopper.Providers.Gemini
                 new AIModelCapabilities
                 {
                     Provider = providerName,
+                    Model = "gemma-3-4b-it",
+                    Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.JsonOutput,
+                    Verified = false,
+                    Deprecated = true,
+                    Rank = -85,
+                    ContextLimit = 131072,
+                    Created = new DateTime(2025, 3, 13),
+                    Pricing = new AIModelPricing
+                    {
+                        Entries =
+                        {
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0m),
+                        },
+                    },
+                },
+
+                new AIModelCapabilities
+                {
+                    Provider = providerName,
+                    Model = "gemma-3-12b-it",
+                    Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput,
+                    Verified = false,
+                    Deprecated = true,
+                    Rank = -90,
+                    ContextLimit = 131072,
+                    Created = new DateTime(2025, 3, 13),
+                    Pricing = new AIModelPricing
+                    {
+                        Entries =
+                        {
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0m),
+                        },
+                    },
+                },
+
+                new AIModelCapabilities
+                {
+                    Provider = providerName,
+                    Model = "gemma-3-27b-it",
+                    Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput,
+                    Verified = false,
+                    Deprecated = true,
+                    Rank = -95,
+                    ContextLimit = 131072,
+                    Created = new DateTime(2025, 3, 12),
+                    Pricing = new AIModelPricing
+                    {
+                        Entries =
+                        {
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0m),
+                        },
+                    },
+                },
+
+                new AIModelCapabilities
+                {
+                    Provider = providerName,
                     Model = "gemini-2.0-flash-lite-001",
                     Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.SpeechInput | AICapability.AudioInput | AICapability.VideoInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -85,
+                    Rank = -100,
                     ContextLimit = 1048576,
                     Created = new DateTime(2025, 2, 25),
                     Pricing = new AIModelPricing
@@ -1420,7 +1613,7 @@ namespace SmartHopper.Providers.Gemini
                     Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.SpeechInput | AICapability.AudioInput | AICapability.VideoInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -90,
+                    Rank = -105,
                     ContextLimit = 1000000,
                     Created = new DateTime(2025, 2, 5),
                     Pricing = new AIModelPricing
@@ -1447,7 +1640,7 @@ namespace SmartHopper.Providers.Gemini
                     SupportsStreaming = true,
                     Verified = true,
                     Deprecated = true,
-                    Rank = -95,
+                    Rank = -110,
                     ContextLimit = 1000000,
                 },
 
@@ -1459,8 +1652,29 @@ namespace SmartHopper.Providers.Gemini
                     SupportsStreaming = true,
                     Verified = true,
                     Deprecated = true,
-                    Rank = -100,
+                    Rank = -115,
                     ContextLimit = 1000000,
+                },
+
+                new AIModelCapabilities
+                {
+                    Provider = providerName,
+                    Model = "gemma-2-27b-it",
+                    Capabilities = AICapability.TextInput | AICapability.TextOutput | AICapability.JsonOutput,
+                    Verified = false,
+                    Deprecated = true,
+                    Rank = -120,
+                    ContextLimit = 8192,
+                    Created = new DateTime(2024, 7, 13),
+                    Pricing = new AIModelPricing
+                    {
+                        Entries =
+                        {
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0m),
+                        },
+                    },
                 },
 
                 new AIModelCapabilities
@@ -1471,7 +1685,7 @@ namespace SmartHopper.Providers.Gemini
                     SupportsStreaming = true,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -105,
+                    Rank = -125,
                     ContextLimit = 1000000,
                 },
 
@@ -1482,7 +1696,7 @@ namespace SmartHopper.Providers.Gemini
                     Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -110,
+                    Rank = -130,
                     ContextLimit = 32768,
                     Pricing = new AIModelPricing
                     {
@@ -1502,7 +1716,7 @@ namespace SmartHopper.Providers.Gemini
                     Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.JsonOutput,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -115,
+                    Rank = -135,
                     ContextLimit = 131072,
                     Pricing = new AIModelPricing
                     {
@@ -1522,7 +1736,7 @@ namespace SmartHopper.Providers.Gemini
                     Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.JsonOutput,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -120,
+                    Rank = -140,
                     ContextLimit = 32768,
                     Pricing = new AIModelPricing
                     {
@@ -1542,7 +1756,7 @@ namespace SmartHopper.Providers.Gemini
                     Capabilities = AICapability.TextInput | AICapability.TextOutput | AICapability.JsonOutput,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -125,
+                    Rank = -145,
                     ContextLimit = 8192,
                     Pricing = new AIModelPricing
                     {
@@ -1562,7 +1776,7 @@ namespace SmartHopper.Providers.Gemini
                     Capabilities = AICapability.TextInput | AICapability.TextOutput | AICapability.JsonOutput,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -130,
+                    Rank = -150,
                     ContextLimit = 8192,
                     Pricing = new AIModelPricing
                     {
@@ -1582,7 +1796,7 @@ namespace SmartHopper.Providers.Gemini
                     Capabilities = AICapability.TextInput | AICapability.TextOutput | AICapability.JsonOutput,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -135,
+                    Rank = -155,
                     ContextLimit = 32768,
                     Pricing = new AIModelPricing
                     {
@@ -1602,7 +1816,7 @@ namespace SmartHopper.Providers.Gemini
                     Capabilities = AICapability.TextInput | AICapability.TextOutput | AICapability.JsonOutput,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -140,
+                    Rank = -160,
                     ContextLimit = 8192,
                     Pricing = new AIModelPricing
                     {
@@ -1622,7 +1836,7 @@ namespace SmartHopper.Providers.Gemini
                     Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.VideoInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -145,
+                    Rank = -165,
                     ContextLimit = 262144,
                     Pricing = new AIModelPricing
                     {
@@ -1642,7 +1856,7 @@ namespace SmartHopper.Providers.Gemini
                     Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.VideoInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -150,
+                    Rank = -170,
                     ContextLimit = 262144,
                     Pricing = new AIModelPricing
                     {
@@ -1663,7 +1877,7 @@ namespace SmartHopper.Providers.Gemini
                     SupportsStreaming = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -155,
+                    Rank = -175,
                     ContextLimit = 32000,
                 },
 
@@ -1675,7 +1889,7 @@ namespace SmartHopper.Providers.Gemini
                     SupportsStreaming = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -160,
+                    Rank = -180,
                     ContextLimit = 32000,
                 }
             };
