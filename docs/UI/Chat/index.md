@@ -222,7 +222,7 @@ These changes also mitigate issue #261 ("ui eventually freezes on opening webcha
   - Rendering: `src/SmartHopper.Core/UI/Chat/HtmlChatRenderer.cs`
   - Resources: `src/SmartHopper.Core/UI/Chat/Resources/`
     - CSS: `css/chat-styles.css` (legacy bubbles/cards + a small toolkit-shell adaptation block); `css/chat-theme.css` (cloud "Blueprint" theme — palette tokens, the verbatim cloud chat stylesheet scoped to `.chat-ui[data-theme='cloud']`, and plugin adaptations for the legacy `.message` DOM)
-    - Vendored toolkit: `vendor/chat-ui.iife.js` (byte-for-byte `@architects-toolkit/chat-ui@0.2.1` browser build; see `vendor/THIRD_PARTY_NOTICES.md` for the artifact hashes)
+    - Vendored toolkit: `vendor/chat-ui.iife.js` (byte-for-byte `@architects-toolkit/chat-ui@0.2.2` browser build; see `vendor/THIRD_PARTY_NOTICES.md` for the artifact hashes)
     - JS: `js/chat-bridge.js` (compat globals + toolkit mount); `js/chat-script.js` is retained on disk but no longer injected
     - Sanitizer: `js/purify.min.js` (DOMPurify, loaded as a data URI)
     - HTML templates: `templates/chat-template.html`, `templates/message-template.html`, `templates/error-template.html`
