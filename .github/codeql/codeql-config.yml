@@ -1,0 +1,8 @@
+name: "SmartHopper CodeQL config"
+
+# Vendored artifacts are byte-for-byte copies of upstream packages
+# (see src/SmartHopper.Core/UI/Chat/Resources/vendor/THIRD_PARTY_NOTICES.md).
+# They must not be edited in place, so alerts on them cannot be fixed here;
+# they are scanned in their upstream repository instead.
+paths-ignore:
+  - "**/vendor/**"
