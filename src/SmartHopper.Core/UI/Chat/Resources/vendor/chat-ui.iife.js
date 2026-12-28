@@ -1158,8 +1158,13 @@ a.cui-ref-title:hover { text-decoration: underline; }
               p?.revoke();
               return;
             }
+            const src = safeEmbedUrl(p.url);
+            if (!src) {
+              p.revoke();
+              return;
+            }
             previews.push(p);
-            img.src = p.url;
+            img.src = src;
           });
           chip.appendChild(img);
         } else {
