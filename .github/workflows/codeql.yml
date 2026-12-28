@@ -24,6 +24,7 @@ jobs:
           - csharp
           - javascript-typescript
           - actions
+          - python
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
