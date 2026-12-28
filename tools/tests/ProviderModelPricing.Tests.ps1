@@ -2072,6 +2072,80 @@ internal static class OpenAIProviderModels
     }
 }
 
+Test-Case 'e2e: deprecated models lose Default flags, live models keep them' {
+    $tempDir = Join-Path ([System.IO.Path]::GetTempPath()) ("pmdeprec-" + [guid]::NewGuid().ToString('N'))
+    New-Item -ItemType Directory -Path $tempDir | Out-Null
+    $target = Join-Path $tempDir 'DeepSeekProviderModels.cs'
+    @'
+internal static class DeepSeekProviderModels
+{
+    private static List<AIModelCapabilities> RetrieveModels()
+    {
+        var provider = this.ProviderName.Name.ToLowerInvariant();
+        var models = new List<AIModelCapabilities>
+        {
+            new AIModelCapabilities
+            {
+                Provider = provider,
+                Model = "deprecated-defaulted",
+                Capabilities = AICapability.TextInput | AICapability.TextOutput,
+                Default = AICapability.Text2Text,
+                Deprecated = true,
+                Verified = false,
+                Rank = -10,
+            },
+            new AIModelCapabilities
+            {
+                Provider = provider,
+                Model = "live-defaulted",
+                Capabilities = AICapability.TextInput | AICapability.TextOutput,
+                Default = AICapability.Text2Text | AICapability.ToolChat,
+                Verified = false,
+                Rank = 50,
+            },
+        };
+        return models;
+    }
+}
+'@ | Set-Content -Path $target -Encoding utf8NoBOM
+
+    function Invoke-RestMethod {
+        param($Uri, $Headers, $Method, $TimeoutSec)
+        return [pscustomobject]@{
+            data = @(
+                [pscustomobject]@{
+                    id             = 'deepseek/live-defaulted'
+                    context_length = 64000
+                    created        = 1700000000
+                    architecture   = [pscustomobject]@{ input_modalities = @('text'); output_modalities = @('text') }
+                    supported_parameters = @('tools')
+                    pricing        = [pscustomobject]@{ prompt = '0.0000005'; completion = '0.000001' }
+                }
+            )
+        }
+    }
+
+    try {
+        $scriptPath = Join-Path $PSScriptRoot '..' 'Update-ProviderModels.ps1'
+        $reportJson = & $scriptPath -Provider DeepSeek -TargetFile $target -UpdateFile | Out-String
+        $report = $reportJson.Trim() | ConvertFrom-Json
+        Assert-True ($report.fileUpdated -eq $true) 'file should be rewritten'
+
+        $written = Get-Content $target -Raw
+        $deprecatedBlock = [regex]::Match($written, '(?s)Model = "deprecated-defaulted".*?(?=new AIModelCapabilities|\z)').Value
+        $liveBlock       = [regex]::Match($written, '(?s)Model = "live-defaulted".*?(?=new AIModelCapabilities|\z)').Value
+        Assert-True ($deprecatedBlock.Length -gt 0) 'deprecated model block present'
+        Assert-True ($liveBlock.Length -gt 0) 'live model block present'
+        Assert-True ($deprecatedBlock -match 'Deprecated = true,') 'deprecated model stays deprecated'
+        Assert-True ($deprecatedBlock -notmatch 'Default\s*=') 'deprecated model: Default stripped'
+        Assert-True ($liveBlock -match 'Default = AICapability\.Text2Text') 'live model: Default preserved'
+    }
+    finally {
+        Remove-Item -Path 'function:Invoke-RestMethod' -Force -ErrorAction SilentlyContinue
+        Remove-Item -Path $tempDir -Recurse -Force -ErrorAction SilentlyContinue
+    }
+}
+
 # ---------------------------------------------------------------------------
 Write-Host ''
 Write-Host "Results: $($script:Pass) passed, $($script:Fail) failed"
