@@ -39,6 +39,10 @@ Many thanks to the following contributors to this release:
 - Fixed Gemini image-generation model seeds declaring unsupported cache rates in both Gemini and OpenRouter provider metadata; aggregator cache fields are not evidence when Google documents context caching as unsupported.
 - Fixed the provider-model generator re-importing those unsupported aggregator cache rates into regenerated Gemini image model seeds on every scan; the scan now strips cache pricing kinds for Gemini-family models with image-generation capabilities (for which Google documents context caching as unsupported), so the correction no longer needs manual repetition.
 
+### Security
+
+- Excluded byte-for-byte vendored artifacts (`**/vendor/**`) from CodeQL scanning by converting to advanced setup; vendored upstream bundles cannot be edited in place and are scanned in their own upstream repository.
+
 ## [2.1.1-alpha] - 2026-12-16
 
 Many thanks to the following contributors to this release:
