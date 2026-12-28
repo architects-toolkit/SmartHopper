@@ -823,7 +823,7 @@ internal static class GeminiProviderModels
         Assert-True ($written -match 'ContextLimit = 123456,') 'Gemini inputTokenLimit wins as provider context metadata'
         $errors = @($report.validation.errors) -join "`n"
         Assert-True ($errors -match 'missing release Created') 'new generated seed missing release date is a validation error'
-        Assert-True ($errors -match 'missing token Pricing') 'new generated seed missing pricing is a validation error'
+        Assert-True ($errors -match 'no Pricing entries') 'new generated seed missing pricing is a validation error'
     }
     finally {
         Remove-Item -Path 'function:Invoke-RestMethod' -Force -ErrorAction SilentlyContinue
@@ -865,7 +865,7 @@ internal static class OpenAIProviderModels
         Assert-True ($report.validation.success -eq $true) 'legacy incomplete source metadata is reported without failing validate-only validation'
         Assert-True ($warnings -match 'missing ContextLimit') 'missing context limit is reported'
         Assert-True ($warnings -match 'missing release Created') 'missing release date is reported'
-        Assert-True ($warnings -match 'missing token Pricing') 'missing token pricing is reported'
+        Assert-True ($warnings -match 'no Pricing entries') 'missing pricing is reported'
     }
     finally {
         Remove-Item -Path $tempDir -Recurse -Force -ErrorAction SilentlyContinue
@@ -1102,7 +1102,7 @@ internal static class OpenAIProviderModels
         Assert-True (@($report.newModels) -contains 'new-model') 'new-model reported as new relative to the base file'
         Assert-True ($errors -match 'new-model.*missing ContextLimit') 'new-model missing ContextLimit is an error'
         Assert-True ($errors -match 'new-model.*missing release Created') 'new-model missing Created is an error'
-        Assert-True ($errors -match 'new-model.*missing token Pricing') 'new-model missing Pricing is an error'
+        Assert-True ($errors -match 'new-model.*no Pricing entries') 'new-model missing Pricing is an error'
         Assert-True ($warnings -notmatch 'new-model') 'new-model gaps must not be downgraded to warnings'
         Assert-True ($errors -notmatch 'base-model.*missing') 'base-model metadata gaps would remain warnings'
     }
@@ -2014,6 +2014,60 @@ internal static class OpenRouterProviderModels
     }
     finally {
         Remove-Item -Path 'function:Invoke-RestMethod' -Force -ErrorAction SilentlyContinue
+        Remove-Item -Path $tempDir -Recurse -Force -ErrorAction SilentlyContinue
+    }
+}
+
+Test-Case 'validate-only: invocation-priced chat model without token pricing passes pricing validation' {
+    $tempDir = Join-Path ([System.IO.Path]::GetTempPath()) ("pminvoc-" + [guid]::NewGuid().ToString('N'))
+    New-Item -ItemType Directory -Path $tempDir | Out-Null
+    $target = Join-Path $tempDir 'OpenAIProviderModels.cs'
+    @'
+internal static class OpenAIProviderModels
+{
+    private static List<AIModelCapabilities> RetrieveModels()
+    {
+        var provider = this.ProviderName.Name.ToLowerInvariant();
+        var models = new List<AIModelCapabilities>
+        {
+            new AIModelCapabilities
+            {
+                Provider = provider,
+                Model = "search-api-model",
+                Capabilities = AICapability.TextInput | AICapability.TextOutput,
+                Verified = false,
+                Rank = 50,
+                Pricing = new AIModelPricing
+                {
+                    Entries =
+                    {
+                        new AIPriceEntry("tool:web_search", AIPriceUnit.Invocation, 0.01m),
+                    },
+                },
+            },
+            new AIModelCapabilities
+            {
+                Provider = provider,
+                Model = "priceless-chat-model",
+                Capabilities = AICapability.TextInput | AICapability.TextOutput,
+                Verified = false,
+                Rank = 40,
+            },
+        };
+        return models;
+    }
+}
+'@ | Set-Content -Path $target -Encoding utf8NoBOM
+
+    try {
+        $scriptPath = Join-Path $PSScriptRoot '..' 'Update-ProviderModels.ps1'
+        $reportJson = & $scriptPath -Provider OpenAI -TargetFile $target -ValidateOnly | Out-String
+        $report = $reportJson.Trim() | ConvertFrom-Json
+        $warnings = @($report.validation.warnings) -join "`n"
+        Assert-True ($warnings -notmatch 'search-api-model.*no Pricing entries') 'invocation-priced model must not trigger pricing validation'
+        Assert-True ($warnings -match 'priceless-chat-model.*no Pricing entries') 'model with zero pricing entries is still reported'
+    }
+    finally {
         Remove-Item -Path $tempDir -Recurse -Force -ErrorAction SilentlyContinue
     }
 }

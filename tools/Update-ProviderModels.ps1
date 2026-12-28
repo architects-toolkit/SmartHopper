@@ -1076,12 +1076,19 @@ function Test-ProviderModelValidation($models, [string[]] $strictStaticMetadataM
                 if ($requiresCompleteStaticMetadata) { [void]$validationErrors.Add($message) } else { [void]$validationWarnings.Add($message) }
             }
 
+            # Pricing validation requires at least one pricing entry of any
+            # kind/unit, not specifically token-priced text input/output. Many
+            # legitimate chat-capable models are not token-priced at all:
+            # search API models charge per invocation, image generators charge
+            # per image or per call. Demanding text_input/text_output token
+            # rates for them creates false positives that recur on every scan
+            # without any seedable fix. What genuinely matters is that the
+            # model is not entirely priceless — a model with zero pricing
+            # entries of any kind means the scan found no evidence at all.
             $pricingEntries = if ($m.Pricing -and $m.Pricing.Entries) { @($m.Pricing.Entries) } else { @() }
-            $hasTextInputTokenPrice = @($pricingEntries | Where-Object { $_.Kind -eq 'text_input' -and $_.Unit -eq 'Token' }).Count -gt 0
-            $hasTextOutputTokenPrice = @($pricingEntries | Where-Object { $_.Kind -eq 'text_output' -and $_.Unit -eq 'Token' }).Count -gt 0
-            if (-not $hasTextInputTokenPrice -or -not $hasTextOutputTokenPrice) {
+            if ($pricingEntries.Count -eq 0) {
                 [void]$missingStaticFacts.Add('Pricing')
-                $message = "Model '$($m.Model)' is non-deprecated chat-capable but is missing token Pricing entries for text_input/text_output."
+                $message = "Model '$($m.Model)' is non-deprecated chat-capable but has no Pricing entries of any kind."
                 if ($requiresCompleteStaticMetadata) { [void]$validationErrors.Add($message) } else { [void]$validationWarnings.Add($message) }
             }
 
