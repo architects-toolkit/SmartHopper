@@ -17,7 +17,7 @@ Many thanks to the following contributors to this release:
 
 - SmartHopper now consumes `SmartHopper.ProviderSdk` as a versioned NuGet package instead of an in-repo project; provider contract tests moved to the standalone MIT-licensed [SmartHopper.ProviderSdk repository](https://github.com/architects-toolkit/SmartHopper.ProviderSdk), while first-party provider integration tests remain here as `SmartHopper.Providers.Tests`. First-party providers now declare explicit `BuiltAgainstSdk` and `MinHostSdk` compatibility metadata at build time.
 - Added a `DEV.md` compatibility matrix recording which `SmartHopper.ProviderSdk` package each SmartHopper release consumes; release preparation now fills it automatically from the pinned package version.
-- Updated the vendored chat-ui toolkit to `@architects-toolkit/chat-ui@0.2.2` and recorded the exact npm/bundle artifact hashes; the compatibility bridge remains unchanged, while upstream sent-message editing stays disabled until SmartHopper implements host-owned transcript rewrite and regeneration. The 0.2.2 bundle sanitizes attachment-preview URLs at the image sink, closing the CodeQL `js/xss-through-dom` alert on the vendored artifact.
+- Updated the vendored chat-ui toolkit to `@architects-toolkit/chat-ui@0.2.3` and recorded the exact npm/bundle artifact hashes; the compatibility bridge remains unchanged, while upstream sent-message editing stays disabled until SmartHopper implements host-owned transcript rewrite and regeneration. The 0.2.3 bundle sanitizes attachment-preview URLs at the image sink and hardens embed URL validation to an explicit scheme allow-list, closing the CodeQL `js/xss-through-dom` alert on the vendored artifact.
 - Generated maintenance PR automation now supports a dedicated GitHub App PR-author identity so protected CI can run without manual workflow approval while preserving review, exact-path, required-check, and merge-queue guards.
 
 ### Removed
@@ -38,10 +38,6 @@ Many thanks to the following contributors to this release:
 - Fixed the scheduled provider-model scan silently running each release line's stale automation (because the target-branch checkout overwrites `.github/actions` and `tools/`), which made every `release/1.4` scan job fail at the evidence-upload step and prevented release-line model PRs from being created; the workflow now pins automation tooling to `main` and keeps the pin out of generated PRs.
 - Fixed Gemini image-generation model seeds declaring unsupported cache rates in both Gemini and OpenRouter provider metadata; aggregator cache fields are not evidence when Google documents context caching as unsupported.
 - Fixed the provider-model generator re-importing those unsupported aggregator cache rates into regenerated Gemini image model seeds on every scan; the scan now strips cache pricing kinds for Gemini-family models with image-generation capabilities (for which Google documents context caching as unsupported), so the correction no longer needs manual repetition.
-
-### Security
-
-- Excluded byte-for-byte vendored artifacts (`**/vendor/**`) from CodeQL scanning by converting to advanced setup; vendored upstream bundles cannot be edited in place and are scanned in their own upstream repository.
 
 ## [2.1.1-alpha] - 2026-12-16
 

@@ -141,10 +141,10 @@ var ChatUI = (() => {
     if (!protocol) return url;
     if (protocol === "data") {
       const lower = cleaned.toLowerCase();
-      const ok = /^data:(image|audio|video)\//.test(lower) && !lower.startsWith("data:image/svg");
+      const ok = /^data:image\/(?!svg\b)[a-z0-9.+-]+[;,]/.test(lower) || /^data:(audio|video)\/[a-z0-9.+-]+[;,]/.test(lower);
       return ok ? url : null;
     }
-    return ["javascript", "vbscript", "file"].includes(protocol) ? null : url;
+    return protocol === "http" || protocol === "https" || protocol === "blob" ? url : null;
   }
   var PLACEHOLDER = "\0";
   function stash(state, html) {
