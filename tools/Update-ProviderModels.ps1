@@ -2773,6 +2773,32 @@ if ($droppedInvalidDefaults.Count -gt 0) {
 }
 
 # ---------------------------------------------------------------------------
+# Deprecated-model default stripping.
+#
+# The seed contract states that a deprecated model must not be marked
+# Default = true: a default steers users toward a model that is shut down or
+# scheduled for retirement. Without deterministic stripping, a model that was
+# a legitimate default while live keeps its Default flags forever after the
+# scan deprecates it, and the catalogue seed-drift report re-fires the same
+# finding on every run. Strip Default from every deprecated model in the
+# merged set — whether it was deprecated by this scan or already deprecated
+# in the source — so the seed self-heals instead of accumulating drift. When
+# the stripped default was the only one for its capability, validation
+# surfaces the gap as a missing-default warning for human curation instead of
+# silently endorsing a dead model.
+# ---------------------------------------------------------------------------
+$droppedDeprecatedDefaults = [System.Collections.Generic.List[string]]::new()
+foreach ($m in $mergedModels.Values) {
+    if ($m.Deprecated -ne 'true') { continue }
+    if ([string]::IsNullOrWhiteSpace($m.Default) -or $m.Default -eq 'AICapability.None') { continue }
+    [void]$droppedDeprecatedDefaults.Add("$($m.Model) : $($m.Default -replace '\s*\|\s*', '|')")
+    $m.Default = $null
+}
+if ($droppedDeprecatedDefaults.Count -gt 0) {
+    Write-Host "[$Provider] Stripped Default from $($droppedDeprecatedDefaults.Count) deprecated model(s): $($droppedDeprecatedDefaults -join '; ')"
+}
+
+# ---------------------------------------------------------------------------
 # Gemini context-caching suppression.
 #
 # Google documents context caching as unsupported for Gemini image-generation

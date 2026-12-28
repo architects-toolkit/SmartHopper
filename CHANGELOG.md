@@ -25,6 +25,7 @@ Many thanks to the following contributors to this release:
 - Removed the in-repo `SmartHopper.ProviderSdk` source project and sample provider scaffold after their extraction to the standalone SDK repository.
 
 ### Fixed
+- Provider model seeding now strips `Default` capability flags from deprecated models during the scan, enforcing the documented seed contract (a deprecated model must not be a default) instead of re-firing the same catalogue drift findings every week.
 - Provider model seeding no longer preserves composite capability defaults that contradict the model's refreshed capabilities; invalid curated defaults are dropped during the scan instead of re-triggering the same validation error every week.
 - Official OpenAI pricing overlay parses current per-model documentation pages again after upstream added a descriptive sentence between the pricing heading and its table.
 
