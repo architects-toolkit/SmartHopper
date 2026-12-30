@@ -294,6 +294,7 @@ Some models are still supported but **not recommended** for script-oriented tool
   - `mistral-ocr-2505` -> discouraged for: any tool
   - `mistral-ocr-2512`/`mistral-ocr-3-0`/`mistral-ocr-3`/`Mistral OCR 3.0` -> discouraged for: any tool
 - **OpenAI**
+  - `gpt-live-1.2` -> discouraged for: any tool
   - `gpt-live-1.1` -> discouraged for: any tool
   - `gpt-live-transcribe` -> discouraged for: any tool
   - `omni-moderation-2024-09-26`/`omni-moderation-latest`/`omni-moderation` -> discouraged for: any tool
