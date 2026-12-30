@@ -33,19 +33,17 @@ active_heavy_run_count() {
   # lightweight automation runs during scan bursts, so heavy active runs can be
   # paginated out of its first page exactly when admission control matters.
   for workflow in "${heavy_workflows[@]}"; do
-    if gh api "repos/$GITHUB_REPOSITORY/actions/workflows/$workflow/runs?per_page=100" > "active-runs-$workflow.json" 2>/dev/null; then
-      count=$(jq '
-        [
-          .workflow_runs[]
-          | select(.status != "completed")
-        ]
-        | length
-      ' "active-runs-$workflow.json")
+    if count=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/$workflow/runs?per_page=100" --jq '
+      [
+        .workflow_runs[]
+        | select(.status != "completed")
+      ]
+      | length
+    ' 2>/dev/null); then
       total=$((total + count))
     else
       echo "Warning: could not inspect active $workflow runs; assuming capacity is available" >&2
     fi
-    rm -f "active-runs-$workflow.json"
   done
 
   echo "$total"
