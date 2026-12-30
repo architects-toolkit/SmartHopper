@@ -559,7 +559,7 @@ jobs:
           ref: main
           fetch-depth: 1
 
-      - name: Dispatch updated generated PRs within macOS capacity
+      - name: Dispatch updated generated PRs
         shell: bash
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -586,35 +586,8 @@ jobs:
             exit 0
           fi
 
-          branches=()
-          for entry in "${prs[@]}"; do
-            branches+=("$(jq -r '.headRefName' <<<"$entry")")
-          done
-          branches_json=$(printf '%s\n' "${branches[@]}" | jq -R . | jq -cs)
-
-          active_heavy_runs() {
-            local workflow count total
-            total=0
-            for workflow in pr-build-hash-validation.yml ci-dotnet-tests.yml; do
-              if gh api "repos/$GITHUB_REPOSITORY/actions/workflows/$workflow/runs?per_page=100" > "runs-$workflow.json"; then
-                count=$(jq --argjson branches "$branches_json" '
-                  [
-                    .workflow_runs[]
-                    | select(.status != "completed")
-                    | select(.head_branch as $branch | ($branches | index($branch)) != null)
-                  ]
-                  | length
-                ' "runs-$workflow.json")
-                total=$((total + count))
-              fi
-            done
-            echo "$total"
-          }
-
-          # Each branch admits two macOS-heavy validation workflows. Keep at
-          # most four such workflow runs active (normally two branches) so a
-          # full provider scan does not exceed hosted macOS runner capacity.
-          max_active_heavy_runs=4
+          # dispatch-required-pr-checks owns repository-wide admission control
+          # for the two macOS-heavy validation workflows.
           for index in "${!prs[@]}"; do
             entry="${prs[$index]}"
             pr_number=$(jq -r '.number' <<<"$entry")
@@ -622,18 +595,10 @@ jobs:
             base_ref=$(jq -r '.baseRefName' <<<"$entry")
             pr_title=$(jq -r '.title' <<<"$entry")
 
-            while (( $(active_heavy_runs) >= max_active_heavy_runs )); do
-              echo "Waiting for generated-PR validation capacity before dispatching $ref"
-              sleep 30
-            done
-
             echo "Dispatching required checks for generated PR #$pr_number ($ref)"
             REF="$ref" \
             PR_NUMBER="$pr_number" \
             BASE_REF="$base_ref" \
             PR_TITLE="$pr_title" \
               ./.github/actions/dispatch-required-pr-checks/dispatch.sh
-
-            # Workflow runs are not visible to the API immediately after dispatch.
-            sleep 20
           done
