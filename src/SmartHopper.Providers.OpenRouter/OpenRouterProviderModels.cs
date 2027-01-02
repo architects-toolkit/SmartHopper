@@ -1,6 +1,6 @@
 /*
  * SmartHopper - AI-powered Grasshopper Plugin
- * Copyright (C) 2024-2026 Marc Roca Musach
+ * Copyright (C) 2024-2027 Marc Roca Musach
  *
  * This library is free software; you can redistribute it and/or
  * modify it under the terms of the GNU Lesser General Public
@@ -51,7 +51,7 @@ namespace SmartHopper.Providers.OpenRouter
 
             var models = new List<AIModelCapabilities>
             {
-                // Released between September 2026 and December 2026
+                // Released between October 2026 and January 2027
 
                 new AIModelCapabilities
                 {
@@ -111,35 +111,11 @@ namespace SmartHopper.Providers.OpenRouter
                 new AIModelCapabilities
                 {
                     Provider = provider,
-                    Model = "typesafe/jev-router",
-                    Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.AudioInput | AICapability.VideoInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
-                    SupportsBatch = false,
-                    Verified = false,
-                    Rank = 9985,
-                    ContextLimit = 1000000,
-                    Created = new DateTime(2026, 9, 25),
-                },
-
-                new AIModelCapabilities
-                {
-                    Provider = provider,
-                    Model = "nvidia/switchyard",
-                    Capabilities = AICapability.TextInput | AICapability.TextOutput,
-                    SupportsBatch = false,
-                    Verified = false,
-                    Rank = 9980,
-                    ContextLimit = 1000000,
-                    Created = new DateTime(2026, 9, 21),
-                },
-
-                new AIModelCapabilities
-                {
-                    Provider = provider,
                     Model = "prime-intellect/intellect-4:free",
                     Capabilities = AICapability.TextInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 9975,
+                    Rank = 9985,
                     ContextLimit = 1048576,
                     Created = new DateTime(2026, 12, 19),
                     Pricing = new AIModelPricing
@@ -155,11 +131,31 @@ namespace SmartHopper.Providers.OpenRouter
                 new AIModelCapabilities
                 {
                     Provider = provider,
+                    Model = "scaledown/toolcall-fast",
+                    Capabilities = AICapability.TextInput | AICapability.TextOutput | AICapability.FunctionCalling,
+                    SupportsBatch = false,
+                    Verified = false,
+                    Rank = 9980,
+                    ContextLimit = 100000,
+                    Created = new DateTime(2026, 12, 15),
+                    Pricing = new AIModelPricing
+                    {
+                        Entries =
+                        {
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.00000004m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0m),
+                        },
+                    },
+                },
+
+                new AIModelCapabilities
+                {
+                    Provider = provider,
                     Model = "google/lyria-4",
                     Capabilities = AICapability.TextInput | AICapability.AudioInput | AICapability.TextOutput | AICapability.AudioOutput | AICapability.JsonOutput,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 9970,
+                    Rank = 9975,
                     ContextLimit = 1048576,
                     Created = new DateTime(2026, 12, 15),
                     Pricing = new AIModelPricing
@@ -176,32 +172,12 @@ namespace SmartHopper.Providers.OpenRouter
                 new AIModelCapabilities
                 {
                     Provider = provider,
-                    Model = "scaledown/toolcall-fast:free",
-                    Capabilities = AICapability.TextInput | AICapability.TextOutput | AICapability.FunctionCalling,
-                    SupportsBatch = false,
-                    Verified = false,
-                    Rank = 9965,
-                    ContextLimit = 100000,
-                    Created = new DateTime(2026, 12, 15),
-                    Pricing = new AIModelPricing
-                    {
-                        Entries =
-                        {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0m),
-                        },
-                    },
-                },
-
-                new AIModelCapabilities
-                {
-                    Provider = provider,
                     Model = "~recursive/flint-latest:free",
                     Capabilities = AICapability.TextInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
                     SupportsStreaming = true,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 9960,
+                    Rank = 9970,
                     ContextLimit = 262144,
                     Created = new DateTime(2026, 12, 2),
                     Pricing = new AIModelPricing
@@ -222,7 +198,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsStreaming = true,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 9955,
+                    Rank = 9965,
                     ContextLimit = 262144,
                     Created = new DateTime(2026, 12, 2),
                     Pricing = new AIModelPricing
@@ -243,7 +219,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsStreaming = true,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 9950,
+                    Rank = 9960,
                     ContextLimit = 1000000,
                     Created = new DateTime(2026, 12, 1),
                     Pricing = new AIModelPricing
@@ -263,7 +239,7 @@ namespace SmartHopper.Providers.OpenRouter
                     Capabilities = AICapability.TextInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 9945,
+                    Rank = 9955,
                     ContextLimit = 262144,
                     Created = new DateTime(2026, 11, 6),
                     Pricing = new AIModelPricing
@@ -283,7 +259,7 @@ namespace SmartHopper.Providers.OpenRouter
                     Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.VideoInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 9940,
+                    Rank = 9950,
                     ContextLimit = 1000000,
                     Created = new DateTime(2026, 10, 15),
                     Pricing = new AIModelPricing
@@ -303,7 +279,7 @@ namespace SmartHopper.Providers.OpenRouter
                     Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 9935,
+                    Rank = 9945,
                     ContextLimit = 1000000,
                     Created = new DateTime(2026, 10, 13),
                     Pricing = new AIModelPricing
@@ -323,7 +299,7 @@ namespace SmartHopper.Providers.OpenRouter
                     Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 9930,
+                    Rank = 9940,
                     ContextLimit = 1000000,
                     Created = new DateTime(2026, 10, 13),
                     Pricing = new AIModelPricing
@@ -343,7 +319,7 @@ namespace SmartHopper.Providers.OpenRouter
                     Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 9925,
+                    Rank = 9935,
                     ContextLimit = 1048576,
                     Created = new DateTime(2026, 11, 21),
                     Pricing = new AIModelPricing
@@ -360,22 +336,32 @@ namespace SmartHopper.Providers.OpenRouter
                 new AIModelCapabilities
                 {
                     Provider = provider,
-                    Model = "mistralai/mistral-5-nano",
+                    Model = "deepseek/deepseek-v4.1-flash-1214",
                     Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
-                    SupportsBatch = false,
+                    SupportsBatch = true,
                     Verified = false,
-                    Rank = 9920,
+                    Rank = 9930,
                     ContextLimit = 1048576,
-                    Created = new DateTime(2026, 12, 17),
+                    Created = new DateTime(2026, 12, 14),
                     Pricing = new AIModelPricing
                     {
                         Entries =
                         {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.000000042m),
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.00000003m),
                             new AIPriceEntry("text_output", AIPriceUnit.Token, 0.00000012m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.000000005m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.0000000006m),
                         },
                     },
+                    BatchPricing = new AIModelPricing
+                    {
+                        Entries =
+                        {
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.00000005m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.00000015m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0m),
+                        },
+                    },
+                    Aliases = new List<string> { "deepseek/deepseek-v4.1-flash-1214:batch" },
                 },
 
                 new AIModelCapabilities
@@ -385,7 +371,7 @@ namespace SmartHopper.Providers.OpenRouter
                     Capabilities = AICapability.TextInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 9915,
+                    Rank = 9925,
                     ContextLimit = 524288,
                     Created = new DateTime(2026, 11, 24),
                     Pricing = new AIModelPricing
@@ -406,7 +392,7 @@ namespace SmartHopper.Providers.OpenRouter
                     Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 9910,
+                    Rank = 9920,
                     ContextLimit = 262144,
                     Created = new DateTime(2026, 10, 16),
                     Pricing = new AIModelPricing
@@ -423,12 +409,33 @@ namespace SmartHopper.Providers.OpenRouter
                 new AIModelCapabilities
                 {
                     Provider = provider,
+                    Model = "tencent/hy4.1-flash",
+                    Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
+                    SupportsBatch = false,
+                    Verified = false,
+                    Rank = 9915,
+                    ContextLimit = 1048576,
+                    Created = new DateTime(2026, 12, 24),
+                    Pricing = new AIModelPricing
+                    {
+                        Entries =
+                        {
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.000000035m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.0000001405m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.0000000015m),
+                        },
+                    },
+                },
+
+                new AIModelCapabilities
+                {
+                    Provider = provider,
                     Model = "qwen/qwen4-35b-a3b",
                     Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.VideoInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
                     SupportsStreaming = true,
                     SupportsBatch = true,
                     Verified = false,
-                    Rank = 9905,
+                    Rank = 9910,
                     ContextLimit = 1048576,
                     Created = new DateTime(2026, 12, 4),
                     Pricing = new AIModelPricing
@@ -459,7 +466,7 @@ namespace SmartHopper.Providers.OpenRouter
                     Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.VideoInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 9900,
+                    Rank = 9905,
                     ContextLimit = 1048576,
                     Created = new DateTime(2026, 12, 4),
                     Pricing = new AIModelPricing
@@ -469,6 +476,27 @@ namespace SmartHopper.Providers.OpenRouter
                             new AIPriceEntry("text_input", AIPriceUnit.Token, 0.000000029m),
                             new AIPriceEntry("text_output", AIPriceUnit.Token, 0.000000175m),
                             new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.00000000145m),
+                        },
+                    },
+                },
+
+                new AIModelCapabilities
+                {
+                    Provider = provider,
+                    Model = "tencent/hy4-flash",
+                    Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
+                    SupportsBatch = false,
+                    Verified = false,
+                    Rank = 9900,
+                    ContextLimit = 1048576,
+                    Created = new DateTime(2026, 11, 16),
+                    Pricing = new AIModelPricing
+                    {
+                        Entries =
+                        {
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.00000005m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.0000002m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.000000003m),
                         },
                     },
                 },
@@ -497,53 +525,11 @@ namespace SmartHopper.Providers.OpenRouter
                 new AIModelCapabilities
                 {
                     Provider = provider,
-                    Model = "inclusionai/ling-3.1-flash",
-                    Capabilities = AICapability.TextInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
-                    SupportsBatch = false,
-                    Verified = false,
-                    Rank = 9890,
-                    ContextLimit = 1048576,
-                    Created = new DateTime(2026, 10, 2),
-                    Pricing = new AIModelPricing
-                    {
-                        Entries =
-                        {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.000000075m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.000000225m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.000000015m),
-                        },
-                    },
-                },
-
-                new AIModelCapabilities
-                {
-                    Provider = provider,
-                    Model = "mistralai/mistral-5-flash",
-                    Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
-                    SupportsBatch = false,
-                    Verified = false,
-                    Rank = 9885,
-                    ContextLimit = 1048576,
-                    Created = new DateTime(2026, 12, 17),
-                    Pricing = new AIModelPricing
-                    {
-                        Entries =
-                        {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.000000084m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.00000024m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.00000001m),
-                        },
-                    },
-                },
-
-                new AIModelCapabilities
-                {
-                    Provider = provider,
                     Model = "thinkingmachines/inkling-2-mini:tee",
                     Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 9880,
+                    Rank = 9890,
                     ContextLimit = 262144,
                     Created = new DateTime(2026, 11, 21),
                     Pricing = new AIModelPricing
@@ -560,41 +546,21 @@ namespace SmartHopper.Providers.OpenRouter
                 new AIModelCapabilities
                 {
                     Provider = provider,
-                    Model = "xiaomi/mimo-v2.6-flash",
-                    Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.AudioInput | AICapability.VideoInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
-                    SupportsBatch = false,
-                    Verified = false,
-                    Rank = 9875,
-                    ContextLimit = 1048576,
-                    Created = new DateTime(2026, 9, 21),
-                    Pricing = new AIModelPricing
-                    {
-                        Entries =
-                        {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.00000014m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.00000028m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.0000000028m),
-                        },
-                    },
-                },
-
-                new AIModelCapabilities
-                {
-                    Provider = provider,
-                    Model = "tencent/hy4-flash",
+                    Model = "subquadratic/subq-savant-1.5",
                     Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 9870,
-                    ContextLimit = 1048576,
-                    Created = new DateTime(2026, 11, 16),
+                    Rank = 9885,
+                    ContextLimit = 4194304,
+                    Created = new DateTime(2026, 12, 21),
                     Pricing = new AIModelPricing
                     {
                         Entries =
                         {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.00000007m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.000000281m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.000000003m),
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.00000005m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.00000025m),
+                            new AIPriceEntry("image_input", AIPriceUnit.Token, 0.0000001m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.000000005m),
                         },
                     },
                 },
@@ -602,83 +568,20 @@ namespace SmartHopper.Providers.OpenRouter
                 new AIModelCapabilities
                 {
                     Provider = provider,
-                    Model = "minimax/minimax-m3.1-flash",
-                    Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.VideoInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
+                    Model = "mistralai/mistral-5-nano",
+                    Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 9865,
+                    Rank = 9880,
                     ContextLimit = 1048576,
-                    Created = new DateTime(2026, 10, 19),
+                    Created = new DateTime(2026, 12, 17),
                     Pricing = new AIModelPricing
                     {
                         Entries =
                         {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.000000075m),
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.000000105m),
                             new AIPriceEntry("text_output", AIPriceUnit.Token, 0.0000003m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.0000000075m),
-                        },
-                    },
-                },
-
-                new AIModelCapabilities
-                {
-                    Provider = provider,
-                    Model = "meta/muse-ember-1.1",
-                    Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.AudioInput | AICapability.VideoInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
-                    SupportsBatch = false,
-                    Verified = false,
-                    Rank = 9860,
-                    ContextLimit = 1048576,
-                    Created = new DateTime(2026, 12, 8),
-                    Pricing = new AIModelPricing
-                    {
-                        Entries =
-                        {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.00000007m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.00000035m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.000000002m),
-                        },
-                    },
-                },
-
-                new AIModelCapabilities
-                {
-                    Provider = provider,
-                    Model = "upstage/solar-pro-4-contributor",
-                    Capabilities = AICapability.TextInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
-                    SupportsBatch = false,
-                    Verified = false,
-                    Rank = 9855,
-                    ContextLimit = 524288,
-                    Created = new DateTime(2026, 11, 24),
-                    Pricing = new AIModelPricing
-                    {
-                        Entries =
-                        {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.00000009m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.00000036m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.000000018m),
-                        },
-                    },
-                },
-
-                new AIModelCapabilities
-                {
-                    Provider = provider,
-                    Model = "prime-intellect/intellect-4",
-                    Capabilities = AICapability.TextInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
-                    SupportsBatch = false,
-                    Verified = false,
-                    Rank = 9850,
-                    ContextLimit = 1048576,
-                    Created = new DateTime(2026, 12, 19),
-                    Pricing = new AIModelPricing
-                    {
-                        Entries =
-                        {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.0000001m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.0000004m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.00000001m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.0000000125m),
                         },
                     },
                 },
@@ -690,16 +593,16 @@ namespace SmartHopper.Providers.OpenRouter
                     Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
                     SupportsBatch = true,
                     Verified = false,
-                    Rank = 9845,
+                    Rank = 9875,
                     ContextLimit = 1048576,
                     Created = new DateTime(2026, 10, 17),
                     Pricing = new AIModelPricing
                     {
                         Entries =
                         {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.0000001m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.0000004m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.000000002m),
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.00000004m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.0000003m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.0000000111m),
                         },
                     },
                     BatchPricing = new AIModelPricing
@@ -717,20 +620,41 @@ namespace SmartHopper.Providers.OpenRouter
                 new AIModelCapabilities
                 {
                     Provider = provider,
-                    Model = "reflection/beam-1.0-501b-a23b",
-                    Capabilities = AICapability.TextInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
+                    Model = "meta/muse-ember-1.1",
+                    Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.AudioInput | AICapability.VideoInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 9840,
+                    Rank = 9870,
                     ContextLimit = 1048576,
-                    Created = new DateTime(2026, 10, 16),
+                    Created = new DateTime(2026, 12, 8),
                     Pricing = new AIModelPricing
                     {
                         Entries =
                         {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.000000125m),
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.00000007m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.00000035m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.000000002m),
+                        },
+                    },
+                },
+
+                new AIModelCapabilities
+                {
+                    Provider = provider,
+                    Model = "prime-intellect/intellect-4",
+                    Capabilities = AICapability.TextInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
+                    SupportsBatch = false,
+                    Verified = false,
+                    Rank = 9865,
+                    ContextLimit = 1048576,
+                    Created = new DateTime(2026, 12, 19),
+                    Pricing = new AIModelPricing
+                    {
+                        Entries =
+                        {
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.0000001m),
                             new AIPriceEntry("text_output", AIPriceUnit.Token, 0.0000004m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.000000015m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.00000001m),
                         },
                     },
                 },
@@ -742,7 +666,7 @@ namespace SmartHopper.Providers.OpenRouter
                     Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.VideoInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 9835,
+                    Rank = 9860,
                     ContextLimit = 1048576,
                     Created = new DateTime(2026, 10, 15),
                     Pricing = new AIModelPricing
@@ -759,32 +683,11 @@ namespace SmartHopper.Providers.OpenRouter
                 new AIModelCapabilities
                 {
                     Provider = provider,
-                    Model = "qwen/qwen3.8-omni-flash",
-                    Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.AudioInput | AICapability.VideoInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
-                    SupportsBatch = false,
-                    Verified = false,
-                    Rank = 9830,
-                    ContextLimit = 1000000,
-                    Created = new DateTime(2026, 9, 21),
-                    Pricing = new AIModelPricing
-                    {
-                        Entries =
-                        {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.00000015m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.00000047m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.000000016m),
-                        },
-                    },
-                },
-
-                new AIModelCapabilities
-                {
-                    Provider = provider,
                     Model = "meta/muse-ember",
                     Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.AudioInput | AICapability.VideoInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 9825,
+                    Rank = 9855,
                     ContextLimit = 1048576,
                     Created = new DateTime(2026, 11, 9),
                     Pricing = new AIModelPricing
@@ -803,32 +706,11 @@ namespace SmartHopper.Providers.OpenRouter
                 new AIModelCapabilities
                 {
                     Provider = provider,
-                    Model = "thinkingmachines/inkling-2-small",
-                    Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
-                    SupportsBatch = false,
-                    Verified = false,
-                    Rank = 9820,
-                    ContextLimit = 1048576,
-                    Created = new DateTime(2026, 11, 9),
-                    Pricing = new AIModelPricing
-                    {
-                        Entries =
-                        {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.00000015m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.0000005m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.00000003m),
-                        },
-                    },
-                },
-
-                new AIModelCapabilities
-                {
-                    Provider = provider,
                     Model = "particle-ai/particle-1",
                     Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 9815,
+                    Rank = 9850,
                     ContextLimit = 1048576,
                     Created = new DateTime(2026, 10, 28),
                     Pricing = new AIModelPricing
@@ -849,7 +731,7 @@ namespace SmartHopper.Providers.OpenRouter
                     Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
                     SupportsBatch = true,
                     Verified = false,
-                    Rank = 9810,
+                    Rank = 9845,
                     ContextLimit = 1000000,
                     Created = new DateTime(2026, 10, 7),
                     Pricing = new AIModelPricing
@@ -880,102 +762,22 @@ namespace SmartHopper.Providers.OpenRouter
                 new AIModelCapabilities
                 {
                     Provider = provider,
-                    Model = "openai/gpt-6-luna",
+                    Model = "mistralai/mistral-5-flash",
                     Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
-                    SupportsBatch = true,
+                    SupportsBatch = false,
                     Verified = false,
-                    Rank = 9805,
-                    ContextLimit = 1050000,
-                    Created = new DateTime(2026, 9, 22),
-                    Pricing = new AIModelPricing
-                    {
-                        Entries =
-                        {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.0000001m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.0000005m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.00000001m),
-                            new AIPriceEntry("cache_write", AIPriceUnit.Token, 0.000000125m),
-                            new AIPriceEntry("tool:web_search", AIPriceUnit.Invocation, 0.01m),
-                        },
-                    },
-                    BatchPricing = new AIModelPricing
-                    {
-                        Entries =
-                        {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.00000005m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.00000025m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.000000005m),
-                            new AIPriceEntry("cache_write", AIPriceUnit.Token, 0.0000000625m),
-                            new AIPriceEntry("tool:web_search", AIPriceUnit.Invocation, 0.01m),
-                        },
-                    },
-                    Aliases = new List<string> { "openai/gpt-6-luna:batch" },
-                },
-
-                new AIModelCapabilities
-                {
-                    Provider = provider,
-                    Model = "openai/gpt-6-luna-pro",
-                    Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
-                    SupportsBatch = true,
-                    Verified = false,
-                    Rank = 9800,
-                    ContextLimit = 1050000,
-                    Created = new DateTime(2026, 9, 22),
-                    Pricing = new AIModelPricing
-                    {
-                        Entries =
-                        {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.0000001m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.0000005m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.00000001m),
-                            new AIPriceEntry("cache_write", AIPriceUnit.Token, 0.000000125m),
-                            new AIPriceEntry("tool:web_search", AIPriceUnit.Invocation, 0.01m),
-                        },
-                    },
-                    BatchPricing = new AIModelPricing
-                    {
-                        Entries =
-                        {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.00000005m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.00000025m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.000000005m),
-                            new AIPriceEntry("cache_write", AIPriceUnit.Token, 0.0000000625m),
-                            new AIPriceEntry("tool:web_search", AIPriceUnit.Invocation, 0.01m),
-                        },
-                    },
-                    Aliases = new List<string> { "openai/gpt-6-luna-pro:batch" },
-                },
-
-                new AIModelCapabilities
-                {
-                    Provider = provider,
-                    Model = "deepseek/deepseek-v4.1-flash-1214",
-                    Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
-                    SupportsBatch = true,
-                    Verified = false,
-                    Rank = 9795,
+                    Rank = 9840,
                     ContextLimit = 1048576,
-                    Created = new DateTime(2026, 12, 14),
+                    Created = new DateTime(2026, 12, 17),
                     Pricing = new AIModelPricing
                     {
                         Entries =
                         {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.000000034m),
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.00000021m),
                             new AIPriceEntry("text_output", AIPriceUnit.Token, 0.0000006m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.0000000165m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.000000025m),
                         },
                     },
-                    BatchPricing = new AIModelPricing
-                    {
-                        Entries =
-                        {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.00000005m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.00000015m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0m),
-                        },
-                    },
-                    Aliases = new List<string> { "deepseek/deepseek-v4.1-flash-1214:batch" },
                 },
 
                 new AIModelCapabilities
@@ -985,7 +787,7 @@ namespace SmartHopper.Providers.OpenRouter
                     Capabilities = AICapability.TextInput | AICapability.TextOutput | AICapability.JsonOutput | AICapability.Reasoning,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 9790,
+                    Rank = 9835,
                     ContextLimit = 131072,
                     Created = new DateTime(2026, 11, 4),
                     Pricing = new AIModelPricing
@@ -1002,11 +804,32 @@ namespace SmartHopper.Providers.OpenRouter
                 new AIModelCapabilities
                 {
                     Provider = provider,
+                    Model = "minimax/minimax-m3.1-flash",
+                    Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.VideoInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
+                    SupportsBatch = false,
+                    Verified = false,
+                    Rank = 9830,
+                    ContextLimit = 1048576,
+                    Created = new DateTime(2026, 10, 19),
+                    Pricing = new AIModelPricing
+                    {
+                        Entries =
+                        {
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.00000015m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.0000006m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.000000015m),
+                        },
+                    },
+                },
+
+                new AIModelCapabilities
+                {
+                    Provider = provider,
                     Model = "liquid/lfm-2.5-24b-a2b",
                     Capabilities = AICapability.TextInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 9785,
+                    Rank = 9825,
                     ContextLimit = 128000,
                     Created = new DateTime(2026, 10, 13),
                     Pricing = new AIModelPricing
@@ -1027,7 +850,7 @@ namespace SmartHopper.Providers.OpenRouter
                     Capabilities = AICapability.TextInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 9780,
+                    Rank = 9820,
                     ContextLimit = 261795,
                     Created = new DateTime(2026, 11, 5),
                     Pricing = new AIModelPricing
@@ -1044,33 +867,12 @@ namespace SmartHopper.Providers.OpenRouter
                 new AIModelCapabilities
                 {
                     Provider = provider,
-                    Model = "xiaomi/mimo-v2.6-pro",
-                    Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.AudioInput | AICapability.VideoInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
-                    SupportsBatch = false,
-                    Verified = false,
-                    Rank = 9775,
-                    ContextLimit = 1048576,
-                    Created = new DateTime(2026, 9, 21),
-                    Pricing = new AIModelPricing
-                    {
-                        Entries =
-                        {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.000000435m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.00000087m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.0000000036m),
-                        },
-                    },
-                },
-
-                new AIModelCapabilities
-                {
-                    Provider = provider,
                     Model = "inclusionai/ling-3.2-air",
                     Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.Reasoning,
                     SupportsStreaming = true,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 9770,
+                    Rank = 9815,
                     ContextLimit = 262144,
                     Created = new DateTime(2026, 11, 25),
                     Pricing = new AIModelPricing
@@ -1091,7 +893,7 @@ namespace SmartHopper.Providers.OpenRouter
                     Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.AudioInput | AICapability.VideoInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 9765,
+                    Rank = 9810,
                     ContextLimit = 1048576,
                     Created = new DateTime(2026, 11, 23),
                     Pricing = new AIModelPricing
@@ -1108,11 +910,95 @@ namespace SmartHopper.Providers.OpenRouter
                 new AIModelCapabilities
                 {
                     Provider = provider,
+                    Model = "thinkingmachines/inkling-2-small:tee",
+                    Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
+                    SupportsBatch = false,
+                    Verified = false,
+                    Rank = 9805,
+                    ContextLimit = 524288,
+                    Created = new DateTime(2026, 11, 9),
+                    Pricing = new AIModelPricing
+                    {
+                        Entries =
+                        {
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.0000003m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.000001m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.00000003m),
+                        },
+                    },
+                },
+
+                new AIModelCapabilities
+                {
+                    Provider = provider,
+                    Model = "thinkingmachines/inkling-2-small",
+                    Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
+                    SupportsBatch = false,
+                    Verified = false,
+                    Rank = 9800,
+                    ContextLimit = 1048576,
+                    Created = new DateTime(2026, 11, 9),
+                    Pricing = new AIModelPricing
+                    {
+                        Entries =
+                        {
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.0000003m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.000001m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.00000003m),
+                        },
+                    },
+                },
+
+                new AIModelCapabilities
+                {
+                    Provider = provider,
+                    Model = "reflection/beam-1.0-501b-a23b",
+                    Capabilities = AICapability.TextInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
+                    SupportsBatch = false,
+                    Verified = false,
+                    Rank = 9795,
+                    ContextLimit = 1048576,
+                    Created = new DateTime(2026, 10, 16),
+                    Pricing = new AIModelPricing
+                    {
+                        Entries =
+                        {
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.00000026m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.000001m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.00000004m),
+                        },
+                    },
+                },
+
+                new AIModelCapabilities
+                {
+                    Provider = provider,
+                    Model = "deepseek/deepseek-v4.1-flash-1214:tee",
+                    Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
+                    SupportsBatch = false,
+                    Verified = false,
+                    Rank = 9790,
+                    ContextLimit = 1048576,
+                    Created = new DateTime(2026, 12, 14),
+                    Pricing = new AIModelPricing
+                    {
+                        Entries =
+                        {
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.00000021m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.0000011m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.0000000021m),
+                        },
+                    },
+                },
+
+                new AIModelCapabilities
+                {
+                    Provider = provider,
                     Model = "baidu/ernie-5.5-flash-preview",
                     Capabilities = AICapability.TextInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 9760,
+                    Rank = 9785,
                     ContextLimit = 1024000,
                     Created = new DateTime(2026, 11, 10),
                     Pricing = new AIModelPricing
@@ -1129,11 +1015,53 @@ namespace SmartHopper.Providers.OpenRouter
                 new AIModelCapabilities
                 {
                     Provider = provider,
+                    Model = "moonshotai/kimi-k3.2-flash",
+                    Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.VideoInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
+                    SupportsBatch = false,
+                    Verified = false,
+                    Rank = 9780,
+                    ContextLimit = 1048576,
+                    Created = new DateTime(2026, 12, 25),
+                    Pricing = new AIModelPricing
+                    {
+                        Entries =
+                        {
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.0000003m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.0000012m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.000000006m),
+                        },
+                    },
+                },
+
+                new AIModelCapabilities
+                {
+                    Provider = provider,
+                    Model = "meta/muse-glimmer-1.5:tee",
+                    Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.VideoInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
+                    SupportsBatch = false,
+                    Verified = false,
+                    Rank = 9775,
+                    ContextLimit = 1048576,
+                    Created = new DateTime(2026, 12, 18),
+                    Pricing = new AIModelPricing
+                    {
+                        Entries =
+                        {
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.0000003m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.0000012m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.000000039m),
+                        },
+                    },
+                },
+
+                new AIModelCapabilities
+                {
+                    Provider = provider,
                     Model = "meta/muse-glimmer-1.5",
                     Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.VideoInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 9755,
+                    Rank = 9770,
                     ContextLimit = 1048576,
                     Created = new DateTime(2026, 12, 18),
                     Pricing = new AIModelPricing
@@ -1154,7 +1082,7 @@ namespace SmartHopper.Providers.OpenRouter
                     Capabilities = AICapability.TextInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 9750,
+                    Rank = 9765,
                     ContextLimit = 262144,
                     Created = new DateTime(2026, 11, 2),
                     Pricing = new AIModelPricing
@@ -1176,7 +1104,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsStreaming = true,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 9745,
+                    Rank = 9760,
                     ContextLimit = 1048576,
                     Created = new DateTime(2026, 10, 17),
                     Pricing = new AIModelPricing
@@ -1197,7 +1125,7 @@ namespace SmartHopper.Providers.OpenRouter
                     Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.VideoInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 9740,
+                    Rank = 9755,
                     ContextLimit = 1048576,
                     Created = new DateTime(2026, 11, 2),
                     Pricing = new AIModelPricing
@@ -1218,7 +1146,7 @@ namespace SmartHopper.Providers.OpenRouter
                     Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 9735,
+                    Rank = 9750,
                     ContextLimit = 1048576,
                     Created = new DateTime(2026, 11, 4),
                     Pricing = new AIModelPricing
@@ -1235,117 +1163,22 @@ namespace SmartHopper.Providers.OpenRouter
                 new AIModelCapabilities
                 {
                     Provider = provider,
-                    Model = "deepseek/deepseek-v4.1-flash-1214:tee",
+                    Model = "tencent/hy4.1-flash:tee",
                     Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 9730,
+                    Rank = 9745,
                     ContextLimit = 1048576,
-                    Created = new DateTime(2026, 12, 14),
+                    Created = new DateTime(2026, 12, 24),
                     Pricing = new AIModelPricing
                     {
                         Entries =
                         {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.00000055m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.0000014m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.000000077m),
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.0000006m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.0000024m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.00000006m),
                         },
                     },
-                },
-
-                new AIModelCapabilities
-                {
-                    Provider = provider,
-                    Model = "aion-labs/aion-3.5-mini",
-                    Capabilities = AICapability.TextInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
-                    SupportsBatch = false,
-                    Verified = false,
-                    Rank = 9725,
-                    ContextLimit = 262144,
-                    Created = new DateTime(2026, 9, 23),
-                    Pricing = new AIModelPricing
-                    {
-                        Entries =
-                        {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.0000007m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.0000014m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.00000018m),
-                        },
-                    },
-                },
-
-                new AIModelCapabilities
-                {
-                    Provider = provider,
-                    Model = "perceptron/perceptron-mk1.5",
-                    Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.AudioInput | AICapability.VideoInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
-                    SupportsBatch = false,
-                    Verified = false,
-                    Rank = 9720,
-                    ContextLimit = 36864,
-                    Created = new DateTime(2026, 9, 25),
-                    Pricing = new AIModelPricing
-                    {
-                        Entries =
-                        {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.00000015m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.0000015m),
-                        },
-                    },
-                },
-
-                new AIModelCapabilities
-                {
-                    Provider = provider,
-                    Model = "cohere/command-a-plus",
-                    Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
-                    SupportsBatch = false,
-                    Verified = false,
-                    Rank = 9715,
-                    ContextLimit = 192000,
-                    Created = new DateTime(2026, 9, 22),
-                    Pricing = new AIModelPricing
-                    {
-                        Entries =
-                        {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.0000003m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.0000015m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.00000015m),
-                        },
-                    },
-                },
-
-                new AIModelCapabilities
-                {
-                    Provider = provider,
-                    Model = "amazon/ergo-1.0",
-                    Capabilities = AICapability.TextInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
-                    SupportsStreaming = true,
-                    SupportsBatch = true,
-                    Verified = false,
-                    Rank = 9710,
-                    ContextLimit = 1048576,
-                    Created = new DateTime(2026, 12, 1),
-                    Pricing = new AIModelPricing
-                    {
-                        Entries =
-                        {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.00000078m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.00000234m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.00000002574m),
-                            new AIPriceEntry("tool:web_search", AIPriceUnit.Invocation, 0.012m),
-                        },
-                    },
-                    BatchPricing = new AIModelPricing
-                    {
-                        Entries =
-                        {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.0000005m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.0000015m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.000000015m),
-                        },
-                    },
-                    Aliases = new List<string> { "amazon/ergo-1.0:batch" },
                 },
 
                 new AIModelCapabilities
@@ -1355,7 +1188,7 @@ namespace SmartHopper.Providers.OpenRouter
                     Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 9705,
+                    Rank = 9740,
                     ContextLimit = 262144,
                     Created = new DateTime(2026, 12, 17),
                     Pricing = new AIModelPricing
@@ -1372,11 +1205,32 @@ namespace SmartHopper.Providers.OpenRouter
                 new AIModelCapabilities
                 {
                     Provider = provider,
+                    Model = "river/river-1-base",
+                    Capabilities = AICapability.TextInput | AICapability.TextOutput,
+                    SupportsBatch = false,
+                    Verified = false,
+                    Rank = 9735,
+                    ContextLimit = 1048576,
+                    Created = new DateTime(2027, 1, 1),
+                    Pricing = new AIModelPricing
+                    {
+                        Entries =
+                        {
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.0000005m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.0000025m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.00000005m),
+                        },
+                    },
+                },
+
+                new AIModelCapabilities
+                {
+                    Provider = provider,
                     Model = "radixark/daisyrose-27b",
                     Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 9700,
+                    Rank = 9730,
                     ContextLimit = 262144,
                     Created = new DateTime(2026, 11, 21),
                     Pricing = new AIModelPricing
@@ -1393,33 +1247,12 @@ namespace SmartHopper.Providers.OpenRouter
                 new AIModelCapabilities
                 {
                     Provider = provider,
-                    Model = "amazon/ergo-1.0:tee",
-                    Capabilities = AICapability.TextInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
-                    SupportsBatch = false,
-                    Verified = false,
-                    Rank = 9695,
-                    ContextLimit = 1048576,
-                    Created = new DateTime(2026, 12, 1),
-                    Pricing = new AIModelPricing
-                    {
-                        Entries =
-                        {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.00000085m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.00000265m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.000000028475m),
-                        },
-                    },
-                },
-
-                new AIModelCapabilities
-                {
-                    Provider = provider,
                     Model = "stepfun/step-5",
                     Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.VideoInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
                     SupportsStreaming = true,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 9690,
+                    Rank = 9725,
                     ContextLimit = 1048576,
                     Created = new DateTime(2026, 11, 30),
                     Pricing = new AIModelPricing
@@ -1436,11 +1269,44 @@ namespace SmartHopper.Providers.OpenRouter
                 new AIModelCapabilities
                 {
                     Provider = provider,
+                    Model = "amazon/ergo-1.0",
+                    Capabilities = AICapability.TextInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
+                    SupportsStreaming = true,
+                    SupportsBatch = true,
+                    Verified = false,
+                    Rank = 9720,
+                    ContextLimit = 1048576,
+                    Created = new DateTime(2026, 12, 1),
+                    Pricing = new AIModelPricing
+                    {
+                        Entries =
+                        {
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.000001m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.000003m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.00000003m),
+                            new AIPriceEntry("tool:web_search", AIPriceUnit.Invocation, 0.012m),
+                        },
+                    },
+                    BatchPricing = new AIModelPricing
+                    {
+                        Entries =
+                        {
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.000000409m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.000001226m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.000000015m),
+                        },
+                    },
+                    Aliases = new List<string> { "amazon/ergo-1.0:batch" },
+                },
+
+                new AIModelCapabilities
+                {
+                    Provider = provider,
                     Model = "elorian/glimpse",
                     Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.VideoInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 9685,
+                    Rank = 9715,
                     ContextLimit = 262144,
                     Created = new DateTime(2026, 10, 17),
                     Pricing = new AIModelPricing
@@ -1462,7 +1328,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsStreaming = true,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 9680,
+                    Rank = 9710,
                     ContextLimit = 1048576,
                     Created = new DateTime(2026, 12, 3),
                     Pricing = new AIModelPricing
@@ -1483,7 +1349,7 @@ namespace SmartHopper.Providers.OpenRouter
                     Capabilities = AICapability.TextInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 9675,
+                    Rank = 9705,
                     ContextLimit = 1024000,
                     Created = new DateTime(2026, 11, 10),
                     Pricing = new AIModelPricing
@@ -1504,7 +1370,7 @@ namespace SmartHopper.Providers.OpenRouter
                     Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.AudioInput | AICapability.VideoInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 9670,
+                    Rank = 9700,
                     ContextLimit = 1048576,
                     Created = new DateTime(2026, 10, 15),
                     Pricing = new AIModelPricing
@@ -1525,7 +1391,7 @@ namespace SmartHopper.Providers.OpenRouter
                     Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.VideoInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 9665,
+                    Rank = 9695,
                     ContextLimit = 1000000,
                     Created = new DateTime(2026, 11, 16),
                     Pricing = new AIModelPricing
@@ -1543,12 +1409,33 @@ namespace SmartHopper.Providers.OpenRouter
                 new AIModelCapabilities
                 {
                     Provider = provider,
+                    Model = "z-ai/glm-5.4:tee",
+                    Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.VideoInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
+                    SupportsBatch = false,
+                    Verified = false,
+                    Rank = 9690,
+                    ContextLimit = 262144,
+                    Created = new DateTime(2026, 12, 2),
+                    Pricing = new AIModelPricing
+                    {
+                        Entries =
+                        {
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.0000014m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.0000044m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.00000025998m),
+                        },
+                    },
+                },
+
+                new AIModelCapabilities
+                {
+                    Provider = provider,
                     Model = "z-ai/glm-5.4",
                     Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.VideoInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
                     SupportsStreaming = true,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 9660,
+                    Rank = 9685,
                     ContextLimit = 1048576,
                     Created = new DateTime(2026, 12, 2),
                     Pricing = new AIModelPricing
@@ -1569,7 +1456,7 @@ namespace SmartHopper.Providers.OpenRouter
                     Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
                     SupportsBatch = true,
                     Verified = false,
-                    Rank = 9655,
+                    Rank = 9680,
                     ContextLimit = 1050000,
                     Created = new DateTime(2026, 10, 26),
                     Pricing = new AIModelPricing
@@ -1604,7 +1491,7 @@ namespace SmartHopper.Providers.OpenRouter
                     Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
                     SupportsBatch = true,
                     Verified = false,
-                    Rank = 9650,
+                    Rank = 9675,
                     ContextLimit = 1050000,
                     Created = new DateTime(2026, 10, 26),
                     Pricing = new AIModelPricing
@@ -1635,20 +1522,20 @@ namespace SmartHopper.Providers.OpenRouter
                 new AIModelCapabilities
                 {
                     Provider = provider,
-                    Model = "z-ai/glm-5.3-prime",
+                    Model = "amazon/ergo-1.0:tee",
                     Capabilities = AICapability.TextInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 9645,
-                    ContextLimit = 1000000,
-                    Created = new DateTime(2026, 9, 23),
+                    Rank = 9670,
+                    ContextLimit = 1048576,
+                    Created = new DateTime(2026, 12, 1),
                     Pricing = new AIModelPricing
                     {
                         Entries =
                         {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.00000168m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.00000528m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.000000336m),
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.0000016m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.00000505m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.0000000544m),
                         },
                     },
                 },
@@ -1660,7 +1547,7 @@ namespace SmartHopper.Providers.OpenRouter
                     Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 9640,
+                    Rank = 9665,
                     ContextLimit = 128000,
                     Created = new DateTime(2026, 11, 20),
                     Pricing = new AIModelPricing
@@ -1676,75 +1563,21 @@ namespace SmartHopper.Providers.OpenRouter
                 new AIModelCapabilities
                 {
                     Provider = provider,
-                    Model = "aion-labs/aion-3.5",
-                    Capabilities = AICapability.TextInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
-                    SupportsBatch = false,
-                    Verified = false,
-                    Rank = 9635,
-                    ContextLimit = 262144,
-                    Created = new DateTime(2026, 9, 23),
-                    Pricing = new AIModelPricing
-                    {
-                        Entries =
-                        {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.000003m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.000006m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.00000075m),
-                        },
-                    },
-                },
-
-                new AIModelCapabilities
-                {
-                    Provider = provider,
-                    Model = "x-ai/grok-4.7",
-                    Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
-                    SupportsBatch = true,
-                    Verified = false,
-                    Rank = 9630,
-                    ContextLimit = 500000,
-                    Created = new DateTime(2026, 9, 21),
-                    Pricing = new AIModelPricing
-                    {
-                        Entries =
-                        {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.000002m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.000006m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.0000005m),
-                            new AIPriceEntry("tool:web_search", AIPriceUnit.Invocation, 0.005m),
-                        },
-                    },
-                    BatchPricing = new AIModelPricing
-                    {
-                        Entries =
-                        {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.0000016m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.0000048m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.0000004m),
-                            new AIPriceEntry("tool:web_search", AIPriceUnit.Invocation, 0.005m),
-                        },
-                    },
-                    Aliases = new List<string> { "x-ai/grok-4.7:batch" },
-                },
-
-                new AIModelCapabilities
-                {
-                    Provider = provider,
                     Model = "~moonshotai/kimi-pro-latest",
                     Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.VideoInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
                     SupportsStreaming = true,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 9625,
+                    Rank = 9660,
                     ContextLimit = 1048576,
                     Created = new DateTime(2026, 11, 30),
                     Pricing = new AIModelPricing
                     {
                         Entries =
                         {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.000000207m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.0000081m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.000000155m),
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.0000003m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.000008m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.00000015m),
                         },
                     },
                 },
@@ -1756,16 +1589,16 @@ namespace SmartHopper.Providers.OpenRouter
                     Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.VideoInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
                     SupportsBatch = true,
                     Verified = false,
-                    Rank = 9620,
+                    Rank = 9655,
                     ContextLimit = 1048576,
                     Created = new DateTime(2026, 10, 23),
                     Pricing = new AIModelPricing
                     {
                         Entries =
                         {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.000000207m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.0000081m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.000000155m),
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.0000003m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.000008m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.00000015m),
                         },
                     },
                     BatchPricing = new AIModelPricing
@@ -1783,32 +1616,11 @@ namespace SmartHopper.Providers.OpenRouter
                 new AIModelCapabilities
                 {
                     Provider = provider,
-                    Model = "xiaomi/mimo-v2.6-pro-ultraspeed",
-                    Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.AudioInput | AICapability.VideoInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
-                    SupportsBatch = false,
-                    Verified = false,
-                    Rank = 9615,
-                    ContextLimit = 1048576,
-                    Created = new DateTime(2026, 9, 21),
-                    Pricing = new AIModelPricing
-                    {
-                        Entries =
-                        {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.00000435m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.0000087m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.000000036m),
-                        },
-                    },
-                },
-
-                new AIModelCapabilities
-                {
-                    Provider = provider,
                     Model = "google/gemini-omni-1.2-flash",
                     Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.VideoInput | AICapability.TextOutput | AICapability.VideoOutput | AICapability.Reasoning,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 9610,
+                    Rank = 9650,
                     ContextLimit = 131072,
                     Created = new DateTime(2026, 11, 5),
                     Pricing = new AIModelPricing
@@ -1829,7 +1641,7 @@ namespace SmartHopper.Providers.OpenRouter
                     Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.VideoInput | AICapability.TextOutput | AICapability.VideoOutput | AICapability.Reasoning,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 9605,
+                    Rank = 9645,
                     ContextLimit = 131072,
                     Created = new DateTime(2026, 11, 4),
                     Pricing = new AIModelPricing
@@ -1846,11 +1658,46 @@ namespace SmartHopper.Providers.OpenRouter
                 new AIModelCapabilities
                 {
                     Provider = provider,
+                    Model = "anthropic/claude-sonnet-5.6",
+                    Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
+                    SupportsBatch = true,
+                    Verified = false,
+                    Rank = 9640,
+                    ContextLimit = 1000000,
+                    Created = new DateTime(2026, 12, 21),
+                    Pricing = new AIModelPricing
+                    {
+                        Entries =
+                        {
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.000002m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.00001m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.0000001m),
+                            new AIPriceEntry("cache_write", AIPriceUnit.Token, 0.0000025m),
+                            new AIPriceEntry("tool:web_search", AIPriceUnit.Invocation, 0.01m),
+                        },
+                    },
+                    BatchPricing = new AIModelPricing
+                    {
+                        Entries =
+                        {
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.000001m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.000005m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.00000005m),
+                            new AIPriceEntry("cache_write", AIPriceUnit.Token, 0.00000125m),
+                            new AIPriceEntry("tool:web_search", AIPriceUnit.Invocation, 0.01m),
+                        },
+                    },
+                    Aliases = new List<string> { "anthropic/claude-sonnet-5.6:batch" },
+                },
+
+                new AIModelCapabilities
+                {
+                    Provider = provider,
                     Model = "openai/gpt-6.2-sol",
                     Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
                     SupportsBatch = true,
                     Verified = false,
-                    Rank = 9600,
+                    Rank = 9635,
                     ContextLimit = 1050000,
                     Created = new DateTime(2026, 11, 17),
                     Pricing = new AIModelPricing
@@ -1885,7 +1732,7 @@ namespace SmartHopper.Providers.OpenRouter
                     Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
                     SupportsBatch = true,
                     Verified = false,
-                    Rank = 9595,
+                    Rank = 9630,
                     ContextLimit = 1050000,
                     Created = new DateTime(2026, 11, 17),
                     Pricing = new AIModelPricing
@@ -1916,186 +1763,11 @@ namespace SmartHopper.Providers.OpenRouter
                 new AIModelCapabilities
                 {
                     Provider = provider,
-                    Model = "openai/gpt-6.1-sol",
-                    Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
-                    SupportsBatch = true,
-                    Verified = false,
-                    Rank = 9590,
-                    ContextLimit = 1050000,
-                    Created = new DateTime(2026, 9, 29),
-                    Pricing = new AIModelPricing
-                    {
-                        Entries =
-                        {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.000002m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.00001m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.0000001m),
-                            new AIPriceEntry("cache_write", AIPriceUnit.Token, 0.0000025m),
-                            new AIPriceEntry("tool:web_search", AIPriceUnit.Invocation, 0.01m),
-                        },
-                    },
-                    BatchPricing = new AIModelPricing
-                    {
-                        Entries =
-                        {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.000001m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.000005m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.00000005m),
-                            new AIPriceEntry("cache_write", AIPriceUnit.Token, 0.00000125m),
-                            new AIPriceEntry("tool:web_search", AIPriceUnit.Invocation, 0.01m),
-                        },
-                    },
-                    Aliases = new List<string> { "openai/gpt-6.1-sol:batch", "openai/gpt-6-1-sol" },
-                },
-
-                new AIModelCapabilities
-                {
-                    Provider = provider,
-                    Model = "openai/gpt-6.1-sol-pro",
-                    Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
-                    SupportsBatch = true,
-                    Verified = false,
-                    Rank = 9585,
-                    ContextLimit = 1050000,
-                    Created = new DateTime(2026, 9, 29),
-                    Pricing = new AIModelPricing
-                    {
-                        Entries =
-                        {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.000002m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.00001m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.0000001m),
-                            new AIPriceEntry("cache_write", AIPriceUnit.Token, 0.0000025m),
-                            new AIPriceEntry("tool:web_search", AIPriceUnit.Invocation, 0.01m),
-                        },
-                    },
-                    BatchPricing = new AIModelPricing
-                    {
-                        Entries =
-                        {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.000001m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.000005m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.00000005m),
-                            new AIPriceEntry("cache_write", AIPriceUnit.Token, 0.00000125m),
-                            new AIPriceEntry("tool:web_search", AIPriceUnit.Invocation, 0.01m),
-                        },
-                    },
-                    Aliases = new List<string> { "openai/gpt-6.1-sol-pro:batch", "openai/gpt-6-1-sol-pro" },
-                },
-
-                new AIModelCapabilities
-                {
-                    Provider = provider,
-                    Model = "anthropic/claude-sonnet-5.5",
-                    Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
-                    SupportsBatch = true,
-                    Verified = false,
-                    Rank = 9580,
-                    ContextLimit = 1000000,
-                    Created = new DateTime(2026, 9, 28),
-                    Pricing = new AIModelPricing
-                    {
-                        Entries =
-                        {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.000002m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.00001m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.0000001m),
-                            new AIPriceEntry("cache_write", AIPriceUnit.Token, 0.0000025m),
-                            new AIPriceEntry("tool:web_search", AIPriceUnit.Invocation, 0.01m),
-                        },
-                    },
-                    BatchPricing = new AIModelPricing
-                    {
-                        Entries =
-                        {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.000001m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.000005m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.00000005m),
-                            new AIPriceEntry("cache_write", AIPriceUnit.Token, 0.00000125m),
-                            new AIPriceEntry("tool:web_search", AIPriceUnit.Invocation, 0.01m),
-                        },
-                    },
-                    Aliases = new List<string> { "anthropic/claude-sonnet-5.5:batch" },
-                },
-
-                new AIModelCapabilities
-                {
-                    Provider = provider,
-                    Model = "openai/gpt-6-sol",
-                    Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
-                    SupportsBatch = true,
-                    Verified = false,
-                    Rank = 9575,
-                    ContextLimit = 1050000,
-                    Created = new DateTime(2026, 9, 22),
-                    Pricing = new AIModelPricing
-                    {
-                        Entries =
-                        {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.000002m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.00001m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.0000002m),
-                            new AIPriceEntry("cache_write", AIPriceUnit.Token, 0.0000025m),
-                            new AIPriceEntry("tool:web_search", AIPriceUnit.Invocation, 0.01m),
-                        },
-                    },
-                    BatchPricing = new AIModelPricing
-                    {
-                        Entries =
-                        {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.000001m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.000005m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.0000001m),
-                            new AIPriceEntry("cache_write", AIPriceUnit.Token, 0.00000125m),
-                            new AIPriceEntry("tool:web_search", AIPriceUnit.Invocation, 0.01m),
-                        },
-                    },
-                    Aliases = new List<string> { "openai/gpt-6-sol:batch" },
-                },
-
-                new AIModelCapabilities
-                {
-                    Provider = provider,
-                    Model = "openai/gpt-6-sol-pro",
-                    Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
-                    SupportsBatch = true,
-                    Verified = false,
-                    Rank = 9570,
-                    ContextLimit = 1050000,
-                    Created = new DateTime(2026, 9, 22),
-                    Pricing = new AIModelPricing
-                    {
-                        Entries =
-                        {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.000002m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.00001m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.0000002m),
-                            new AIPriceEntry("cache_write", AIPriceUnit.Token, 0.0000025m),
-                            new AIPriceEntry("tool:web_search", AIPriceUnit.Invocation, 0.01m),
-                        },
-                    },
-                    BatchPricing = new AIModelPricing
-                    {
-                        Entries =
-                        {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.000001m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.000005m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.0000001m),
-                            new AIPriceEntry("cache_write", AIPriceUnit.Token, 0.00000125m),
-                            new AIPriceEntry("tool:web_search", AIPriceUnit.Invocation, 0.01m),
-                        },
-                    },
-                    Aliases = new List<string> { "openai/gpt-6-sol-pro:batch" },
-                },
-
-                new AIModelCapabilities
-                {
-                    Provider = provider,
                     Model = "~google/gemini-helium-latest",
                     Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.AudioInput | AICapability.VideoInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 9565,
+                    Rank = 9625,
                     ContextLimit = 1048576,
                     Created = new DateTime(2026, 12, 18),
                     Pricing = new AIModelPricing
@@ -2121,7 +1793,7 @@ namespace SmartHopper.Providers.OpenRouter
                     Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.AudioInput | AICapability.VideoInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
                     SupportsBatch = true,
                     Verified = false,
-                    Rank = 9560,
+                    Rank = 9620,
                     ContextLimit = 1048576,
                     Created = new DateTime(2026, 12, 18),
                     Pricing = new AIModelPricing
@@ -2162,7 +1834,7 @@ namespace SmartHopper.Providers.OpenRouter
                     Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.AudioInput | AICapability.VideoInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
                     SupportsBatch = true,
                     Verified = false,
-                    Rank = 9555,
+                    Rank = 9615,
                     ContextLimit = 1048576,
                     Created = new DateTime(2026, 11, 12),
                     Pricing = new AIModelPricing
@@ -2200,41 +1872,20 @@ namespace SmartHopper.Providers.OpenRouter
                 new AIModelCapabilities
                 {
                     Provider = provider,
-                    Model = "qwen/qwen3.8-max-prime",
+                    Model = "~moonshotai/kimi-pro-latest:tee",
                     Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.VideoInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 9550,
-                    ContextLimit = 1000000,
-                    Created = new DateTime(2026, 9, 23),
-                    Pricing = new AIModelPricing
-                    {
-                        Entries =
-                        {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.000004m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.000012m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.0000005m),
-                        },
-                    },
-                },
-
-                new AIModelCapabilities
-                {
-                    Provider = provider,
-                    Model = "fireworks/ember-1",
-                    Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
-                    SupportsBatch = false,
-                    Verified = false,
-                    Rank = 9545,
+                    Rank = 9610,
                     ContextLimit = 1048576,
-                    Created = new DateTime(2026, 9, 24),
+                    Created = new DateTime(2026, 11, 30),
                     Pricing = new AIModelPricing
                     {
                         Entries =
                         {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.000003m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.000015m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.0000003m),
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.0000027m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.0000135m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.00000027m),
                         },
                     },
                 },
@@ -2242,41 +1893,20 @@ namespace SmartHopper.Providers.OpenRouter
                 new AIModelCapabilities
                 {
                     Provider = provider,
-                    Model = "juice/juice-1",
-                    Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput,
+                    Model = "moonshotai/kimi-k3.1-pro:tee",
+                    Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.VideoInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 9540,
-                    ContextLimit = 32000,
-                    Created = new DateTime(2026, 12, 15),
-                    Pricing = new AIModelPricing
-                    {
-                        Entries =
-                        {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.0000032m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.0000176m),
-                        },
-                    },
-                },
-
-                new AIModelCapabilities
-                {
-                    Provider = provider,
-                    Model = "meta/muse-wonder",
-                    Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.AudioInput | AICapability.VideoInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
-                    SupportsBatch = false,
-                    Verified = false,
-                    Rank = 9535,
+                    Rank = 9605,
                     ContextLimit = 1048576,
-                    Created = new DateTime(2026, 10, 12),
+                    Created = new DateTime(2026, 10, 23),
                     Pricing = new AIModelPricing
                     {
                         Entries =
                         {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.000004m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.00002m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.0000002m),
-                            new AIPriceEntry("tool:web_search", AIPriceUnit.Invocation, 0.0025m),
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.0000027m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.0000135m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.00000027m),
                         },
                     },
                 },
@@ -2284,13 +1914,13 @@ namespace SmartHopper.Providers.OpenRouter
                 new AIModelCapabilities
                 {
                     Provider = provider,
-                    Model = "anthropic/claude-opus-5.5",
+                    Model = "anthropic/claude-opus-5.6",
                     Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
                     SupportsBatch = true,
                     Verified = false,
-                    Rank = 9530,
+                    Rank = 9600,
                     ContextLimit = 1000000,
-                    Created = new DateTime(2026, 9, 22),
+                    Created = new DateTime(2026, 12, 21),
                     Pricing = new AIModelPricing
                     {
                         Entries =
@@ -2313,7 +1943,29 @@ namespace SmartHopper.Providers.OpenRouter
                             new AIPriceEntry("tool:web_search", AIPriceUnit.Invocation, 0.01m),
                         },
                     },
-                    Aliases = new List<string> { "anthropic/claude-opus-5.5:batch" },
+                    Aliases = new List<string> { "anthropic/claude-opus-5.6:batch" },
+                },
+
+                new AIModelCapabilities
+                {
+                    Provider = provider,
+                    Model = "meta/muse-wonder",
+                    Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.AudioInput | AICapability.VideoInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
+                    SupportsBatch = false,
+                    Verified = false,
+                    Rank = 9595,
+                    ContextLimit = 1048576,
+                    Created = new DateTime(2026, 10, 12),
+                    Pricing = new AIModelPricing
+                    {
+                        Entries =
+                        {
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.000004m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.00002m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.0000002m),
+                            new AIPriceEntry("tool:web_search", AIPriceUnit.Invocation, 0.0025m),
+                        },
+                    },
                 },
 
                 new AIModelCapabilities
@@ -2324,7 +1976,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsStreaming = true,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 9525,
+                    Rank = 9590,
                     ContextLimit = 1048576,
                     Created = new DateTime(2026, 11, 30),
                     Pricing = new AIModelPricing
@@ -2351,7 +2003,7 @@ namespace SmartHopper.Providers.OpenRouter
                     Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.AudioInput | AICapability.VideoInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
                     SupportsBatch = true,
                     Verified = false,
-                    Rank = 9520,
+                    Rank = 9585,
                     ContextLimit = 1048576,
                     Created = new DateTime(2026, 11, 18),
                     Pricing = new AIModelPricing
@@ -2389,12 +2041,32 @@ namespace SmartHopper.Providers.OpenRouter
                 new AIModelCapabilities
                 {
                     Provider = provider,
+                    Model = "juice/juice-1",
+                    Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput,
+                    SupportsBatch = false,
+                    Verified = false,
+                    Rank = 9580,
+                    ContextLimit = 32000,
+                    Created = new DateTime(2026, 12, 15),
+                    Pricing = new AIModelPricing
+                    {
+                        Entries =
+                        {
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.000004m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.000022m),
+                        },
+                    },
+                },
+
+                new AIModelCapabilities
+                {
+                    Provider = provider,
                     Model = "~google/gemini-carbon-latest",
                     Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.AudioInput | AICapability.VideoInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
                     SupportsStreaming = true,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 9515,
+                    Rank = 9575,
                     ContextLimit = 1048576,
                     Created = new DateTime(2026, 11, 30),
                     Pricing = new AIModelPricing
@@ -2421,7 +2093,7 @@ namespace SmartHopper.Providers.OpenRouter
                     Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.AudioInput | AICapability.VideoInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
                     SupportsBatch = true,
                     Verified = false,
-                    Rank = 9510,
+                    Rank = 9570,
                     ContextLimit = 1048576,
                     Created = new DateTime(2026, 11, 10),
                     Pricing = new AIModelPricing
@@ -2463,7 +2135,7 @@ namespace SmartHopper.Providers.OpenRouter
                     Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.AudioInput | AICapability.VideoInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
                     SupportsBatch = true,
                     Verified = false,
-                    Rank = 9505,
+                    Rank = 9565,
                     ContextLimit = 1048576,
                     Created = new DateTime(2026, 10, 13),
                     Pricing = new AIModelPricing
@@ -2506,7 +2178,7 @@ namespace SmartHopper.Providers.OpenRouter
                     Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.ImageOutput | AICapability.FunctionCalling | AICapability.Reasoning,
                     SupportsBatch = true,
                     Verified = false,
-                    Rank = 9500,
+                    Rank = 9560,
                     ContextLimit = 131072,
                     Created = new DateTime(2026, 12, 8),
                     Pricing = new AIModelPricing
@@ -2526,8 +2198,10 @@ namespace SmartHopper.Providers.OpenRouter
                             new AIPriceEntry("text_input", AIPriceUnit.Token, 0.00000075m),
                             new AIPriceEntry("text_output", AIPriceUnit.Token, 0.00000375m),
                             new AIPriceEntry("image_output", AIPriceUnit.Token, 0.000015m),
+                            new AIPriceEntry("tool:web_search", AIPriceUnit.Invocation, 0.014m),
                         },
                     },
+                    Aliases = new List<string> { "google/gemini-nano-banana-3:batch" },
                 },
 
                 new AIModelCapabilities
@@ -2537,7 +2211,7 @@ namespace SmartHopper.Providers.OpenRouter
                     Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.ImageOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
                     SupportsBatch = true,
                     Verified = false,
-                    Rank = 9495,
+                    Rank = 9555,
                     ContextLimit = 65536,
                     Created = new DateTime(2026, 10, 6),
                     Pricing = new AIModelPricing
@@ -2570,7 +2244,7 @@ namespace SmartHopper.Providers.OpenRouter
                     Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.AudioInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
                     SupportsBatch = true,
                     Verified = false,
-                    Rank = 9490,
+                    Rank = 9550,
                     ContextLimit = 1050000,
                     Created = new DateTime(2026, 12, 11),
                     Pricing = new AIModelPricing
@@ -2605,7 +2279,7 @@ namespace SmartHopper.Providers.OpenRouter
                     Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
                     SupportsBatch = true,
                     Verified = false,
-                    Rank = 9485,
+                    Rank = 9545,
                     ContextLimit = 1050000,
                     Created = new DateTime(2026, 11, 17),
                     Pricing = new AIModelPricing
@@ -2640,7 +2314,7 @@ namespace SmartHopper.Providers.OpenRouter
                     Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
                     SupportsBatch = true,
                     Verified = false,
-                    Rank = 9480,
+                    Rank = 9540,
                     ContextLimit = 1050000,
                     Created = new DateTime(2026, 11, 17),
                     Pricing = new AIModelPricing
@@ -2675,7 +2349,7 @@ namespace SmartHopper.Providers.OpenRouter
                     Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
                     SupportsBatch = true,
                     Verified = false,
-                    Rank = 9475,
+                    Rank = 9535,
                     ContextLimit = 1000000,
                     Created = new DateTime(2026, 11, 9),
                     Pricing = new AIModelPricing
@@ -2703,131 +2377,33 @@ namespace SmartHopper.Providers.OpenRouter
                     Aliases = new List<string> { "anthropic/claude-fable-5.2:batch" },
                 },
 
-                new AIModelCapabilities
-                {
-                    Provider = provider,
-                    Model = "anthropic/claude-mythos-5.2",
-                    Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
-                    SupportsBatch = true,
-                    Verified = false,
-                    Rank = 9470,
-                    ContextLimit = 1000000,
-                    Created = new DateTime(2026, 11, 9),
-                    Pricing = new AIModelPricing
-                    {
-                        Entries =
-                        {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.000008m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.00004m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.0000002m),
-                            new AIPriceEntry("cache_write", AIPriceUnit.Token, 0.00001m),
-                            new AIPriceEntry("tool:web_search", AIPriceUnit.Invocation, 0.01m),
-                        },
-                    },
-                    BatchPricing = new AIModelPricing
-                    {
-                        Entries =
-                        {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.000004m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.00002m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.00000010m),
-                            new AIPriceEntry("cache_write", AIPriceUnit.Token, 0.000005m),
-                        },
-                    },
-                },
+
+
+                // Released between July 2026 and October 2026
 
                 new AIModelCapabilities
                 {
                     Provider = provider,
-                    Model = "anthropic/claude-mythos-5",
-                    Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
-                    SupportsBatch = true,
-                    Verified = false,
-                    Rank = 9465,
-                    ContextLimit = 1000000,
-                    Created = new DateTime(2026, 10, 29),
-                    Pricing = new AIModelPricing
-                    {
-                        Entries =
-                        {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.00001m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.00005m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.000001m),
-                            new AIPriceEntry("cache_write", AIPriceUnit.Token, 0.0000125m),
-                            new AIPriceEntry("tool:web_search", AIPriceUnit.Invocation, 0.01m),
-                        },
-                    },
-                    BatchPricing = new AIModelPricing
-                    {
-                        Entries =
-                        {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.000005m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.000025m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.0000005m),
-                            new AIPriceEntry("cache_write", AIPriceUnit.Token, 0.00000625m),
-                        },
-                    },
-                },
-
-                new AIModelCapabilities
-                {
-                    Provider = provider,
-                    Model = "anthropic/claude-mythos-5.1",
-                    Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
-                    SupportsBatch = true,
-                    Verified = false,
-                    Rank = 9460,
-                    ContextLimit = 1000000,
-                    Created = new DateTime(2026, 10, 29),
-                    Pricing = new AIModelPricing
-                    {
-                        Entries =
-                        {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.00001m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.00005m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.00000025m),
-                            new AIPriceEntry("cache_write", AIPriceUnit.Token, 0.0000125m),
-                            new AIPriceEntry("tool:web_search", AIPriceUnit.Invocation, 0.01m),
-                        },
-                    },
-                    BatchPricing = new AIModelPricing
-                    {
-                        Entries =
-                        {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.000005m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.000025m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.000000125m),
-                            new AIPriceEntry("cache_write", AIPriceUnit.Token, 0.00000625m),
-                        },
-                    },
-                },
-
-                new AIModelCapabilities
-                {
-                    Provider = provider,
-                    Model = "openai/gpt-5.6-cyber",
-                    Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
+                    Model = "typesafe/jev-router",
+                    Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.AudioInput | AICapability.VideoInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 9455,
-                    ContextLimit = 400000,
-                    Created = new DateTime(2026, 10, 29),
-                    Pricing = new AIModelPricing
-                    {
-                        Entries =
-                        {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.0000125m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.000075m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.00000125m),
-                            new AIPriceEntry("cache_write", AIPriceUnit.Token, 0.000015625m),
-                            new AIPriceEntry("tool:web_search", AIPriceUnit.Invocation, 0.01m),
-                        },
-                    },
+                    Rank = 9530,
+                    ContextLimit = 1000000,
+                    Created = new DateTime(2026, 9, 25),
                 },
 
-
-
-                // Released between June 2026 and September 2026
+                new AIModelCapabilities
+                {
+                    Provider = provider,
+                    Model = "nvidia/switchyard",
+                    Capabilities = AICapability.TextInput | AICapability.TextOutput,
+                    SupportsBatch = false,
+                    Verified = false,
+                    Rank = 9525,
+                    ContextLimit = 1000000,
+                    Created = new DateTime(2026, 9, 21),
+                },
 
                 new AIModelCapabilities
                 {
@@ -2836,7 +2412,7 @@ namespace SmartHopper.Providers.OpenRouter
                     Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.AudioInput | AICapability.VideoInput | AICapability.TextOutput | AICapability.ImageOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 9450,
+                    Rank = 9520,
                     ContextLimit = 2000000,
                     Created = new DateTime(2026, 7, 17),
                 },
@@ -2848,7 +2424,7 @@ namespace SmartHopper.Providers.OpenRouter
                     Capabilities = AICapability.TextInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 9445,
+                    Rank = 9515,
                     ContextLimit = 1048576,
                     Created = new DateTime(2026, 8, 19),
                     Pricing = new AIModelPricing
@@ -2868,7 +2444,7 @@ namespace SmartHopper.Providers.OpenRouter
                     Capabilities = AICapability.TextInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 9440,
+                    Rank = 9510,
                     ContextLimit = 1048576,
                     Created = new DateTime(2026, 8, 18),
                     Pricing = new AIModelPricing
@@ -2888,7 +2464,7 @@ namespace SmartHopper.Providers.OpenRouter
                     Capabilities = AICapability.TextInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.Reasoning,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 9435,
+                    Rank = 9505,
                     ContextLimit = 1000000,
                     Created = new DateTime(2026, 8, 11),
                     Pricing = new AIModelPricing
@@ -2904,41 +2480,20 @@ namespace SmartHopper.Providers.OpenRouter
                 new AIModelCapabilities
                 {
                     Provider = provider,
-                    Model = "inclusionai/ling-3.0-flash",
-                    Capabilities = AICapability.TextInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
+                    Model = "~deepseek/deepseek-flash-latest",
+                    Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 9430,
-                    ContextLimit = 262144,
-                    Created = new DateTime(2026, 7, 23),
+                    Rank = 9500,
+                    ContextLimit = 1048576,
+                    Created = new DateTime(2026, 9, 14),
                     Pricing = new AIModelPricing
                     {
                         Entries =
                         {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.000000021m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.000000063m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.0000000042m),
-                        },
-                    },
-                },
-
-                new AIModelCapabilities
-                {
-                    Provider = provider,
-                    Model = "nvidia/nemotron-3.5-lightning",
-                    Capabilities = AICapability.TextInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
-                    SupportsBatch = false,
-                    Verified = false,
-                    Rank = 9425,
-                    ContextLimit = 262144,
-                    Created = new DateTime(2026, 8, 11),
-                    Pricing = new AIModelPricing
-                    {
-                        Entries =
-                        {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.00000002m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.000000096m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.00000001m),
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.00000003m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.00000012m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.0000000006m),
                         },
                     },
                 },
@@ -2950,7 +2505,7 @@ namespace SmartHopper.Providers.OpenRouter
                     Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.VideoInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 9420,
+                    Rank = 9495,
                     ContextLimit = 1000000,
                     Created = new DateTime(2026, 7, 27),
                     Pricing = new AIModelPricing
@@ -2972,7 +2527,7 @@ namespace SmartHopper.Providers.OpenRouter
                     Capabilities = AICapability.TextInput | AICapability.TextOutput | AICapability.JsonOutput,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 9415,
+                    Rank = 9490,
                     ContextLimit = 128000,
                     Created = new DateTime(2026, 9, 12),
                     Pricing = new AIModelPricing
@@ -2993,7 +2548,7 @@ namespace SmartHopper.Providers.OpenRouter
                     Capabilities = AICapability.TextInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 9410,
+                    Rank = 9485,
                     ContextLimit = 131072,
                     Created = new DateTime(2026, 8, 31),
                     Pricing = new AIModelPricing
@@ -3010,11 +2565,32 @@ namespace SmartHopper.Providers.OpenRouter
                 new AIModelCapabilities
                 {
                     Provider = provider,
+                    Model = "nvidia/nemotron-3.5-lightning",
+                    Capabilities = AICapability.TextInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
+                    SupportsBatch = false,
+                    Verified = false,
+                    Rank = 9480,
+                    ContextLimit = 262144,
+                    Created = new DateTime(2026, 8, 11),
+                    Pricing = new AIModelPricing
+                    {
+                        Entries =
+                        {
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.00000005m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.00000016m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.00000001m),
+                        },
+                    },
+                },
+
+                new AIModelCapabilities
+                {
+                    Provider = provider,
                     Model = "tencent/hy-mt2-1.8b",
                     Capabilities = AICapability.TextInput | AICapability.TextOutput,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 9405,
+                    Rank = 9475,
                     ContextLimit = 8192,
                     Created = new DateTime(2026, 8, 20),
                     Pricing = new AIModelPricing
@@ -3034,7 +2610,7 @@ namespace SmartHopper.Providers.OpenRouter
                     Capabilities = AICapability.TextInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 9400,
+                    Rank = 9470,
                     ContextLimit = 1048576,
                     Created = new DateTime(2026, 8, 1),
                     Pricing = new AIModelPricing
@@ -3055,7 +2631,7 @@ namespace SmartHopper.Providers.OpenRouter
                     Capabilities = AICapability.TextInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
                     SupportsBatch = true,
                     Verified = false,
-                    Rank = 9395,
+                    Rank = 9465,
                     ContextLimit = 1048576,
                     Created = new DateTime(2026, 7, 31),
                     Pricing = new AIModelPricing
@@ -3082,20 +2658,41 @@ namespace SmartHopper.Providers.OpenRouter
                 new AIModelCapabilities
                 {
                     Provider = provider,
+                    Model = "inference-net/schematron-v2-small",
+                    Capabilities = AICapability.TextInput | AICapability.TextOutput | AICapability.JsonOutput,
+                    SupportsBatch = false,
+                    Verified = false,
+                    Rank = 9460,
+                    ContextLimit = 128000,
+                    Created = new DateTime(2026, 9, 12),
+                    Pricing = new AIModelPricing
+                    {
+                        Entries =
+                        {
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.00000005m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.00000023m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.00000005m),
+                        },
+                    },
+                },
+
+                new AIModelCapabilities
+                {
+                    Provider = provider,
                     Model = "~z-ai/glm-flash-latest",
                     Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.VideoInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 9390,
+                    Rank = 9455,
                     ContextLimit = 1048576,
                     Created = new DateTime(2026, 8, 27),
                     Pricing = new AIModelPricing
                     {
                         Entries =
                         {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.000000042m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.000000184m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.000000041m),
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.000000075m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.00000025m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.000000015m),
                         },
                     },
                 },
@@ -3107,16 +2704,16 @@ namespace SmartHopper.Providers.OpenRouter
                     Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.VideoInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
                     SupportsBatch = true,
                     Verified = false,
-                    Rank = 9385,
+                    Rank = 9450,
                     ContextLimit = 1048576,
                     Created = new DateTime(2026, 8, 26),
                     Pricing = new AIModelPricing
                     {
                         Entries =
                         {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.000000042m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.000000184m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.000000041m),
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.000000075m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.00000025m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.000000015m),
                         },
                     },
                     BatchPricing = new AIModelPricing
@@ -3134,20 +2731,20 @@ namespace SmartHopper.Providers.OpenRouter
                 new AIModelCapabilities
                 {
                     Provider = provider,
-                    Model = "inference-net/schematron-v2-small",
-                    Capabilities = AICapability.TextInput | AICapability.TextOutput | AICapability.JsonOutput,
+                    Model = "xiaomi/mimo-v2.6-flash",
+                    Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.AudioInput | AICapability.VideoInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 9380,
-                    ContextLimit = 128000,
-                    Created = new DateTime(2026, 9, 12),
+                    Rank = 9445,
+                    ContextLimit = 1048576,
+                    Created = new DateTime(2026, 9, 21),
                     Pricing = new AIModelPricing
                     {
                         Entries =
                         {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.00000005m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.00000023m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.00000005m),
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.00000014m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.00000028m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.0000000028m),
                         },
                     },
                 },
@@ -3159,7 +2756,7 @@ namespace SmartHopper.Providers.OpenRouter
                     Capabilities = AICapability.TextInput | AICapability.TextOutput | AICapability.JsonOutput,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 9375,
+                    Rank = 9440,
                     ContextLimit = 8192,
                     Created = new DateTime(2026, 8, 20),
                     Pricing = new AIModelPricing
@@ -3179,7 +2776,7 @@ namespace SmartHopper.Providers.OpenRouter
                     Capabilities = AICapability.TextInput | AICapability.TextOutput | AICapability.JsonOutput,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 9370,
+                    Rank = 9435,
                     ContextLimit = 8192,
                     Created = new DateTime(2026, 8, 19),
                     Pricing = new AIModelPricing
@@ -3195,11 +2792,32 @@ namespace SmartHopper.Providers.OpenRouter
                 new AIModelCapabilities
                 {
                     Provider = provider,
+                    Model = "qwen/qwen3.8-omni-flash",
+                    Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.AudioInput | AICapability.VideoInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
+                    SupportsBatch = false,
+                    Verified = false,
+                    Rank = 9430,
+                    ContextLimit = 1000000,
+                    Created = new DateTime(2026, 9, 21),
+                    Pricing = new AIModelPricing
+                    {
+                        Entries =
+                        {
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.00000015m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.00000047m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.000000016m),
+                        },
+                    },
+                },
+
+                new AIModelCapabilities
+                {
+                    Provider = provider,
                     Model = "qwen/qwen3.8-flash",
                     Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.VideoInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 9365,
+                    Rank = 9425,
                     ContextLimit = 1000000,
                     Created = new DateTime(2026, 8, 26),
                     Pricing = new AIModelPricing
@@ -3217,20 +2835,22 @@ namespace SmartHopper.Providers.OpenRouter
                 new AIModelCapabilities
                 {
                     Provider = provider,
-                    Model = "deepseek/deepseek-v4.1-flash",
+                    Model = "openai/gpt-6-luna",
                     Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
                     SupportsBatch = true,
                     Verified = false,
-                    Rank = 9360,
-                    ContextLimit = 1048576,
-                    Created = new DateTime(2026, 9, 10),
+                    Rank = 9420,
+                    ContextLimit = 1050000,
+                    Created = new DateTime(2026, 9, 22),
                     Pricing = new AIModelPricing
                     {
                         Entries =
                         {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.00000005m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.00000048m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.000000018m),
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.0000001m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.0000005m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.00000001m),
+                            new AIPriceEntry("cache_write", AIPriceUnit.Token, 0.000000125m),
+                            new AIPriceEntry("tool:web_search", AIPriceUnit.Invocation, 0.01m),
                         },
                     },
                     BatchPricing = new AIModelPricing
@@ -3238,11 +2858,48 @@ namespace SmartHopper.Providers.OpenRouter
                         Entries =
                         {
                             new AIPriceEntry("text_input", AIPriceUnit.Token, 0.00000005m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.00000015m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.000000004m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.00000025m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.000000005m),
+                            new AIPriceEntry("cache_write", AIPriceUnit.Token, 0.0000000625m),
+                            new AIPriceEntry("tool:web_search", AIPriceUnit.Invocation, 0.01m),
                         },
                     },
-                    Aliases = new List<string> { "deepseek/deepseek-v4.1-flash:batch" },
+                    Aliases = new List<string> { "openai/gpt-6-luna:batch" },
+                },
+
+                new AIModelCapabilities
+                {
+                    Provider = provider,
+                    Model = "openai/gpt-6-luna-pro",
+                    Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
+                    SupportsBatch = true,
+                    Verified = false,
+                    Rank = 9415,
+                    ContextLimit = 1050000,
+                    Created = new DateTime(2026, 9, 22),
+                    Pricing = new AIModelPricing
+                    {
+                        Entries =
+                        {
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.0000001m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.0000005m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.00000001m),
+                            new AIPriceEntry("cache_write", AIPriceUnit.Token, 0.000000125m),
+                            new AIPriceEntry("tool:web_search", AIPriceUnit.Invocation, 0.01m),
+                        },
+                    },
+                    BatchPricing = new AIModelPricing
+                    {
+                        Entries =
+                        {
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.00000005m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.00000025m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.000000005m),
+                            new AIPriceEntry("cache_write", AIPriceUnit.Token, 0.0000000625m),
+                            new AIPriceEntry("tool:web_search", AIPriceUnit.Invocation, 0.01m),
+                        },
+                    },
+                    Aliases = new List<string> { "openai/gpt-6-luna-pro:batch" },
                 },
 
                 new AIModelCapabilities
@@ -3252,7 +2909,7 @@ namespace SmartHopper.Providers.OpenRouter
                     Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 9355,
+                    Rank = 9410,
                     ContextLimit = 262144,
                     Created = new DateTime(2026, 9, 18),
                     Pricing = new AIModelPricing
@@ -3273,7 +2930,7 @@ namespace SmartHopper.Providers.OpenRouter
                     Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 9350,
+                    Rank = 9405,
                     ContextLimit = 1050000,
                     Created = new DateTime(2026, 9, 11),
                     Pricing = new AIModelPricing
@@ -3297,7 +2954,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsStreaming = true,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 9345,
+                    Rank = 9400,
                     ContextLimit = 1048576,
                     Created = new DateTime(2026, 8, 27),
                     Pricing = new AIModelPricing
@@ -3319,7 +2976,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsStreaming = true,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 9340,
+                    Rank = 9395,
                     ContextLimit = 1048576,
                     Created = new DateTime(2026, 8, 26),
                     Pricing = new AIModelPricing
@@ -3336,22 +2993,32 @@ namespace SmartHopper.Providers.OpenRouter
                 new AIModelCapabilities
                 {
                     Provider = provider,
-                    Model = "~deepseek/deepseek-flash-latest",
+                    Model = "deepseek/deepseek-v4.1-flash",
                     Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
-                    SupportsBatch = false,
+                    SupportsBatch = true,
                     Verified = false,
-                    Rank = 9335,
+                    Rank = 9390,
                     ContextLimit = 1048576,
-                    Created = new DateTime(2026, 9, 14),
+                    Created = new DateTime(2026, 9, 10),
                     Pricing = new AIModelPricing
                     {
                         Entries =
                         {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.000000034m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.0000006m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.0000000165m),
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.00000013m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.00000059m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.000000002m),
                         },
                     },
+                    BatchPricing = new AIModelPricing
+                    {
+                        Entries =
+                        {
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.00000005m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.00000015m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.000000004m),
+                        },
+                    },
+                    Aliases = new List<string> { "deepseek/deepseek-v4.1-flash:batch" },
                 },
 
                 new AIModelCapabilities
@@ -3361,7 +3028,7 @@ namespace SmartHopper.Providers.OpenRouter
                     Capabilities = AICapability.TextInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 9330,
+                    Rank = 9385,
                     ContextLimit = 524288,
                     Created = new DateTime(2026, 8, 10),
                     Pricing = new AIModelPricing
@@ -3382,7 +3049,7 @@ namespace SmartHopper.Providers.OpenRouter
                     Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
                     SupportsBatch = true,
                     Verified = false,
-                    Rank = 9325,
+                    Rank = 9380,
                     ContextLimit = 1048576,
                     Created = new DateTime(2026, 8, 21),
                     Pricing = new AIModelPricing
@@ -3391,7 +3058,7 @@ namespace SmartHopper.Providers.OpenRouter
                         {
                             new AIPriceEntry("text_input", AIPriceUnit.Token, 0.0000002156m),
                             new AIPriceEntry("text_output", AIPriceUnit.Token, 0.0000006468m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.00000000686m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.0000000069m),
                         },
                     },
                     BatchPricing = new AIModelPricing
@@ -3409,11 +3076,75 @@ namespace SmartHopper.Providers.OpenRouter
                 new AIModelCapabilities
                 {
                     Provider = provider,
+                    Model = "xiaomi/mimo-v2.6-pro",
+                    Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.AudioInput | AICapability.VideoInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
+                    SupportsBatch = false,
+                    Verified = false,
+                    Rank = 9375,
+                    ContextLimit = 1048576,
+                    Created = new DateTime(2026, 9, 21),
+                    Pricing = new AIModelPricing
+                    {
+                        Entries =
+                        {
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.000000435m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.00000087m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.0000000036m),
+                        },
+                    },
+                },
+
+                new AIModelCapabilities
+                {
+                    Provider = provider,
+                    Model = "~deepseek/deepseek-flash-latest:tee",
+                    Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
+                    SupportsStreaming = true,
+                    SupportsBatch = false,
+                    Verified = false,
+                    Rank = 9370,
+                    ContextLimit = 1048576,
+                    Created = new DateTime(2026, 9, 14),
+                    Pricing = new AIModelPricing
+                    {
+                        Entries =
+                        {
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.00000021m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.0000011m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.0000000021m),
+                        },
+                    },
+                },
+
+                new AIModelCapabilities
+                {
+                    Provider = provider,
+                    Model = "inclusionai/ling-3.1-flash",
+                    Capabilities = AICapability.TextInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
+                    SupportsBatch = false,
+                    Verified = false,
+                    Rank = 9365,
+                    ContextLimit = 1048576,
+                    Created = new DateTime(2026, 10, 2),
+                    Pricing = new AIModelPricing
+                    {
+                        Entries =
+                        {
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.0000004m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.0000012m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.00000008m),
+                        },
+                    },
+                },
+
+                new AIModelCapabilities
+                {
+                    Provider = provider,
                     Model = "meta/muse-glimmer-30b",
                     Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
                     SupportsBatch = true,
                     Verified = false,
-                    Rank = 9320,
+                    Rank = 9360,
                     ContextLimit = 131072,
                     Created = new DateTime(2026, 8, 9),
                     Pricing = new AIModelPricing
@@ -3445,7 +3176,7 @@ namespace SmartHopper.Providers.OpenRouter
                     Default = AICapability.Text2Text | AICapability.Text2Json | AICapability.ToolChat | AICapability.ReasoningChat | AICapability.ToolReasoningChat,
                     SupportsBatch = true,
                     Verified = false,
-                    Rank = 9315,
+                    Rank = 9355,
                     ContextLimit = 1050000,
                     Created = new DateTime(2026, 7, 9),
                     Pricing = new AIModelPricing
@@ -3480,7 +3211,7 @@ namespace SmartHopper.Providers.OpenRouter
                     Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
                     SupportsBatch = true,
                     Verified = false,
-                    Rank = 9310,
+                    Rank = 9350,
                     ContextLimit = 1050000,
                     Created = new DateTime(2026, 7, 9),
                     Pricing = new AIModelPricing
@@ -3515,7 +3246,7 @@ namespace SmartHopper.Providers.OpenRouter
                     Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.VideoInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 9305,
+                    Rank = 9345,
                     ContextLimit = 1048576,
                     Created = new DateTime(2026, 9, 18),
                     Pricing = new AIModelPricing
@@ -3532,21 +3263,103 @@ namespace SmartHopper.Providers.OpenRouter
                 new AIModelCapabilities
                 {
                     Provider = provider,
-                    Model = "~deepseek/deepseek-flash-latest:tee",
-                    Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
-                    SupportsStreaming = true,
+                    Model = "qwen/qwen3.8-27b:tee",
+                    Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.VideoInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 9300,
-                    ContextLimit = 1048576,
-                    Created = new DateTime(2026, 9, 14),
+                    Rank = 9340,
+                    ContextLimit = 262144,
+                    Created = new DateTime(2026, 8, 14),
                     Pricing = new AIModelPricing
                     {
                         Entries =
                         {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.00000055m),
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.00000004m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.00000125m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.00000001632m),
+                        },
+                    },
+                },
+
+                new AIModelCapabilities
+                {
+                    Provider = provider,
+                    Model = "aion-labs/aion-3.5-mini",
+                    Capabilities = AICapability.TextInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
+                    SupportsBatch = false,
+                    Verified = false,
+                    Rank = 9335,
+                    ContextLimit = 262144,
+                    Created = new DateTime(2026, 9, 23),
+                    Pricing = new AIModelPricing
+                    {
+                        Entries =
+                        {
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.0000007m),
                             new AIPriceEntry("text_output", AIPriceUnit.Token, 0.0000014m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.000000077m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.00000018m),
+                        },
+                    },
+                },
+
+                new AIModelCapabilities
+                {
+                    Provider = provider,
+                    Model = "aion-labs/aion-3.0-mini",
+                    Capabilities = AICapability.TextInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
+                    SupportsBatch = false,
+                    Verified = false,
+                    Rank = 9330,
+                    ContextLimit = 131072,
+                    Created = new DateTime(2026, 7, 7),
+                    Pricing = new AIModelPricing
+                    {
+                        Entries =
+                        {
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.0000007m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.0000014m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.00000018m),
+                        },
+                    },
+                },
+
+                new AIModelCapabilities
+                {
+                    Provider = provider,
+                    Model = "perceptron/perceptron-mk1.5",
+                    Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.AudioInput | AICapability.VideoInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
+                    SupportsBatch = false,
+                    Verified = false,
+                    Rank = 9325,
+                    ContextLimit = 36864,
+                    Created = new DateTime(2026, 9, 25),
+                    Pricing = new AIModelPricing
+                    {
+                        Entries =
+                        {
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.00000015m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.0000015m),
+                        },
+                    },
+                },
+
+                new AIModelCapabilities
+                {
+                    Provider = provider,
+                    Model = "cohere/command-a-plus",
+                    Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
+                    SupportsBatch = false,
+                    Verified = false,
+                    Rank = 9320,
+                    ContextLimit = 192000,
+                    Created = new DateTime(2026, 9, 22),
+                    Pricing = new AIModelPricing
+                    {
+                        Entries =
+                        {
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.0000003m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.0000015m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.00000015m),
                         },
                     },
                 },
@@ -3558,16 +3371,16 @@ namespace SmartHopper.Providers.OpenRouter
                     Capabilities = AICapability.TextInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
                     SupportsBatch = true,
                     Verified = false,
-                    Rank = 9295,
+                    Rank = 9315,
                     ContextLimit = 1048576,
                     Created = new DateTime(2026, 8, 18),
                     Pricing = new AIModelPricing
                     {
                         Entries =
                         {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.0000000697m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.0000014m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.0000000689m),
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.0000000774m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.000001554m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.0000000765m),
                         },
                     },
                     BatchPricing = new AIModelPricing
@@ -3585,53 +3398,11 @@ namespace SmartHopper.Providers.OpenRouter
                 new AIModelCapabilities
                 {
                     Provider = provider,
-                    Model = "aion-labs/aion-3.0-mini",
-                    Capabilities = AICapability.TextInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
-                    SupportsBatch = false,
-                    Verified = false,
-                    Rank = 9290,
-                    ContextLimit = 131072,
-                    Created = new DateTime(2026, 7, 7),
-                    Pricing = new AIModelPricing
-                    {
-                        Entries =
-                        {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.0000007m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.0000014m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.00000018m),
-                        },
-                    },
-                },
-
-                new AIModelCapabilities
-                {
-                    Provider = provider,
-                    Model = "qwen/qwen3.8-27b:tee",
-                    Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.VideoInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
-                    SupportsBatch = false,
-                    Verified = false,
-                    Rank = 9285,
-                    ContextLimit = 262144,
-                    Created = new DateTime(2026, 8, 14),
-                    Pricing = new AIModelPricing
-                    {
-                        Entries =
-                        {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.000000075m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.00000156m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.0000000204m),
-                        },
-                    },
-                },
-
-                new AIModelCapabilities
-                {
-                    Provider = provider,
                     Model = "qwen/qwen3.8-27b",
                     Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.VideoInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
                     SupportsBatch = true,
                     Verified = false,
-                    Rank = 9280,
+                    Rank = 9310,
                     ContextLimit = 1024000,
                     Created = new DateTime(2026, 8, 14),
                     Pricing = new AIModelPricing
@@ -3648,64 +3419,12 @@ namespace SmartHopper.Providers.OpenRouter
                     {
                         Entries =
                         {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.00000016m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.000002m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.00000004m),
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.00000012m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.0000015m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.00000003m),
                         },
                     },
                     Aliases = new List<string> { "qwen/qwen3.8-27b:batch" },
-                },
-
-                new AIModelCapabilities
-                {
-                    Provider = provider,
-                    Model = "~deepseek/deepseek-pro-latest",
-                    Capabilities = AICapability.TextInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
-                    SupportsBatch = false,
-                    Verified = false,
-                    Rank = 9275,
-                    ContextLimit = 1048576,
-                    Created = new DateTime(2026, 9, 14),
-                    Pricing = new AIModelPricing
-                    {
-                        Entries =
-                        {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.00000066m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.00000198m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.000000022m),
-                        },
-                    },
-                },
-
-                new AIModelCapabilities
-                {
-                    Provider = provider,
-                    Model = "deepseek/deepseek-v4-pro-0813",
-                    Capabilities = AICapability.TextInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
-                    SupportsBatch = true,
-                    Verified = false,
-                    Rank = 9270,
-                    ContextLimit = 1048576,
-                    Created = new DateTime(2026, 8, 12),
-                    Pricing = new AIModelPricing
-                    {
-                        Entries =
-                        {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.00000066m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.00000198m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.000000022m),
-                        },
-                    },
-                    BatchPricing = new AIModelPricing
-                    {
-                        Entries =
-                        {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.00000066m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.00000198m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.000000022m),
-                        },
-                    },
-                    Aliases = new List<string> { "deepseek/deepseek-v4-pro-0813:batch" },
                 },
 
                 new AIModelCapabilities
@@ -3715,7 +3434,7 @@ namespace SmartHopper.Providers.OpenRouter
                     Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.VideoInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 9265,
+                    Rank = 9305,
                     ContextLimit = 262144,
                     Created = new DateTime(2026, 8, 12),
                     Pricing = new AIModelPricing
@@ -3735,7 +3454,7 @@ namespace SmartHopper.Providers.OpenRouter
                     Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.AudioInput | AICapability.VideoInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
                     SupportsBatch = true,
                     Verified = false,
-                    Rank = 9260,
+                    Rank = 9300,
                     ContextLimit = 1048576,
                     Created = new DateTime(2026, 7, 21),
                     Pricing = new AIModelPricing
@@ -3774,11 +3493,63 @@ namespace SmartHopper.Providers.OpenRouter
                 new AIModelCapabilities
                 {
                     Provider = provider,
+                    Model = "~deepseek/deepseek-pro-latest",
+                    Capabilities = AICapability.TextInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
+                    SupportsBatch = false,
+                    Verified = false,
+                    Rank = 9295,
+                    ContextLimit = 1048576,
+                    Created = new DateTime(2026, 9, 14),
+                    Pricing = new AIModelPricing
+                    {
+                        Entries =
+                        {
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.00000132m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.00000396m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.000000044m),
+                        },
+                    },
+                },
+
+                new AIModelCapabilities
+                {
+                    Provider = provider,
+                    Model = "deepseek/deepseek-v4-pro-0813",
+                    Capabilities = AICapability.TextInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
+                    SupportsBatch = true,
+                    Verified = false,
+                    Rank = 9290,
+                    ContextLimit = 1048576,
+                    Created = new DateTime(2026, 8, 12),
+                    Pricing = new AIModelPricing
+                    {
+                        Entries =
+                        {
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.00000132m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.00000396m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.000000044m),
+                        },
+                    },
+                    BatchPricing = new AIModelPricing
+                    {
+                        Entries =
+                        {
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.00000066m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.00000198m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.000000022m),
+                        },
+                    },
+                    Aliases = new List<string> { "deepseek/deepseek-v4-pro-0813:batch" },
+                },
+
+                new AIModelCapabilities
+                {
+                    Provider = provider,
                     Model = "meta/muse-spark-1.3",
                     Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.VideoInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 9255,
+                    Rank = 9285,
                     ContextLimit = 1048576,
                     Created = new DateTime(2026, 9, 2),
                     Pricing = new AIModelPricing
@@ -3800,7 +3571,7 @@ namespace SmartHopper.Providers.OpenRouter
                     Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.VideoInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 9250,
+                    Rank = 9280,
                     ContextLimit = 1048576,
                     Created = new DateTime(2026, 8, 5),
                     Pricing = new AIModelPricing
@@ -3822,7 +3593,7 @@ namespace SmartHopper.Providers.OpenRouter
                     Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.VideoInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 9245,
+                    Rank = 9275,
                     ContextLimit = 1048576,
                     Created = new DateTime(2026, 7, 16),
                     Pricing = new AIModelPricing
@@ -3840,11 +3611,32 @@ namespace SmartHopper.Providers.OpenRouter
                 new AIModelCapabilities
                 {
                     Provider = provider,
+                    Model = "~z-ai/glm-latest:tee",
+                    Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.VideoInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
+                    SupportsBatch = false,
+                    Verified = false,
+                    Rank = 9270,
+                    ContextLimit = 262144,
+                    Created = new DateTime(2026, 8, 19),
+                    Pricing = new AIModelPricing
+                    {
+                        Entries =
+                        {
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.0000014m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.0000044m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.00000025998m),
+                        },
+                    },
+                },
+
+                new AIModelCapabilities
+                {
+                    Provider = provider,
                     Model = "~z-ai/glm-latest",
                     Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.VideoInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 9240,
+                    Rank = 9265,
                     ContextLimit = 1048576,
                     Created = new DateTime(2026, 8, 19),
                     Pricing = new AIModelPricing
@@ -3865,7 +3657,7 @@ namespace SmartHopper.Providers.OpenRouter
                     Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 9235,
+                    Rank = 9260,
                     ContextLimit = 1050000,
                     Created = new DateTime(2026, 9, 11),
                     Pricing = new AIModelPricing
@@ -3888,7 +3680,7 @@ namespace SmartHopper.Providers.OpenRouter
                     Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.AudioInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.Reasoning,
                     SupportsBatch = true,
                     Verified = false,
-                    Rank = 9230,
+                    Rank = 9255,
                     ContextLimit = 1048576,
                     Created = new DateTime(2026, 7, 17),
                     Pricing = new AIModelPricing
@@ -3915,45 +3707,97 @@ namespace SmartHopper.Providers.OpenRouter
                 new AIModelCapabilities
                 {
                     Provider = provider,
-                    Model = "google/gemini-3.8-flash",
-                    Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.AudioInput | AICapability.VideoInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
-                    SupportsBatch = true,
+                    Model = "z-ai/glm-5.3-prime",
+                    Capabilities = AICapability.TextInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
+                    SupportsBatch = false,
                     Verified = false,
-                    Rank = 9225,
-                    ContextLimit = 1048576,
-                    Created = new DateTime(2026, 9, 2),
+                    Rank = 9250,
+                    ContextLimit = 1000000,
+                    Created = new DateTime(2026, 9, 23),
                     Pricing = new AIModelPricing
                     {
                         Entries =
                         {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.000000825m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.000004125m),
-                            new AIPriceEntry("image_input", AIPriceUnit.Token, 0.000000825m),
-                            new AIPriceEntry("audio_input", AIPriceUnit.Token, 0.000000825m),
-                            new AIPriceEntry("audio_cache_read", AIPriceUnit.Token, 0.0000000825m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.0000000825m),
-                            new AIPriceEntry("cache_write", AIPriceUnit.Token, 0.0000000416666666666667m),
-                            new AIPriceEntry("internal_reasoning", AIPriceUnit.Token, 0.000004125m),
-                            new AIPriceEntry("tool:web_search", AIPriceUnit.Invocation, 0.014m),
-                            new AIPriceEntry("image_input", AIPriceUnit.Item, 0.000000825m),
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.00000168m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.00000528m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.000000336m),
+                        },
+                    },
+                },
+
+                new AIModelCapabilities
+                {
+                    Provider = provider,
+                    Model = "z-ai/glm-5.3:tee",
+                    Capabilities = AICapability.TextInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
+                    SupportsBatch = false,
+                    Verified = false,
+                    Rank = 9245,
+                    ContextLimit = 1048576,
+                    Created = new DateTime(2026, 8, 18),
+                    Pricing = new AIModelPricing
+                    {
+                        Entries =
+                        {
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.0000018m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.00000575m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.00000045m),
+                        },
+                    },
+                },
+
+                new AIModelCapabilities
+                {
+                    Provider = provider,
+                    Model = "aion-labs/aion-3.5",
+                    Capabilities = AICapability.TextInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
+                    SupportsBatch = false,
+                    Verified = false,
+                    Rank = 9240,
+                    ContextLimit = 262144,
+                    Created = new DateTime(2026, 9, 23),
+                    Pricing = new AIModelPricing
+                    {
+                        Entries =
+                        {
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.000003m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.000006m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.00000075m),
+                        },
+                    },
+                },
+
+                new AIModelCapabilities
+                {
+                    Provider = provider,
+                    Model = "x-ai/grok-4.7",
+                    Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
+                    SupportsBatch = true,
+                    Verified = false,
+                    Rank = 9235,
+                    ContextLimit = 500000,
+                    Created = new DateTime(2026, 9, 21),
+                    Pricing = new AIModelPricing
+                    {
+                        Entries =
+                        {
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.000002m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.000006m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.0000005m),
+                            new AIPriceEntry("tool:web_search", AIPriceUnit.Invocation, 0.005m),
                         },
                     },
                     BatchPricing = new AIModelPricing
                     {
                         Entries =
                         {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.000000375m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.000001875m),
-                            new AIPriceEntry("image_input", AIPriceUnit.Item, 0.000000375m),
-                            new AIPriceEntry("audio_input", AIPriceUnit.Token, 0.000000375m),
-                            new AIPriceEntry("audio_cache_read", AIPriceUnit.Token, 0.0000000375m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.0000000375m),
-                            new AIPriceEntry("cache_write", AIPriceUnit.Token, 0.0000000416666666666667m),
-                            new AIPriceEntry("internal_reasoning", AIPriceUnit.Token, 0.000001875m),
-                            new AIPriceEntry("tool:web_search", AIPriceUnit.Invocation, 0.014m),
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.0000016m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.0000048m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.0000004m),
+                            new AIPriceEntry("tool:web_search", AIPriceUnit.Invocation, 0.005m),
                         },
                     },
-                    Aliases = new List<string> { "google/gemini-3.8-flash:batch", "google/gemini-3-8-flash" },
+                    Aliases = new List<string> { "x-ai/grok-4.7:batch" },
                 },
 
                 new AIModelCapabilities
@@ -3963,7 +3807,7 @@ namespace SmartHopper.Providers.OpenRouter
                     Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 9220,
+                    Rank = 9230,
                     ContextLimit = 1000000,
                     Created = new DateTime(2026, 9, 11),
                     Pricing = new AIModelPricing
@@ -3973,7 +3817,7 @@ namespace SmartHopper.Providers.OpenRouter
                             new AIPriceEntry("text_input", AIPriceUnit.Token, 0.000002m),
                             new AIPriceEntry("text_output", AIPriceUnit.Token, 0.000006m),
                             new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.00000025m),
-                            new AIPriceEntry("tool:web_search", AIPriceUnit.Invocation, 0.01m),
+                            new AIPriceEntry("tool:web_search", AIPriceUnit.Invocation, 0.007m),
                         },
                     },
                 },
@@ -3985,7 +3829,7 @@ namespace SmartHopper.Providers.OpenRouter
                     Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.VideoInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
                     SupportsBatch = true,
                     Verified = false,
-                    Rank = 9215,
+                    Rank = 9225,
                     ContextLimit = 1000000,
                     Created = new DateTime(2026, 9, 3),
                     Pricing = new AIModelPricing
@@ -4012,42 +3856,11 @@ namespace SmartHopper.Providers.OpenRouter
                 new AIModelCapabilities
                 {
                     Provider = provider,
-                    Model = "qwen/qwen3.8-2.4t-a95b",
-                    Capabilities = AICapability.TextInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
-                    SupportsBatch = true,
-                    Verified = false,
-                    Rank = 9210,
-                    ContextLimit = 1000000,
-                    Created = new DateTime(2026, 8, 12),
-                    Pricing = new AIModelPricing
-                    {
-                        Entries =
-                        {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.000002m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.000006m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.00000025m),
-                        },
-                    },
-                    BatchPricing = new AIModelPricing
-                    {
-                        Entries =
-                        {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.000002m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.000006m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.00000025m),
-                        },
-                    },
-                    Aliases = new List<string> { "qwen/qwen3.8-2.4t-a95b:batch" },
-                },
-
-                new AIModelCapabilities
-                {
-                    Provider = provider,
                     Model = "x-ai/grok-4.6",
                     Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
                     SupportsBatch = true,
                     Verified = false,
-                    Rank = 9205,
+                    Rank = 9220,
                     ContextLimit = 500000,
                     Created = new DateTime(2026, 8, 12),
                     Pricing = new AIModelPricing
@@ -4080,7 +3893,7 @@ namespace SmartHopper.Providers.OpenRouter
                     Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 9200,
+                    Rank = 9215,
                     ContextLimit = 500000,
                     Created = new DateTime(2026, 7, 8),
                     Pricing = new AIModelPricing
@@ -4103,7 +3916,7 @@ namespace SmartHopper.Providers.OpenRouter
                     Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 9195,
+                    Rank = 9210,
                     ContextLimit = 500000,
                     Created = new DateTime(2026, 7, 8),
                     Pricing = new AIModelPricing
@@ -4125,7 +3938,7 @@ namespace SmartHopper.Providers.OpenRouter
                     Capabilities = AICapability.TextInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 9190,
+                    Rank = 9205,
                     ContextLimit = 131072,
                     Created = new DateTime(2026, 7, 7),
                     Pricing = new AIModelPricing
@@ -4142,20 +3955,20 @@ namespace SmartHopper.Providers.OpenRouter
                 new AIModelCapabilities
                 {
                     Provider = provider,
-                    Model = "moonshotai/kimi-k3:tee",
-                    Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.VideoInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
+                    Model = "xiaomi/mimo-v2.6-pro-ultraspeed",
+                    Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.AudioInput | AICapability.VideoInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 9185,
+                    Rank = 9200,
                     ContextLimit = 1048576,
-                    Created = new DateTime(2026, 7, 16),
+                    Created = new DateTime(2026, 9, 21),
                     Pricing = new AIModelPricing
                     {
                         Entries =
                         {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.00000185m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.0000095m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.000000140045m),
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.00000435m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.0000087m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.000000036m),
                         },
                     },
                 },
@@ -4163,13 +3976,13 @@ namespace SmartHopper.Providers.OpenRouter
                 new AIModelCapabilities
                 {
                     Provider = provider,
-                    Model = "~openai/gpt-sol-latest",
+                    Model = "openai/gpt-6.1-sol",
                     Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
-                    SupportsBatch = false,
+                    SupportsBatch = true,
                     Verified = false,
-                    Rank = 9180,
+                    Rank = 9195,
                     ContextLimit = 1050000,
-                    Created = new DateTime(2026, 9, 11),
+                    Created = new DateTime(2026, 9, 29),
                     Pricing = new AIModelPricing
                     {
                         Entries =
@@ -4181,18 +3994,100 @@ namespace SmartHopper.Providers.OpenRouter
                             new AIPriceEntry("tool:web_search", AIPriceUnit.Invocation, 0.01m),
                         },
                     },
+                    BatchPricing = new AIModelPricing
+                    {
+                        Entries =
+                        {
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.000001m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.000005m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.00000005m),
+                            new AIPriceEntry("cache_write", AIPriceUnit.Token, 0.00000125m),
+                            new AIPriceEntry("tool:web_search", AIPriceUnit.Invocation, 0.01m),
+                        },
+                    },
+                    Aliases = new List<string> { "openai/gpt-6.1-sol:batch", "openai/gpt-6-1-sol" },
                 },
 
                 new AIModelCapabilities
                 {
                     Provider = provider,
-                    Model = "anthropic/claude-sonnet-5",
+                    Model = "openai/gpt-6.1-sol-pro",
                     Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
                     SupportsBatch = true,
                     Verified = false,
-                    Rank = 9175,
+                    Rank = 9190,
+                    ContextLimit = 1050000,
+                    Created = new DateTime(2026, 9, 29),
+                    Pricing = new AIModelPricing
+                    {
+                        Entries =
+                        {
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.000002m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.00001m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.0000001m),
+                            new AIPriceEntry("cache_write", AIPriceUnit.Token, 0.0000025m),
+                            new AIPriceEntry("tool:web_search", AIPriceUnit.Invocation, 0.01m),
+                        },
+                    },
+                    BatchPricing = new AIModelPricing
+                    {
+                        Entries =
+                        {
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.000001m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.000005m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.00000005m),
+                            new AIPriceEntry("cache_write", AIPriceUnit.Token, 0.00000125m),
+                            new AIPriceEntry("tool:web_search", AIPriceUnit.Invocation, 0.01m),
+                        },
+                    },
+                    Aliases = new List<string> { "openai/gpt-6.1-sol-pro:batch", "openai/gpt-6-1-sol-pro" },
+                },
+
+                new AIModelCapabilities
+                {
+                    Provider = provider,
+                    Model = "anthropic/claude-sonnet-5.5",
+                    Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
+                    SupportsBatch = true,
+                    Verified = false,
+                    Rank = 9185,
                     ContextLimit = 1000000,
-                    Created = new DateTime(2026, 6, 30),
+                    Created = new DateTime(2026, 9, 28),
+                    Pricing = new AIModelPricing
+                    {
+                        Entries =
+                        {
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.000002m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.00001m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.0000001m),
+                            new AIPriceEntry("cache_write", AIPriceUnit.Token, 0.0000025m),
+                            new AIPriceEntry("tool:web_search", AIPriceUnit.Invocation, 0.01m),
+                        },
+                    },
+                    BatchPricing = new AIModelPricing
+                    {
+                        Entries =
+                        {
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.000001m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.000005m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.00000005m),
+                            new AIPriceEntry("cache_write", AIPriceUnit.Token, 0.00000125m),
+                            new AIPriceEntry("tool:web_search", AIPriceUnit.Invocation, 0.01m),
+                        },
+                    },
+                    Aliases = new List<string> { "anthropic/claude-sonnet-5.5:batch" },
+                },
+
+                new AIModelCapabilities
+                {
+                    Provider = provider,
+                    Model = "openai/gpt-6-sol",
+                    Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
+                    SupportsBatch = true,
+                    Verified = false,
+                    Rank = 9180,
+                    ContextLimit = 1050000,
+                    Created = new DateTime(2026, 9, 22),
                     Pricing = new AIModelPricing
                     {
                         Entries =
@@ -4215,7 +4110,130 @@ namespace SmartHopper.Providers.OpenRouter
                             new AIPriceEntry("tool:web_search", AIPriceUnit.Invocation, 0.01m),
                         },
                     },
-                    Aliases = new List<string> { "anthropic/claude-sonnet-5:batch" },
+                    Aliases = new List<string> { "openai/gpt-6-sol:batch" },
+                },
+
+                new AIModelCapabilities
+                {
+                    Provider = provider,
+                    Model = "openai/gpt-6-sol-pro",
+                    Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
+                    SupportsBatch = true,
+                    Verified = false,
+                    Rank = 9175,
+                    ContextLimit = 1050000,
+                    Created = new DateTime(2026, 9, 22),
+                    Pricing = new AIModelPricing
+                    {
+                        Entries =
+                        {
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.000002m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.00001m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.0000002m),
+                            new AIPriceEntry("cache_write", AIPriceUnit.Token, 0.0000025m),
+                            new AIPriceEntry("tool:web_search", AIPriceUnit.Invocation, 0.01m),
+                        },
+                    },
+                    BatchPricing = new AIModelPricing
+                    {
+                        Entries =
+                        {
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.000001m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.000005m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.0000001m),
+                            new AIPriceEntry("cache_write", AIPriceUnit.Token, 0.00000125m),
+                            new AIPriceEntry("tool:web_search", AIPriceUnit.Invocation, 0.01m),
+                        },
+                    },
+                    Aliases = new List<string> { "openai/gpt-6-sol-pro:batch" },
+                },
+
+                new AIModelCapabilities
+                {
+                    Provider = provider,
+                    Model = "~openai/gpt-sol-latest",
+                    Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
+                    SupportsBatch = false,
+                    Verified = false,
+                    Rank = 9170,
+                    ContextLimit = 1050000,
+                    Created = new DateTime(2026, 9, 11),
+                    Pricing = new AIModelPricing
+                    {
+                        Entries =
+                        {
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.000002m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.00001m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.0000001m),
+                            new AIPriceEntry("cache_write", AIPriceUnit.Token, 0.0000025m),
+                            new AIPriceEntry("tool:web_search", AIPriceUnit.Invocation, 0.01m),
+                        },
+                    },
+                },
+
+                new AIModelCapabilities
+                {
+                    Provider = provider,
+                    Model = "google/gemini-3.8-flash",
+                    Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.AudioInput | AICapability.VideoInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
+                    SupportsBatch = true,
+                    Verified = false,
+                    Rank = 9165,
+                    ContextLimit = 1048576,
+                    Created = new DateTime(2026, 9, 2),
+                    Pricing = new AIModelPricing
+                    {
+                        Entries =
+                        {
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.0000015m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.0000075m),
+                            new AIPriceEntry("image_input", AIPriceUnit.Token, 0.000000825m),
+                            new AIPriceEntry("audio_input", AIPriceUnit.Token, 0.0000015m),
+                            new AIPriceEntry("audio_cache_read", AIPriceUnit.Token, 0.00000015m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.00000015m),
+                            new AIPriceEntry("cache_write", AIPriceUnit.Token, 0.0000000833333333333333m),
+                            new AIPriceEntry("internal_reasoning", AIPriceUnit.Token, 0.0000075m),
+                            new AIPriceEntry("tool:web_search", AIPriceUnit.Invocation, 0.014m),
+                            new AIPriceEntry("image_input", AIPriceUnit.Item, 0.0000015m),
+                        },
+                    },
+                    BatchPricing = new AIModelPricing
+                    {
+                        Entries =
+                        {
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.00000075m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.00000375m),
+                            new AIPriceEntry("image_input", AIPriceUnit.Item, 0.00000075m),
+                            new AIPriceEntry("audio_input", AIPriceUnit.Token, 0.00000075m),
+                            new AIPriceEntry("audio_cache_read", AIPriceUnit.Token, 0.000000075m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.000000075m),
+                            new AIPriceEntry("cache_write", AIPriceUnit.Token, 0.0000000833333333333333m),
+                            new AIPriceEntry("internal_reasoning", AIPriceUnit.Token, 0.00000375m),
+                            new AIPriceEntry("tool:web_search", AIPriceUnit.Invocation, 0.014m),
+                        },
+                    },
+                    Aliases = new List<string> { "google/gemini-3.8-flash:batch", "google/gemini-3-8-flash" },
+                },
+
+                new AIModelCapabilities
+                {
+                    Provider = provider,
+                    Model = "qwen/qwen3.8-max-prime",
+                    Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.VideoInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
+                    SupportsBatch = false,
+                    Verified = false,
+                    Rank = 9160,
+                    ContextLimit = 1000000,
+                    Created = new DateTime(2026, 9, 23),
+                    Pricing = new AIModelPricing
+                    {
+                        Entries =
+                        {
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.000004m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.000012m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.0000005m),
+                        },
+                    },
                 },
 
                 new AIModelCapabilities
@@ -4225,7 +4243,7 @@ namespace SmartHopper.Providers.OpenRouter
                     Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
                     SupportsBatch = true,
                     Verified = false,
-                    Rank = 9170,
+                    Rank = 9155,
                     ContextLimit = 1050000,
                     Created = new DateTime(2026, 7, 9),
                     Pricing = new AIModelPricing
@@ -4260,7 +4278,7 @@ namespace SmartHopper.Providers.OpenRouter
                     Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
                     SupportsBatch = true,
                     Verified = false,
-                    Rank = 9165,
+                    Rank = 9150,
                     ContextLimit = 1050000,
                     Created = new DateTime(2026, 7, 9),
                     Pricing = new AIModelPricing
@@ -4295,7 +4313,7 @@ namespace SmartHopper.Providers.OpenRouter
                     Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.VideoInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
                     SupportsBatch = true,
                     Verified = false,
-                    Rank = 9160,
+                    Rank = 9145,
                     ContextLimit = 1048576,
                     Created = new DateTime(2026, 7, 16),
                     Pricing = new AIModelPricing
@@ -4322,11 +4340,46 @@ namespace SmartHopper.Providers.OpenRouter
                 new AIModelCapabilities
                 {
                     Provider = provider,
+                    Model = "anthropic/claude-opus-5.5",
+                    Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
+                    SupportsBatch = true,
+                    Verified = false,
+                    Rank = 9140,
+                    ContextLimit = 1000000,
+                    Created = new DateTime(2026, 9, 22),
+                    Pricing = new AIModelPricing
+                    {
+                        Entries =
+                        {
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.000004m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.00002m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.0000002m),
+                            new AIPriceEntry("cache_write", AIPriceUnit.Token, 0.000005m),
+                            new AIPriceEntry("tool:web_search", AIPriceUnit.Invocation, 0.01m),
+                        },
+                    },
+                    BatchPricing = new AIModelPricing
+                    {
+                        Entries =
+                        {
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.000002m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.00001m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.0000001m),
+                            new AIPriceEntry("cache_write", AIPriceUnit.Token, 0.0000025m),
+                            new AIPriceEntry("tool:web_search", AIPriceUnit.Invocation, 0.01m),
+                        },
+                    },
+                    Aliases = new List<string> { "anthropic/claude-opus-5.5:batch" },
+                },
+
+                new AIModelCapabilities
+                {
+                    Provider = provider,
                     Model = "anthropic/claude-opus-5",
                     Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
                     SupportsBatch = true,
                     Verified = false,
-                    Rank = 9155,
+                    Rank = 9135,
                     ContextLimit = 1000000,
                     Created = new DateTime(2026, 7, 24),
                     Pricing = new AIModelPricing
@@ -4361,7 +4414,7 @@ namespace SmartHopper.Providers.OpenRouter
                     Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 9150,
+                    Rank = 9130,
                     ContextLimit = 1000000,
                     Created = new DateTime(2026, 9, 11),
                     Pricing = new AIModelPricing
@@ -4383,7 +4436,7 @@ namespace SmartHopper.Providers.OpenRouter
                     Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
                     SupportsBatch = true,
                     Verified = false,
-                    Rank = 9145,
+                    Rank = 9125,
                     ContextLimit = 1050000,
                     Created = new DateTime(2026, 7, 9),
                     Pricing = new AIModelPricing
@@ -4418,7 +4471,7 @@ namespace SmartHopper.Providers.OpenRouter
                     Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
                     SupportsBatch = true,
                     Verified = false,
-                    Rank = 9140,
+                    Rank = 9120,
                     ContextLimit = 1050000,
                     Created = new DateTime(2026, 7, 9),
                     Pricing = new AIModelPricing
@@ -4449,67 +4502,11 @@ namespace SmartHopper.Providers.OpenRouter
                 new AIModelCapabilities
                 {
                     Provider = provider,
-                    Model = "sakana/fugu-ultra",
-                    Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
-                    SupportsBatch = false,
-                    Verified = false,
-                    Rank = 9135,
-                    ContextLimit = 1000000,
-                    Created = new DateTime(2026, 6, 24),
-                    Pricing = new AIModelPricing
-                    {
-                        Entries =
-                        {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.000005m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.00003m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.0000005m),
-                            new AIPriceEntry("tool:web_search", AIPriceUnit.Invocation, 0.01m),
-                        },
-                    },
-                },
-
-                new AIModelCapabilities
-                {
-                    Provider = provider,
-                    Model = "google/gemini-3.1-flash-lite-image",
-                    Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.ImageOutput | AICapability.JsonOutput | AICapability.Reasoning,
-                    Default = AICapability.Text2Image | AICapability.Image2Image | AICapability.Image2Text,
-                    SupportsBatch = true,
-                    Verified = false,
-                    Rank = 9130,
-                    ContextLimit = 65536,
-                    Created = new DateTime(2026, 6, 30),
-                    Pricing = new AIModelPricing
-                    {
-                        Entries =
-                        {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.00000025m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.0000015m),
-                            new AIPriceEntry("image_output", AIPriceUnit.Token, 0.00003m),
-                            new AIPriceEntry("tool:web_search", AIPriceUnit.Invocation, 0.014m),
-                        },
-                    },
-                    BatchPricing = new AIModelPricing
-                    {
-                        Entries =
-                        {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.000000125m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.00000075m),
-                            new AIPriceEntry("image_output", AIPriceUnit.Token, 0.000015m),
-                            new AIPriceEntry("tool:web_search", AIPriceUnit.Invocation, 0.014m),
-                        },
-                    },
-                    Aliases = new List<string> { "google/gemini-3.1-flash-lite-image:batch" },
-                },
-
-                new AIModelCapabilities
-                {
-                    Provider = provider,
                     Model = "~openai/gpt-astra-latest",
                     Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.AudioInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 9125,
+                    Rank = 9115,
                     ContextLimit = 1050000,
                     Created = new DateTime(2026, 9, 11),
                     Pricing = new AIModelPricing
@@ -4532,7 +4529,7 @@ namespace SmartHopper.Providers.OpenRouter
                     Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
                     SupportsBatch = true,
                     Verified = false,
-                    Rank = 9120,
+                    Rank = 9110,
                     ContextLimit = 1050000,
                     Created = new DateTime(2026, 9, 4),
                     Pricing = new AIModelPricing
@@ -4567,7 +4564,7 @@ namespace SmartHopper.Providers.OpenRouter
                     Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
                     SupportsBatch = true,
                     Verified = false,
-                    Rank = 9115,
+                    Rank = 9105,
                     ContextLimit = 1050000,
                     Created = new DateTime(2026, 9, 4),
                     Pricing = new AIModelPricing
@@ -4602,7 +4599,7 @@ namespace SmartHopper.Providers.OpenRouter
                     Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
                     SupportsBatch = true,
                     Verified = false,
-                    Rank = 9110,
+                    Rank = 9100,
                     ContextLimit = 1000000,
                     Created = new DateTime(2026, 9, 1),
                     Pricing = new AIModelPricing
@@ -4632,7 +4629,7 @@ namespace SmartHopper.Providers.OpenRouter
 
 
 
-                // Released between March 2026 and June 2026
+                // Released between April 2026 and July 2026
 
                 new AIModelCapabilities
                 {
@@ -4641,7 +4638,7 @@ namespace SmartHopper.Providers.OpenRouter
                     Capabilities = AICapability.TextInput | AICapability.TextOutput,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 9105,
+                    Rank = 9095,
                     ContextLimit = 1000000,
                     Created = new DateTime(2026, 6, 13),
                 },
@@ -4654,7 +4651,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsStreaming = true,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 9100,
+                    Rank = 9090,
                     ContextLimit = 2000000,
                     Created = new DateTime(2026, 4, 21),
                 },
@@ -4666,7 +4663,7 @@ namespace SmartHopper.Providers.OpenRouter
                     Capabilities = AICapability.TextInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.Reasoning,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 9095,
+                    Rank = 9085,
                     ContextLimit = 1000000,
                     Created = new DateTime(2026, 6, 4),
                     Pricing = new AIModelPricing
@@ -4687,7 +4684,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsStreaming = true,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 9090,
+                    Rank = 9080,
                     ContextLimit = 256000,
                     Created = new DateTime(2026, 4, 28),
                     Pricing = new AIModelPricing
@@ -4708,7 +4705,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsStreaming = true,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 9085,
+                    Rank = 9075,
                     ContextLimit = 262144,
                     Created = new DateTime(2026, 4, 3),
                     Pricing = new AIModelPricing
@@ -4725,99 +4722,11 @@ namespace SmartHopper.Providers.OpenRouter
                 new AIModelCapabilities
                 {
                     Provider = provider,
-                    Model = "google/gemma-4-31b-it:free",
-                    Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.VideoInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
-                    SupportsStreaming = true,
-                    SupportsBatch = false,
-                    Verified = false,
-                    Rank = 9080,
-                    ContextLimit = 262144,
-                    Created = new DateTime(2026, 4, 2),
-                    Pricing = new AIModelPricing
-                    {
-                        Entries =
-                        {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0m),
-                        },
-                    },
-                },
-
-                new AIModelCapabilities
-                {
-                    Provider = provider,
-                    Model = "google/lyria-3-clip-preview",
-                    Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.AudioOutput | AICapability.JsonOutput,
-                    SupportsStreaming = true,
-                    SupportsBatch = false,
-                    Verified = false,
-                    Rank = 9075,
-                    ContextLimit = 1048576,
-                    Created = new DateTime(2026, 3, 30),
-                    Pricing = new AIModelPricing
-                    {
-                        Entries =
-                        {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0m),
-                            new AIPriceEntry("request", AIPriceUnit.Invocation, 0.04m),
-                        },
-                    },
-                },
-
-                new AIModelCapabilities
-                {
-                    Provider = provider,
-                    Model = "google/lyria-3-pro-preview",
-                    Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.AudioOutput | AICapability.JsonOutput,
-                    Default = AICapability.Text2Audio,
-                    SupportsStreaming = true,
-                    SupportsBatch = false,
-                    Verified = false,
-                    Rank = 9070,
-                    ContextLimit = 1048576,
-                    Created = new DateTime(2026, 3, 30),
-                    Pricing = new AIModelPricing
-                    {
-                        Entries =
-                        {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0m),
-                            new AIPriceEntry("request", AIPriceUnit.Invocation, 0.08m),
-                        },
-                    },
-                },
-
-                new AIModelCapabilities
-                {
-                    Provider = provider,
-                    Model = "rekaai/reka-edge",
-                    Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.VideoInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput,
-                    SupportsStreaming = true,
-                    SupportsBatch = false,
-                    Verified = false,
-                    Rank = 9065,
-                    ContextLimit = 16384,
-                    Created = new DateTime(2026, 3, 20),
-                    Pricing = new AIModelPricing
-                    {
-                        Entries =
-                        {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.0000001m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.0000001m),
-                        },
-                    },
-                },
-
-                new AIModelCapabilities
-                {
-                    Provider = provider,
                     Model = "google/gemma-4-26b-a4b-it:tee",
                     Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.VideoInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 9060,
+                    Rank = 9070,
                     ContextLimit = 262144,
                     Created = new DateTime(2026, 4, 3),
                     Pricing = new AIModelPricing
@@ -4839,16 +4748,16 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsStreaming = true,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 9055,
+                    Rank = 9065,
                     ContextLimit = 262144,
                     Created = new DateTime(2026, 4, 3),
                     Pricing = new AIModelPricing
                     {
                         Entries =
                         {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.00000005625m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.00000016875m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.000000028125m),
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.000000032878m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.000000120553m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.000000009225m),
                         },
                     },
                 },
@@ -4861,7 +4770,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsStreaming = true,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 9050,
+                    Rank = 9060,
                     ContextLimit = 1048576,
                     Created = new DateTime(2026, 4, 24),
                     Pricing = new AIModelPricing
@@ -4878,64 +4787,12 @@ namespace SmartHopper.Providers.OpenRouter
                 new AIModelCapabilities
                 {
                     Provider = provider,
-                    Model = "google/gemma-4-31b-it:tee",
-                    Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.VideoInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
-                    SupportsBatch = false,
-                    Verified = false,
-                    Rank = 9045,
-                    ContextLimit = 262144,
-                    Created = new DateTime(2026, 4, 2),
-                    Pricing = new AIModelPricing
-                    {
-                        Entries =
-                        {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.000000096m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.000000296m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.00000005664m),
-                        },
-                    },
-                },
-
-                new AIModelCapabilities
-                {
-                    Provider = provider,
-                    Model = "google/gemma-4-31b-it",
-                    Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.VideoInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
-                    SupportsStreaming = true,
-                    SupportsBatch = true,
-                    Verified = false,
-                    Rank = 9040,
-                    ContextLimit = 262144,
-                    Created = new DateTime(2026, 4, 2),
-                    Pricing = new AIModelPricing
-                    {
-                        Entries =
-                        {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.0000002m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.0000004m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0m),
-                        },
-                    },
-                    BatchPricing = new AIModelPricing
-                    {
-                        Entries =
-                        {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.00000039m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.00000097m),
-                        },
-                    },
-                    Aliases = new List<string> { "google/gemma-4-31b-it:batch" },
-                },
-
-                new AIModelCapabilities
-                {
-                    Provider = provider,
                     Model = "~anthropic/claude-haiku-latest",
                     Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
                     SupportsStreaming = true,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 9035,
+                    Rank = 9055,
                     ContextLimit = 1000000,
                     Created = new DateTime(2026, 4, 27),
                     Pricing = new AIModelPricing
@@ -4959,7 +4816,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsStreaming = true,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 9030,
+                    Rank = 9050,
                     ContextLimit = 262144,
                     Created = new DateTime(2026, 4, 27),
                     Pricing = new AIModelPricing
@@ -4981,7 +4838,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsStreaming = true,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 9025,
+                    Rank = 9045,
                     ContextLimit = 1000000,
                     Created = new DateTime(2026, 4, 27),
                     Pricing = new AIModelPricing
@@ -4991,6 +4848,7 @@ namespace SmartHopper.Providers.OpenRouter
                             new AIPriceEntry("text_input", AIPriceUnit.Token, 0.0000001875m),
                             new AIPriceEntry("text_output", AIPriceUnit.Token, 0.000001125m),
                             new AIPriceEntry("cache_write", AIPriceUnit.Token, 0.000000234375m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.00000001875m),
                         },
                     },
                 },
@@ -5002,7 +4860,7 @@ namespace SmartHopper.Providers.OpenRouter
                     Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.VideoInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 9020,
+                    Rank = 9040,
                     ContextLimit = 256000,
                     Created = new DateTime(2026, 5, 28),
                     Pricing = new AIModelPricing
@@ -5023,7 +4881,7 @@ namespace SmartHopper.Providers.OpenRouter
                     Capabilities = AICapability.TextInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
                     SupportsBatch = true,
                     Verified = false,
-                    Rank = 9015,
+                    Rank = 9035,
                     ContextLimit = 262144,
                     Created = new DateTime(2026, 6, 4),
                     Pricing = new AIModelPricing
@@ -5054,7 +4912,7 @@ namespace SmartHopper.Providers.OpenRouter
                     Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.VideoInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
                     SupportsBatch = true,
                     Verified = false,
-                    Rank = 9010,
+                    Rank = 9030,
                     ContextLimit = 1048576,
                     Created = new DateTime(2026, 5, 31),
                     Pricing = new AIModelPricing
@@ -5085,7 +4943,7 @@ namespace SmartHopper.Providers.OpenRouter
                     Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
                     SupportsBatch = true,
                     Verified = false,
-                    Rank = 9005,
+                    Rank = 9025,
                     ContextLimit = 1000000,
                     Created = new DateTime(2026, 6, 3),
                     Pricing = new AIModelPricing
@@ -5116,7 +4974,7 @@ namespace SmartHopper.Providers.OpenRouter
                     Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.VideoInput | AICapability.TextOutput | AICapability.JsonOutput | AICapability.Reasoning,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 9000,
+                    Rank = 9020,
                     ContextLimit = 32768,
                     Created = new DateTime(2026, 5, 12),
                     Pricing = new AIModelPricing
@@ -5132,34 +4990,12 @@ namespace SmartHopper.Providers.OpenRouter
                 new AIModelCapabilities
                 {
                     Provider = provider,
-                    Model = "deepseek/deepseek-v4-pro",
-                    Capabilities = AICapability.TextInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
-                    SupportsStreaming = true,
-                    SupportsBatch = false,
-                    Verified = false,
-                    Rank = 8995,
-                    ContextLimit = 1048576,
-                    Created = new DateTime(2026, 4, 24),
-                    Pricing = new AIModelPricing
-                    {
-                        Entries =
-                        {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.000000881228m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.0000015082m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.0000002m),
-                        },
-                    },
-                },
-
-                new AIModelCapabilities
-                {
-                    Provider = provider,
                     Model = "qwen/qwen3.5-plus-20260420",
                     Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.VideoInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
                     SupportsStreaming = true,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 8990,
+                    Rank = 9015,
                     ContextLimit = 1000000,
                     Created = new DateTime(2026, 4, 27),
                     Pricing = new AIModelPricing
@@ -5169,28 +5005,7 @@ namespace SmartHopper.Providers.OpenRouter
                             new AIPriceEntry("text_input", AIPriceUnit.Token, 0.0000003m),
                             new AIPriceEntry("text_output", AIPriceUnit.Token, 0.0000018m),
                             new AIPriceEntry("cache_write", AIPriceUnit.Token, 0.000000375m),
-                        },
-                    },
-                },
-
-                new AIModelCapabilities
-                {
-                    Provider = provider,
-                    Model = "qwen/qwen3.6-plus",
-                    Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.VideoInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
-                    SupportsStreaming = true,
-                    SupportsBatch = false,
-                    Verified = false,
-                    Rank = 8985,
-                    ContextLimit = 1000000,
-                    Created = new DateTime(2026, 4, 2),
-                    Pricing = new AIModelPricing
-                    {
-                        Entries =
-                        {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.000000325m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.00000195m),
-                            new AIPriceEntry("cache_write", AIPriceUnit.Token, 0.00000040625m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.00000003m),
                         },
                     },
                 },
@@ -5203,7 +5018,7 @@ namespace SmartHopper.Providers.OpenRouter
                     Default = AICapability.Audio2Text,
                     SupportsBatch = true,
                     Verified = false,
-                    Rank = 8980,
+                    Rank = 9010,
                     ContextLimit = 1048576,
                     Created = new DateTime(2026, 5, 7),
                     Pricing = new AIModelPricing
@@ -5242,43 +5057,12 @@ namespace SmartHopper.Providers.OpenRouter
                 new AIModelCapabilities
                 {
                     Provider = provider,
-                    Model = "z-ai/glm-5.2",
-                    Capabilities = AICapability.TextInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
-                    SupportsBatch = true,
-                    Verified = false,
-                    Rank = 8975,
-                    ContextLimit = 1048576,
-                    Created = new DateTime(2026, 6, 16),
-                    Pricing = new AIModelPricing
-                    {
-                        Entries =
-                        {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.00000062m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.00000242m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.00000014m),
-                        },
-                    },
-                    BatchPricing = new AIModelPricing
-                    {
-                        Entries =
-                        {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.000000322m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.000000989m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.000000109m),
-                        },
-                    },
-                    Aliases = new List<string> { "z-ai/glm-5.2:batch" },
-                },
-
-                new AIModelCapabilities
-                {
-                    Provider = provider,
                     Model = "x-ai/grok-4.3",
                     Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
                     SupportsStreaming = true,
                     SupportsBatch = true,
                     Verified = false,
-                    Rank = 8970,
+                    Rank = 9005,
                     ContextLimit = 1000000,
                     Created = new DateTime(2026, 4, 30),
                     Pricing = new AIModelPricing
@@ -5307,66 +5091,21 @@ namespace SmartHopper.Providers.OpenRouter
                 new AIModelCapabilities
                 {
                     Provider = provider,
-                    Model = "x-ai/grok-4.20",
-                    Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
-                    SupportsStreaming = true,
-                    SupportsBatch = false,
-                    Verified = false,
-                    Rank = 8965,
-                    ContextLimit = 2000000,
-                    Created = new DateTime(2026, 3, 31),
-                    Pricing = new AIModelPricing
-                    {
-                        Entries =
-                        {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.00000125m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.0000025m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.0000002m),
-                            new AIPriceEntry("tool:web_search", AIPriceUnit.Invocation, 0.005m),
-                        },
-                    },
-                },
-
-                new AIModelCapabilities
-                {
-                    Provider = provider,
-                    Model = "x-ai/grok-4.20-multi-agent",
-                    Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.JsonOutput | AICapability.Reasoning,
-                    SupportsStreaming = true,
-                    SupportsBatch = false,
-                    Verified = false,
-                    Rank = 8960,
-                    ContextLimit = 2000000,
-                    Created = new DateTime(2026, 3, 31),
-                    Pricing = new AIModelPricing
-                    {
-                        Entries =
-                        {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.00000125m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.0000025m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.0000002m),
-                            new AIPriceEntry("tool:web_search", AIPriceUnit.Invocation, 0.005m),
-                        },
-                    },
-                },
-
-                new AIModelCapabilities
-                {
-                    Provider = provider,
-                    Model = "z-ai/glm-5.1:tee",
+                    Model = "deepseek/deepseek-v4-pro",
                     Capabilities = AICapability.TextInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
+                    SupportsStreaming = true,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 8955,
-                    ContextLimit = 202752,
-                    Created = new DateTime(2026, 4, 7),
+                    Rank = 9000,
+                    ContextLimit = 1048576,
+                    Created = new DateTime(2026, 4, 24),
                     Pricing = new AIModelPricing
                     {
                         Entries =
                         {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.00000094m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.00000295m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.00000017014m),
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.0000013m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.0000026m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.0000001m),
                         },
                     },
                 },
@@ -5378,7 +5117,7 @@ namespace SmartHopper.Providers.OpenRouter
                     Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.VideoInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 8950,
+                    Rank = 8995,
                     ContextLimit = 262144,
                     Created = new DateTime(2026, 4, 27),
                     Pricing = new AIModelPricing
@@ -5400,14 +5139,14 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsStreaming = true,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 8945,
+                    Rank = 8990,
                     ContextLimit = 262144,
                     Created = new DateTime(2026, 4, 27),
                     Pricing = new AIModelPricing
                     {
                         Entries =
                         {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.00000045m),
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.00000032m),
                             new AIPriceEntry("text_output", AIPriceUnit.Token, 0.0000032m),
                             new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.0000001m),
                         },
@@ -5422,7 +5161,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsStreaming = true,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 8940,
+                    Rank = 8985,
                     ContextLimit = 262144,
                     Created = new DateTime(2026, 4, 20),
                     Pricing = new AIModelPricing
@@ -5443,7 +5182,7 @@ namespace SmartHopper.Providers.OpenRouter
                     Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
                     SupportsBatch = true,
                     Verified = false,
-                    Rank = 8935,
+                    Rank = 8980,
                     ContextLimit = 262144,
                     Created = new DateTime(2026, 6, 12),
                     Pricing = new AIModelPricing
@@ -5474,7 +5213,7 @@ namespace SmartHopper.Providers.OpenRouter
                     Capabilities = AICapability.TextInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 8930,
+                    Rank = 8975,
                     ContextLimit = 1000000,
                     Created = new DateTime(2026, 5, 21),
                     Pricing = new AIModelPricing
@@ -5497,7 +5236,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsStreaming = true,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 8925,
+                    Rank = 8970,
                     ContextLimit = 400000,
                     Created = new DateTime(2026, 4, 27),
                     Pricing = new AIModelPricing
@@ -5515,22 +5254,88 @@ namespace SmartHopper.Providers.OpenRouter
                 new AIModelCapabilities
                 {
                     Provider = provider,
-                    Model = "~moonshotai/kimi-latest:tee",
-                    Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.VideoInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
-                    SupportsBatch = false,
+                    Model = "z-ai/glm-5.2",
+                    Capabilities = AICapability.TextInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
+                    SupportsBatch = true,
                     Verified = false,
-                    Rank = 8920,
+                    Rank = 8965,
                     ContextLimit = 1048576,
-                    Created = new DateTime(2026, 4, 27),
+                    Created = new DateTime(2026, 6, 16),
                     Pricing = new AIModelPricing
                     {
                         Entries =
                         {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.00000185m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.0000095m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.000000140045m),
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.000000065m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.0000052m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.000000055m),
                         },
                     },
+                    BatchPricing = new AIModelPricing
+                    {
+                        Entries =
+                        {
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.000000322m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.000000989m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.000000109m),
+                        },
+                    },
+                    Aliases = new List<string> { "z-ai/glm-5.2:batch" },
+                },
+
+                new AIModelCapabilities
+                {
+                    Provider = provider,
+                    Model = "z-ai/glm-5.1:tee",
+                    Capabilities = AICapability.TextInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
+                    SupportsBatch = false,
+                    Verified = false,
+                    Rank = 8960,
+                    ContextLimit = 202752,
+                    Created = new DateTime(2026, 4, 7),
+                    Pricing = new AIModelPricing
+                    {
+                        Entries =
+                        {
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.00000195m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.0000062m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.000000312m),
+                        },
+                    },
+                },
+
+                new AIModelCapabilities
+                {
+                    Provider = provider,
+                    Model = "anthropic/claude-sonnet-5",
+                    Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
+                    SupportsBatch = true,
+                    Verified = false,
+                    Rank = 8955,
+                    ContextLimit = 1000000,
+                    Created = new DateTime(2026, 6, 30),
+                    Pricing = new AIModelPricing
+                    {
+                        Entries =
+                        {
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.000002m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.00001m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.0000002m),
+                            new AIPriceEntry("cache_write", AIPriceUnit.Token, 0.0000025m),
+                            new AIPriceEntry("tool:web_search", AIPriceUnit.Invocation, 0.01m),
+                        },
+                    },
+                    BatchPricing = new AIModelPricing
+                    {
+                        Entries =
+                        {
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.000001m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.000005m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.0000001m),
+                            new AIPriceEntry("cache_write", AIPriceUnit.Token, 0.00000125m),
+                            new AIPriceEntry("tool:web_search", AIPriceUnit.Invocation, 0.01m),
+                        },
+                    },
+                    Aliases = new List<string> { "anthropic/claude-sonnet-5:batch" },
                 },
 
                 new AIModelCapabilities
@@ -5541,7 +5346,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsStreaming = true,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 8915,
+                    Rank = 8950,
                     ContextLimit = 1000000,
                     Created = new DateTime(2026, 4, 27),
                     Pricing = new AIModelPricing
@@ -5565,7 +5370,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsStreaming = true,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 8910,
+                    Rank = 8945,
                     ContextLimit = 1048576,
                     Created = new DateTime(2026, 4, 27),
                     Pricing = new AIModelPricing
@@ -5593,7 +5398,7 @@ namespace SmartHopper.Providers.OpenRouter
                     Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.AudioInput | AICapability.VideoInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
                     SupportsBatch = true,
                     Verified = false,
-                    Rank = 8905,
+                    Rank = 8940,
                     ContextLimit = 1048576,
                     Created = new DateTime(2026, 5, 19),
                     Pricing = new AIModelPricing
@@ -5637,7 +5442,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsStreaming = true,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 8900,
+                    Rank = 8935,
                     ContextLimit = 1048576,
                     Created = new DateTime(2026, 4, 27),
                     Pricing = new AIModelPricing
@@ -5659,7 +5464,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsStreaming = true,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 8895,
+                    Rank = 8930,
                     ContextLimit = 1000000,
                     Created = new DateTime(2026, 4, 21),
                     Pricing = new AIModelPricing
@@ -5682,7 +5487,7 @@ namespace SmartHopper.Providers.OpenRouter
                     Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
                     SupportsBatch = true,
                     Verified = false,
-                    Rank = 8890,
+                    Rank = 8925,
                     ContextLimit = 1000000,
                     Created = new DateTime(2026, 5, 27),
                     Pricing = new AIModelPricing
@@ -5718,7 +5523,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsStreaming = true,
                     SupportsBatch = true,
                     Verified = false,
-                    Rank = 8885,
+                    Rank = 8920,
                     ContextLimit = 1000000,
                     Created = new DateTime(2026, 4, 16),
                     Pricing = new AIModelPricing
@@ -5754,7 +5559,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsStreaming = true,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 8880,
+                    Rank = 8915,
                     ContextLimit = 1048576,
                     Created = new DateTime(2026, 4, 27),
                     Pricing = new AIModelPricing
@@ -5778,11 +5583,33 @@ namespace SmartHopper.Providers.OpenRouter
                 new AIModelCapabilities
                 {
                     Provider = provider,
+                    Model = "sakana/fugu-ultra",
+                    Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
+                    SupportsBatch = false,
+                    Verified = false,
+                    Rank = 8910,
+                    ContextLimit = 1000000,
+                    Created = new DateTime(2026, 6, 24),
+                    Pricing = new AIModelPricing
+                    {
+                        Entries =
+                        {
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.000005m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.00003m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.0000005m),
+                            new AIPriceEntry("tool:web_search", AIPriceUnit.Invocation, 0.01m),
+                        },
+                    },
+                },
+
+                new AIModelCapabilities
+                {
+                    Provider = provider,
                     Model = "openai/gpt-chat-latest",
                     Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 8875,
+                    Rank = 8905,
                     ContextLimit = 400000,
                     Created = new DateTime(2026, 5, 5),
                     Pricing = new AIModelPricing
@@ -5805,7 +5632,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsStreaming = true,
                     SupportsBatch = true,
                     Verified = false,
-                    Rank = 8870,
+                    Rank = 8900,
                     ContextLimit = 1050000,
                     Created = new DateTime(2026, 4, 24),
                     Pricing = new AIModelPricing
@@ -5834,11 +5661,45 @@ namespace SmartHopper.Providers.OpenRouter
                 new AIModelCapabilities
                 {
                     Provider = provider,
+                    Model = "google/gemini-3.1-flash-lite-image",
+                    Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.ImageOutput | AICapability.JsonOutput | AICapability.Reasoning,
+                    Default = AICapability.Text2Image | AICapability.Image2Image | AICapability.Image2Text,
+                    SupportsBatch = true,
+                    Verified = false,
+                    Rank = 8895,
+                    ContextLimit = 65536,
+                    Created = new DateTime(2026, 6, 30),
+                    Pricing = new AIModelPricing
+                    {
+                        Entries =
+                        {
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.00000025m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.0000015m),
+                            new AIPriceEntry("image_output", AIPriceUnit.Token, 0.00003m),
+                            new AIPriceEntry("tool:web_search", AIPriceUnit.Invocation, 0.014m),
+                        },
+                    },
+                    BatchPricing = new AIModelPricing
+                    {
+                        Entries =
+                        {
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.000000125m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.00000075m),
+                            new AIPriceEntry("image_output", AIPriceUnit.Token, 0.000015m),
+                            new AIPriceEntry("tool:web_search", AIPriceUnit.Invocation, 0.014m),
+                        },
+                    },
+                    Aliases = new List<string> { "google/gemini-3.1-flash-lite-image:batch" },
+                },
+
+                new AIModelCapabilities
+                {
+                    Provider = provider,
                     Model = "~anthropic/claude-fable-latest",
                     Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 8865,
+                    Rank = 8890,
                     ContextLimit = 1000000,
                     Created = new DateTime(2026, 6, 9),
                     Pricing = new AIModelPricing
@@ -5862,7 +5723,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsStreaming = true,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 8860,
+                    Rank = 8885,
                     ContextLimit = 272000,
                     Created = new DateTime(2026, 4, 21),
                     Pricing = new AIModelPricing
@@ -5885,7 +5746,7 @@ namespace SmartHopper.Providers.OpenRouter
                     Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
                     SupportsBatch = true,
                     Verified = false,
-                    Rank = 8855,
+                    Rank = 8880,
                     ContextLimit = 1000000,
                     Created = new DateTime(2026, 6, 9),
                     Pricing = new AIModelPricing
@@ -5920,7 +5781,7 @@ namespace SmartHopper.Providers.OpenRouter
                     Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.ImageOutput | AICapability.JsonOutput | AICapability.Reasoning,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 8850,
+                    Rank = 8875,
                     ContextLimit = 131072,
                     Created = new DateTime(2026, 6, 18),
                     Pricing = new AIModelPricing
@@ -5943,7 +5804,7 @@ namespace SmartHopper.Providers.OpenRouter
                     Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.ImageOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 8845,
+                    Rank = 8870,
                     ContextLimit = 131072,
                     Created = new DateTime(2026, 6, 18),
                     Pricing = new AIModelPricing
@@ -5970,7 +5831,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsStreaming = true,
                     SupportsBatch = true,
                     Verified = false,
-                    Rank = 8840,
+                    Rank = 8865,
                     ContextLimit = 1050000,
                     Created = new DateTime(2026, 4, 24),
                     Pricing = new AIModelPricing
@@ -5996,7 +5857,74 @@ namespace SmartHopper.Providers.OpenRouter
 
 
 
-                // Released between December 2025 and March 2026
+                // Released between January 2026 and April 2026
+
+                new AIModelCapabilities
+                {
+                    Provider = provider,
+                    Model = "google/gemma-4-31b-it:free",
+                    Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.VideoInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
+                    SupportsStreaming = true,
+                    SupportsBatch = false,
+                    Verified = false,
+                    Rank = 8860,
+                    ContextLimit = 262144,
+                    Created = new DateTime(2026, 4, 2),
+                    Pricing = new AIModelPricing
+                    {
+                        Entries =
+                        {
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0m),
+                        },
+                    },
+                },
+
+                new AIModelCapabilities
+                {
+                    Provider = provider,
+                    Model = "google/lyria-3-clip-preview",
+                    Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.AudioOutput | AICapability.JsonOutput,
+                    SupportsStreaming = true,
+                    SupportsBatch = false,
+                    Verified = false,
+                    Rank = 8855,
+                    ContextLimit = 1048576,
+                    Created = new DateTime(2026, 3, 30),
+                    Pricing = new AIModelPricing
+                    {
+                        Entries =
+                        {
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0m),
+                            new AIPriceEntry("request", AIPriceUnit.Invocation, 0.04m),
+                        },
+                    },
+                },
+
+                new AIModelCapabilities
+                {
+                    Provider = provider,
+                    Model = "google/lyria-3-pro-preview",
+                    Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.AudioOutput | AICapability.JsonOutput,
+                    Default = AICapability.Text2Audio,
+                    SupportsStreaming = true,
+                    SupportsBatch = false,
+                    Verified = false,
+                    Rank = 8850,
+                    ContextLimit = 1048576,
+                    Created = new DateTime(2026, 3, 30),
+                    Pricing = new AIModelPricing
+                    {
+                        Entries =
+                        {
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0m),
+                            new AIPriceEntry("request", AIPriceUnit.Invocation, 0.08m),
+                        },
+                    },
+                },
 
                 new AIModelCapabilities
                 {
@@ -6006,7 +5934,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsStreaming = true,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 8835,
+                    Rank = 8845,
                     ContextLimit = 200000,
                     Created = new DateTime(2026, 2, 1),
                     Pricing = new AIModelPricing
@@ -6017,6 +5945,58 @@ namespace SmartHopper.Providers.OpenRouter
                             new AIPriceEntry("text_output", AIPriceUnit.Token, 0m),
                         },
                     },
+                },
+
+                new AIModelCapabilities
+                {
+                    Provider = provider,
+                    Model = "rekaai/reka-edge",
+                    Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.VideoInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput,
+                    SupportsStreaming = true,
+                    SupportsBatch = false,
+                    Verified = false,
+                    Rank = 8840,
+                    ContextLimit = 16384,
+                    Created = new DateTime(2026, 3, 20),
+                    Pricing = new AIModelPricing
+                    {
+                        Entries =
+                        {
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.0000001m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.0000001m),
+                        },
+                    },
+                },
+
+                new AIModelCapabilities
+                {
+                    Provider = provider,
+                    Model = "google/gemma-4-31b-it",
+                    Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.VideoInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
+                    SupportsStreaming = true,
+                    SupportsBatch = true,
+                    Verified = false,
+                    Rank = 8835,
+                    ContextLimit = 262144,
+                    Created = new DateTime(2026, 4, 2),
+                    Pricing = new AIModelPricing
+                    {
+                        Entries =
+                        {
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.000000083m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.00000014m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.000000042m),
+                        },
+                    },
+                    BatchPricing = new AIModelPricing
+                    {
+                        Entries =
+                        {
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.00000039m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.00000097m),
+                        },
+                    },
+                    Aliases = new List<string> { "google/gemma-4-31b-it:batch" },
                 },
 
                 new AIModelCapabilities
@@ -6044,12 +6024,33 @@ namespace SmartHopper.Providers.OpenRouter
                 new AIModelCapabilities
                 {
                     Provider = provider,
+                    Model = "google/gemma-4-31b-it:tee",
+                    Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.VideoInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
+                    SupportsBatch = false,
+                    Verified = false,
+                    Rank = 8825,
+                    ContextLimit = 262144,
+                    Created = new DateTime(2026, 4, 2),
+                    Pricing = new AIModelPricing
+                    {
+                        Entries =
+                        {
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.000000095m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.00000029m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.00000005605m),
+                        },
+                    },
+                },
+
+                new AIModelCapabilities
+                {
+                    Provider = provider,
                     Model = "nvidia/nemotron-3-super-120b-a12b",
                     Capabilities = AICapability.TextInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
                     SupportsStreaming = true,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 8825,
+                    Rank = 8820,
                     ContextLimit = 262144,
                     Created = new DateTime(2026, 3, 11),
                     Pricing = new AIModelPricing
@@ -6071,7 +6072,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsStreaming = true,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 8820,
+                    Rank = 8815,
                     ContextLimit = 262144,
                     Created = new DateTime(2026, 2, 26),
                     Pricing = new AIModelPricing
@@ -6092,7 +6093,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsStreaming = true,
                     SupportsBatch = true,
                     Verified = false,
-                    Rank = 8815,
+                    Rank = 8810,
                     ContextLimit = 262144,
                     Created = new DateTime(2026, 3, 16),
                     Pricing = new AIModelPricing
@@ -6119,21 +6120,20 @@ namespace SmartHopper.Providers.OpenRouter
                 new AIModelCapabilities
                 {
                     Provider = provider,
-                    Model = "qwen/qwen3.5-35b-a3b",
-                    Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.VideoInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
-                    SupportsStreaming = true,
+                    Model = "qwen/qwen3-coder-next:tee",
+                    Capabilities = AICapability.TextInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 8810,
+                    Rank = 8805,
                     ContextLimit = 262144,
-                    Created = new DateTime(2026, 2, 25),
+                    Created = new DateTime(2026, 2, 4),
                     Pricing = new AIModelPricing
                     {
                         Entries =
                         {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.000000065m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.00000075m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.0000000325m),
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.00000011m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.0000008m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.0000000495m),
                         },
                     },
                 },
@@ -6146,7 +6146,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsStreaming = true,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 8805,
+                    Rank = 8800,
                     ContextLimit = 262144,
                     Created = new DateTime(2026, 2, 4),
                     Pricing = new AIModelPricing
@@ -6163,12 +6163,34 @@ namespace SmartHopper.Providers.OpenRouter
                 new AIModelCapabilities
                 {
                     Provider = provider,
+                    Model = "qwen/qwen3.5-35b-a3b",
+                    Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.VideoInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
+                    SupportsStreaming = true,
+                    SupportsBatch = false,
+                    Verified = false,
+                    Rank = 8795,
+                    ContextLimit = 262144,
+                    Created = new DateTime(2026, 2, 25),
+                    Pricing = new AIModelPricing
+                    {
+                        Entries =
+                        {
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.00000014m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.000001m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.00000005m),
+                        },
+                    },
+                },
+
+                new AIModelCapabilities
+                {
+                    Provider = provider,
                     Model = "minimax/minimax-m2.5",
                     Capabilities = AICapability.TextInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
                     SupportsStreaming = true,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 8800,
+                    Rank = 8790,
                     ContextLimit = 65536,
                     Created = new DateTime(2026, 2, 12),
                     Pricing = new AIModelPricing
@@ -6185,35 +6207,23 @@ namespace SmartHopper.Providers.OpenRouter
                 new AIModelCapabilities
                 {
                     Provider = provider,
-                    Model = "openai/gpt-5.4-nano",
-                    Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
+                    Model = "qwen/qwen3.5-27b",
+                    Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.VideoInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
                     SupportsStreaming = true,
-                    SupportsBatch = true,
+                    SupportsBatch = false,
                     Verified = false,
-                    Rank = 8795,
-                    ContextLimit = 400000,
-                    Created = new DateTime(2026, 3, 17),
+                    Rank = 8785,
+                    ContextLimit = 262144,
+                    Created = new DateTime(2026, 2, 25),
                     Pricing = new AIModelPricing
                     {
                         Entries =
                         {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.0000002m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.00000125m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.00000002m),
-                            new AIPriceEntry("tool:web_search", AIPriceUnit.Invocation, 0.01m),
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.000000195m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.00000156m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.00000027m),
                         },
                     },
-                    BatchPricing = new AIModelPricing
-                    {
-                        Entries =
-                        {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.0000001m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.000000625m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.00000001m),
-                            new AIPriceEntry("tool:web_search", AIPriceUnit.Invocation, 0.01m),
-                        },
-                    },
-                    Aliases = new List<string> { "openai/gpt-5.4-nano:batch" },
                 },
 
                 new AIModelCapabilities
@@ -6224,7 +6234,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsStreaming = true,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 8790,
+                    Rank = 8780,
                     ContextLimit = 1000000,
                     Created = new DateTime(2026, 2, 16),
                     Pricing = new AIModelPricing
@@ -6246,7 +6256,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsStreaming = true,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 8785,
+                    Rank = 8775,
                     ContextLimit = 131072,
                     Created = new DateTime(2026, 2, 23),
                     Pricing = new AIModelPricing
@@ -6268,7 +6278,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsStreaming = true,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 8780,
+                    Rank = 8770,
                     ContextLimit = 196608,
                     Created = new DateTime(2026, 3, 18),
                     Pricing = new AIModelPricing
@@ -6289,7 +6299,7 @@ namespace SmartHopper.Providers.OpenRouter
                     Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.VideoInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 8775,
+                    Rank = 8765,
                     ContextLimit = 262144,
                     Created = new DateTime(2026, 2, 25),
                     Pricing = new AIModelPricing
@@ -6311,7 +6321,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsStreaming = true,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 8770,
+                    Rank = 8760,
                     ContextLimit = 204800,
                     Created = new DateTime(2026, 2, 11),
                     Pricing = new AIModelPricing
@@ -6328,12 +6338,35 @@ namespace SmartHopper.Providers.OpenRouter
                 new AIModelCapabilities
                 {
                     Provider = provider,
+                    Model = "qwen/qwen3.6-plus",
+                    Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.VideoInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
+                    SupportsStreaming = true,
+                    SupportsBatch = false,
+                    Verified = false,
+                    Rank = 8755,
+                    ContextLimit = 1000000,
+                    Created = new DateTime(2026, 4, 2),
+                    Pricing = new AIModelPricing
+                    {
+                        Entries =
+                        {
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.000000325m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.00000195m),
+                            new AIPriceEntry("cache_write", AIPriceUnit.Token, 0.00000040625m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.0000000325m),
+                        },
+                    },
+                },
+
+                new AIModelCapabilities
+                {
+                    Provider = provider,
                     Model = "bytedance-seed/seed-2.0-lite",
                     Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.VideoInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
                     SupportsStreaming = true,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 8765,
+                    Rank = 8750,
                     ContextLimit = 262144,
                     Created = new DateTime(2026, 3, 10),
                     Pricing = new AIModelPricing
@@ -6354,7 +6387,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsStreaming = true,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 8760,
+                    Rank = 8745,
                     ContextLimit = 262144,
                     Created = new DateTime(2026, 2, 25),
                     Pricing = new AIModelPricing
@@ -6370,21 +6403,22 @@ namespace SmartHopper.Providers.OpenRouter
                 new AIModelCapabilities
                 {
                     Provider = provider,
-                    Model = "moonshotai/kimi-k2.5",
+                    Model = "x-ai/grok-4.20",
                     Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
                     SupportsStreaming = true,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 8755,
-                    ContextLimit = 262144,
-                    Created = new DateTime(2026, 1, 27),
+                    Rank = 8740,
+                    ContextLimit = 2000000,
+                    Created = new DateTime(2026, 3, 31),
                     Pricing = new AIModelPricing
                     {
                         Entries =
                         {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.0000005m),
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.00000125m),
                             new AIPriceEntry("text_output", AIPriceUnit.Token, 0.0000025m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.00000015m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.0000002m),
+                            new AIPriceEntry("tool:web_search", AIPriceUnit.Invocation, 0.005m),
                         },
                     },
                 },
@@ -6392,21 +6426,22 @@ namespace SmartHopper.Providers.OpenRouter
                 new AIModelCapabilities
                 {
                     Provider = provider,
-                    Model = "qwen/qwen3.5-27b",
-                    Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.VideoInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
+                    Model = "x-ai/grok-4.20-multi-agent",
+                    Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.JsonOutput | AICapability.Reasoning,
                     SupportsStreaming = true,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 8750,
-                    ContextLimit = 262144,
-                    Created = new DateTime(2026, 2, 25),
+                    Rank = 8735,
+                    ContextLimit = 2000000,
+                    Created = new DateTime(2026, 3, 31),
                     Pricing = new AIModelPricing
                     {
                         Entries =
                         {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.00000026m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.0000026m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.00000027m),
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.00000125m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.0000025m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.0000002m),
+                            new AIPriceEntry("tool:web_search", AIPriceUnit.Invocation, 0.005m),
                         },
                     },
                 },
@@ -6419,16 +6454,16 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsStreaming = true,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 8745,
+                    Rank = 8730,
                     ContextLimit = 262144,
                     Created = new DateTime(2026, 2, 16),
                     Pricing = new AIModelPricing
                     {
                         Entries =
                         {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.00000045m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.000003m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.00000022m),
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.0000005m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.0000036m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.0000003m),
                         },
                     },
                 },
@@ -6441,7 +6476,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsStreaming = true,
                     SupportsBatch = true,
                     Verified = false,
-                    Rank = 8740,
+                    Rank = 8725,
                     ContextLimit = 400000,
                     Created = new DateTime(2026, 3, 17),
                     Pricing = new AIModelPricing
@@ -6475,7 +6510,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsStreaming = true,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 8735,
+                    Rank = 8720,
                     ContextLimit = 1040000,
                     Created = new DateTime(2026, 1, 21),
                     Pricing = new AIModelPricing
@@ -6491,35 +6526,12 @@ namespace SmartHopper.Providers.OpenRouter
                 new AIModelCapabilities
                 {
                     Provider = provider,
-                    Model = "openai/gpt-5.3-codex",
-                    Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
-                    SupportsStreaming = true,
-                    SupportsBatch = false,
-                    Verified = false,
-                    Rank = 8730,
-                    ContextLimit = 400000,
-                    Created = new DateTime(2026, 2, 24),
-                    Pricing = new AIModelPricing
-                    {
-                        Entries =
-                        {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.00000175m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.000014m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.000000175m),
-                            new AIPriceEntry("tool:web_search", AIPriceUnit.Invocation, 0.01m),
-                        },
-                    },
-                },
-
-                new AIModelCapabilities
-                {
-                    Provider = provider,
                     Model = "openai/gpt-5.2-codex",
                     Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
                     SupportsStreaming = true,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 8725,
+                    Rank = 8715,
                     ContextLimit = 400000,
                     Created = new DateTime(2026, 1, 14),
                     Pricing = new AIModelPricing
@@ -6542,7 +6554,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsStreaming = true,
                     SupportsBatch = true,
                     Verified = false,
-                    Rank = 8720,
+                    Rank = 8710,
                     ContextLimit = 1050000,
                     Created = new DateTime(2026, 3, 5),
                     Pricing = new AIModelPricing
@@ -6576,7 +6588,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsStreaming = true,
                     SupportsBatch = true,
                     Verified = false,
-                    Rank = 8715,
+                    Rank = 8705,
                     ContextLimit = 1000000,
                     Created = new DateTime(2026, 2, 17),
                     Pricing = new AIModelPricing
@@ -6612,7 +6624,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsStreaming = true,
                     SupportsBatch = true,
                     Verified = false,
-                    Rank = 8710,
+                    Rank = 8700,
                     ContextLimit = 1048576,
                     Created = new DateTime(2026, 2, 25),
                     Pricing = new AIModelPricing
@@ -6651,7 +6663,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsStreaming = true,
                     SupportsBatch = true,
                     Verified = false,
-                    Rank = 8705,
+                    Rank = 8695,
                     ContextLimit = 1048576,
                     Created = new DateTime(2026, 2, 19),
                     Pricing = new AIModelPricing
@@ -6693,7 +6705,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsStreaming = true,
                     SupportsBatch = true,
                     Verified = false,
-                    Rank = 8700,
+                    Rank = 8690,
                     ContextLimit = 1000000,
                     Created = new DateTime(2026, 2, 4),
                     Pricing = new AIModelPricing
@@ -6729,7 +6741,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsStreaming = true,
                     SupportsBatch = true,
                     Verified = false,
-                    Rank = 8695,
+                    Rank = 8685,
                     ContextLimit = 1050000,
                     Created = new DateTime(2026, 3, 5),
                     Pricing = new AIModelPricing
@@ -6755,7 +6767,7 @@ namespace SmartHopper.Providers.OpenRouter
 
 
 
-                // Released between September 2025 and December 2025
+                // Released between October 2025 and January 2026
 
                 new AIModelCapabilities
                 {
@@ -6765,7 +6777,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsStreaming = true,
                     SupportsBatch = true,
                     Verified = false,
-                    Rank = 8690,
+                    Rank = 8680,
                     ContextLimit = 131072,
                     Created = new DateTime(2025, 12, 2),
                     Pricing = new AIModelPricing
@@ -6795,7 +6807,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsStreaming = true,
                     SupportsBatch = true,
                     Verified = false,
-                    Rank = 8685,
+                    Rank = 8675,
                     ContextLimit = 262144,
                     Created = new DateTime(2025, 12, 2),
                     Pricing = new AIModelPricing
@@ -6827,7 +6839,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsStreaming = true,
                     SupportsBatch = true,
                     Verified = false,
-                    Rank = 8680,
+                    Rank = 8670,
                     ContextLimit = 262144,
                     Created = new DateTime(2025, 12, 2),
                     Pricing = new AIModelPricing
@@ -6852,65 +6864,21 @@ namespace SmartHopper.Providers.OpenRouter
                 new AIModelCapabilities
                 {
                     Provider = provider,
-                    Model = "nvidia/nemotron-3-nano-30b-a3b",
-                    Capabilities = AICapability.TextInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
-                    SupportsStreaming = true,
-                    SupportsBatch = false,
-                    Verified = false,
-                    Rank = 8675,
-                    ContextLimit = 262144,
-                    Created = new DateTime(2025, 12, 14),
-                    Pricing = new AIModelPricing
-                    {
-                        Entries =
-                        {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.00000006m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.00000024m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.000000012m),
-                        },
-                    },
-                },
-
-                new AIModelCapabilities
-                {
-                    Provider = provider,
                     Model = "openai/gpt-oss-safeguard-20b",
                     Capabilities = AICapability.TextInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
                     SupportsStreaming = true,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 8670,
+                    Rank = 8665,
                     ContextLimit = 131072,
                     Created = new DateTime(2025, 10, 29),
                     Pricing = new AIModelPricing
                     {
                         Entries =
                         {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.00000017m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.00000036m),
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.00000007m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.0000002m),
                             new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.00000009m),
-                        },
-                    },
-                },
-
-                new AIModelCapabilities
-                {
-                    Provider = provider,
-                    Model = "thedrummer/cydonia-24b-v4.1",
-                    Capabilities = AICapability.TextInput | AICapability.TextOutput | AICapability.JsonOutput,
-                    SupportsStreaming = true,
-                    SupportsBatch = false,
-                    Verified = false,
-                    Rank = 8665,
-                    ContextLimit = 131072,
-                    Created = new DateTime(2025, 9, 27),
-                    Pricing = new AIModelPricing
-                    {
-                        Entries =
-                        {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.0000003m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.0000005m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.00000015m),
                         },
                     },
                 },
@@ -6939,12 +6907,33 @@ namespace SmartHopper.Providers.OpenRouter
                 new AIModelCapabilities
                 {
                     Provider = provider,
+                    Model = "qwen/qwen3-vl-30b-a3b-instruct:tee",
+                    Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput,
+                    SupportsBatch = false,
+                    Verified = false,
+                    Rank = 8655,
+                    ContextLimit = 262144,
+                    Created = new DateTime(2025, 10, 6),
+                    Pricing = new AIModelPricing
+                    {
+                        Entries =
+                        {
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.00000017m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.00000065m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.000000085m),
+                        },
+                    },
+                },
+
+                new AIModelCapabilities
+                {
+                    Provider = provider,
                     Model = "z-ai/glm-4.6v",
                     Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.VideoInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.Reasoning,
                     SupportsStreaming = true,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 8655,
+                    Rank = 8650,
                     ContextLimit = 131072,
                     Created = new DateTime(2025, 12, 8),
                     Pricing = new AIModelPricing
@@ -6954,27 +6943,6 @@ namespace SmartHopper.Providers.OpenRouter
                             new AIPriceEntry("text_input", AIPriceUnit.Token, 0.0000003m),
                             new AIPriceEntry("text_output", AIPriceUnit.Token, 0.0000009m),
                             new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.00000005m),
-                        },
-                    },
-                },
-
-                new AIModelCapabilities
-                {
-                    Provider = provider,
-                    Model = "relace/relace-apply-3",
-                    Capabilities = AICapability.TextInput | AICapability.TextOutput,
-                    SupportsStreaming = true,
-                    SupportsBatch = false,
-                    Verified = false,
-                    Rank = 8650,
-                    ContextLimit = 256000,
-                    Created = new DateTime(2025, 9, 26),
-                    Pricing = new AIModelPricing
-                    {
-                        Entries =
-                        {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.00000085m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.00000125m),
                         },
                     },
                 },
@@ -7014,34 +6982,12 @@ namespace SmartHopper.Providers.OpenRouter
                 new AIModelCapabilities
                 {
                     Provider = provider,
-                    Model = "qwen/qwen3-vl-235b-a22b-instruct",
-                    Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput,
-                    SupportsStreaming = true,
-                    SupportsBatch = false,
-                    Verified = false,
-                    Rank = 8640,
-                    ContextLimit = 262144,
-                    Created = new DateTime(2025, 9, 23),
-                    Pricing = new AIModelPricing
-                    {
-                        Entries =
-                        {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.00000021m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.0000019m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.0000001m),
-                        },
-                    },
-                },
-
-                new AIModelCapabilities
-                {
-                    Provider = provider,
                     Model = "openai/gpt-5.1-codex-mini",
                     Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
                     SupportsStreaming = true,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 8635,
+                    Rank = 8640,
                     ContextLimit = 400000,
                     Created = new DateTime(2025, 11, 13),
                     Pricing = new AIModelPricing
@@ -7064,7 +7010,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsStreaming = true,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 8630,
+                    Rank = 8635,
                     ContextLimit = 1000000,
                     Created = new DateTime(2025, 12, 2),
                     Pricing = new AIModelPricing
@@ -7085,7 +7031,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsStreaming = true,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 8625,
+                    Rank = 8630,
                     ContextLimit = 256000,
                     Created = new DateTime(2025, 12, 8),
                     Pricing = new AIModelPricing
@@ -7106,7 +7052,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsStreaming = true,
                     SupportsBatch = true,
                     Verified = false,
-                    Rank = 8620,
+                    Rank = 8625,
                     ContextLimit = 1048576,
                     Created = new DateTime(2025, 12, 17),
                     Pricing = new AIModelPricing
@@ -7138,6 +7084,27 @@ namespace SmartHopper.Providers.OpenRouter
                         },
                     },
                     Aliases = new List<string> { "google/gemini-3-flash-preview:batch" },
+                },
+
+                new AIModelCapabilities
+                {
+                    Provider = provider,
+                    Model = "deepseek/deepseek-v3.2:tee",
+                    Capabilities = AICapability.TextInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
+                    SupportsBatch = false,
+                    Verified = false,
+                    Rank = 8620,
+                    ContextLimit = 163840,
+                    Created = new DateTime(2025, 12, 1),
+                    Pricing = new AIModelPricing
+                    {
+                        Entries =
+                        {
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.00000142m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.0000047m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.0000002982m),
+                        },
+                    },
                 },
 
                 new AIModelCapabilities
@@ -7202,46 +7169,12 @@ namespace SmartHopper.Providers.OpenRouter
                 new AIModelCapabilities
                 {
                     Provider = provider,
-                    Model = "openai/gpt-5.1",
-                    Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
-                    SupportsStreaming = true,
-                    SupportsBatch = true,
-                    Verified = false,
-                    Rank = 8605,
-                    ContextLimit = 400000,
-                    Created = new DateTime(2025, 11, 13),
-                    Pricing = new AIModelPricing
-                    {
-                        Entries =
-                        {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.00000125m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.00001m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.000000125m),
-                            new AIPriceEntry("tool:web_search", AIPriceUnit.Invocation, 0.01m),
-                        },
-                    },
-                    BatchPricing = new AIModelPricing
-                    {
-                        Entries =
-                        {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.000000625m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.000005m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.0000000625m),
-                            new AIPriceEntry("tool:web_search", AIPriceUnit.Invocation, 0.01m),
-                        },
-                    },
-                    Aliases = new List<string> { "openai/gpt-5.1:batch" },
-                },
-
-                new AIModelCapabilities
-                {
-                    Provider = provider,
                     Model = "openai/gpt-5.1-codex",
                     Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
                     SupportsStreaming = true,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 8600,
+                    Rank = 8605,
                     ContextLimit = 400000,
                     Created = new DateTime(2025, 11, 13),
                     Pricing = new AIModelPricing
@@ -7264,7 +7197,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsStreaming = true,
                     SupportsBatch = true,
                     Verified = false,
-                    Rank = 8595,
+                    Rank = 8600,
                     ContextLimit = 400000,
                     Created = new DateTime(2025, 12, 10),
                     Pricing = new AIModelPricing
@@ -7298,7 +7231,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsStreaming = true,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 8590,
+                    Rank = 8595,
                     ContextLimit = 200000,
                     Created = new DateTime(2025, 10, 30),
                     Pricing = new AIModelPricing
@@ -7315,48 +7248,12 @@ namespace SmartHopper.Providers.OpenRouter
                 new AIModelCapabilities
                 {
                     Provider = provider,
-                    Model = "anthropic/claude-sonnet-4.5",
-                    Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
-                    SupportsStreaming = true,
-                    SupportsBatch = true,
-                    Verified = false,
-                    Rank = 8585,
-                    ContextLimit = 1000000,
-                    Created = new DateTime(2025, 9, 29),
-                    Pricing = new AIModelPricing
-                    {
-                        Entries =
-                        {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.000003m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.000015m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.0000003m),
-                            new AIPriceEntry("cache_write", AIPriceUnit.Token, 0.00000375m),
-                            new AIPriceEntry("tool:web_search", AIPriceUnit.Invocation, 0.01m),
-                        },
-                    },
-                    BatchPricing = new AIModelPricing
-                    {
-                        Entries =
-                        {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.0000015m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.0000075m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.00000015m),
-                            new AIPriceEntry("cache_write", AIPriceUnit.Token, 0.000001875m),
-                            new AIPriceEntry("tool:web_search", AIPriceUnit.Invocation, 0.01m),
-                        },
-                    },
-                    Aliases = new List<string> { "anthropic/claude-sonnet-4.5:batch" },
-                },
-
-                new AIModelCapabilities
-                {
-                    Provider = provider,
                     Model = "anthropic/claude-opus-4.5",
                     Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
                     SupportsStreaming = true,
                     SupportsBatch = true,
                     Verified = false,
-                    Rank = 8580,
+                    Rank = 8590,
                     ContextLimit = 200000,
                     Created = new DateTime(2025, 11, 24),
                     Pricing = new AIModelPricing
@@ -7392,7 +7289,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsStreaming = true,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 8575,
+                    Rank = 8585,
                     ContextLimit = 32768,
                     Created = new DateTime(2025, 10, 30),
                     Pricing = new AIModelPricing
@@ -7415,7 +7312,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsStreaming = true,
                     SupportsBatch = true,
                     Verified = false,
-                    Rank = 8570,
+                    Rank = 8580,
                     ContextLimit = 400000,
                     Created = new DateTime(2025, 12, 10),
                     Pricing = new AIModelPricing
@@ -7441,7 +7338,7 @@ namespace SmartHopper.Providers.OpenRouter
 
 
 
-                // Released between June 2025 and September 2025
+                // Released between July 2025 and October 2025
 
                 new AIModelCapabilities
                 {
@@ -7451,7 +7348,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsStreaming = true,
                     SupportsBatch = true,
                     Verified = false,
-                    Rank = 8565,
+                    Rank = 8575,
                     ContextLimit = 131072,
                     Created = new DateTime(2025, 8, 5),
                     Pricing = new AIModelPricing
@@ -7469,40 +7366,10 @@ namespace SmartHopper.Providers.OpenRouter
                         {
                             new AIPriceEntry("text_input", AIPriceUnit.Token, 0.000000024m),
                             new AIPriceEntry("text_output", AIPriceUnit.Token, 0.000000112m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.000000012m),
                         },
                     },
                     Aliases = new List<string> { "openai/gpt-oss-20b:batch" },
-                },
-
-                new AIModelCapabilities
-                {
-                    Provider = provider,
-                    Model = "openai/gpt-oss-120b",
-                    Capabilities = AICapability.TextInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
-                    SupportsStreaming = true,
-                    SupportsBatch = true,
-                    Verified = false,
-                    Rank = 8560,
-                    ContextLimit = 131072,
-                    Created = new DateTime(2025, 8, 5),
-                    Pricing = new AIModelPricing
-                    {
-                        Entries =
-                        {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.000000037m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.00000017m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.0000000185m),
-                        },
-                    },
-                    BatchPricing = new AIModelPricing
-                    {
-                        Entries =
-                        {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.0000000296m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.000000136m),
-                        },
-                    },
-                    Aliases = new List<string> { "openai/gpt-oss-120b:batch" },
                 },
 
                 new AIModelCapabilities
@@ -7513,7 +7380,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsStreaming = true,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 8555,
+                    Rank = 8570,
                     ContextLimit = 128000,
                     Created = new DateTime(2025, 7, 22),
                     Pricing = new AIModelPricing
@@ -7530,24 +7397,22 @@ namespace SmartHopper.Providers.OpenRouter
                 new AIModelCapabilities
                 {
                     Provider = provider,
-                    Model = "mistralai/mistral-small-3.2-24b-instruct",
-                    Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput,
-                    SupportsStreaming = true,
+                    Model = "qwen/qwen3-30b-a3b-instruct-2507:tee",
+                    Capabilities = AICapability.TextInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 8550,
-                    ContextLimit = 131072,
-                    Created = new DateTime(2025, 6, 20),
+                    Rank = 8565,
+                    ContextLimit = 262144,
+                    Created = new DateTime(2025, 7, 29),
                     Pricing = new AIModelPricing
                     {
                         Entries =
                         {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.000000075m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.0000002m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.00000001m),
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.0000001m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.00000032m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.00000005m),
                         },
                     },
-                    Aliases = new List<string> { "mistralai/mistral-small-3-2-24b-instruct" },
                 },
 
                 new AIModelCapabilities
@@ -7558,7 +7423,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsStreaming = true,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 8545,
+                    Rank = 8560,
                     ContextLimit = 262144,
                     Created = new DateTime(2025, 7, 29),
                     Pricing = new AIModelPricing
@@ -7566,8 +7431,103 @@ namespace SmartHopper.Providers.OpenRouter
                         Entries =
                         {
                             new AIPriceEntry("text_input", AIPriceUnit.Token, 0.0000001m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.0000003m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.0000001m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.00000032m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.00000005m),
+                        },
+                    },
+                },
+
+                new AIModelCapabilities
+                {
+                    Provider = provider,
+                    Model = "openai/gpt-oss-120b",
+                    Capabilities = AICapability.TextInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
+                    SupportsStreaming = true,
+                    SupportsBatch = true,
+                    Verified = false,
+                    Rank = 8555,
+                    ContextLimit = 131072,
+                    Created = new DateTime(2025, 8, 5),
+                    Pricing = new AIModelPricing
+                    {
+                        Entries =
+                        {
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.00000009m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.00000036m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.0000000185m),
+                        },
+                    },
+                    BatchPricing = new AIModelPricing
+                    {
+                        Entries =
+                        {
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.0000000296m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.000000136m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.0000000148m),
+                        },
+                    },
+                    Aliases = new List<string> { "openai/gpt-oss-120b:batch" },
+                },
+
+                new AIModelCapabilities
+                {
+                    Provider = provider,
+                    Model = "cognitivecomputations/dolphin-mistral-24b-venice-edition",
+                    Capabilities = AICapability.TextInput | AICapability.TextOutput | AICapability.JsonOutput,
+                    SupportsBatch = false,
+                    Verified = false,
+                    Rank = 8550,
+                    ContextLimit = 128000,
+                    Created = new DateTime(2025, 7, 9),
+                    Pricing = new AIModelPricing
+                    {
+                        Entries =
+                        {
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.0000001m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.00000045m),
+                        },
+                    },
+                },
+
+                new AIModelCapabilities
+                {
+                    Provider = provider,
+                    Model = "thedrummer/cydonia-24b-v4.1",
+                    Capabilities = AICapability.TextInput | AICapability.TextOutput | AICapability.JsonOutput,
+                    SupportsStreaming = true,
+                    SupportsBatch = false,
+                    Verified = false,
+                    Rank = 8545,
+                    ContextLimit = 131072,
+                    Created = new DateTime(2025, 9, 27),
+                    Pricing = new AIModelPricing
+                    {
+                        Entries =
+                        {
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.0000003m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.0000005m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.00000015m),
+                        },
+                    },
+                },
+
+                new AIModelCapabilities
+                {
+                    Provider = provider,
+                    Model = "openai/gpt-oss-120b:tee",
+                    Capabilities = AICapability.TextInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
+                    SupportsBatch = false,
+                    Verified = false,
+                    Rank = 8540,
+                    ContextLimit = 131072,
+                    Created = new DateTime(2025, 8, 5),
+                    Pricing = new AIModelPricing
+                    {
+                        Entries =
+                        {
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.00000012m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.0000005m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.000000042m),
                         },
                     },
                 },
@@ -7580,7 +7540,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsStreaming = true,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 8540,
+                    Rank = 8535,
                     ContextLimit = 262144,
                     Created = new DateTime(2025, 7, 21),
                     Pricing = new AIModelPricing
@@ -7602,7 +7562,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsStreaming = true,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 8535,
+                    Rank = 8530,
                     ContextLimit = 262144,
                     Created = new DateTime(2025, 7, 31),
                     Pricing = new AIModelPricing
@@ -7611,26 +7571,6 @@ namespace SmartHopper.Providers.OpenRouter
                         {
                             new AIPriceEntry("text_input", AIPriceUnit.Token, 0.00000015m),
                             new AIPriceEntry("text_output", AIPriceUnit.Token, 0.0000006m),
-                        },
-                    },
-                },
-
-                new AIModelCapabilities
-                {
-                    Provider = provider,
-                    Model = "cognitivecomputations/dolphin-mistral-24b-venice-edition",
-                    Capabilities = AICapability.TextInput | AICapability.TextOutput | AICapability.JsonOutput,
-                    SupportsBatch = false,
-                    Verified = false,
-                    Rank = 8530,
-                    ContextLimit = 128000,
-                    Created = new DateTime(2025, 7, 9),
-                    Pricing = new AIModelPricing
-                    {
-                        Entries =
-                        {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.0000002m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.0000009m),
                         },
                     },
                 },
@@ -7717,7 +7657,7 @@ namespace SmartHopper.Providers.OpenRouter
                     {
                         Entries =
                         {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.0000001m),
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.00000009m),
                             new AIPriceEntry("text_output", AIPriceUnit.Token, 0.0000011m),
                             new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.00000007m),
                         },
@@ -7779,12 +7719,55 @@ namespace SmartHopper.Providers.OpenRouter
                 new AIModelCapabilities
                 {
                     Provider = provider,
+                    Model = "relace/relace-apply-3",
+                    Capabilities = AICapability.TextInput | AICapability.TextOutput,
+                    SupportsStreaming = true,
+                    SupportsBatch = false,
+                    Verified = false,
+                    Rank = 8495,
+                    ContextLimit = 256000,
+                    Created = new DateTime(2025, 9, 26),
+                    Pricing = new AIModelPricing
+                    {
+                        Entries =
+                        {
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.00000085m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.00000125m),
+                        },
+                    },
+                },
+
+                new AIModelCapabilities
+                {
+                    Provider = provider,
+                    Model = "qwen/qwen3-vl-235b-a22b-instruct",
+                    Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput,
+                    SupportsStreaming = true,
+                    SupportsBatch = false,
+                    Verified = false,
+                    Rank = 8490,
+                    ContextLimit = 262144,
+                    Created = new DateTime(2025, 9, 23),
+                    Pricing = new AIModelPricing
+                    {
+                        Entries =
+                        {
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.00000021m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.0000019m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.0000001m),
+                        },
+                    },
+                },
+
+                new AIModelCapabilities
+                {
+                    Provider = provider,
                     Model = "morph/morph-v3-large",
                     Capabilities = AICapability.TextInput | AICapability.TextOutput | AICapability.JsonOutput,
                     SupportsStreaming = true,
                     SupportsBatch = true,
                     Verified = false,
-                    Rank = 8495,
+                    Rank = 8485,
                     ContextLimit = 262144,
                     Created = new DateTime(2025, 7, 7),
                     Pricing = new AIModelPricing
@@ -7806,31 +7789,9 @@ namespace SmartHopper.Providers.OpenRouter
                     Aliases = new List<string> { "morph/morph-v3-large:batch" },
                 },
 
-                new AIModelCapabilities
-                {
-                    Provider = provider,
-                    Model = "nousresearch/hermes-4-405b",
-                    Capabilities = AICapability.TextInput | AICapability.TextOutput | AICapability.JsonOutput | AICapability.Reasoning,
-                    SupportsStreaming = true,
-                    SupportsBatch = false,
-                    Verified = false,
-                    Rank = 8490,
-                    ContextLimit = 131072,
-                    Created = new DateTime(2025, 8, 26),
-                    Pricing = new AIModelPricing
-                    {
-                        Entries =
-                        {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.000001m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.000003m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.0000002m),
-                        },
-                    },
-                },
 
 
-
-                // Released between March 2025 and June 2025
+                // Released between April 2025 and July 2025
 
                 new AIModelCapabilities
                 {
@@ -7840,7 +7801,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsStreaming = true,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 8485,
+                    Rank = 8480,
                     ContextLimit = 163840,
                     Created = new DateTime(2025, 4, 30),
                     Pricing = new AIModelPricing
@@ -7856,12 +7817,35 @@ namespace SmartHopper.Providers.OpenRouter
                 new AIModelCapabilities
                 {
                     Provider = provider,
+                    Model = "mistralai/mistral-small-3.2-24b-instruct",
+                    Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput,
+                    SupportsStreaming = true,
+                    SupportsBatch = false,
+                    Verified = false,
+                    Rank = 8475,
+                    ContextLimit = 131072,
+                    Created = new DateTime(2025, 6, 20),
+                    Pricing = new AIModelPricing
+                    {
+                        Entries =
+                        {
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.000000075m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.0000002m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.00000001m),
+                        },
+                    },
+                    Aliases = new List<string> { "mistralai/mistral-small-3-2-24b-instruct" },
+                },
+
+                new AIModelCapabilities
+                {
+                    Provider = provider,
                     Model = "qwen/qwen3-14b",
                     Capabilities = AICapability.TextInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
                     SupportsStreaming = true,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 8480,
+                    Rank = 8470,
                     ContextLimit = 40960,
                     Created = new DateTime(2025, 4, 28),
                     Pricing = new AIModelPricing
@@ -7882,7 +7866,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsStreaming = true,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 8475,
+                    Rank = 8465,
                     ContextLimit = 131072,
                     Created = new DateTime(2025, 4, 28),
                     Pricing = new AIModelPricing
@@ -7904,8 +7888,8 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsStreaming = true,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 8470,
-                    ContextLimit = 1310720,
+                    Rank = 8460,
+                    ContextLimit = 327680,
                     Created = new DateTime(2025, 4, 5),
                     Pricing = new AIModelPricing
                     {
@@ -7925,7 +7909,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsStreaming = true,
                     SupportsBatch = true,
                     Verified = false,
-                    Rank = 8465,
+                    Rank = 8455,
                     ContextLimit = 1047576,
                     Created = new DateTime(2025, 4, 14),
                     Pricing = new AIModelPricing
@@ -7959,7 +7943,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsStreaming = true,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 8460,
+                    Rank = 8450,
                     ContextLimit = 40960,
                     Created = new DateTime(2025, 4, 28),
                     Pricing = new AIModelPricing
@@ -7980,7 +7964,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsStreaming = true,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 8455,
+                    Rank = 8445,
                     ContextLimit = 524288,
                     Created = new DateTime(2025, 4, 5),
                     Pricing = new AIModelPricing
@@ -7997,34 +7981,12 @@ namespace SmartHopper.Providers.OpenRouter
                 new AIModelCapabilities
                 {
                     Provider = provider,
-                    Model = "deepseek/deepseek-chat-v3-0324",
-                    Capabilities = AICapability.TextInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput,
-                    SupportsStreaming = true,
-                    SupportsBatch = false,
-                    Verified = false,
-                    Rank = 8450,
-                    ContextLimit = 163840,
-                    Created = new DateTime(2025, 3, 24),
-                    Pricing = new AIModelPricing
-                    {
-                        Entries =
-                        {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.00000025m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.000001m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.00000011m),
-                        },
-                    },
-                },
-
-                new AIModelCapabilities
-                {
-                    Provider = provider,
                     Model = "deepseek/deepseek-r1-0528",
                     Capabilities = AICapability.TextInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
                     SupportsStreaming = true,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 8445,
+                    Rank = 8440,
                     ContextLimit = 163840,
                     Created = new DateTime(2025, 5, 28),
                     Pricing = new AIModelPricing
@@ -8046,7 +8008,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsStreaming = true,
                     SupportsBatch = true,
                     Verified = false,
-                    Rank = 8440,
+                    Rank = 8435,
                     ContextLimit = 1047576,
                     Created = new DateTime(2025, 4, 14),
                     Pricing = new AIModelPricing
@@ -8073,28 +8035,7 @@ namespace SmartHopper.Providers.OpenRouter
 
 
 
-                // Released between December 2024 and March 2025
-
-                new AIModelCapabilities
-                {
-                    Provider = provider,
-                    Model = "mistralai/mistral-small-24b-instruct-2501",
-                    Capabilities = AICapability.TextInput | AICapability.TextOutput | AICapability.JsonOutput,
-                    SupportsStreaming = true,
-                    SupportsBatch = false,
-                    Verified = false,
-                    Rank = 8435,
-                    ContextLimit = 32768,
-                    Created = new DateTime(2025, 1, 30),
-                    Pricing = new AIModelPricing
-                    {
-                        Entries =
-                        {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.00000005m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.00000008m),
-                        },
-                    },
-                },
+                // Released between January 2025 and April 2025
 
                 new AIModelCapabilities
                 {
@@ -8111,9 +8052,30 @@ namespace SmartHopper.Providers.OpenRouter
                     {
                         Entries =
                         {
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.00000004m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.00000005m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.00000002m),
+                        },
+                    },
+                },
+
+                new AIModelCapabilities
+                {
+                    Provider = provider,
+                    Model = "mistralai/mistral-small-24b-instruct-2501",
+                    Capabilities = AICapability.TextInput | AICapability.TextOutput | AICapability.JsonOutput,
+                    SupportsStreaming = true,
+                    SupportsBatch = false,
+                    Verified = false,
+                    Rank = 8425,
+                    ContextLimit = 32768,
+                    Created = new DateTime(2025, 1, 30),
+                    Pricing = new AIModelPricing
+                    {
+                        Entries =
+                        {
                             new AIPriceEntry("text_input", AIPriceUnit.Token, 0.00000005m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.0000001m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.00000008m),
                         },
                     },
                 },
@@ -8126,7 +8088,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsStreaming = true,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 8425,
+                    Rank = 8420,
                     ContextLimit = 131072,
                     Created = new DateTime(2025, 3, 13),
                     Pricing = new AIModelPricing
@@ -8135,28 +8097,6 @@ namespace SmartHopper.Providers.OpenRouter
                         {
                             new AIPriceEntry("text_input", AIPriceUnit.Token, 0.00000005m),
                             new AIPriceEntry("text_output", AIPriceUnit.Token, 0.00000015m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0m),
-                        },
-                    },
-                },
-
-                new AIModelCapabilities
-                {
-                    Provider = provider,
-                    Model = "google/gemma-3-27b-it",
-                    Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput,
-                    SupportsStreaming = true,
-                    SupportsBatch = false,
-                    Verified = false,
-                    Rank = 8420,
-                    ContextLimit = 131072,
-                    Created = new DateTime(2025, 3, 12),
-                    Pricing = new AIModelPricing
-                    {
-                        Entries =
-                        {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.00000008m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.00000016m),
                             new AIPriceEntry("cache_read", AIPriceUnit.Token, 0m),
                         },
                     },
@@ -8186,12 +8126,34 @@ namespace SmartHopper.Providers.OpenRouter
                 new AIModelCapabilities
                 {
                     Provider = provider,
-                    Model = "mistralai/mistral-small-3.1-24b-instruct",
+                    Model = "google/gemma-3-27b-it",
                     Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput,
                     SupportsStreaming = true,
                     SupportsBatch = false,
                     Verified = false,
                     Rank = 8410,
+                    ContextLimit = 131072,
+                    Created = new DateTime(2025, 3, 12),
+                    Pricing = new AIModelPricing
+                    {
+                        Entries =
+                        {
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.00000008m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.00000045m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.00000004m),
+                        },
+                    },
+                },
+
+                new AIModelCapabilities
+                {
+                    Provider = provider,
+                    Model = "mistralai/mistral-small-3.1-24b-instruct",
+                    Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput,
+                    SupportsStreaming = true,
+                    SupportsBatch = false,
+                    Verified = false,
+                    Rank = 8405,
                     ContextLimit = 128000,
                     Created = new DateTime(2025, 3, 17),
                     Pricing = new AIModelPricing
@@ -8213,7 +8175,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsStreaming = true,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 8405,
+                    Rank = 8400,
                     ContextLimit = 1000000,
                     Created = new DateTime(2025, 2, 1),
                     Pricing = new AIModelPricing
@@ -8236,7 +8198,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsStreaming = true,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 8400,
+                    Rank = 8395,
                     ContextLimit = 32768,
                     Created = new DateTime(2025, 3, 10),
                     Pricing = new AIModelPricing
@@ -8253,12 +8215,34 @@ namespace SmartHopper.Providers.OpenRouter
                 new AIModelCapabilities
                 {
                     Provider = provider,
+                    Model = "deepseek/deepseek-chat-v3-0324",
+                    Capabilities = AICapability.TextInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput,
+                    SupportsStreaming = true,
+                    SupportsBatch = false,
+                    Verified = false,
+                    Rank = 8390,
+                    ContextLimit = 163840,
+                    Created = new DateTime(2025, 3, 24),
+                    Pricing = new AIModelPricing
+                    {
+                        Entries =
+                        {
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.00000025m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.000001m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.00000011m),
+                        },
+                    },
+                },
+
+                new AIModelCapabilities
+                {
+                    Provider = provider,
                     Model = "qwen/qwen2.5-vl-72b-instruct",
                     Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.JsonOutput,
                     SupportsStreaming = true,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 8395,
+                    Rank = 8385,
                     ContextLimit = 128000,
                     Created = new DateTime(2025, 2, 1),
                     Pricing = new AIModelPricing
@@ -8276,11 +8260,11 @@ namespace SmartHopper.Providers.OpenRouter
                 {
                     Provider = provider,
                     Model = "perplexity/sonar",
-                    Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput,
+                    Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.JsonOutput,
                     SupportsStreaming = true,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 8390,
+                    Rank = 8380,
                     ContextLimit = 127072,
                     Created = new DateTime(2025, 1, 27),
                     Pricing = new AIModelPricing
@@ -8297,33 +8281,12 @@ namespace SmartHopper.Providers.OpenRouter
                 new AIModelCapabilities
                 {
                     Provider = provider,
-                    Model = "deepseek/deepseek-chat",
-                    Capabilities = AICapability.TextInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput,
-                    SupportsStreaming = true,
-                    SupportsBatch = false,
-                    Verified = false,
-                    Rank = 8385,
-                    ContextLimit = 163840,
-                    Created = new DateTime(2024, 12, 26),
-                    Pricing = new AIModelPricing
-                    {
-                        Entries =
-                        {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.0000002574m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.0000010287m),
-                        },
-                    },
-                },
-
-                new AIModelCapabilities
-                {
-                    Provider = provider,
                     Model = "aion-labs/aion-rp-llama-3.1-8b",
                     Capabilities = AICapability.TextInput | AICapability.TextOutput,
                     SupportsStreaming = true,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 8380,
+                    Rank = 8375,
                     ContextLimit = 32768,
                     Created = new DateTime(2025, 2, 4),
                     Pricing = new AIModelPricing
@@ -8340,11 +8303,11 @@ namespace SmartHopper.Providers.OpenRouter
                 {
                     Provider = provider,
                     Model = "perplexity/sonar-deep-research",
-                    Capabilities = AICapability.TextInput | AICapability.TextOutput | AICapability.Reasoning,
+                    Capabilities = AICapability.TextInput | AICapability.TextOutput | AICapability.JsonOutput | AICapability.Reasoning,
                     SupportsStreaming = true,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 8375,
+                    Rank = 8370,
                     ContextLimit = 128000,
                     Created = new DateTime(2025, 3, 7),
                     Pricing = new AIModelPricing
@@ -8363,11 +8326,11 @@ namespace SmartHopper.Providers.OpenRouter
                 {
                     Provider = provider,
                     Model = "perplexity/sonar-reasoning-pro",
-                    Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.Reasoning,
+                    Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.JsonOutput | AICapability.Reasoning,
                     SupportsStreaming = true,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 8370,
+                    Rank = 8365,
                     ContextLimit = 128000,
                     Created = new DateTime(2025, 3, 7),
                     Pricing = new AIModelPricing
@@ -8389,7 +8352,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsStreaming = true,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 8365,
+                    Rank = 8360,
                     ContextLimit = 256000,
                     Created = new DateTime(2025, 3, 13),
                     Pricing = new AIModelPricing
@@ -8410,7 +8373,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsStreaming = true,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 8360,
+                    Rank = 8355,
                     ContextLimit = 200000,
                     Created = new DateTime(2025, 3, 7),
                     Pricing = new AIModelPricing
@@ -8426,7 +8389,7 @@ namespace SmartHopper.Providers.OpenRouter
 
 
 
-                // Released before December 2024 or unknown release date
+                // Released before January 2025 or unknown release date
 
                 new AIModelCapabilities
                 {
@@ -8436,7 +8399,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsStreaming = true,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 8355,
+                    Rank = 8350,
                     ContextLimit = 131072,
                     Created = new DateTime(2024, 7, 19),
                     Pricing = new AIModelPricing
@@ -8452,12 +8415,33 @@ namespace SmartHopper.Providers.OpenRouter
                 new AIModelCapabilities
                 {
                     Provider = provider,
+                    Model = "mistralai/mistral-nemo:tee",
+                    Capabilities = AICapability.TextInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput,
+                    SupportsBatch = false,
+                    Verified = false,
+                    Rank = 8345,
+                    ContextLimit = 131072,
+                    Created = new DateTime(2024, 7, 19),
+                    Pricing = new AIModelPricing
+                    {
+                        Entries =
+                        {
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.00000003m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.00000003m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.000000015m),
+                        },
+                    },
+                },
+
+                new AIModelCapabilities
+                {
+                    Provider = provider,
                     Model = "sao10k/l3-lunaris-8b",
                     Capabilities = AICapability.TextInput | AICapability.TextOutput | AICapability.JsonOutput,
                     SupportsStreaming = true,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 8350,
+                    Rank = 8340,
                     ContextLimit = 8192,
                     Created = new DateTime(2024, 8, 13),
                     Pricing = new AIModelPricing
@@ -8478,7 +8462,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsStreaming = true,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 8345,
+                    Rank = 8335,
                     ContextLimit = 131072,
                     Created = new DateTime(2024, 7, 23),
                     Pricing = new AIModelPricing
@@ -8500,7 +8484,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsStreaming = true,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 8340,
+                    Rank = 8330,
                     ContextLimit = 4096,
                     Created = new DateTime(2023, 7, 2),
                     Pricing = new AIModelPricing
@@ -8522,7 +8506,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsStreaming = true,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 8335,
+                    Rank = 8325,
                     ContextLimit = 128000,
                     Created = new DateTime(2024, 12, 5),
                     Pricing = new AIModelPricing
@@ -8543,7 +8527,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsStreaming = true,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 8330,
+                    Rank = 8320,
                     ContextLimit = 128000,
                     Created = new DateTime(2024, 12, 14),
                     Pricing = new AIModelPricing
@@ -8564,7 +8548,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsStreaming = true,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 8325,
+                    Rank = 8315,
                     ContextLimit = 300000,
                     Created = new DateTime(2024, 12, 5),
                     Pricing = new AIModelPricing
@@ -8584,7 +8568,7 @@ namespace SmartHopper.Providers.OpenRouter
                     Capabilities = AICapability.TextInput | AICapability.TextOutput | AICapability.JsonOutput,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 8320,
+                    Rank = 8310,
                     ContextLimit = 1024000,
                     Created = new DateTime(2024, 11, 8),
                     Pricing = new AIModelPricing
@@ -8605,7 +8589,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsStreaming = true,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 8315,
+                    Rank = 8305,
                     ContextLimit = 32768,
                     Created = new DateTime(2024, 9, 19),
                     Pricing = new AIModelPricing
@@ -8626,7 +8610,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsStreaming = true,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 8310,
+                    Rank = 8300,
                     ContextLimit = 128000,
                     Created = new DateTime(2024, 8, 30),
                     Pricing = new AIModelPricing
@@ -8647,7 +8631,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsStreaming = true,
                     SupportsBatch = true,
                     Verified = false,
-                    Rank = 8305,
+                    Rank = 8295,
                     ContextLimit = 128000,
                     Created = new DateTime(2024, 7, 18),
                     Pricing = new AIModelPricing
@@ -8678,7 +8662,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsStreaming = true,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 8300,
+                    Rank = 8290,
                     ContextLimit = 128000,
                     Created = new DateTime(2024, 7, 18),
                     Pricing = new AIModelPricing
@@ -8700,7 +8684,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsStreaming = true,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 8295,
+                    Rank = 8285,
                     ContextLimit = 8192,
                     Created = new DateTime(2024, 7, 13),
                     Pricing = new AIModelPricing
@@ -8722,7 +8706,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsStreaming = true,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 8290,
+                    Rank = 8280,
                     ContextLimit = 131072,
                     Created = new DateTime(2024, 7, 23),
                     Pricing = new AIModelPricing
@@ -8743,7 +8727,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsStreaming = true,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 8285,
+                    Rank = 8275,
                     ContextLimit = 131072,
                     Created = new DateTime(2024, 12, 6),
                     Pricing = new AIModelPricing
@@ -8765,7 +8749,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsStreaming = true,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 8280,
+                    Rank = 8270,
                     ContextLimit = 32768,
                     Created = new DateTime(2024, 11, 11),
                     Pricing = new AIModelPricing
@@ -8781,12 +8765,33 @@ namespace SmartHopper.Providers.OpenRouter
                 new AIModelCapabilities
                 {
                     Provider = provider,
+                    Model = "deepseek/deepseek-chat",
+                    Capabilities = AICapability.TextInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput,
+                    SupportsStreaming = true,
+                    SupportsBatch = false,
+                    Verified = false,
+                    Rank = 8265,
+                    ContextLimit = 163840,
+                    Created = new DateTime(2024, 12, 26),
+                    Pricing = new AIModelPricing
+                    {
+                        Entries =
+                        {
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.0000002574m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.0000010287m),
+                        },
+                    },
+                },
+
+                new AIModelCapabilities
+                {
+                    Provider = provider,
                     Model = "amazon/nova-pro-v1",
                     Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.FunctionCalling,
                     SupportsStreaming = true,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 8275,
+                    Rank = 8260,
                     ContextLimit = 300000,
                     Created = new DateTime(2024, 12, 5),
                     Pricing = new AIModelPricing
@@ -8807,7 +8812,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsStreaming = true,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 8270,
+                    Rank = 8255,
                     ContextLimit = 128000,
                     Created = new DateTime(2024, 11, 20),
                     Pricing = new AIModelPricing
@@ -8829,7 +8834,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsStreaming = true,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 8265,
+                    Rank = 8250,
                     ContextLimit = 128000,
                     Created = new DateTime(2024, 8, 30),
                     Pricing = new AIModelPricing
@@ -8850,7 +8855,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsStreaming = true,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 8260,
+                    Rank = 8245,
                     ContextLimit = 128000,
                     Created = new DateTime(2024, 8, 6),
                     Pricing = new AIModelPricing
@@ -8872,7 +8877,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsStreaming = true,
                     SupportsBatch = true,
                     Verified = false,
-                    Rank = 8255,
+                    Rank = 8240,
                     ContextLimit = 128000,
                     Created = new DateTime(2024, 5, 13),
                     Pricing = new AIModelPricing
@@ -8902,21 +8907,20 @@ namespace SmartHopper.Providers.OpenRouter
                 new AIModelCapabilities
                 {
                     Provider = provider,
-                    Model = "~unbiased/pareto-latest",
-                    Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput,
+                    Model = "particle-ai/particle-1:free",
+                    Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
                     Rank = 0,
-                    ContextLimit = 262144,
-                    Created = new DateTime(2026, 10, 13),
+                    ContextLimit = 1048576,
+                    Created = new DateTime(2026, 10, 28),
                     Pricing = new AIModelPricing
                     {
                         Entries =
                         {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.0000008m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.0000032m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.00000003m),
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0m),
                         },
                     },
                 },
@@ -8968,12 +8972,33 @@ namespace SmartHopper.Providers.OpenRouter
                 new AIModelCapabilities
                 {
                     Provider = provider,
+                    Model = "scaledown/toolcall-fast:free",
+                    Capabilities = AICapability.TextInput | AICapability.TextOutput | AICapability.FunctionCalling,
+                    SupportsBatch = false,
+                    Verified = false,
+                    Deprecated = true,
+                    Rank = -15,
+                    ContextLimit = 100000,
+                    Created = new DateTime(2026, 12, 15),
+                    Pricing = new AIModelPricing
+                    {
+                        Entries =
+                        {
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0m),
+                        },
+                    },
+                },
+
+                new AIModelCapabilities
+                {
+                    Provider = provider,
                     Model = "meta/muse-ember-1.1:free",
                     Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.AudioInput | AICapability.VideoInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -15,
+                    Rank = -20,
                     ContextLimit = 1048576,
                     Created = new DateTime(2026, 12, 8),
                     Pricing = new AIModelPricing
@@ -8995,7 +9020,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -20,
+                    Rank = -25,
                     ContextLimit = 1048576,
                     Created = new DateTime(2026, 12, 4),
                     Pricing = new AIModelPricing
@@ -9017,7 +9042,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -25,
+                    Rank = -30,
                     ContextLimit = 1048576,
                     Created = new DateTime(2026, 11, 30),
                     Pricing = new AIModelPricing
@@ -9040,12 +9065,34 @@ namespace SmartHopper.Providers.OpenRouter
                 new AIModelCapabilities
                 {
                     Provider = provider,
+                    Model = "upstage/solar-pro-4-contributor",
+                    Capabilities = AICapability.TextInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
+                    SupportsBatch = false,
+                    Verified = false,
+                    Deprecated = true,
+                    Rank = -35,
+                    ContextLimit = 524288,
+                    Created = new DateTime(2026, 11, 24),
+                    Pricing = new AIModelPricing
+                    {
+                        Entries =
+                        {
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.00000009m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.00000036m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.000000018m),
+                        },
+                    },
+                },
+
+                new AIModelCapabilities
+                {
+                    Provider = provider,
                     Model = "baidu/ernie-5.5-flash-preview:free",
                     Capabilities = AICapability.TextInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -30,
+                    Rank = -40,
                     ContextLimit = 1024000,
                     Created = new DateTime(2026, 11, 10),
                     Pricing = new AIModelPricing
@@ -9066,7 +9113,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -35,
+                    Rank = -45,
                     ContextLimit = 262144,
                     Created = new DateTime(2026, 11, 10),
                     Pricing = new AIModelPricing
@@ -9083,20 +9130,125 @@ namespace SmartHopper.Providers.OpenRouter
                 new AIModelCapabilities
                 {
                     Provider = provider,
-                    Model = "particle-ai/particle-1:free",
+                    Model = "anthropic/claude-mythos-5.2",
                     Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
-                    SupportsBatch = false,
+                    SupportsBatch = true,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -40,
-                    ContextLimit = 1048576,
-                    Created = new DateTime(2026, 10, 28),
+                    Rank = -50,
+                    ContextLimit = 1000000,
+                    Created = new DateTime(2026, 11, 9),
                     Pricing = new AIModelPricing
                     {
                         Entries =
                         {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0m),
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.000008m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.00004m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.0000002m),
+                            new AIPriceEntry("cache_write", AIPriceUnit.Token, 0.00001m),
+                            new AIPriceEntry("tool:web_search", AIPriceUnit.Invocation, 0.01m),
+                        },
+                    },
+                    BatchPricing = new AIModelPricing
+                    {
+                        Entries =
+                        {
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.000004m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.00002m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.00000010m),
+                            new AIPriceEntry("cache_write", AIPriceUnit.Token, 0.000005m),
+                        },
+                    },
+                },
+
+                new AIModelCapabilities
+                {
+                    Provider = provider,
+                    Model = "anthropic/claude-mythos-5",
+                    Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
+                    SupportsBatch = true,
+                    Verified = false,
+                    Deprecated = true,
+                    Rank = -55,
+                    ContextLimit = 1000000,
+                    Created = new DateTime(2026, 10, 29),
+                    Pricing = new AIModelPricing
+                    {
+                        Entries =
+                        {
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.00001m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.00005m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.000001m),
+                            new AIPriceEntry("cache_write", AIPriceUnit.Token, 0.0000125m),
+                            new AIPriceEntry("tool:web_search", AIPriceUnit.Invocation, 0.01m),
+                        },
+                    },
+                    BatchPricing = new AIModelPricing
+                    {
+                        Entries =
+                        {
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.000005m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.000025m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.0000005m),
+                            new AIPriceEntry("cache_write", AIPriceUnit.Token, 0.00000625m),
+                        },
+                    },
+                },
+
+                new AIModelCapabilities
+                {
+                    Provider = provider,
+                    Model = "anthropic/claude-mythos-5.1",
+                    Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
+                    SupportsBatch = true,
+                    Verified = false,
+                    Deprecated = true,
+                    Rank = -60,
+                    ContextLimit = 1000000,
+                    Created = new DateTime(2026, 10, 29),
+                    Pricing = new AIModelPricing
+                    {
+                        Entries =
+                        {
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.00001m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.00005m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.00000025m),
+                            new AIPriceEntry("cache_write", AIPriceUnit.Token, 0.0000125m),
+                            new AIPriceEntry("tool:web_search", AIPriceUnit.Invocation, 0.01m),
+                        },
+                    },
+                    BatchPricing = new AIModelPricing
+                    {
+                        Entries =
+                        {
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.000005m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.000025m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.000000125m),
+                            new AIPriceEntry("cache_write", AIPriceUnit.Token, 0.00000625m),
+                        },
+                    },
+                },
+
+                new AIModelCapabilities
+                {
+                    Provider = provider,
+                    Model = "openai/gpt-5.6-cyber",
+                    Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
+                    SupportsBatch = false,
+                    Verified = false,
+                    Deprecated = true,
+                    Rank = -65,
+                    ContextLimit = 400000,
+                    Created = new DateTime(2026, 10, 29),
+                    Pricing = new AIModelPricing
+                    {
+                        Entries =
+                        {
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.0000125m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.000075m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.00000125m),
+                            new AIPriceEntry("cache_write", AIPriceUnit.Token, 0.000015625m),
+                            new AIPriceEntry("tool:web_search", AIPriceUnit.Invocation, 0.01m),
                         },
                     },
                 },
@@ -9109,7 +9261,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -45,
+                    Rank = -70,
                     ContextLimit = 262144,
                     Created = new DateTime(2026, 10, 21),
                     Pricing = new AIModelPricing
@@ -9130,7 +9282,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -50,
+                    Rank = -75,
                     ContextLimit = 32000,
                     Created = new DateTime(2026, 10, 15),
                     Pricing = new AIModelPricing
@@ -9151,7 +9303,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -55,
+                    Rank = -80,
                     ContextLimit = 32000,
                     Created = new DateTime(2026, 10, 15),
                     Pricing = new AIModelPricing
@@ -9167,12 +9319,34 @@ namespace SmartHopper.Providers.OpenRouter
                 new AIModelCapabilities
                 {
                     Provider = provider,
+                    Model = "~unbiased/pareto-latest",
+                    Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput,
+                    SupportsBatch = false,
+                    Verified = false,
+                    Deprecated = true,
+                    Rank = -85,
+                    ContextLimit = 262144,
+                    Created = new DateTime(2026, 10, 13),
+                    Pricing = new AIModelPricing
+                    {
+                        Entries =
+                        {
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.0000008m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.0000032m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.00000003m),
+                        },
+                    },
+                },
+
+                new AIModelCapabilities
+                {
+                    Provider = provider,
                     Model = "stepfun/step-5-preview",
                     Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.VideoInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -60,
+                    Rank = -90,
                     ContextLimit = 1000000,
                     Created = new DateTime(2026, 10, 8),
                     Pricing = new AIModelPricing
@@ -9190,11 +9364,11 @@ namespace SmartHopper.Providers.OpenRouter
                 {
                     Provider = provider,
                     Model = "upstage/solar-mini4",
-                    Capabilities = AICapability.TextInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
+                    Capabilities = AICapability.TextInput | AICapability.TextOutput | AICapability.JsonOutput | AICapability.Reasoning,
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -65,
+                    Rank = -95,
                     ContextLimit = 524288,
                     Created = new DateTime(2026, 9, 23),
                     Pricing = new AIModelPricing
@@ -9211,12 +9385,335 @@ namespace SmartHopper.Providers.OpenRouter
                 new AIModelCapabilities
                 {
                     Provider = provider,
+                    Model = "qwen/qwen3.8-2.4t-a95b",
+                    Capabilities = AICapability.TextInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
+                    SupportsBatch = true,
+                    Verified = false,
+                    Deprecated = true,
+                    Rank = -100,
+                    ContextLimit = 1000000,
+                    Created = new DateTime(2026, 8, 12),
+                    Pricing = new AIModelPricing
+                    {
+                        Entries =
+                        {
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.000002m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.000006m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.00000025m),
+                        },
+                    },
+                    BatchPricing = new AIModelPricing
+                    {
+                        Entries =
+                        {
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.000002m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.000006m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.00000025m),
+                        },
+                    },
+                    Aliases = new List<string> { "qwen/qwen3.8-2.4t-a95b:batch" },
+                },
+
+                new AIModelCapabilities
+                {
+                    Provider = provider,
+                    Model = "google/gemini-3.7-flash",
+                    Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.AudioInput | AICapability.VideoInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
+                    SupportsBatch = true,
+                    Verified = false,
+                    Deprecated = true,
+                    Rank = -105,
+                    ContextLimit = 1048576,
+                    Created = new DateTime(2026, 8, 13),
+                    Pricing = new AIModelPricing
+                    {
+                        Entries =
+                        {
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.0000015m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.0000075m),
+                            new AIPriceEntry("image_input", AIPriceUnit.Token, 0.00000075m),
+                            new AIPriceEntry("audio_input", AIPriceUnit.Token, 0.0000015m),
+                            new AIPriceEntry("audio_cache_read", AIPriceUnit.Token, 0.00000015m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.00000015m),
+                            new AIPriceEntry("cache_write", AIPriceUnit.Token, 0.0000000833333333333333m),
+                            new AIPriceEntry("internal_reasoning", AIPriceUnit.Token, 0.0000075m),
+                            new AIPriceEntry("tool:web_search", AIPriceUnit.Invocation, 0.014m),
+                            new AIPriceEntry("image_input", AIPriceUnit.Item, 0.0000015m),
+                        },
+                    },
+                    BatchPricing = new AIModelPricing
+                    {
+                        Entries =
+                        {
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.00000075m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.00000375m),
+                            new AIPriceEntry("image_input", AIPriceUnit.Item, 0.00000075m),
+                            new AIPriceEntry("audio_input", AIPriceUnit.Token, 0.00000075m),
+                            new AIPriceEntry("audio_cache_read", AIPriceUnit.Token, 0.000000075m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.000000075m),
+                            new AIPriceEntry("cache_write", AIPriceUnit.Token, 0.0000000833333333333333m),
+                            new AIPriceEntry("internal_reasoning", AIPriceUnit.Token, 0.00000375m),
+                            new AIPriceEntry("tool:web_search", AIPriceUnit.Invocation, 0.014m),
+                        },
+                    },
+                    Aliases = new List<string> { "google/gemini-3.7-flash:batch" },
+                },
+
+                new AIModelCapabilities
+                {
+                    Provider = provider,
+                    Model = "google/gemini-3.6-flash",
+                    Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.AudioInput | AICapability.VideoInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
+                    SupportsBatch = true,
+                    Verified = false,
+                    Deprecated = true,
+                    Rank = -110,
+                    ContextLimit = 1048576,
+                    Created = new DateTime(2026, 7, 21),
+                    Pricing = new AIModelPricing
+                    {
+                        Entries =
+                        {
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.0000015m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.0000075m),
+                            new AIPriceEntry("image_input", AIPriceUnit.Token, 0.00000075m),
+                            new AIPriceEntry("audio_input", AIPriceUnit.Token, 0.0000015m),
+                            new AIPriceEntry("audio_cache_read", AIPriceUnit.Token, 0.00000015m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.00000015m),
+                            new AIPriceEntry("cache_write", AIPriceUnit.Token, 0.0000000833333333333333m),
+                            new AIPriceEntry("internal_reasoning", AIPriceUnit.Token, 0.0000075m),
+                            new AIPriceEntry("tool:web_search", AIPriceUnit.Invocation, 0.014m),
+                            new AIPriceEntry("image_input", AIPriceUnit.Item, 0.0000015m),
+                        },
+                    },
+                    BatchPricing = new AIModelPricing
+                    {
+                        Entries =
+                        {
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.00000075m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.00000375m),
+                            new AIPriceEntry("image_input", AIPriceUnit.Item, 0.00000075m),
+                            new AIPriceEntry("audio_input", AIPriceUnit.Token, 0.00000075m),
+                            new AIPriceEntry("audio_cache_read", AIPriceUnit.Token, 0.000000075m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.000000075m),
+                            new AIPriceEntry("cache_write", AIPriceUnit.Token, 0.0000000833333333333333m),
+                            new AIPriceEntry("internal_reasoning", AIPriceUnit.Token, 0.00000375m),
+                            new AIPriceEntry("tool:web_search", AIPriceUnit.Invocation, 0.014m),
+                        },
+                    },
+                    Aliases = new List<string> { "google/gemini-3.6-flash:batch" },
+                },
+
+                new AIModelCapabilities
+                {
+                    Provider = provider,
+                    Model = "fireworks/ember-1",
+                    Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
+                    SupportsBatch = false,
+                    Verified = false,
+                    Deprecated = true,
+                    Rank = -115,
+                    ContextLimit = 1048576,
+                    Created = new DateTime(2026, 9, 24),
+                    Pricing = new AIModelPricing
+                    {
+                        Entries =
+                        {
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.000003m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.000015m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.0000003m),
+                        },
+                    },
+                },
+
+                new AIModelCapabilities
+                {
+                    Provider = provider,
+                    Model = "inclusionai/ling-3.0-flash-vl",
+                    Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.VideoInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
+                    SupportsBatch = false,
+                    Verified = false,
+                    Deprecated = true,
+                    Rank = -120,
+                    ContextLimit = 131072,
+                    Created = new DateTime(2026, 9, 10),
+                    Pricing = new AIModelPricing
+                    {
+                        Entries =
+                        {
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.00000006m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.00000018m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.000000012m),
+                        },
+                    },
+                },
+
+                new AIModelCapabilities
+                {
+                    Provider = provider,
+                    Model = "nex-agi/nex-n2.5-mini",
+                    Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.JsonOutput | AICapability.Reasoning,
+                    SupportsBatch = false,
+                    Verified = false,
+                    Deprecated = true,
+                    Rank = -125,
+                    ContextLimit = 262144,
+                    Created = new DateTime(2026, 9, 8),
+                    Pricing = new AIModelPricing
+                    {
+                        Entries =
+                        {
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.000000025m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.0000001m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.0000000025m),
+                        },
+                    },
+                },
+
+                new AIModelCapabilities
+                {
+                    Provider = provider,
+                    Model = "nex-agi/nex-n2.5-pro",
+                    Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
+                    SupportsBatch = false,
+                    Verified = false,
+                    Deprecated = true,
+                    Rank = -130,
+                    ContextLimit = 262144,
+                    Created = new DateTime(2026, 9, 8),
+                    Pricing = new AIModelPricing
+                    {
+                        Entries =
+                        {
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.000000075m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.00000025m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.000000015m),
+                        },
+                    },
+                },
+
+                new AIModelCapabilities
+                {
+                    Provider = provider,
+                    Model = "meta/muse-spark-1.3-contributor",
+                    Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.VideoInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
+                    SupportsBatch = false,
+                    Verified = false,
+                    Deprecated = true,
+                    Rank = -135,
+                    ContextLimit = 1048576,
+                    Created = new DateTime(2026, 9, 2),
+                    Pricing = new AIModelPricing
+                    {
+                        Entries =
+                        {
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.0000001m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.0000002m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.000000002m),
+                            new AIPriceEntry("tool:web_search", AIPriceUnit.Invocation, 0.0025m),
+                        },
+                    },
+                },
+
+                new AIModelCapabilities
+                {
+                    Provider = provider,
+                    Model = "tencent/hy4-preview",
+                    Capabilities = AICapability.TextInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
+                    SupportsBatch = false,
+                    Verified = false,
+                    Deprecated = true,
+                    Rank = -140,
+                    ContextLimit = 1048576,
+                    Created = new DateTime(2026, 8, 28),
+                    Pricing = new AIModelPricing
+                    {
+                        Entries =
+                        {
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.000000834m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.000002501m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.000000042m),
+                        },
+                    },
+                },
+
+                new AIModelCapabilities
+                {
+                    Provider = provider,
+                    Model = "meta/muse-spark-1.2-contributor",
+                    Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.VideoInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
+                    SupportsBatch = false,
+                    Verified = false,
+                    Deprecated = true,
+                    Rank = -145,
+                    ContextLimit = 1048576,
+                    Created = new DateTime(2026, 8, 21),
+                    Pricing = new AIModelPricing
+                    {
+                        Entries =
+                        {
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.0000001m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.0000002m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.000000002m),
+                            new AIPriceEntry("tool:web_search", AIPriceUnit.Invocation, 0.0025m),
+                        },
+                    },
+                },
+
+                new AIModelCapabilities
+                {
+                    Provider = provider,
+                    Model = "sakana/sakana-namazu",
+                    Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
+                    SupportsBatch = false,
+                    Verified = false,
+                    Deprecated = true,
+                    Rank = -150,
+                    ContextLimit = 262144,
+                    Created = new DateTime(2026, 8, 11),
+                    Pricing = new AIModelPricing
+                    {
+                        Entries =
+                        {
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.0000019m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.000006m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.0000003m),
+                            new AIPriceEntry("tool:web_search", AIPriceUnit.Invocation, 0.007m),
+                        },
+                    },
+                },
+
+                new AIModelCapabilities
+                {
+                    Provider = provider,
+                    Model = "inclusionai/ling-3.0-tiny",
+                    Capabilities = AICapability.TextInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
+                    SupportsBatch = false,
+                    Verified = false,
+                    Deprecated = true,
+                    Rank = -155,
+                    ContextLimit = 262144,
+                    Created = new DateTime(2026, 8, 6),
+                    Pricing = new AIModelPricing
+                    {
+                        Entries =
+                        {
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.000000015m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.000000045m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.000000003m),
+                        },
+                    },
+                },
+
+                new AIModelCapabilities
+                {
+                    Provider = provider,
                     Model = "thinkingmachines/inkling-small",
                     Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.AudioInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.Reasoning,
                     SupportsBatch = true,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -70,
+                    Rank = -160,
                     ContextLimit = 524288,
                     Created = new DateTime(2026, 7, 30),
                     Pricing = new AIModelPricing
@@ -9243,223 +9740,21 @@ namespace SmartHopper.Providers.OpenRouter
                 new AIModelCapabilities
                 {
                     Provider = provider,
-                    Model = "google/gemini-3.7-flash",
-                    Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.AudioInput | AICapability.VideoInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
-                    SupportsBatch = true,
-                    Verified = false,
-                    Deprecated = true,
-                    Rank = -75,
-                    ContextLimit = 1048576,
-                    Created = new DateTime(2026, 8, 13),
-                    Pricing = new AIModelPricing
-                    {
-                        Entries =
-                        {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.00000075m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.00000375m),
-                            new AIPriceEntry("image_input", AIPriceUnit.Token, 0.00000075m),
-                            new AIPriceEntry("audio_input", AIPriceUnit.Token, 0.00000075m),
-                            new AIPriceEntry("audio_cache_read", AIPriceUnit.Token, 0.000000075m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.000000075m),
-                            new AIPriceEntry("cache_write", AIPriceUnit.Token, 0.0000000416666666666667m),
-                            new AIPriceEntry("internal_reasoning", AIPriceUnit.Token, 0.00000375m),
-                            new AIPriceEntry("tool:web_search", AIPriceUnit.Invocation, 0.014m),
-                            new AIPriceEntry("image_input", AIPriceUnit.Item, 0.00000075m),
-                        },
-                    },
-                    BatchPricing = new AIModelPricing
-                    {
-                        Entries =
-                        {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.000000375m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.000001875m),
-                            new AIPriceEntry("image_input", AIPriceUnit.Item, 0.000000375m),
-                            new AIPriceEntry("audio_input", AIPriceUnit.Token, 0.000000375m),
-                            new AIPriceEntry("audio_cache_read", AIPriceUnit.Token, 0.0000000375m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.0000000375m),
-                            new AIPriceEntry("cache_write", AIPriceUnit.Token, 0.0000000416666666666667m),
-                            new AIPriceEntry("internal_reasoning", AIPriceUnit.Token, 0.000001875m),
-                            new AIPriceEntry("tool:web_search", AIPriceUnit.Invocation, 0.014m),
-                        },
-                    },
-                    Aliases = new List<string> { "google/gemini-3.7-flash:batch" },
-                },
-
-                new AIModelCapabilities
-                {
-                    Provider = provider,
-                    Model = "google/gemini-3.6-flash",
-                    Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.AudioInput | AICapability.VideoInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
-                    SupportsBatch = true,
-                    Verified = false,
-                    Deprecated = true,
-                    Rank = -80,
-                    ContextLimit = 1048576,
-                    Created = new DateTime(2026, 7, 21),
-                    Pricing = new AIModelPricing
-                    {
-                        Entries =
-                        {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.00000075m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.00000375m),
-                            new AIPriceEntry("image_input", AIPriceUnit.Token, 0.00000075m),
-                            new AIPriceEntry("audio_input", AIPriceUnit.Token, 0.00000075m),
-                            new AIPriceEntry("audio_cache_read", AIPriceUnit.Token, 0.000000075m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.000000075m),
-                            new AIPriceEntry("cache_write", AIPriceUnit.Token, 0.0000000416666666666667m),
-                            new AIPriceEntry("internal_reasoning", AIPriceUnit.Token, 0.00000375m),
-                            new AIPriceEntry("tool:web_search", AIPriceUnit.Invocation, 0.014m),
-                            new AIPriceEntry("image_input", AIPriceUnit.Item, 0.00000075m),
-                        },
-                    },
-                    BatchPricing = new AIModelPricing
-                    {
-                        Entries =
-                        {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.000000375m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.000001875m),
-                            new AIPriceEntry("image_input", AIPriceUnit.Item, 0.000000375m),
-                            new AIPriceEntry("audio_input", AIPriceUnit.Token, 0.000000375m),
-                            new AIPriceEntry("audio_cache_read", AIPriceUnit.Token, 0.0000000375m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.0000000375m),
-                            new AIPriceEntry("cache_write", AIPriceUnit.Token, 0.0000000416666666666667m),
-                            new AIPriceEntry("internal_reasoning", AIPriceUnit.Token, 0.000001875m),
-                            new AIPriceEntry("tool:web_search", AIPriceUnit.Invocation, 0.014m),
-                        },
-                    },
-                    Aliases = new List<string> { "google/gemini-3.6-flash:batch" },
-                },
-
-                new AIModelCapabilities
-                {
-                    Provider = provider,
-                    Model = "sakana/sakana-namazu",
-                    Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
-                    SupportsBatch = false,
-                    Verified = false,
-                    Deprecated = true,
-                    Rank = -85,
-                    ContextLimit = 262144,
-                    Created = new DateTime(2026, 8, 11),
-                    Pricing = new AIModelPricing
-                    {
-                        Entries =
-                        {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.0000019m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.000006m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.0000003m),
-                            new AIPriceEntry("tool:web_search", AIPriceUnit.Invocation, 0.007m),
-                        },
-                    },
-                },
-
-                new AIModelCapabilities
-                {
-                    Provider = provider,
-                    Model = "inclusionai/ling-3.0-flash-vl",
-                    Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.VideoInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
-                    SupportsBatch = false,
-                    Verified = false,
-                    Deprecated = true,
-                    Rank = -90,
-                    ContextLimit = 131072,
-                    Created = new DateTime(2026, 9, 10),
-                    Pricing = new AIModelPricing
-                    {
-                        Entries =
-                        {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.00000006m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.00000018m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.000000012m),
-                        },
-                    },
-                },
-
-                new AIModelCapabilities
-                {
-                    Provider = provider,
-                    Model = "nex-agi/nex-n2.5-mini",
-                    Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.JsonOutput | AICapability.Reasoning,
-                    SupportsBatch = false,
-                    Verified = false,
-                    Deprecated = true,
-                    Rank = -95,
-                    ContextLimit = 262144,
-                    Created = new DateTime(2026, 9, 8),
-                    Pricing = new AIModelPricing
-                    {
-                        Entries =
-                        {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.000000025m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.0000001m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.0000000025m),
-                        },
-                    },
-                },
-
-                new AIModelCapabilities
-                {
-                    Provider = provider,
-                    Model = "nex-agi/nex-n2.5-pro",
-                    Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
-                    SupportsBatch = false,
-                    Verified = false,
-                    Deprecated = true,
-                    Rank = -100,
-                    ContextLimit = 262144,
-                    Created = new DateTime(2026, 9, 8),
-                    Pricing = new AIModelPricing
-                    {
-                        Entries =
-                        {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.000000075m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.00000025m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.000000015m),
-                        },
-                    },
-                },
-
-                new AIModelCapabilities
-                {
-                    Provider = provider,
-                    Model = "meta/muse-spark-1.3-contributor",
-                    Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.VideoInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
-                    SupportsBatch = false,
-                    Verified = false,
-                    Deprecated = true,
-                    Rank = -105,
-                    ContextLimit = 1048576,
-                    Created = new DateTime(2026, 9, 2),
-                    Pricing = new AIModelPricing
-                    {
-                        Entries =
-                        {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.0000001m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.0000002m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.000000002m),
-                            new AIPriceEntry("tool:web_search", AIPriceUnit.Invocation, 0.0025m),
-                        },
-                    },
-                },
-
-                new AIModelCapabilities
-                {
-                    Provider = provider,
-                    Model = "tencent/hy4-preview",
+                    Model = "inclusionai/ling-3.0-flash",
                     Capabilities = AICapability.TextInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -110,
-                    ContextLimit = 1048576,
-                    Created = new DateTime(2026, 8, 28),
+                    Rank = -165,
+                    ContextLimit = 262144,
+                    Created = new DateTime(2026, 7, 23),
                     Pricing = new AIModelPricing
                     {
                         Entries =
                         {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.000000834m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.000002501m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.000000042m),
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.000000021m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.000000063m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.0000000042m),
                         },
                     },
                 },
@@ -9467,44 +9762,21 @@ namespace SmartHopper.Providers.OpenRouter
                 new AIModelCapabilities
                 {
                     Provider = provider,
-                    Model = "meta/muse-spark-1.2-contributor",
+                    Model = "moonshotai/kimi-k3:tee",
                     Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.VideoInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -115,
+                    Rank = -170,
                     ContextLimit = 1048576,
-                    Created = new DateTime(2026, 8, 21),
+                    Created = new DateTime(2026, 7, 16),
                     Pricing = new AIModelPricing
                     {
                         Entries =
                         {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.0000001m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.0000002m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.000000002m),
-                            new AIPriceEntry("tool:web_search", AIPriceUnit.Invocation, 0.0025m),
-                        },
-                    },
-                },
-
-                new AIModelCapabilities
-                {
-                    Provider = provider,
-                    Model = "inclusionai/ling-3.0-tiny",
-                    Capabilities = AICapability.TextInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
-                    SupportsBatch = false,
-                    Verified = false,
-                    Deprecated = true,
-                    Rank = -120,
-                    ContextLimit = 262144,
-                    Created = new DateTime(2026, 8, 6),
-                    Pricing = new AIModelPricing
-                    {
-                        Entries =
-                        {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.000000015m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.000000045m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.000000003m),
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.00000185m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.0000095m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.000000140045m),
                         },
                     },
                 },
@@ -9517,7 +9789,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -125,
+                    Rank = -175,
                     ContextLimit = 262144,
                     Created = new DateTime(2026, 7, 6),
                     Pricing = new AIModelPricing
@@ -9540,39 +9812,16 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -130,
+                    Rank = -180,
                     ContextLimit = 204800,
                     Created = new DateTime(2026, 4, 7),
                     Pricing = new AIModelPricing
                     {
                         Entries =
                         {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.00000094m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.00000295m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.00000017014m),
-                        },
-                    },
-                },
-
-                new AIModelCapabilities
-                {
-                    Provider = provider,
-                    Model = "z-ai/glm-5v-turbo",
-                    Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.VideoInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
-                    SupportsStreaming = true,
-                    SupportsBatch = false,
-                    Verified = false,
-                    Deprecated = true,
-                    Rank = -135,
-                    ContextLimit = 202752,
-                    Created = new DateTime(2026, 4, 1),
-                    Pricing = new AIModelPricing
-                    {
-                        Entries =
-                        {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.0000012m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.000004m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.00000024m),
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.00000119m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.00000374m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.0000006m),
                         },
                     },
                 },
@@ -9585,7 +9834,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = true,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -140,
+                    Rank = -185,
                     ContextLimit = 262144,
                     Created = new DateTime(2026, 4, 30),
                     Pricing = new AIModelPricing
@@ -9594,6 +9843,7 @@ namespace SmartHopper.Providers.OpenRouter
                         {
                             new AIPriceEntry("text_input", AIPriceUnit.Token, 0.0000015m),
                             new AIPriceEntry("text_output", AIPriceUnit.Token, 0.0000075m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.00000015m),
                         },
                     },
                     BatchPricing = new AIModelPricing
@@ -9602,6 +9852,7 @@ namespace SmartHopper.Providers.OpenRouter
                         {
                             new AIPriceEntry("text_input", AIPriceUnit.Token, 0.00000075m),
                             new AIPriceEntry("text_output", AIPriceUnit.Token, 0.00000375m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.000000075m),
                         },
                     },
                     Aliases = new List<string> { "mistralai/mistral-medium-3-5:batch" },
@@ -9615,7 +9866,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -145,
+                    Rank = -190,
                     ContextLimit = 131072,
                     Created = new DateTime(2026, 6, 4),
                     Pricing = new AIModelPricing
@@ -9631,13 +9882,35 @@ namespace SmartHopper.Providers.OpenRouter
                 new AIModelCapabilities
                 {
                     Provider = provider,
+                    Model = "~moonshotai/kimi-latest:tee",
+                    Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.VideoInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
+                    SupportsBatch = false,
+                    Verified = false,
+                    Deprecated = true,
+                    Rank = -195,
+                    ContextLimit = 1048576,
+                    Created = new DateTime(2026, 4, 27),
+                    Pricing = new AIModelPricing
+                    {
+                        Entries =
+                        {
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.00000185m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.0000095m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.000000140045m),
+                        },
+                    },
+                },
+
+                new AIModelCapabilities
+                {
+                    Provider = provider,
                     Model = "qwen/qwen3.5-9b",
                     Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.VideoInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
                     SupportsStreaming = true,
                     SupportsBatch = true,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -150,
+                    Rank = -200,
                     ContextLimit = 262144,
                     Created = new DateTime(2026, 3, 10),
                     Pricing = new AIModelPricing
@@ -9669,7 +9942,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -155,
+                    Rank = -205,
                     ContextLimit = 131072,
                     Created = new DateTime(2026, 1, 19),
                     Pricing = new AIModelPricing
@@ -9686,22 +9959,57 @@ namespace SmartHopper.Providers.OpenRouter
                 new AIModelCapabilities
                 {
                     Provider = provider,
-                    Model = "z-ai/glm-4.7",
-                    Capabilities = AICapability.TextInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
+                    Model = "openai/gpt-5.4-nano",
+                    Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
                     SupportsStreaming = true,
-                    SupportsBatch = false,
+                    SupportsBatch = true,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -160,
-                    ContextLimit = 202752,
-                    Created = new DateTime(2025, 12, 22),
+                    Rank = -210,
+                    ContextLimit = 400000,
+                    Created = new DateTime(2026, 3, 17),
                     Pricing = new AIModelPricing
                     {
                         Entries =
                         {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.0000004m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.00000175m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.00000008m),
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.0000002m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.00000125m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.00000002m),
+                            new AIPriceEntry("tool:web_search", AIPriceUnit.Invocation, 0.01m),
+                        },
+                    },
+                    BatchPricing = new AIModelPricing
+                    {
+                        Entries =
+                        {
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.0000001m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.000000625m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.00000001m),
+                            new AIPriceEntry("tool:web_search", AIPriceUnit.Invocation, 0.01m),
+                        },
+                    },
+                    Aliases = new List<string> { "openai/gpt-5.4-nano:batch" },
+                },
+
+                new AIModelCapabilities
+                {
+                    Provider = provider,
+                    Model = "moonshotai/kimi-k2.5",
+                    Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
+                    SupportsStreaming = true,
+                    SupportsBatch = false,
+                    Verified = false,
+                    Deprecated = true,
+                    Rank = -215,
+                    ContextLimit = 262144,
+                    Created = new DateTime(2026, 1, 27),
+                    Pricing = new AIModelPricing
+                    {
+                        Entries =
+                        {
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.0000006m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.000003m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.0000001m),
                         },
                     },
                 },
@@ -9709,29 +10017,22 @@ namespace SmartHopper.Providers.OpenRouter
                 new AIModelCapabilities
                 {
                     Provider = provider,
-                    Model = "google/gemini-3.1-flash-lite-preview",
-                    Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.AudioInput | AICapability.VideoInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
+                    Model = "z-ai/glm-5v-turbo",
+                    Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.VideoInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
                     SupportsStreaming = true,
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -165,
-                    ContextLimit = 1048576,
-                    Created = new DateTime(2026, 3, 3),
+                    Rank = -220,
+                    ContextLimit = 202752,
+                    Created = new DateTime(2026, 4, 1),
                     Pricing = new AIModelPricing
                     {
                         Entries =
                         {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.00000025m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.0000015m),
-                            new AIPriceEntry("image_input", AIPriceUnit.Token, 0.00000025m),
-                            new AIPriceEntry("audio_input", AIPriceUnit.Token, 0.0000005m),
-                            new AIPriceEntry("audio_cache_read", AIPriceUnit.Token, 0.00000005m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.000000025m),
-                            new AIPriceEntry("cache_write", AIPriceUnit.Token, 0.0000000833333333333333m),
-                            new AIPriceEntry("internal_reasoning", AIPriceUnit.Token, 0.0000015m),
-                            new AIPriceEntry("tool:web_search", AIPriceUnit.Invocation, 0.014m),
-                            new AIPriceEntry("image_input", AIPriceUnit.Item, 0.00000025m),
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.0000012m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.000004m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.00000024m),
                         },
                     },
                 },
@@ -9745,7 +10046,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -170,
+                    Rank = -225,
                     ContextLimit = 128000,
                     Created = new DateTime(2026, 1, 19),
                     Pricing = new AIModelPricing
@@ -9763,23 +10064,23 @@ namespace SmartHopper.Providers.OpenRouter
                 new AIModelCapabilities
                 {
                     Provider = provider,
-                    Model = "google/gemini-3.1-flash-image-preview",
-                    Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.ImageOutput | AICapability.JsonOutput | AICapability.Reasoning,
+                    Model = "openai/gpt-5.3-codex",
+                    Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
                     SupportsStreaming = true,
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -175,
-                    ContextLimit = 65536,
-                    Created = new DateTime(2026, 2, 26),
+                    Rank = -230,
+                    ContextLimit = 400000,
+                    Created = new DateTime(2026, 2, 24),
                     Pricing = new AIModelPricing
                     {
                         Entries =
                         {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.0000005m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.000003m),
-                            new AIPriceEntry("image_output", AIPriceUnit.Token, 0.00006m),
-                            new AIPriceEntry("tool:web_search", AIPriceUnit.Invocation, 0.014m),
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.00000175m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.000014m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.000000175m),
+                            new AIPriceEntry("tool:web_search", AIPriceUnit.Invocation, 0.01m),
                         },
                     },
                 },
@@ -9793,7 +10094,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -180,
+                    Rank = -235,
                     ContextLimit = 128000,
                     Created = new DateTime(2026, 1, 19),
                     Pricing = new AIModelPricing
@@ -9817,7 +10118,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -185,
+                    Rank = -240,
                     ContextLimit = 202752,
                     Created = new DateTime(2026, 3, 15),
                     Pricing = new AIModelPricing
@@ -9834,15 +10135,55 @@ namespace SmartHopper.Providers.OpenRouter
                 new AIModelCapabilities
                 {
                     Provider = provider,
-                    Model = "openrouter/bodybuilder",
-                    Capabilities = AICapability.TextInput | AICapability.TextOutput,
+                    Model = "google/gemini-3.1-flash-lite-preview",
+                    Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.AudioInput | AICapability.VideoInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
                     SupportsStreaming = true,
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -190,
-                    ContextLimit = 128000,
-                    Created = new DateTime(2025, 12, 5),
+                    Rank = -245,
+                    ContextLimit = 1048576,
+                    Created = new DateTime(2026, 3, 3),
+                    Pricing = new AIModelPricing
+                    {
+                        Entries =
+                        {
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.00000025m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.0000015m),
+                            new AIPriceEntry("image_input", AIPriceUnit.Token, 0.00000025m),
+                            new AIPriceEntry("audio_input", AIPriceUnit.Token, 0.0000005m),
+                            new AIPriceEntry("audio_cache_read", AIPriceUnit.Token, 0.00000005m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.000000025m),
+                            new AIPriceEntry("cache_write", AIPriceUnit.Token, 0.0000000833333333333333m),
+                            new AIPriceEntry("internal_reasoning", AIPriceUnit.Token, 0.0000015m),
+                            new AIPriceEntry("tool:web_search", AIPriceUnit.Invocation, 0.014m),
+                            new AIPriceEntry("image_input", AIPriceUnit.Item, 0.00000025m),
+                        },
+                    },
+                },
+
+                new AIModelCapabilities
+                {
+                    Provider = provider,
+                    Model = "google/gemini-3.1-flash-image-preview",
+                    Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.ImageOutput | AICapability.JsonOutput | AICapability.Reasoning,
+                    SupportsStreaming = true,
+                    SupportsBatch = false,
+                    Verified = false,
+                    Deprecated = true,
+                    Rank = -250,
+                    ContextLimit = 65536,
+                    Created = new DateTime(2026, 2, 26),
+                    Pricing = new AIModelPricing
+                    {
+                        Entries =
+                        {
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.0000005m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.000003m),
+                            new AIPriceEntry("image_output", AIPriceUnit.Token, 0.00006m),
+                            new AIPriceEntry("tool:web_search", AIPriceUnit.Invocation, 0.014m),
+                        },
+                    },
                 },
 
                 new AIModelCapabilities
@@ -9854,7 +10195,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -195,
+                    Rank = -255,
                     ContextLimit = 163840,
                     Created = new DateTime(2025, 12, 1),
                     Pricing = new AIModelPricing
@@ -9871,35 +10212,13 @@ namespace SmartHopper.Providers.OpenRouter
                 new AIModelCapabilities
                 {
                     Provider = provider,
-                    Model = "deepseek/deepseek-v3.2-exp",
-                    Capabilities = AICapability.TextInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
-                    SupportsStreaming = true,
-                    SupportsBatch = false,
-                    Verified = false,
-                    Deprecated = true,
-                    Rank = -200,
-                    ContextLimit = 163840,
-                    Created = new DateTime(2025, 9, 29),
-                    Pricing = new AIModelPricing
-                    {
-                        Entries =
-                        {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.00000027m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.00000041m),
-                        },
-                    },
-                },
-
-                new AIModelCapabilities
-                {
-                    Provider = provider,
                     Model = "qwen/qwen3-vl-8b-instruct",
                     Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput,
                     SupportsStreaming = true,
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -205,
+                    Rank = -260,
                     ContextLimit = 262144,
                     Created = new DateTime(2025, 10, 14),
                     Pricing = new AIModelPricing
@@ -9916,45 +10235,22 @@ namespace SmartHopper.Providers.OpenRouter
                 new AIModelCapabilities
                 {
                     Provider = provider,
-                    Model = "deepseek/deepseek-v3.1-terminus",
+                    Model = "z-ai/glm-4.7",
                     Capabilities = AICapability.TextInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
                     SupportsStreaming = true,
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -210,
-                    ContextLimit = 163840,
-                    Created = new DateTime(2025, 9, 22),
-                    Pricing = new AIModelPricing
-                    {
-                        Entries =
-                        {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.00000027m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.000001m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.000000135m),
-                        },
-                    },
-                },
-
-                new AIModelCapabilities
-                {
-                    Provider = provider,
-                    Model = "z-ai/glm-4.6",
-                    Capabilities = AICapability.TextInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
-                    SupportsStreaming = true,
-                    SupportsBatch = false,
-                    Verified = false,
-                    Deprecated = true,
-                    Rank = -215,
+                    Rank = -265,
                     ContextLimit = 202752,
-                    Created = new DateTime(2025, 9, 30),
+                    Created = new DateTime(2025, 12, 22),
                     Pricing = new AIModelPricing
                     {
                         Entries =
                         {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.0000005m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.000002m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.0000001m),
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.0000004m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.00000175m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.00000008m),
                         },
                     },
                 },
@@ -9962,25 +10258,36 @@ namespace SmartHopper.Providers.OpenRouter
                 new AIModelCapabilities
                 {
                     Provider = provider,
-                    Model = "openai/gpt-5.2-chat",
-                    Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput,
+                    Model = "openai/gpt-5.1",
+                    Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
                     SupportsStreaming = true,
-                    SupportsBatch = false,
+                    SupportsBatch = true,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -220,
-                    ContextLimit = 128000,
-                    Created = new DateTime(2025, 12, 10),
+                    Rank = -270,
+                    ContextLimit = 400000,
+                    Created = new DateTime(2025, 11, 13),
                     Pricing = new AIModelPricing
                     {
                         Entries =
                         {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.00000175m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.000014m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.000000175m),
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.00000125m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.00001m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.000000125m),
                             new AIPriceEntry("tool:web_search", AIPriceUnit.Invocation, 0.01m),
                         },
                     },
+                    BatchPricing = new AIModelPricing
+                    {
+                        Entries =
+                        {
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.000000625m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.000005m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.0000000625m),
+                            new AIPriceEntry("tool:web_search", AIPriceUnit.Invocation, 0.01m),
+                        },
+                    },
+                    Aliases = new List<string> { "openai/gpt-5.1:batch" },
                 },
 
                 new AIModelCapabilities
@@ -9992,7 +10299,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = true,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -225,
+                    Rank = -275,
                     ContextLimit = 32768,
                     Created = new DateTime(2025, 10, 7),
                     Pricing = new AIModelPricing
@@ -10021,13 +10328,97 @@ namespace SmartHopper.Providers.OpenRouter
                 new AIModelCapabilities
                 {
                     Provider = provider,
+                    Model = "nvidia/nemotron-3-nano-30b-a3b",
+                    Capabilities = AICapability.TextInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
+                    SupportsStreaming = true,
+                    SupportsBatch = false,
+                    Verified = false,
+                    Deprecated = true,
+                    Rank = -280,
+                    ContextLimit = 262144,
+                    Created = new DateTime(2025, 12, 14),
+                    Pricing = new AIModelPricing
+                    {
+                        Entries =
+                        {
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.00000006m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.00000024m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.000000012m),
+                        },
+                    },
+                },
+
+                new AIModelCapabilities
+                {
+                    Provider = provider,
+                    Model = "openai/gpt-5.2-chat",
+                    Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput,
+                    SupportsStreaming = true,
+                    SupportsBatch = false,
+                    Verified = false,
+                    Deprecated = true,
+                    Rank = -285,
+                    ContextLimit = 128000,
+                    Created = new DateTime(2025, 12, 10),
+                    Pricing = new AIModelPricing
+                    {
+                        Entries =
+                        {
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.00000175m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.000014m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.000000175m),
+                            new AIPriceEntry("tool:web_search", AIPriceUnit.Invocation, 0.01m),
+                        },
+                    },
+                },
+
+                new AIModelCapabilities
+                {
+                    Provider = provider,
+                    Model = "mistralai/devstral-2512",
+                    Capabilities = AICapability.TextInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput,
+                    SupportsStreaming = true,
+                    SupportsBatch = false,
+                    Verified = false,
+                    Deprecated = true,
+                    Rank = -290,
+                    ContextLimit = 262144,
+                    Created = new DateTime(2025, 12, 9),
+                    Pricing = new AIModelPricing
+                    {
+                        Entries =
+                        {
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.0000004m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.000002m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.00000004m),
+                        },
+                    },
+                },
+
+                new AIModelCapabilities
+                {
+                    Provider = provider,
+                    Model = "openrouter/bodybuilder",
+                    Capabilities = AICapability.TextInput | AICapability.TextOutput,
+                    SupportsStreaming = true,
+                    SupportsBatch = false,
+                    Verified = false,
+                    Deprecated = true,
+                    Rank = -295,
+                    ContextLimit = 128000,
+                    Created = new DateTime(2025, 12, 5),
+                },
+
+                new AIModelCapabilities
+                {
+                    Provider = provider,
                     Model = "google/gemini-3-pro-image-preview",
                     Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.ImageOutput | AICapability.JsonOutput | AICapability.Reasoning,
                     SupportsStreaming = true,
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -230,
+                    Rank = -300,
                     ContextLimit = 65536,
                     Created = new DateTime(2025, 11, 20),
                     Pricing = new AIModelPricing
@@ -10049,36 +10440,13 @@ namespace SmartHopper.Providers.OpenRouter
                 new AIModelCapabilities
                 {
                     Provider = provider,
-                    Model = "mistralai/devstral-2512",
-                    Capabilities = AICapability.TextInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput,
-                    SupportsStreaming = true,
-                    SupportsBatch = false,
-                    Verified = false,
-                    Deprecated = true,
-                    Rank = -235,
-                    ContextLimit = 262144,
-                    Created = new DateTime(2025, 12, 9),
-                    Pricing = new AIModelPricing
-                    {
-                        Entries =
-                        {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.0000004m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.000002m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.00000004m),
-                        },
-                    },
-                },
-
-                new AIModelCapabilities
-                {
-                    Provider = provider,
                     Model = "amazon/nova-premier-v1",
                     Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.FunctionCalling,
                     SupportsStreaming = true,
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -240,
+                    Rank = -305,
                     ContextLimit = 1000000,
                     Created = new DateTime(2025, 10, 31),
                     Pricing = new AIModelPricing
@@ -10101,7 +10469,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -245,
+                    Rank = -310,
                     ContextLimit = 400000,
                     Created = new DateTime(2025, 10, 16),
                     Pricing = new AIModelPricing
@@ -10126,7 +10494,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -250,
+                    Rank = -315,
                     ContextLimit = 400000,
                     Created = new DateTime(2025, 10, 14),
                     Pricing = new AIModelPricing
@@ -10151,7 +10519,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = true,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -255,
+                    Rank = -320,
                     ContextLimit = 400000,
                     Created = new DateTime(2025, 10, 6),
                     Pricing = new AIModelPricing
@@ -10184,7 +10552,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = true,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -260,
+                    Rank = -325,
                     ContextLimit = 400000,
                     Created = new DateTime(2025, 8, 7),
                     Pricing = new AIModelPricing
@@ -10213,13 +10581,35 @@ namespace SmartHopper.Providers.OpenRouter
                 new AIModelCapabilities
                 {
                     Provider = provider,
+                    Model = "deepseek/deepseek-v3.2-exp",
+                    Capabilities = AICapability.TextInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
+                    SupportsStreaming = true,
+                    SupportsBatch = false,
+                    Verified = false,
+                    Deprecated = true,
+                    Rank = -330,
+                    ContextLimit = 163840,
+                    Created = new DateTime(2025, 9, 29),
+                    Pricing = new AIModelPricing
+                    {
+                        Entries =
+                        {
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.00000027m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.00000041m),
+                        },
+                    },
+                },
+
+                new AIModelCapabilities
+                {
+                    Provider = provider,
                     Model = "google/gemini-2.5-flash-lite",
                     Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.AudioInput | AICapability.VideoInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
                     SupportsStreaming = true,
                     SupportsBatch = true,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -265,
+                    Rank = -335,
                     ContextLimit = 1048576,
                     Created = new DateTime(2025, 7, 22),
                     Pricing = new AIModelPricing
@@ -10258,34 +10648,47 @@ namespace SmartHopper.Providers.OpenRouter
                 new AIModelCapabilities
                 {
                     Provider = provider,
-                    Model = "mistralai/codestral-2508",
-                    Capabilities = AICapability.TextInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput,
+                    Model = "deepseek/deepseek-v3.1-terminus",
+                    Capabilities = AICapability.TextInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
                     SupportsStreaming = true,
-                    SupportsBatch = true,
+                    SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -270,
-                    ContextLimit = 256000,
-                    Created = new DateTime(2025, 8, 1),
+                    Rank = -340,
+                    ContextLimit = 163840,
+                    Created = new DateTime(2025, 9, 22),
                     Pricing = new AIModelPricing
                     {
                         Entries =
                         {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.0000003m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.0000009m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.00000003m),
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.00000027m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.000001m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.000000135m),
                         },
                     },
-                    BatchPricing = new AIModelPricing
+                },
+
+                new AIModelCapabilities
+                {
+                    Provider = provider,
+                    Model = "z-ai/glm-4.6",
+                    Capabilities = AICapability.TextInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
+                    SupportsStreaming = true,
+                    SupportsBatch = false,
+                    Verified = false,
+                    Deprecated = true,
+                    Rank = -345,
+                    ContextLimit = 202752,
+                    Created = new DateTime(2025, 9, 30),
+                    Pricing = new AIModelPricing
                     {
                         Entries =
                         {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.00000015m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.00000045m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.000000015m),
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.0000005m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.000002m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.0000001m),
                         },
                     },
-                    Aliases = new List<string> { "mistralai/codestral-2508:batch" },
                 },
 
                 new AIModelCapabilities
@@ -10297,7 +10700,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = true,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -275,
+                    Rank = -350,
                     ContextLimit = 400000,
                     Created = new DateTime(2025, 8, 7),
                     Pricing = new AIModelPricing
@@ -10332,7 +10735,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -280,
+                    Rank = -355,
                     ContextLimit = 131072,
                     Created = new DateTime(2025, 7, 8),
                     Pricing = new AIModelPricing
@@ -10355,7 +10758,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = true,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -285,
+                    Rank = -360,
                     ContextLimit = 400000,
                     Created = new DateTime(2025, 8, 7),
                     Pricing = new AIModelPricing
@@ -10384,13 +10787,50 @@ namespace SmartHopper.Providers.OpenRouter
                 new AIModelCapabilities
                 {
                     Provider = provider,
+                    Model = "anthropic/claude-sonnet-4.5",
+                    Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
+                    SupportsStreaming = true,
+                    SupportsBatch = true,
+                    Verified = false,
+                    Deprecated = true,
+                    Rank = -365,
+                    ContextLimit = 1000000,
+                    Created = new DateTime(2025, 9, 29),
+                    Pricing = new AIModelPricing
+                    {
+                        Entries =
+                        {
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.000003m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.000015m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.0000003m),
+                            new AIPriceEntry("cache_write", AIPriceUnit.Token, 0.00000375m),
+                            new AIPriceEntry("tool:web_search", AIPriceUnit.Invocation, 0.01m),
+                        },
+                    },
+                    BatchPricing = new AIModelPricing
+                    {
+                        Entries =
+                        {
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.0000015m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.0000075m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.00000015m),
+                            new AIPriceEntry("cache_write", AIPriceUnit.Token, 0.000001875m),
+                            new AIPriceEntry("tool:web_search", AIPriceUnit.Invocation, 0.01m),
+                        },
+                    },
+                    Aliases = new List<string> { "anthropic/claude-sonnet-4.5:batch" },
+                },
+
+                new AIModelCapabilities
+                {
+                    Provider = provider,
                     Model = "anthropic/claude-opus-4.1",
                     Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.Reasoning,
                     SupportsStreaming = true,
                     SupportsBatch = true,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -290,
+                    Rank = -370,
                     ContextLimit = 200000,
                     Created = new DateTime(2025, 8, 5),
                     Pricing = new AIModelPricing
@@ -10427,7 +10867,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -295,
+                    Rank = -375,
                     ContextLimit = 262144,
                     Created = new DateTime(2025, 9, 4),
                     Pricing = new AIModelPricing
@@ -10443,13 +10883,36 @@ namespace SmartHopper.Providers.OpenRouter
                 new AIModelCapabilities
                 {
                     Provider = provider,
+                    Model = "nousresearch/hermes-4-405b",
+                    Capabilities = AICapability.TextInput | AICapability.TextOutput | AICapability.JsonOutput | AICapability.Reasoning,
+                    SupportsStreaming = true,
+                    SupportsBatch = false,
+                    Verified = false,
+                    Deprecated = true,
+                    Rank = -380,
+                    ContextLimit = 131072,
+                    Created = new DateTime(2025, 8, 26),
+                    Pricing = new AIModelPricing
+                    {
+                        Entries =
+                        {
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.000001m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.000003m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.0000002m),
+                        },
+                    },
+                },
+
+                new AIModelCapabilities
+                {
+                    Provider = provider,
                     Model = "z-ai/glm-4.5v",
                     Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
                     SupportsStreaming = true,
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -300,
+                    Rank = -385,
                     ContextLimit = 65536,
                     Created = new DateTime(2025, 8, 11),
                     Pricing = new AIModelPricing
@@ -10466,13 +10929,46 @@ namespace SmartHopper.Providers.OpenRouter
                 new AIModelCapabilities
                 {
                     Provider = provider,
+                    Model = "mistralai/codestral-2508",
+                    Capabilities = AICapability.TextInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput,
+                    SupportsStreaming = true,
+                    SupportsBatch = true,
+                    Verified = false,
+                    Deprecated = true,
+                    Rank = -390,
+                    ContextLimit = 256000,
+                    Created = new DateTime(2025, 8, 1),
+                    Pricing = new AIModelPricing
+                    {
+                        Entries =
+                        {
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.0000003m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.0000009m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.00000003m),
+                        },
+                    },
+                    BatchPricing = new AIModelPricing
+                    {
+                        Entries =
+                        {
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.00000015m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.00000045m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.000000015m),
+                        },
+                    },
+                    Aliases = new List<string> { "mistralai/codestral-2508:batch" },
+                },
+
+                new AIModelCapabilities
+                {
+                    Provider = provider,
                     Model = "z-ai/glm-4.5",
                     Capabilities = AICapability.TextInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
                     SupportsStreaming = true,
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -305,
+                    Rank = -395,
                     ContextLimit = 131072,
                     Created = new DateTime(2025, 7, 25),
                     Pricing = new AIModelPricing
@@ -10495,7 +10991,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = true,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -310,
+                    Rank = -400,
                     ContextLimit = 1047576,
                     Created = new DateTime(2025, 4, 14),
                     Pricing = new AIModelPricing
@@ -10523,43 +11019,13 @@ namespace SmartHopper.Providers.OpenRouter
                 new AIModelCapabilities
                 {
                     Provider = provider,
-                    Model = "google/gemini-2.5-pro-preview",
-                    Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.AudioInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
-                    SupportsStreaming = true,
-                    SupportsBatch = false,
-                    Verified = false,
-                    Deprecated = true,
-                    Rank = -315,
-                    ContextLimit = 1048576,
-                    Created = new DateTime(2025, 6, 5),
-                    Pricing = new AIModelPricing
-                    {
-                        Entries =
-                        {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.00000125m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.00001m),
-                            new AIPriceEntry("image_input", AIPriceUnit.Token, 0.00000125m),
-                            new AIPriceEntry("audio_input", AIPriceUnit.Token, 0.00000125m),
-                            new AIPriceEntry("audio_cache_read", AIPriceUnit.Token, 0.000000125m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.000000125m),
-                            new AIPriceEntry("cache_write", AIPriceUnit.Token, 0.000000375m),
-                            new AIPriceEntry("internal_reasoning", AIPriceUnit.Token, 0.00001m),
-                            new AIPriceEntry("tool:web_search", AIPriceUnit.Invocation, 0.014m),
-                            new AIPriceEntry("image_input", AIPriceUnit.Item, 0.00000125m),
-                        },
-                    },
-                },
-
-                new AIModelCapabilities
-                {
-                    Provider = provider,
                     Model = "google/gemini-2.5-flash",
                     Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.AudioInput | AICapability.VideoInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
                     SupportsStreaming = true,
                     SupportsBatch = true,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -320,
+                    Rank = -405,
                     ContextLimit = 1048576,
                     Created = new DateTime(2025, 6, 17),
                     Pricing = new AIModelPricing
@@ -10604,7 +11070,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = true,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -325,
+                    Rank = -410,
                     ContextLimit = 1048576,
                     Created = new DateTime(2025, 6, 17),
                     Pricing = new AIModelPricing
@@ -10649,7 +11115,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = true,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -330,
+                    Rank = -415,
                     ContextLimit = 200000,
                     Created = new DateTime(2025, 6, 10),
                     Pricing = new AIModelPricing
@@ -10676,13 +11142,43 @@ namespace SmartHopper.Providers.OpenRouter
                 new AIModelCapabilities
                 {
                     Provider = provider,
+                    Model = "google/gemini-2.5-pro-preview",
+                    Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.AudioInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
+                    SupportsStreaming = true,
+                    SupportsBatch = false,
+                    Verified = false,
+                    Deprecated = true,
+                    Rank = -420,
+                    ContextLimit = 1048576,
+                    Created = new DateTime(2025, 6, 5),
+                    Pricing = new AIModelPricing
+                    {
+                        Entries =
+                        {
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.00000125m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.00001m),
+                            new AIPriceEntry("image_input", AIPriceUnit.Token, 0.00000125m),
+                            new AIPriceEntry("audio_input", AIPriceUnit.Token, 0.00000125m),
+                            new AIPriceEntry("audio_cache_read", AIPriceUnit.Token, 0.000000125m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.000000125m),
+                            new AIPriceEntry("cache_write", AIPriceUnit.Token, 0.000000375m),
+                            new AIPriceEntry("internal_reasoning", AIPriceUnit.Token, 0.00001m),
+                            new AIPriceEntry("tool:web_search", AIPriceUnit.Invocation, 0.014m),
+                            new AIPriceEntry("image_input", AIPriceUnit.Item, 0.00000125m),
+                        },
+                    },
+                },
+
+                new AIModelCapabilities
+                {
+                    Provider = provider,
                     Model = "openai/o3",
                     Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
                     SupportsStreaming = true,
                     SupportsBatch = true,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -335,
+                    Rank = -425,
                     ContextLimit = 200000,
                     Created = new DateTime(2025, 4, 16),
                     Pricing = new AIModelPricing
@@ -10711,35 +11207,13 @@ namespace SmartHopper.Providers.OpenRouter
                 new AIModelCapabilities
                 {
                     Provider = provider,
-                    Model = "microsoft/phi-4",
-                    Capabilities = AICapability.TextInput | AICapability.TextOutput | AICapability.JsonOutput,
-                    SupportsStreaming = true,
-                    SupportsBatch = false,
-                    Verified = false,
-                    Deprecated = true,
-                    Rank = -340,
-                    ContextLimit = 16384,
-                    Created = new DateTime(2025, 1, 10),
-                    Pricing = new AIModelPricing
-                    {
-                        Entries =
-                        {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.00000007m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.00000014m),
-                        },
-                    },
-                },
-
-                new AIModelCapabilities
-                {
-                    Provider = provider,
                     Model = "mistralai/mistral-saba",
                     Capabilities = AICapability.TextInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput,
                     SupportsStreaming = true,
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -345,
+                    Rank = -430,
                     ContextLimit = 32768,
                     Created = new DateTime(2025, 2, 17),
                     Pricing = new AIModelPricing
@@ -10756,13 +11230,35 @@ namespace SmartHopper.Providers.OpenRouter
                 new AIModelCapabilities
                 {
                     Provider = provider,
+                    Model = "microsoft/phi-4",
+                    Capabilities = AICapability.TextInput | AICapability.TextOutput | AICapability.JsonOutput,
+                    SupportsStreaming = true,
+                    SupportsBatch = false,
+                    Verified = false,
+                    Deprecated = true,
+                    Rank = -435,
+                    ContextLimit = 16384,
+                    Created = new DateTime(2025, 1, 10),
+                    Pricing = new AIModelPricing
+                    {
+                        Entries =
+                        {
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.00000007m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.00000014m),
+                        },
+                    },
+                },
+
+                new AIModelCapabilities
+                {
+                    Provider = provider,
                     Model = "meta-llama/llama-3.2-3b-instruct",
                     Capabilities = AICapability.TextInput | AICapability.TextOutput | AICapability.JsonOutput,
                     SupportsStreaming = true,
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -350,
+                    Rank = -440,
                     ContextLimit = 131072,
                     Created = new DateTime(2024, 9, 25),
                     Pricing = new AIModelPricing
@@ -10784,7 +11280,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -355,
+                    Rank = -445,
                     ContextLimit = 128000,
                     Created = new DateTime(2024, 5, 13),
                     Pricing = new AIModelPricing
@@ -10806,7 +11302,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -360,
+                    Rank = -450,
                     ContextLimit = 131072,
                     Created = new DateTime(2024, 11, 19),
                     Pricing = new AIModelPricing
@@ -10829,7 +11325,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -365,
+                    Rank = -455,
                     ContextLimit = 32768,
                     Created = new DateTime(2024, 10, 22),
                     Pricing = new AIModelPricing
@@ -10852,7 +11348,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -370,
+                    Rank = -460,
                     ContextLimit = 131072,
                     Created = new DateTime(2024, 8, 28),
                     Pricing = new AIModelPricing
@@ -10874,7 +11370,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -375,
+                    Rank = -465,
                     ContextLimit = 65536,
                     Created = new DateTime(2024, 4, 17),
                     Pricing = new AIModelPricing
@@ -10897,7 +11393,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = true,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -380,
+                    Rank = -470,
                     ContextLimit = 128000,
                     Created = new DateTime(2024, 2, 26),
                     Pricing = new AIModelPricing
@@ -10929,7 +11425,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -385,
+                    Rank = -475,
                     ContextLimit = 4095,
                     Created = new DateTime(2024, 1, 25),
                     Pricing = new AIModelPricing
@@ -10951,7 +11447,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -390,
+                    Rank = -480,
                     ContextLimit = 16385,
                     Created = new DateTime(2023, 8, 28),
                     Pricing = new AIModelPricing
@@ -10973,7 +11469,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -395,
+                    Rank = -485,
                     ContextLimit = 8000,
                     Created = new DateTime(2023, 8, 2),
                     Pricing = new AIModelPricing
@@ -10996,7 +11492,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -400,
+                    Rank = -490,
                     ContextLimit = 6144,
                     Created = new DateTime(2023, 7, 22),
                     Pricing = new AIModelPricing
@@ -11019,7 +11515,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -405,
+                    Rank = -495,
                     ContextLimit = 8191,
                     Created = new DateTime(2023, 5, 28),
                     Pricing = new AIModelPricing
@@ -11041,7 +11537,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -410,
+                    Rank = -500,
                     ContextLimit = 1050000,
                     Pricing = new AIModelPricing
                     {
@@ -11065,7 +11561,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -415,
+                    Rank = -505,
                     ContextLimit = 256000,
                     Pricing = new AIModelPricing
                     {
@@ -11085,7 +11581,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -420,
+                    Rank = -510,
                     ContextLimit = 131072,
                     Pricing = new AIModelPricing
                     {
@@ -11106,7 +11602,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -425,
+                    Rank = -515,
                     ContextLimit = 131072,
                     Pricing = new AIModelPricing
                     {
@@ -11127,7 +11623,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -430,
+                    Rank = -520,
                     ContextLimit = 131072,
                 },
 
@@ -11140,7 +11636,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -435,
+                    Rank = -525,
                     ContextLimit = 131072,
                     Pricing = new AIModelPricing
                     {
@@ -11162,7 +11658,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -440,
+                    Rank = -530,
                     ContextLimit = 65536,
                     Pricing = new AIModelPricing
                     {
@@ -11183,7 +11679,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -445,
+                    Rank = -535,
                     ContextLimit = 65536,
                 },
 
@@ -11196,7 +11692,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -450,
+                    Rank = -540,
                     ContextLimit = 6144,
                     Pricing = new AIModelPricing
                     {
@@ -11217,7 +11713,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -455,
+                    Rank = -545,
                     ContextLimit = 200000,
                     Pricing = new AIModelPricing
                     {
@@ -11241,7 +11737,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -460,
+                    Rank = -550,
                     ContextLimit = 200000,
                     Pricing = new AIModelPricing
                     {
@@ -11265,7 +11761,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -465,
+                    Rank = -555,
                     ContextLimit = 200000,
                     Pricing = new AIModelPricing
                     {
@@ -11289,7 +11785,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -470,
+                    Rank = -560,
                     ContextLimit = 200000,
                     Pricing = new AIModelPricing
                     {
@@ -11313,7 +11809,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = true,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -475,
+                    Rank = -565,
                     ContextLimit = 200000,
                     Pricing = new AIModelPricing
                     {
@@ -11347,7 +11843,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -480,
+                    Rank = -570,
                     ContextLimit = 1000000,
                     Pricing = new AIModelPricing
                     {
@@ -11370,7 +11866,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -485,
+                    Rank = -575,
                     ContextLimit = 1000000,
                     Pricing = new AIModelPricing
                     {
@@ -11393,7 +11889,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -490,
+                    Rank = -580,
                     ContextLimit = 1000000,
                     Pricing = new AIModelPricing
                     {
@@ -11416,7 +11912,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -495,
+                    Rank = -585,
                     ContextLimit = 1000000,
                     Pricing = new AIModelPricing
                     {
@@ -11440,7 +11936,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = true,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -500,
+                    Rank = -590,
                     ContextLimit = 200000,
                     Pricing = new AIModelPricing
                     {
@@ -11473,7 +11969,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -505,
+                    Rank = -595,
                     ContextLimit = 262144,
                 },
 
@@ -11486,7 +11982,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -510,
+                    Rank = -600,
                     ContextLimit = 32768,
                     Pricing = new AIModelPricing
                     {
@@ -11508,7 +12004,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -515,
+                    Rank = -605,
                     ContextLimit = 131072,
                 },
 
@@ -11521,7 +12017,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -520,
+                    Rank = -610,
                     ContextLimit = 131072,
                     Pricing = new AIModelPricing
                     {
@@ -11542,7 +12038,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -525,
+                    Rank = -615,
                     ContextLimit = 131000,
                     Pricing = new AIModelPricing
                     {
@@ -11563,7 +12059,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -530,
+                    Rank = -620,
                     ContextLimit = 262144,
                     Pricing = new AIModelPricing
                     {
@@ -11585,7 +12081,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -535,
+                    Rank = -625,
                     ContextLimit = 131072,
                     Pricing = new AIModelPricing
                     {
@@ -11606,7 +12102,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -540,
+                    Rank = -630,
                     ContextLimit = 131072,
                     Pricing = new AIModelPricing
                     {
@@ -11627,7 +12123,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -545,
+                    Rank = -635,
                     ContextLimit = 120000,
                     Pricing = new AIModelPricing
                     {
@@ -11648,7 +12144,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -550,
+                    Rank = -640,
                     ContextLimit = 131072,
                     Pricing = new AIModelPricing
                     {
@@ -11669,7 +12165,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -555,
+                    Rank = -645,
                     ContextLimit = 123000,
                     Pricing = new AIModelPricing
                     {
@@ -11690,7 +12186,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -560,
+                    Rank = -650,
                     ContextLimit = 30000,
                     Pricing = new AIModelPricing
                     {
@@ -11711,7 +12207,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -565,
+                    Rank = -655,
                     ContextLimit = 123000,
                     Pricing = new AIModelPricing
                     {
@@ -11732,7 +12228,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -570,
+                    Rank = -660,
                     ContextLimit = 65536,
                 },
 
@@ -11745,7 +12241,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -575,
+                    Rank = -665,
                     ContextLimit = 262144,
                     Pricing = new AIModelPricing
                     {
@@ -11766,7 +12262,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -580,
+                    Rank = -670,
                     ContextLimit = 262144,
                     Pricing = new AIModelPricing
                     {
@@ -11787,7 +12283,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -585,
+                    Rank = -675,
                     ContextLimit = 262144,
                     Pricing = new AIModelPricing
                     {
@@ -11808,7 +12304,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -590,
+                    Rank = -680,
                     ContextLimit = 32768,
                 },
 
@@ -11820,7 +12316,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -595,
+                    Rank = -685,
                     ContextLimit = 256000,
                     Pricing = new AIModelPricing
                     {
@@ -11841,7 +12337,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -600,
+                    Rank = -690,
                     ContextLimit = 128000,
                     Pricing = new AIModelPricing
                     {
@@ -11862,7 +12358,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -605,
+                    Rank = -695,
                     ContextLimit = 64000,
                     Pricing = new AIModelPricing
                     {
@@ -11883,7 +12379,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -610,
+                    Rank = -700,
                     ContextLimit = 8192,
                     Pricing = new AIModelPricing
                     {
@@ -11904,7 +12400,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -615,
+                    Rank = -705,
                     ContextLimit = 128000,
                     Pricing = new AIModelPricing
                     {
@@ -11925,7 +12421,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -620,
+                    Rank = -710,
                     ContextLimit = 163840,
                 },
 
@@ -11937,7 +12433,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -625,
+                    Rank = -715,
                     ContextLimit = 512000,
                     Pricing = new AIModelPricing
                     {
@@ -11958,7 +12454,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -630,
+                    Rank = -720,
                     ContextLimit = 32768,
                     Pricing = new AIModelPricing
                     {
@@ -11979,7 +12475,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -635,
+                    Rank = -725,
                     ContextLimit = 1000000,
                 },
 
@@ -11992,7 +12488,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -640,
+                    Rank = -730,
                     ContextLimit = 1048576,
                     Pricing = new AIModelPricing
                     {
@@ -12017,7 +12513,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -645,
+                    Rank = -735,
                     ContextLimit = 1048576,
                     Pricing = new AIModelPricing
                     {
@@ -12044,7 +12540,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -650,
+                    Rank = -740,
                     ContextLimit = 1048576,
                     Pricing = new AIModelPricing
                     {
@@ -12072,7 +12568,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -655,
+                    Rank = -745,
                     ContextLimit = 32768,
                     Pricing = new AIModelPricing
                     {
@@ -12094,7 +12590,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -660,
+                    Rank = -750,
                     ContextLimit = 131072,
                     Pricing = new AIModelPricing
                     {
@@ -12116,7 +12612,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -665,
+                    Rank = -755,
                     ContextLimit = 32768,
                     Pricing = new AIModelPricing
                     {
@@ -12138,7 +12634,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -670,
+                    Rank = -760,
                     ContextLimit = 8192,
                     Pricing = new AIModelPricing
                     {
@@ -12160,7 +12656,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -675,
+                    Rank = -765,
                     ContextLimit = 32768,
                     Pricing = new AIModelPricing
                     {
@@ -12182,7 +12678,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -680,
+                    Rank = -770,
                     ContextLimit = 8192,
                     Pricing = new AIModelPricing
                     {
@@ -12204,7 +12700,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -685,
+                    Rank = -775,
                     ContextLimit = 131000,
                     Pricing = new AIModelPricing
                     {
@@ -12225,7 +12721,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -690,
+                    Rank = -780,
                     ContextLimit = 131072,
                     Pricing = new AIModelPricing
                     {
@@ -12247,7 +12743,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -695,
+                    Rank = -785,
                     ContextLimit = 128000,
                     Pricing = new AIModelPricing
                     {
@@ -12268,7 +12764,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -700,
+                    Rank = -790,
                     ContextLimit = 260000,
                     Pricing = new AIModelPricing
                     {
@@ -12289,7 +12785,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -705,
+                    Rank = -795,
                     ContextLimit = 260000,
                     Pricing = new AIModelPricing
                     {
@@ -12310,7 +12806,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -710,
+                    Rank = -800,
                     ContextLimit = 1000000,
                     Pricing = new AIModelPricing
                     {
@@ -12331,7 +12827,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -715,
+                    Rank = -805,
                     ContextLimit = 262144,
                     Pricing = new AIModelPricing
                     {
@@ -12353,7 +12849,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -720,
+                    Rank = -810,
                     ContextLimit = 262144,
                 },
 
@@ -12366,7 +12862,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -725,
+                    Rank = -815,
                     ContextLimit = 262144,
                     Pricing = new AIModelPricing
                     {
@@ -12387,7 +12883,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -730,
+                    Rank = -820,
                     ContextLimit = 262144,
                     Pricing = new AIModelPricing
                     {
@@ -12408,7 +12904,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -735,
+                    Rank = -825,
                     ContextLimit = 262144,
                 },
 
@@ -12420,7 +12916,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -740,
+                    Rank = -830,
                     ContextLimit = 262144,
                     Pricing = new AIModelPricing
                     {
@@ -12441,7 +12937,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -745,
+                    Rank = -835,
                     ContextLimit = 262144,
                 },
 
@@ -12453,7 +12949,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -750,
+                    Rank = -840,
                     ContextLimit = 262144,
                 },
 
@@ -12465,7 +12961,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -755,
+                    Rank = -845,
                     ContextLimit = 262144,
                 },
 
@@ -12477,7 +12973,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -760,
+                    Rank = -850,
                     ContextLimit = 1048576,
                     Pricing = new AIModelPricing
                     {
@@ -12497,7 +12993,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -765,
+                    Rank = -855,
                     ContextLimit = 262144,
                     Pricing = new AIModelPricing
                     {
@@ -12518,7 +13014,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -770,
+                    Rank = -860,
                     ContextLimit = 262144,
                 },
 
@@ -12531,7 +13027,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -775,
+                    Rank = -865,
                     ContextLimit = 8000,
                     Pricing = new AIModelPricing
                     {
@@ -12552,7 +13048,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -780,
+                    Rank = -870,
                     ContextLimit = 8000,
                     Pricing = new AIModelPricing
                     {
@@ -12572,7 +13068,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -785,
+                    Rank = -875,
                     ContextLimit = 256000,
                     Pricing = new AIModelPricing
                     {
@@ -12594,7 +13090,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -790,
+                    Rank = -880,
                     ContextLimit = 262144,
                     Pricing = new AIModelPricing
                     {
@@ -12615,7 +13111,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -795,
+                    Rank = -885,
                     ContextLimit = 262144,
                     Pricing = new AIModelPricing
                     {
@@ -12637,7 +13133,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -800,
+                    Rank = -890,
                     ContextLimit = 128000,
                     Pricing = new AIModelPricing
                     {
@@ -12658,7 +13154,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -805,
+                    Rank = -895,
                     ContextLimit = 32768,
                 },
 
@@ -12671,7 +13167,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -810,
+                    Rank = -900,
                     ContextLimit = 32768,
                 },
 
@@ -12683,7 +13179,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -815,
+                    Rank = -905,
                     ContextLimit = 128000,
                     Pricing = new AIModelPricing
                     {
@@ -12704,7 +13200,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -820,
+                    Rank = -910,
                     ContextLimit = 65536,
                 },
 
@@ -12716,7 +13212,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -825,
+                    Rank = -915,
                     ContextLimit = 1048756,
                     Pricing = new AIModelPricing
                     {
@@ -12738,7 +13234,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -830,
+                    Rank = -920,
                     ContextLimit = 8192,
                     Pricing = new AIModelPricing
                     {
@@ -12759,7 +13255,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -835,
+                    Rank = -925,
                     ContextLimit = 8192,
                     Pricing = new AIModelPricing
                     {
@@ -12780,7 +13276,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -840,
+                    Rank = -930,
                     ContextLimit = 131072,
                     Pricing = new AIModelPricing
                     {
@@ -12801,7 +13297,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -845,
+                    Rank = -935,
                     ContextLimit = 60000,
                     Pricing = new AIModelPricing
                     {
@@ -12822,7 +13318,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -850,
+                    Rank = -940,
                     ContextLimit = 131072,
                 },
 
@@ -12835,7 +13331,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -855,
+                    Rank = -945,
                     ContextLimit = 131072,
                 },
 
@@ -12848,7 +13344,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -860,
+                    Rank = -950,
                     ContextLimit = 131072,
                     Pricing = new AIModelPricing
                     {
@@ -12868,7 +13364,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -865,
+                    Rank = -955,
                     ContextLimit = 131072,
                     Pricing = new AIModelPricing
                     {
@@ -12890,7 +13386,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -870,
+                    Rank = -960,
                     ContextLimit = 65535,
                     Pricing = new AIModelPricing
                     {
@@ -12911,7 +13407,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -875,
+                    Rank = -965,
                     ContextLimit = 1000192,
                     Pricing = new AIModelPricing
                     {
@@ -12932,7 +13428,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -880,
+                    Rank = -970,
                     ContextLimit = 1000000,
                     Pricing = new AIModelPricing
                     {
@@ -12953,7 +13449,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -885,
+                    Rank = -975,
                     ContextLimit = 204800,
                     Pricing = new AIModelPricing
                     {
@@ -12975,7 +13471,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -890,
+                    Rank = -980,
                     ContextLimit = 65536,
                     Pricing = new AIModelPricing
                     {
@@ -12997,7 +13493,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -895,
+                    Rank = -985,
                     ContextLimit = 204800,
                     Pricing = new AIModelPricing
                     {
@@ -13019,7 +13515,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -900,
+                    Rank = -990,
                     ContextLimit = 196608,
                 },
 
@@ -13031,7 +13527,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -905,
+                    Rank = -995,
                     ContextLimit = 196608,
                 },
 
@@ -13043,7 +13539,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -910,
+                    Rank = -1000,
                     ContextLimit = 1048576,
                 },
 
@@ -13056,7 +13552,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -915,
+                    Rank = -1005,
                     ContextLimit = 131072,
                     Pricing = new AIModelPricing
                     {
@@ -13078,7 +13574,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -920,
+                    Rank = -1010,
                     ContextLimit = 131072,
                     Pricing = new AIModelPricing
                     {
@@ -13099,7 +13595,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = true,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -925,
+                    Rank = -1015,
                     ContextLimit = 128000,
                     Pricing = new AIModelPricing
                     {
@@ -13128,7 +13624,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -930,
+                    Rank = -1020,
                     ContextLimit = 2824,
                 },
 
@@ -13141,7 +13637,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -935,
+                    Rank = -1025,
                     ContextLimit = 131072,
                     Pricing = new AIModelPricing
                     {
@@ -13163,7 +13659,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -940,
+                    Rank = -1030,
                     ContextLimit = 131072,
                     Pricing = new AIModelPricing
                     {
@@ -13185,7 +13681,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = true,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -945,
+                    Rank = -1035,
                     ContextLimit = 131072,
                     Pricing = new AIModelPricing
                     {
@@ -13217,7 +13713,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -950,
+                    Rank = -1040,
                     ContextLimit = 32768,
                 },
 
@@ -13230,7 +13726,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -955,
+                    Rank = -1045,
                     ContextLimit = 131072,
                     Pricing = new AIModelPricing
                     {
@@ -13252,7 +13748,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -960,
+                    Rank = -1050,
                     ContextLimit = 131072,
                     Pricing = new AIModelPricing
                     {
@@ -13273,7 +13769,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -965,
+                    Rank = -1055,
                     ContextLimit = 262144,
                     Pricing = new AIModelPricing
                     {
@@ -13295,7 +13791,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -970,
+                    Rank = -1060,
                     ContextLimit = 131072,
                     Pricing = new AIModelPricing
                     {
@@ -13315,7 +13811,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -975,
+                    Rank = -1065,
                     ContextLimit = 262144,
                     Pricing = new AIModelPricing
                     {
@@ -13336,7 +13832,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -980,
+                    Rank = -1070,
                     ContextLimit = 262144,
                     Pricing = new AIModelPricing
                     {
@@ -13357,7 +13853,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -985,
+                    Rank = -1075,
                     ContextLimit = 262144,
                 },
 
@@ -13369,7 +13865,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -990,
+                    Rank = -1080,
                     ContextLimit = 262144,
                 },
 
@@ -13381,7 +13877,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -995,
+                    Rank = -1085,
                     ContextLimit = 262144,
                 },
 
@@ -13394,7 +13890,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -1000,
+                    Rank = -1090,
                     ContextLimit = 8192,
                     Pricing = new AIModelPricing
                     {
@@ -13415,7 +13911,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -1005,
+                    Rank = -1095,
                     ContextLimit = 131072,
                     Pricing = new AIModelPricing
                     {
@@ -13436,7 +13932,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -1010,
+                    Rank = -1100,
                     ContextLimit = 131072,
                 },
 
@@ -13449,7 +13945,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -1015,
+                    Rank = -1105,
                     ContextLimit = 131072,
                     Pricing = new AIModelPricing
                     {
@@ -13470,7 +13966,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -1020,
+                    Rank = -1110,
                     ContextLimit = 131072,
                     Pricing = new AIModelPricing
                     {
@@ -13491,7 +13987,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -1025,
+                    Rank = -1115,
                     ContextLimit = 131072,
                     Pricing = new AIModelPricing
                     {
@@ -13512,7 +14008,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -1030,
+                    Rank = -1120,
                     ContextLimit = 256000,
                 },
 
@@ -13525,7 +14021,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -1035,
+                    Rank = -1125,
                     ContextLimit = 262144,
                 },
 
@@ -13537,7 +14033,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -1040,
+                    Rank = -1130,
                     ContextLimit = 128000,
                 },
 
@@ -13550,7 +14046,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -1045,
+                    Rank = -1135,
                     ContextLimit = 128000,
                 },
 
@@ -13563,7 +14059,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -1050,
+                    Rank = -1140,
                     ContextLimit = 131072,
                 },
 
@@ -13576,7 +14072,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -1055,
+                    Rank = -1145,
                     ContextLimit = 128000,
                 },
 
@@ -13589,7 +14085,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = true,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -1060,
+                    Rank = -1150,
                     ContextLimit = 16385,
                     Pricing = new AIModelPricing
                     {
@@ -13620,7 +14116,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -1065,
+                    Rank = -1155,
                     ContextLimit = 4095,
                     Pricing = new AIModelPricing
                     {
@@ -13641,7 +14137,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -1070,
+                    Rank = -1160,
                     ContextLimit = 8191,
                     Pricing = new AIModelPricing
                     {
@@ -13662,7 +14158,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -1075,
+                    Rank = -1165,
                     ContextLimit = 128000,
                     Pricing = new AIModelPricing
                     {
@@ -13683,7 +14179,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = true,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -1080,
+                    Rank = -1170,
                     ContextLimit = 128000,
                     Pricing = new AIModelPricing
                     {
@@ -13714,7 +14210,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -1085,
+                    Rank = -1175,
                     ContextLimit = 128000,
                     Pricing = new AIModelPricing
                     {
@@ -13735,7 +14231,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -1090,
+                    Rank = -1180,
                     ContextLimit = 128000,
                     Pricing = new AIModelPricing
                     {
@@ -13757,7 +14253,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -1095,
+                    Rank = -1185,
                     ContextLimit = 128000,
                     Pricing = new AIModelPricing
                     {
@@ -13779,7 +14275,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -1100,
+                    Rank = -1190,
                     ContextLimit = 128000,
                     Pricing = new AIModelPricing
                     {
@@ -13801,7 +14297,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -1105,
+                    Rank = -1195,
                     ContextLimit = 128000,
                     Pricing = new AIModelPricing
                     {
@@ -13824,7 +14320,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = true,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -1110,
+                    Rank = -1200,
                     ContextLimit = 400000,
                     Pricing = new AIModelPricing
                     {
@@ -13858,7 +14354,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -1115,
+                    Rank = -1205,
                     ContextLimit = 128000,
                     Pricing = new AIModelPricing
                     {
@@ -13881,7 +14377,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -1120,
+                    Rank = -1210,
                     ContextLimit = 128000,
                     Pricing = new AIModelPricing
                     {
@@ -13904,7 +14400,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -1125,
+                    Rank = -1215,
                     ContextLimit = 131072,
                 },
 
@@ -13917,7 +14413,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -1130,
+                    Rank = -1220,
                     ContextLimit = 131072,
                 },
 
@@ -13930,7 +14426,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = true,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -1135,
+                    Rank = -1225,
                     ContextLimit = 200000,
                     Pricing = new AIModelPricing
                     {
@@ -13964,7 +14460,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = true,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -1140,
+                    Rank = -1230,
                     ContextLimit = 200000,
                     Pricing = new AIModelPricing
                     {
@@ -13996,7 +14492,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -1145,
+                    Rank = -1235,
                     ContextLimit = 200000,
                     Pricing = new AIModelPricing
                     {
@@ -14019,7 +14515,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = true,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -1150,
+                    Rank = -1240,
                     ContextLimit = 200000,
                     Pricing = new AIModelPricing
                     {
@@ -14053,7 +14549,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = true,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -1155,
+                    Rank = -1245,
                     ContextLimit = 200000,
                     Pricing = new AIModelPricing
                     {
@@ -14087,7 +14583,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = true,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -1160,
+                    Rank = -1250,
                     ContextLimit = 200000,
                     Pricing = new AIModelPricing
                     {
@@ -14121,7 +14617,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -1165,
+                    Rank = -1255,
                     ContextLimit = 200000,
                     Pricing = new AIModelPricing
                     {
@@ -14144,7 +14640,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = true,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -1170,
+                    Rank = -1260,
                     ContextLimit = 200000,
                     Pricing = new AIModelPricing
                     {
@@ -14178,7 +14674,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -1175,
+                    Rank = -1265,
                     ContextLimit = 1048756,
                 },
 
@@ -14190,7 +14686,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -1180,
+                    Rank = -1270,
                     ContextLimit = 262144,
                     Pricing = new AIModelPricing
                     {
@@ -14212,7 +14708,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -1185,
+                    Rank = -1275,
                     ContextLimit = 262144,
                 },
 
@@ -14224,7 +14720,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -1190,
+                    Rank = -1280,
                     ContextLimit = 1048576,
                     Pricing = new AIModelPricing
                     {
@@ -14245,7 +14741,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -1195,
+                    Rank = -1285,
                     ContextLimit = 262144,
                 },
 
@@ -14257,7 +14753,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -1200,
+                    Rank = -1290,
                     ContextLimit = 262144,
                     Pricing = new AIModelPricing
                     {
@@ -14278,7 +14774,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -1205,
+                    Rank = -1295,
                     ContextLimit = 262144,
                 },
 
@@ -14290,7 +14786,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -1210,
+                    Rank = -1300,
                     ContextLimit = 262144,
                     Pricing = new AIModelPricing
                     {
@@ -14312,7 +14808,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -1215,
+                    Rank = -1305,
                     ContextLimit = 262144,
                 },
 
@@ -14325,7 +14821,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -1220,
+                    Rank = -1310,
                     ContextLimit = 131072,
                     Pricing = new AIModelPricing
                     {
@@ -14346,7 +14842,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -1225,
+                    Rank = -1315,
                     ContextLimit = 32768,
                     Pricing = new AIModelPricing
                     {
@@ -14367,7 +14863,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -1230,
+                    Rank = -1320,
                     ContextLimit = 32768,
                     Pricing = new AIModelPricing
                     {
@@ -14389,7 +14885,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -1235,
+                    Rank = -1325,
                     ContextLimit = 1000000,
                     Pricing = new AIModelPricing
                     {
@@ -14411,7 +14907,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -1240,
+                    Rank = -1330,
                     ContextLimit = 1000000,
                     Pricing = new AIModelPricing
                     {
@@ -14433,7 +14929,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -1245,
+                    Rank = -1335,
                     ContextLimit = 131072,
                     Pricing = new AIModelPricing
                     {
@@ -14455,7 +14951,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -1250,
+                    Rank = -1340,
                     ContextLimit = 131072,
                     Pricing = new AIModelPricing
                     {
@@ -14476,7 +14972,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -1255,
+                    Rank = -1345,
                     ContextLimit = 32768,
                 },
 
@@ -14489,7 +14985,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -1260,
+                    Rank = -1350,
                     ContextLimit = 131072,
                     Pricing = new AIModelPricing
                     {
@@ -14510,7 +15006,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -1265,
+                    Rank = -1355,
                     ContextLimit = 128000,
                     Pricing = new AIModelPricing
                     {
@@ -14532,7 +15028,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -1270,
+                    Rank = -1360,
                     ContextLimit = 81920,
                     Pricing = new AIModelPricing
                     {
@@ -14554,7 +15050,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -1275,
+                    Rank = -1365,
                     ContextLimit = 131072,
                     Pricing = new AIModelPricing
                     {
@@ -14576,7 +15072,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -1280,
+                    Rank = -1370,
                     ContextLimit = 1000000,
                     Pricing = new AIModelPricing
                     {
@@ -14599,7 +15095,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -1285,
+                    Rank = -1375,
                     ContextLimit = 1048576,
                 },
 
@@ -14612,7 +15108,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -1290,
+                    Rank = -1380,
                     ContextLimit = 262144,
                     Pricing = new AIModelPricing
                     {
@@ -14635,7 +15131,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -1295,
+                    Rank = -1385,
                     ContextLimit = 262144,
                     Pricing = new AIModelPricing
                     {
@@ -14656,7 +15152,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -1300,
+                    Rank = -1390,
                     ContextLimit = 262144,
                 },
 
@@ -14669,7 +15165,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -1305,
+                    Rank = -1395,
                     ContextLimit = 262144,
                     Pricing = new AIModelPricing
                     {
@@ -14690,7 +15186,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -1310,
+                    Rank = -1400,
                     ContextLimit = 131072,
                     Pricing = new AIModelPricing
                     {
@@ -14711,7 +15207,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -1315,
+                    Rank = -1405,
                     ContextLimit = 262144,
                     Pricing = new AIModelPricing
                     {
@@ -14732,7 +15228,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -1320,
+                    Rank = -1410,
                     ContextLimit = 131072,
                     Pricing = new AIModelPricing
                     {
@@ -14753,7 +15249,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -1325,
+                    Rank = -1415,
                     ContextLimit = 131072,
                     Pricing = new AIModelPricing
                     {
@@ -14774,7 +15270,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -1330,
+                    Rank = -1420,
                     ContextLimit = 262144,
                     Pricing = new AIModelPricing
                     {
@@ -14795,7 +15291,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -1335,
+                    Rank = -1425,
                     ContextLimit = 262144,
                 },
 
@@ -14807,7 +15303,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -1340,
+                    Rank = -1430,
                     ContextLimit = 1000000,
                     Pricing = new AIModelPricing
                     {
@@ -14830,7 +15326,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -1345,
+                    Rank = -1435,
                     ContextLimit = 8192,
                     Pricing = new AIModelPricing
                     {
@@ -14851,7 +15347,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -1350,
+                    Rank = -1440,
                     ContextLimit = 16000,
                     Pricing = new AIModelPricing
                     {
@@ -14872,7 +15368,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -1355,
+                    Rank = -1445,
                     ContextLimit = 131072,
                     Pricing = new AIModelPricing
                     {
@@ -14892,7 +15388,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -1360,
+                    Rank = -1450,
                     ContextLimit = 1048576,
                 },
 
@@ -14904,7 +15400,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -1365,
+                    Rank = -1455,
                     ContextLimit = 1000000,
                 },
 
@@ -14917,7 +15413,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -1370,
+                    Rank = -1460,
                     ContextLimit = 262144,
                     Pricing = new AIModelPricing
                     {
@@ -14939,7 +15435,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -1375,
+                    Rank = -1465,
                     ContextLimit = 131072,
                     Pricing = new AIModelPricing
                     {
@@ -14960,7 +15456,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -1380,
+                    Rank = -1470,
                     ContextLimit = 131072,
                     Pricing = new AIModelPricing
                     {
@@ -14980,7 +15476,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -1385,
+                    Rank = -1475,
                     ContextLimit = 262144,
                     Pricing = new AIModelPricing
                     {
@@ -15001,7 +15497,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -1390,
+                    Rank = -1480,
                     ContextLimit = 262144,
                 },
 
@@ -15014,7 +15510,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -1395,
+                    Rank = -1485,
                     ContextLimit = 65536,
                     Pricing = new AIModelPricing
                     {
@@ -15034,7 +15530,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -1400,
+                    Rank = -1490,
                     ContextLimit = 1048576,
                     Pricing = new AIModelPricing
                     {
@@ -15054,7 +15550,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -1405,
+                    Rank = -1495,
                     ContextLimit = 1048576,
                 },
 
@@ -15066,7 +15562,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -1410,
+                    Rank = -1500,
                     ContextLimit = 1048576,
                 },
 
@@ -15078,7 +15574,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -1415,
+                    Rank = -1505,
                     ContextLimit = 262144,
                     Pricing = new AIModelPricing
                     {
@@ -15099,7 +15595,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -1420,
+                    Rank = -1510,
                     ContextLimit = 1048576,
                     Pricing = new AIModelPricing
                     {
@@ -15120,7 +15616,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -1425,
+                    Rank = -1515,
                     ContextLimit = 1048576,
                     Pricing = new AIModelPricing
                     {
@@ -15141,7 +15637,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -1430,
+                    Rank = -1520,
                     ContextLimit = 262144,
                     Pricing = new AIModelPricing
                     {
@@ -15163,7 +15659,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -1435,
+                    Rank = -1525,
                     ContextLimit = 131072,
                     Pricing = new AIModelPricing
                     {
@@ -15185,7 +15681,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -1440,
+                    Rank = -1530,
                     ContextLimit = 131072,
                 },
 
@@ -15198,7 +15694,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -1445,
+                    Rank = -1535,
                     ContextLimit = 131072,
                     Pricing = new AIModelPricing
                     {
@@ -15219,7 +15715,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -1450,
+                    Rank = -1540,
                     ContextLimit = 131072,
                     Pricing = new AIModelPricing
                     {
@@ -15240,7 +15736,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -1455,
+                    Rank = -1545,
                     ContextLimit = 1000000,
                 },
 
@@ -15253,7 +15749,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -1460,
+                    Rank = -1550,
                     ContextLimit = 256000,
                 },
 
@@ -15266,7 +15762,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -1465,
+                    Rank = -1555,
                     ContextLimit = 262144,
                 },
 
@@ -15279,7 +15775,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -1470,
+                    Rank = -1560,
                     ContextLimit = 262144,
                 },
 
@@ -15291,7 +15787,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -1475,
+                    Rank = -1565,
                     ContextLimit = 256000,
                     Pricing = new AIModelPricing
                     {
@@ -15314,7 +15810,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -1480,
+                    Rank = -1570,
                     ContextLimit = 65536,
                 },
 
@@ -15327,7 +15823,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -1485,
+                    Rank = -1575,
                     ContextLimit = 262144,
                     Pricing = new AIModelPricing
                     {
@@ -15349,7 +15845,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -1490,
+                    Rank = -1580,
                     ContextLimit = 262144,
                     Pricing = new AIModelPricing
                     {
@@ -15371,7 +15867,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -1495,
+                    Rank = -1585,
                     ContextLimit = 1048576,
                     Pricing = new AIModelPricing
                     {
@@ -15393,7 +15889,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -1500,
+                    Rank = -1590,
                     ContextLimit = 1000000,
                     Pricing = new AIModelPricing
                     {
@@ -15415,7 +15911,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -1505,
+                    Rank = -1595,
                     ContextLimit = 262144,
                     Pricing = new AIModelPricing
                     {
@@ -15436,7 +15932,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -1510,
+                    Rank = -1600,
                     ContextLimit = 262144,
                 },
 
@@ -15449,7 +15945,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -1515,
+                    Rank = -1605,
                     ContextLimit = 128000,
                     Pricing = new AIModelPricing
                     {
@@ -15470,7 +15966,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -1520,
+                    Rank = -1610,
                     ContextLimit = 131072,
                 },
 
@@ -15482,7 +15978,7 @@ namespace SmartHopper.Providers.OpenRouter
                     SupportsBatch = false,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -1525,
+                    Rank = -1615,
                     ContextLimit = 32768,
                 }
             };
