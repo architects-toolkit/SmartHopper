@@ -1,6 +1,6 @@
 /*
  * SmartHopper - AI-powered Grasshopper Plugin
- * Copyright (C) 2024-2026 Marc Roca Musach
+ * Copyright (C) 2024-2027 Marc Roca Musach
  *
  * This library is free software; you can redistribute it and/or
  * modify it under the terms of the GNU Lesser General Public
@@ -54,7 +54,7 @@ namespace SmartHopper.Providers.MistralAI
 
             var models = new List<AIModelCapabilities>
             {
-                // Released between September 2026 and December 2026
+                // Released between October 2026 and January 2027
 
                 new AIModelCapabilities
                 {
@@ -102,9 +102,9 @@ namespace SmartHopper.Providers.MistralAI
                     {
                         Entries =
                         {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.0000000525m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.00000015m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.00000000625m),
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.000000105m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.0000003m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.0000000125m),
                         },
                     },
                     Aliases = new List<string> { "mistral-5-nano" },
@@ -123,9 +123,9 @@ namespace SmartHopper.Providers.MistralAI
                     {
                         Entries =
                         {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.000000105m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.0000003m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.0000000125m),
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.00000021m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.0000006m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.000000025m),
                         },
                     },
                     Aliases = new List<string> { "mistral-5-flash" },
@@ -227,7 +227,7 @@ namespace SmartHopper.Providers.MistralAI
 
 
 
-                // Released between June 2026 and September 2026
+                // Released between July 2026 and October 2026
 
                 new AIModelCapabilities
                 {
@@ -263,7 +263,7 @@ namespace SmartHopper.Providers.MistralAI
 
 
 
-                // Released between March 2026 and June 2026
+                // Released between April 2026 and July 2026
 
                 new AIModelCapabilities
                 {
@@ -299,7 +299,7 @@ namespace SmartHopper.Providers.MistralAI
 
 
 
-                // Released between December 2025 and March 2026
+                // Released between January 2026 and April 2026
 
                 new AIModelCapabilities
                 {
@@ -337,7 +337,7 @@ namespace SmartHopper.Providers.MistralAI
 
 
 
-                // Released between September 2025 and December 2025
+                // Released between October 2025 and January 2026
 
                 new AIModelCapabilities
                 {
@@ -469,7 +469,7 @@ namespace SmartHopper.Providers.MistralAI
 
 
 
-                // Released between June 2025 and September 2025
+                // Released between July 2025 and October 2025
 
                 new AIModelCapabilities
                 {
@@ -505,7 +505,7 @@ namespace SmartHopper.Providers.MistralAI
 
 
 
-                // Released before December 2024 or unknown release date
+                // Released before January 2025 or unknown release date
 
                 new AIModelCapabilities
                 {
