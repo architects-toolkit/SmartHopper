@@ -52,43 +52,7 @@ namespace SmartHopper.Providers.OpenAI
 
             var models = new List<AIModelCapabilities>
             {
-                // Released between September 2026 and December 2026
-
-                new AIModelCapabilities
-                {
-                    Provider = provider,
-                    Model = "gpt-6.1-sol",
-                    Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
-                    SupportsStreaming = true,
-                    SupportsBatch = true,
-                    Verified = true,
-                    Rank = 10000,
-                    ContextLimit = 1050000,
-                    Created = new DateTime(2026, 9, 27),
-                    Pricing = new AIModelPricing
-                    {
-                        Entries =
-                        {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.000002m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.00001m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.0000001m),
-                            new AIPriceEntry("cache_write", AIPriceUnit.Token, 0.0000025m),
-                            new AIPriceEntry("tool:web_search", AIPriceUnit.Invocation, 0.01m),
-                        },
-                    },
-                    BatchPricing = new AIModelPricing
-                    {
-                        Entries =
-                        {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.000001m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.000005m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.00000005m),
-                            new AIPriceEntry("cache_write", AIPriceUnit.Token, 0.00000125m),
-                            new AIPriceEntry("tool:web_search", AIPriceUnit.Invocation, 0.01m),
-                        },
-                    },
-                    Aliases = new List<string> { "gpt-6.1-sol:batch", "gpt-6-1-sol" },
-                },
+                // Released between October 2026 and January 2027
 
                 new AIModelCapabilities
                 {
@@ -98,7 +62,7 @@ namespace SmartHopper.Providers.OpenAI
                     SupportsStreaming = true,
                     SupportsBatch = true,
                     Verified = false,
-                    Rank = 9995,
+                    Rank = 10000,
                     ContextLimit = 1050000,
                     Created = new DateTime(2026, 10, 13),
                     Pricing = new AIModelPricing
@@ -134,7 +98,7 @@ namespace SmartHopper.Providers.OpenAI
                     SupportsStreaming = true,
                     SupportsBatch = true,
                     Verified = false,
-                    Rank = 9990,
+                    Rank = 9995,
                     ContextLimit = 1050000,
                     Created = new DateTime(2026, 11, 2),
                     Pricing = new AIModelPricing
@@ -152,7 +116,7 @@ namespace SmartHopper.Providers.OpenAI
                     {
                         Entries =
                         {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.000001m),
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.0000010m),
                             new AIPriceEntry("text_output", AIPriceUnit.Token, 0.000005m),
                             new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.00000005m),
                             new AIPriceEntry("cache_write", AIPriceUnit.Token, 0.00000125m),
@@ -169,7 +133,7 @@ namespace SmartHopper.Providers.OpenAI
                     Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.AudioInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
                     SupportsBatch = true,
                     Verified = false,
-                    Rank = 9985,
+                    Rank = 9990,
                     ContextLimit = 1050000,
                     Created = new DateTime(2026, 12, 6),
                     Pricing = new AIModelPricing
@@ -187,9 +151,9 @@ namespace SmartHopper.Providers.OpenAI
                     {
                         Entries =
                         {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.000004m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.00002m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.0000002m),
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.0000040m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.000020m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.00000020m),
                             new AIPriceEntry("cache_write", AIPriceUnit.Token, 0.000005m),
                             new AIPriceEntry("tool:web_search", AIPriceUnit.Invocation, 0.01m),
                         },
@@ -205,7 +169,7 @@ namespace SmartHopper.Providers.OpenAI
                     SupportsStreaming = true,
                     SupportsBatch = true,
                     Verified = false,
-                    Rank = 9980,
+                    Rank = 9985,
                     ContextLimit = 1050000,
                     Created = new DateTime(2026, 10, 31),
                     Pricing = new AIModelPricing
@@ -223,9 +187,9 @@ namespace SmartHopper.Providers.OpenAI
                     {
                         Entries =
                         {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.000004m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.00002m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.0000002m),
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.0000040m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.000020m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.00000020m),
                             new AIPriceEntry("cache_write", AIPriceUnit.Token, 0.000005m),
                             new AIPriceEntry("tool:web_search", AIPriceUnit.Invocation, 0.01m),
                         },
@@ -240,7 +204,7 @@ namespace SmartHopper.Providers.OpenAI
                     Capabilities = AICapability.TextInput | AICapability.AudioInput | AICapability.VideoInput | AICapability.TextOutput | AICapability.AudioOutput | AICapability.FunctionCalling,
                     SupportsStreaming = true,
                     Verified = false,
-                    Rank = 9975,
+                    Rank = 9980,
                     Created = new DateTime(2026, 12, 15),
                     DiscouragedForTools = new List<string> { "*" },
                 },
@@ -252,7 +216,7 @@ namespace SmartHopper.Providers.OpenAI
                     Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.AudioInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 9970,
+                    Rank = 9975,
                     ContextLimit = 1050000,
                     Created = new DateTime(2026, 12, 5),
                     Pricing = new AIModelPricing
@@ -276,7 +240,7 @@ namespace SmartHopper.Providers.OpenAI
                     SupportsStreaming = true,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 9965,
+                    Rank = 9970,
                     ContextLimit = 1050000,
                     Created = new DateTime(2026, 11, 19),
                     Pricing = new AIModelPricing
@@ -300,7 +264,7 @@ namespace SmartHopper.Providers.OpenAI
                     SupportsStreaming = true,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 9960,
+                    Rank = 9965,
                     ContextLimit = 1050000,
                     Created = new DateTime(2026, 11, 19),
                     Pricing = new AIModelPricing
@@ -323,7 +287,7 @@ namespace SmartHopper.Providers.OpenAI
                     Capabilities = AICapability.TextInput | AICapability.AudioInput | AICapability.TextOutput | AICapability.AudioOutput,
                     SupportsStreaming = true,
                     Verified = false,
-                    Rank = 9955,
+                    Rank = 9960,
                     Created = new DateTime(2026, 11, 18),
                     DiscouragedForTools = new List<string> { "*" },
                 },
@@ -336,7 +300,7 @@ namespace SmartHopper.Providers.OpenAI
                     SupportsStreaming = true,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 9950,
+                    Rank = 9955,
                     ContextLimit = 1050000,
                     Created = new DateTime(2026, 11, 2),
                     Pricing = new AIModelPricing
@@ -360,7 +324,7 @@ namespace SmartHopper.Providers.OpenAI
                     SupportsStreaming = true,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 9945,
+                    Rank = 9950,
                     ContextLimit = 1050000,
                     Created = new DateTime(2026, 10, 31),
                     Pricing = new AIModelPricing
@@ -384,7 +348,7 @@ namespace SmartHopper.Providers.OpenAI
                     Default = AICapability.Text2Image | AICapability.Image2Image,
                     SupportsStreaming = true,
                     Verified = false,
-                    Rank = 9940,
+                    Rank = 9945,
                     Created = new DateTime(2026, 10, 28),
                     Pricing = new AIModelPricing
                     {
@@ -404,7 +368,7 @@ namespace SmartHopper.Providers.OpenAI
                     Default = AICapability.Text2Image | AICapability.Image2Image,
                     SupportsStreaming = true,
                     Verified = false,
-                    Rank = 9935,
+                    Rank = 9940,
                     Created = new DateTime(2026, 10, 28),
                     Pricing = new AIModelPricing
                     {
@@ -424,7 +388,7 @@ namespace SmartHopper.Providers.OpenAI
                     SupportsStreaming = true,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 9930,
+                    Rank = 9935,
                     ContextLimit = 1050000,
                     Created = new DateTime(2026, 10, 26),
                     Pricing = new AIModelPricing
@@ -447,7 +411,7 @@ namespace SmartHopper.Providers.OpenAI
                     SupportsStreaming = true,
                     SupportsBatch = false,
                     Verified = false,
-                    Rank = 9925,
+                    Rank = 9930,
                     ContextLimit = 1050000,
                     Created = new DateTime(2026, 10, 16),
                     Pricing = new AIModelPricing
@@ -464,7 +428,7 @@ namespace SmartHopper.Providers.OpenAI
 
 
 
-                // Released between June 2026 and September 2026
+                // Released between July 2026 and October 2026
 
                 new AIModelCapabilities
                 {
@@ -475,7 +439,7 @@ namespace SmartHopper.Providers.OpenAI
                     SupportsStreaming = true,
                     SupportsBatch = true,
                     Verified = true,
-                    Rank = 9920,
+                    Rank = 9925,
                     ContextLimit = 1050000,
                     Created = new DateTime(2026, 9, 14),
                     Pricing = new AIModelPricing
@@ -506,12 +470,172 @@ namespace SmartHopper.Providers.OpenAI
                 new AIModelCapabilities
                 {
                     Provider = provider,
-                    Model = "gpt-5.6-luna",
+                    Model = "gpt-6.1-sol",
+                    Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
+                    SupportsStreaming = true,
+                    SupportsBatch = true,
+                    Verified = true,
+                    Rank = 9920,
+                    ContextLimit = 1050000,
+                    Created = new DateTime(2026, 9, 27),
+                    Pricing = new AIModelPricing
+                    {
+                        Entries =
+                        {
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.000002m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.00001m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.0000001m),
+                            new AIPriceEntry("cache_write", AIPriceUnit.Token, 0.0000025m),
+                            new AIPriceEntry("tool:web_search", AIPriceUnit.Invocation, 0.01m),
+                        },
+                    },
+                    BatchPricing = new AIModelPricing
+                    {
+                        Entries =
+                        {
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.0000010m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.000005m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.00000005m),
+                            new AIPriceEntry("cache_write", AIPriceUnit.Token, 0.00000125m),
+                            new AIPriceEntry("tool:web_search", AIPriceUnit.Invocation, 0.01m),
+                        },
+                    },
+                    Aliases = new List<string> { "gpt-6.1-sol:batch", "gpt-6-1-sol" },
+                },
+
+                new AIModelCapabilities
+                {
+                    Provider = provider,
+                    Model = "gpt-6-sol",
                     Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
                     SupportsStreaming = true,
                     SupportsBatch = true,
                     Verified = false,
                     Rank = 9915,
+                    ContextLimit = 1050000,
+                    Created = new DateTime(2026, 9, 14),
+                    Pricing = new AIModelPricing
+                    {
+                        Entries =
+                        {
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.000002m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.00001m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.0000002m),
+                            new AIPriceEntry("cache_write", AIPriceUnit.Token, 0.0000025m),
+                            new AIPriceEntry("tool:web_search", AIPriceUnit.Invocation, 0.01m),
+                        },
+                    },
+                    BatchPricing = new AIModelPricing
+                    {
+                        Entries =
+                        {
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.0000010m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.000005m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.00000010m),
+                            new AIPriceEntry("cache_write", AIPriceUnit.Token, 0.00000125m),
+                            new AIPriceEntry("tool:web_search", AIPriceUnit.Invocation, 0.01m),
+                        },
+                    },
+                    Aliases = new List<string> { "gpt-6-sol:batch" },
+                },
+
+                new AIModelCapabilities
+                {
+                    Provider = provider,
+                    Model = "gpt-6-astra",
+                    Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
+                    SupportsStreaming = true,
+                    SupportsBatch = true,
+                    Verified = false,
+                    Rank = 9910,
+                    ContextLimit = 1050000,
+                    Created = new DateTime(2026, 8, 27),
+                    Pricing = new AIModelPricing
+                    {
+                        Entries =
+                        {
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.00001m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.00005m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.000001m),
+                            new AIPriceEntry("cache_write", AIPriceUnit.Token, 0.0000125m),
+                            new AIPriceEntry("tool:web_search", AIPriceUnit.Invocation, 0.01m),
+                        },
+                    },
+                    BatchPricing = new AIModelPricing
+                    {
+                        Entries =
+                        {
+                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.000005m),
+                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.000025m),
+                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.0000005m),
+                            new AIPriceEntry("cache_write", AIPriceUnit.Token, 0.00000625m),
+                            new AIPriceEntry("tool:web_search", AIPriceUnit.Invocation, 0.01m),
+                        },
+                    },
+                    Aliases = new List<string> { "gpt-6-astra:batch" },
+                },
+
+                new AIModelCapabilities
+                {
+                    Provider = provider,
+                    Model = "gpt-image-2.5-flare-2026-09-08",
+                    Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.ImageOutput,
+                    SupportsStreaming = true,
+                    Verified = false,
+                    Rank = 9905,
+                    Created = new DateTime(2026, 9, 8),
+                    Aliases = new List<string> { "gpt-image-2.5-flare", "gpt-image-2-5-flare", "gpt-image-2.5-flare-latest", "gpt-image-2-5-flare-latest" },
+                },
+
+                new AIModelCapabilities
+                {
+                    Provider = provider,
+                    Model = "gpt-image-2.5-sunburst-2026-09-08",
+                    Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.ImageOutput,
+                    SupportsStreaming = true,
+                    Verified = false,
+                    Rank = 9900,
+                    Created = new DateTime(2026, 9, 8),
+                    Aliases = new List<string> { "gpt-image-2.5-sunburst", "gpt-image-2-5-sunburst", "gpt-image-2.5-sunburst-latest", "gpt-image-2-5-sunburst-latest" },
+                },
+
+                new AIModelCapabilities
+                {
+                    Provider = provider,
+                    Model = "gpt-live-transcribe",
+                    Capabilities = AICapability.SpeechInput | AICapability.TextOutput,
+                    SupportsStreaming = true,
+                    Verified = false,
+                    Rank = 9895,
+                    Created = new DateTime(2026, 7, 27),
+                    DiscouragedForTools = new List<string> { "*" },
+                },
+
+                new AIModelCapabilities
+                {
+                    Provider = provider,
+                    Model = "gpt-transcribe",
+                    Capabilities = AICapability.SpeechInput | AICapability.TextOutput,
+                    SupportsStreaming = true,
+                    Verified = false,
+                    Rank = 9890,
+                    ContextLimit = 16000,
+                    Created = new DateTime(2026, 7, 27),
+                },
+
+
+
+                // Released between April 2026 and July 2026
+
+                new AIModelCapabilities
+                {
+                    Provider = provider,
+                    Model = "gpt-5.6-luna",
+                    Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
+                    SupportsStreaming = true,
+                    SupportsBatch = true,
+                    Verified = false,
+                    Rank = 9885,
                     ContextLimit = 1050000,
                     Created = new DateTime(2026, 6, 23),
                     Pricing = new AIModelPricing
@@ -542,48 +666,12 @@ namespace SmartHopper.Providers.OpenAI
                 new AIModelCapabilities
                 {
                     Provider = provider,
-                    Model = "gpt-6-sol",
-                    Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
-                    SupportsStreaming = true,
-                    SupportsBatch = true,
-                    Verified = false,
-                    Rank = 9910,
-                    ContextLimit = 1050000,
-                    Created = new DateTime(2026, 9, 14),
-                    Pricing = new AIModelPricing
-                    {
-                        Entries =
-                        {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.000002m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.00001m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.0000002m),
-                            new AIPriceEntry("cache_write", AIPriceUnit.Token, 0.0000025m),
-                            new AIPriceEntry("tool:web_search", AIPriceUnit.Invocation, 0.01m),
-                        },
-                    },
-                    BatchPricing = new AIModelPricing
-                    {
-                        Entries =
-                        {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.000001m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.000005m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.0000001m),
-                            new AIPriceEntry("cache_write", AIPriceUnit.Token, 0.00000125m),
-                            new AIPriceEntry("tool:web_search", AIPriceUnit.Invocation, 0.01m),
-                        },
-                    },
-                    Aliases = new List<string> { "gpt-6-sol:batch" },
-                },
-
-                new AIModelCapabilities
-                {
-                    Provider = provider,
                     Model = "gpt-5.6-terra",
                     Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
                     SupportsStreaming = true,
                     SupportsBatch = true,
                     Verified = false,
-                    Rank = 9905,
+                    Rank = 9880,
                     ContextLimit = 1050000,
                     Created = new DateTime(2026, 6, 23),
                     Pricing = new AIModelPricing
@@ -619,7 +707,7 @@ namespace SmartHopper.Providers.OpenAI
                     SupportsStreaming = true,
                     SupportsBatch = true,
                     Verified = false,
-                    Rank = 9900,
+                    Rank = 9875,
                     ContextLimit = 1050000,
                     Created = new DateTime(2026, 6, 23),
                     Pricing = new AIModelPricing
@@ -646,94 +734,6 @@ namespace SmartHopper.Providers.OpenAI
                     },
                     Aliases = new List<string> { "gpt-5.6-sol:batch" },
                 },
-
-                new AIModelCapabilities
-                {
-                    Provider = provider,
-                    Model = "gpt-6-astra",
-                    Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.FunctionCalling | AICapability.JsonOutput | AICapability.Reasoning,
-                    SupportsStreaming = true,
-                    SupportsBatch = true,
-                    Verified = false,
-                    Rank = 9895,
-                    ContextLimit = 1050000,
-                    Created = new DateTime(2026, 8, 27),
-                    Pricing = new AIModelPricing
-                    {
-                        Entries =
-                        {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.00001m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.00005m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.000001m),
-                            new AIPriceEntry("cache_write", AIPriceUnit.Token, 0.0000125m),
-                            new AIPriceEntry("tool:web_search", AIPriceUnit.Invocation, 0.01m),
-                        },
-                    },
-                    BatchPricing = new AIModelPricing
-                    {
-                        Entries =
-                        {
-                            new AIPriceEntry("text_input", AIPriceUnit.Token, 0.000005m),
-                            new AIPriceEntry("text_output", AIPriceUnit.Token, 0.000025m),
-                            new AIPriceEntry("cache_read", AIPriceUnit.Token, 0.0000005m),
-                            new AIPriceEntry("cache_write", AIPriceUnit.Token, 0.00000625m),
-                            new AIPriceEntry("tool:web_search", AIPriceUnit.Invocation, 0.01m),
-                        },
-                    },
-                    Aliases = new List<string> { "gpt-6-astra:batch" },
-                },
-
-                new AIModelCapabilities
-                {
-                    Provider = provider,
-                    Model = "gpt-image-2.5-flare-2026-09-08",
-                    Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.ImageOutput,
-                    SupportsStreaming = true,
-                    Verified = false,
-                    Rank = 9890,
-                    Created = new DateTime(2026, 9, 8),
-                    Aliases = new List<string> { "gpt-image-2.5-flare", "gpt-image-2-5-flare", "gpt-image-2.5-flare-latest", "gpt-image-2-5-flare-latest" },
-                },
-
-                new AIModelCapabilities
-                {
-                    Provider = provider,
-                    Model = "gpt-image-2.5-sunburst-2026-09-08",
-                    Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.ImageOutput,
-                    SupportsStreaming = true,
-                    Verified = false,
-                    Rank = 9885,
-                    Created = new DateTime(2026, 9, 8),
-                    Aliases = new List<string> { "gpt-image-2.5-sunburst", "gpt-image-2-5-sunburst", "gpt-image-2.5-sunburst-latest", "gpt-image-2-5-sunburst-latest" },
-                },
-
-                new AIModelCapabilities
-                {
-                    Provider = provider,
-                    Model = "gpt-live-transcribe",
-                    Capabilities = AICapability.SpeechInput | AICapability.TextOutput,
-                    SupportsStreaming = true,
-                    Verified = false,
-                    Rank = 9880,
-                    Created = new DateTime(2026, 7, 27),
-                    DiscouragedForTools = new List<string> { "*" },
-                },
-
-                new AIModelCapabilities
-                {
-                    Provider = provider,
-                    Model = "gpt-transcribe",
-                    Capabilities = AICapability.SpeechInput | AICapability.TextOutput,
-                    SupportsStreaming = true,
-                    Verified = false,
-                    Rank = 9875,
-                    ContextLimit = 16000,
-                    Created = new DateTime(2026, 7, 27),
-                },
-
-
-
-                // Released between March 2026 and June 2026
 
                 new AIModelCapabilities
                 {
@@ -825,7 +825,7 @@ namespace SmartHopper.Providers.OpenAI
 
 
 
-                // Released between December 2025 and March 2026
+                // Released between January 2026 and April 2026
 
                 new AIModelCapabilities
                 {
@@ -949,7 +949,7 @@ namespace SmartHopper.Providers.OpenAI
 
 
 
-                // Released between September 2025 and December 2025
+                // Released between October 2025 and January 2026
 
                 new AIModelCapabilities
                 {
@@ -1032,7 +1032,7 @@ namespace SmartHopper.Providers.OpenAI
 
 
 
-                // Released before December 2024 or unknown release date
+                // Released before January 2025 or unknown release date
 
                 new AIModelCapabilities
                 {
@@ -1235,7 +1235,6 @@ namespace SmartHopper.Providers.OpenAI
                     Provider = provider,
                     Model = "gpt-audio-mini-2025-12-15",
                     Capabilities = AICapability.TextInput | AICapability.AudioInput | AICapability.TextOutput | AICapability.AudioOutput | AICapability.FunctionCalling | AICapability.JsonOutput,
-                    Default = AICapability.Audio2Text,
                     SupportsStreaming = false,
                     Verified = false,
                     Deprecated = true,
@@ -1381,7 +1380,6 @@ namespace SmartHopper.Providers.OpenAI
                     Provider = provider,
                     Model = "gpt-4o-mini-tts-2025-12-15",
                     Capabilities = AICapability.TextInput | AICapability.SpeechOutput,
-                    Default = AICapability.Text2Speech,
                     SupportsStreaming = false,
                     Verified = false,
                     Deprecated = true,
@@ -1556,26 +1554,13 @@ namespace SmartHopper.Providers.OpenAI
                 new AIModelCapabilities
                 {
                     Provider = provider,
-                    Model = "gpt-4o-transcribe-diarize",
-                    Capabilities = AICapability.SpeechInput | AICapability.TextOutput,
-                    SupportsStreaming = false,
-                    Verified = false,
-                    Deprecated = true,
-                    Rank = -95,
-                    ContextLimit = 16000,
-                    Created = new DateTime(2025, 6, 24),
-                },
-
-                new AIModelCapabilities
-                {
-                    Provider = provider,
                     Model = "gpt-4.1-nano-2025-04-14",
                     Capabilities = AICapability.TextInput | AICapability.ImageInput | AICapability.TextOutput | AICapability.JsonOutput | AICapability.FunctionCalling,
                     SupportsStreaming = true,
                     SupportsBatch = true,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -100,
+                    Rank = -95,
                     ContextLimit = 1047576,
                     Created = new DateTime(2025, 4, 14),
                     Pricing = new AIModelPricing
@@ -1610,7 +1595,7 @@ namespace SmartHopper.Providers.OpenAI
                     SupportsBatch = true,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -105,
+                    Rank = -100,
                     ContextLimit = 1047576,
                     Created = new DateTime(2025, 4, 10),
                     Pricing = new AIModelPricing
@@ -1645,7 +1630,7 @@ namespace SmartHopper.Providers.OpenAI
                     SupportsBatch = true,
                     Verified = false,
                     Deprecated = true,
-                    Rank = -110,
+                    Rank = -105,
                     ContextLimit = 1047576,
                     Created = new DateTime(2025, 4, 10),
                     Pricing = new AIModelPricing
@@ -1669,6 +1654,19 @@ namespace SmartHopper.Providers.OpenAI
                         },
                     },
                     Aliases = new List<string> { "gpt-4.1", "gpt-4.1-latest", "gpt-4.1-2025-04-14:batch" },
+                },
+
+                new AIModelCapabilities
+                {
+                    Provider = provider,
+                    Model = "gpt-4o-transcribe-diarize",
+                    Capabilities = AICapability.SpeechInput | AICapability.TextOutput,
+                    SupportsStreaming = false,
+                    Verified = false,
+                    Deprecated = true,
+                    Rank = -110,
+                    ContextLimit = 16000,
+                    Created = new DateTime(2025, 6, 24),
                 },
 
                 new AIModelCapabilities
@@ -1766,7 +1764,6 @@ namespace SmartHopper.Providers.OpenAI
                     Provider = provider,
                     Model = "gpt-4o-transcribe",
                     Capabilities = AICapability.SpeechInput | AICapability.TextOutput,
-                    Default = AICapability.Speech2Text,
                     SupportsStreaming = false,
                     Verified = false,
                     Deprecated = true,
@@ -2652,7 +2649,6 @@ namespace SmartHopper.Providers.OpenAI
                     Provider = provider,
                     Model = "sora-2",
                     Capabilities = AICapability.TextInput | AICapability.VideoOutput,
-                    Default = AICapability.VideoOutput,
                     SupportsStreaming = false,
                     Verified = false,
                     Deprecated = true,
@@ -2664,7 +2660,6 @@ namespace SmartHopper.Providers.OpenAI
                     Provider = provider,
                     Model = "sora-2-pro",
                     Capabilities = AICapability.TextInput | AICapability.VideoOutput,
-                    Default = AICapability.VideoOutput,
                     SupportsStreaming = false,
                     Verified = false,
                     Deprecated = true,
